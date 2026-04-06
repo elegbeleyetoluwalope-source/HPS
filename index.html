@@ -779,7 +779,7 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
       <div class="fr"><label>Password</label><input type="password" id="login-password" placeholder="Your password"/></div>
       <button class="btn btn-p" style="width:100%;" onclick="handleLogin()">Sign In</button>
       <p style="font-size:12px;text-align:center;margin-top:12px;"><span style="color:var(--ydark);cursor:pointer;font-weight:600;" onclick="openPwdReset()">Forgot password?</span></p>
-      <p style="font-size:11.5px;color:var(--g400);text-align:center;margin-top:16px;line-height:1.9;">Demo Parent: <strong style="color:var(--g800);"><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="99e9f8ebfcf7edd9f1e9eab7f7fe">[email&#160;protected]</a></strong> / <strong style="color:var(--g800);">parent123</strong><br>Demo Tutor: <strong style="color:var(--g800);"><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="463233322934062e3635682821">[email&#160;protected]</a></strong> / <strong style="color:var(--g800);">tutor123</strong></p>
+      
     </div>
     <div id="form-register" class="hidden">
       <div class="fg">
@@ -845,7 +845,7 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
     <div class="fr"><label>Admin Email</label><input type="email" id="admin-email" placeholder="admin@homeprepschool.ng"/></div>
     <div class="fr"><label>Password</label><input type="password" id="admin-password" placeholder="Admin password"/></div>
     <button class="btn btn-d" style="width:100%;" onclick="handleAdminLogin()">Access Admin Portal</button>
-    <p style="font-size:11px;color:var(--g400);text-align:center;margin-top:14px;">Login: <a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="ec8d88818582ac848381899c9e899c9f8f84838380c2828b">[email&#160;protected]</a> / admin123</p>
+
   </div>
 </div>
 
@@ -1393,15 +1393,15 @@ async function sha256(msg) {
 async function db(path, method, body, qs) {
   var url = SUPA_URL + '/rest/v1/' + path + (qs ? '?' + qs : '');
   var token = (currentSession && currentSession.token) ? currentSession.token : SUPA_KEY;
-  var opts = {
-    method: method || 'GET',
-    headers: {
-      'apikey': SUPA_KEY,
-      'Authorization': 'Bearer ' + token,
-      'Content-Type': 'application/json',
-      'Prefer': method === 'POST' ? 'return=representation' : 'return=representation'
-    }
+  var headers = {
+    'apikey': SUPA_KEY,
+    'Authorization': 'Bearer ' + token,
+    'Content-Type': 'application/json'
   };
+  if (method === 'POST' || method === 'PATCH') {
+    headers['Prefer'] = 'return=representation';
+  }
+  var opts = { method: method || 'GET', headers: headers };
   if (body) opts.body = JSON.stringify(body);
   var res = await fetch(url, opts);
   var txt = await res.text();
@@ -1421,6 +1421,14 @@ function restoreSession() {
   } catch(e) {}
 }
 restoreSession();
+// Auto-redirect if already logged in
+(function(){
+  if (currentUser && currentSession) {
+    document.addEventListener('DOMContentLoaded', function(){
+      showPortal(currentUser.role);
+    });
+  }
+})();
 
 // ---- Auth ----
 async function loginUser(email, pass) {
@@ -1566,7 +1574,6 @@ async function handleLogin() {
   var btn = event.target; btn.textContent = 'Signing in…'; btn.disabled = true;
   try {
     var user = await loginUser(email, pass);
-    if (user.role === 'admin') throw new Error('Admin access is via the admin portal. Add #hps-admin to the URL.');
     closeAuth(); showPortal(user.role);
   } catch(err) { showAl('auth-alert', err.message, 'e'); }
   finally { btn.textContent = 'Sign In'; btn.disabled = false; }
