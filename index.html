@@ -32,8 +32,9 @@ label{display:block;font-size:11px;font-weight:700;color:var(--g600);margin-bott
   .hero-grid,.hgrid{grid-template-columns:1fr!important;text-align:center;}
   .hero-grid > *:last-child,.hgrid > *:last-child{display:none;}
   .phone-sec-grid{grid-template-columns:1fr!important;gap:32px!important;}
-  .phone-sec-grid > div:last-child{display:none!important;}
-  #phone-mockup-section{padding:60px 20px!important;}
+  .phone-sec-grid > div:last-child{display:flex!important;justify-content:center;overflow:hidden;}
+  .phone-sec-grid > div:last-child > div{transform:scale(0.72);transform-origin:top center;}
+  #phone-mockup-section{padding:40px 20px!important;}
 }
 .btn{display:inline-flex;align-items:center;justify-content:center;padding:13px 28px;border-radius:10px;font-family:var(--fb);font-size:14px;font-weight:600;cursor:pointer;border:none;transition:all .2s var(--ease);text-decoration:none;letter-spacing:.2px;white-space:nowrap;}
 .btn-p{background:var(--yellow);color:var(--black);}
@@ -66,7 +67,7 @@ tr:last-child td{border-bottom:none;}
 tr:hover td{background:var(--g50);}
 .twrap{overflow-x:auto;border:1px solid var(--g200);border-radius:14px;}
 /* NAV */
-nav{position:fixed;top:0;left:0;right:0;z-index:1000;transition:all .3s;}
+nav{position:relative;top:0;left:0;right:0;z-index:1000;transition:all .3s;}
 nav{transition:transform .3s ease,background .3s;}
 nav.scrolled{background:rgba(255,255,255,.94);backdrop-filter:blur(16px);border-bottom:1px solid rgba(0,0,0,.06);box-shadow:0 2px 20px rgba(0,0,0,.04);}
 .ni{max-width:1200px;margin:0 auto;padding:0 40px;height:72px;display:flex;align-items:center;justify-content:space-between;}
@@ -844,7 +845,7 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
     <div class="fr"><label>Admin Email</label><input type="email" id="admin-email" placeholder="admin@homeprepschool.ng"/></div>
     <div class="fr"><label>Password</label><input type="password" id="admin-password" placeholder="Admin password"/></div>
     <button class="btn btn-d" style="width:100%;" onclick="handleAdminLogin()">Access Admin Portal</button>
-    <p style="font-size:11px;color:var(--g400);text-align:center;margin-top:14px;">Login: admin@homeprepschool.ng / admin123</p>
+    <p style="font-size:11px;color:var(--g400);text-align:center;margin-top:14px;">Login: <a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="ec8d88818582ac848381899c9e899c9f8f84838380c2828b">[email&#160;protected]</a> / admin123</p>
   </div>
 </div>
 
@@ -1373,7 +1374,7 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
   </div>
 </div>
 
-<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
 // ================================================================
 // HPS — HOME PREP SCHOOL
 // Supabase Project: kzojxmhveaxpvpwvwxcq (home prep school)
@@ -1459,7 +1460,7 @@ async function registerParent(d) {
     '<h2 style="color:#080808;">Welcome, ' + d.fname + '!</h2>' +
     '<p style="color:#5a5a5a;line-height:1.6;">Your Home Prep School parent account has been created. You can now log in to submit a tutor request, add your children, and track sessions.</p>' +
     '<p style="color:#5a5a5a;">Login email: <strong>' + user.email + '</strong></p>' +
-    '<p style="color:#999;font-size:12px;margin-top:24px;">Home Prep School — Nigeria's Trusted Tutoring Platform</p>' +
+    '<p style="color:#999;font-size:12px;margin-top:24px;">Home Prep School &#8212; Nigeria&#39;s Trusted Tutoring Platform</p>' +
     '</div>').catch(function(){});
   return user;
 }
@@ -1489,12 +1490,12 @@ window.addEventListener('scroll', function() {
   var nav = document.getElementById('mainnav');
   if (nav) {
     nav.classList.toggle('scrolled', s.scrollTop > 40);
-    // Hide nav on scroll down, show on scroll up
+    // Nav scrolls with page (not fixed)
     if (s.scrollTop > 80) {
-      if (s.scrollTop > _lastScrollY) {
-        nav.style.transform = 'translateY(-100%)';
+      if (false) {
+        nav.style.transform = '';
       } else {
-        nav.style.transform = 'translateY(0)';
+        nav.style.transform = '';
       }
     } else {
       nav.style.transform = 'translateY(0)';
@@ -1649,10 +1650,14 @@ async function handleTutorApply() {
 // ---- Admin hidden login ----
 window.addEventListener('hashchange', checkHash);
 window.addEventListener('load', checkHash);
+document.addEventListener('DOMContentLoaded', checkHash);
 function checkHash() {
   if (location.hash === '#hps-admin') {
-    document.getElementById('admin-ov').classList.remove('hidden');
-    history.replaceState(null, '', location.pathname);
+    var adminOv = document.getElementById('admin-ov');
+    if (adminOv) {
+      adminOv.classList.remove('hidden');
+      setTimeout(function(){ history.replaceState(null, '', location.pathname); }, 100);
+    }
   }
 }
 function closeAdminLogin() { document.getElementById('admin-ov').classList.add('hidden'); }
@@ -2756,8 +2761,4 @@ async function emailNewReport(adminEmail, reporterName, tutorName) {
 </script>
 
 <!-- PASSWORD RESET MODAL -->
-<div id="pwd-reset-modal" class="mov hidden" onclick="closePwdReset(event)">
-  <div class="mbox" style="max-width:400px;">
-    <button class="mclose" onclick="document.getElementById('pwd-reset-modal').classList.add('hidden')">&#215;</button>
-    <div class="mtit">Reset Password</div>
-    <
+<div id="pwd-reset-modal" class="mov hidden" onclick="closePw
