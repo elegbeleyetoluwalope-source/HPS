@@ -2072,7 +2072,7 @@ async function loadAdminRequests() {
       var subj = (r.subjects||[]).join(', ') || '—';
       var loc  = (r.lga||'') + (r.state ? ', '+r.state : '');
       var btn  = r.status === 'pending'
-        ? '<button class="btn btn-p btn-sm" onclick="runMatchingFor(''+r.id+'')">Find Match</button>'
+        ? '<button class="btn btn-p btn-sm" onclick="runMatchingFor(\'' + r.id + '\')">Find Match</button>'
         : '<button class="btn btn-o btn-sm">View</button>';
       return '<tr><td>'+name+'</td><td>'+subj+'</td><td>'+loc+'</td><td>'+(r.budget_range||'—')+'</td><td>'+badge(r.status)+'</td><td>'+btn+'</td></tr>';
     }).join('');
@@ -2217,7 +2217,7 @@ async function loadAdminPayments() {
       var name = p.hps_parents && p.hps_parents.hps_users ? p.hps_parents.hps_users.full_name : '—';
       var action = p.admin_confirmed
         ? badge('confirmed')
-        : '<button class="btn btn-grn btn-sm" onclick="confirmPayment(''+p.id+'',this)">Confirm</button>';
+        : '<button class="btn btn-grn btn-sm" onclick="confirmPayment(\'' + p.id + '\',this)">Confirm</button>';
       return '<tr><td>'+name+'</td><td>'+(p.month_covered||'—')+'</td><td>'+money(p.amount)+'</td><td>'+(p.parent_claimed?'Yes':'No')+'</td><td>'+action+'</td></tr>';
     }).join('');
   } catch(err) { tbody.innerHTML = emptyRow(5, err.message); }
@@ -2241,7 +2241,7 @@ async function loadAdminPayouts() {
       var name = p.hps_tutors ? p.hps_tutors.full_name : '—';
       var action = p.status==='processed'
         ? '<span style="font-size:12px;color:var(--g400);">Done</span>'
-        : '<button class="btn btn-p btn-sm" onclick="processPayout(''+p.id+'',this)">Process Payout</button>';
+        : '<button class="btn btn-p btn-sm" onclick="processPayout(\'' + p.id + '\',this)">Process Payout</button>';
       return '<tr><td>'+name+'</td><td>'+(p.month_covered||'—')+'</td><td>'+money(p.amount)+'</td><td>'+badge(p.status)+'</td><td>'+action+'</td></tr>';
     }).join('');
   } catch(err) { tbody.innerHTML = emptyRow(5, err.message); }
@@ -2275,7 +2275,7 @@ async function loadAdminReports() {
         '<div class="fr"><label>Admin Response / Resolution</label>' +
         '<textarea rows="3" id="rep-resp-'+r.id+'" placeholder="Write your resolution notes..."></textarea></div>' +
         '<div class="flex" style="margin-top:12px;">' +
-          '<button class="btn btn-p btn-sm" onclick="resolveReport(''+r.id+'')">Mark Resolved</button>' +
+          '<button class="btn btn-p btn-sm" onclick="resolveReport(\'' + r.id + '\')">Mark Resolved</button>' +
         '</div></div>';
     }).join('');
   } catch(err) { container.innerHTML = '<div class="al al-e">'+err.message+'</div>'; }
@@ -2348,7 +2348,7 @@ async function runMatching() {
         '<div style="font-size:12px;color:var(--g600);line-height:2.1;">'+
           '<div>'+loc+'</div><div>'+(t.degree||'—')+'</div><div>'+(t.gender||'—')+'</div></div>'+
         '<div style="margin-top:14px;"><span style="font-family:var(--fd);font-size:1.5rem;font-weight:800;color:var(--ydark);">'+t.score+'%</span> <span class="tmut">match</span></div>'+
-        '<button class="btn btn-p btn-sm" style="width:100%;margin-top:12px;" onclick="assignTutor(''+t.id+'',''+t.full_name.replace(/'/g,'')+'')">Assign This Tutor</button>'+
+        '<button class="btn btn-p btn-sm" style="width:100%;margin-top:12px;" onclick="assignTutor(\'' + t.id + '\',\'' + t.full_name.replace(/'/g,'') + '\')">Assign This Tutor</button>'+
       '</div>';
     }).join('');
     loadEl.classList.add('hidden'); resEl.classList.remove('hidden');
@@ -2639,7 +2639,7 @@ function emailTpl(heading, bodyHtml, ctaText, ctaUrl) {
       ? '<a href="'+ctaUrl+'" style="display:inline-block;background:#F5C800;color:#080808;font-weight:700;padding:13px 26px;border-radius:9px;text-decoration:none;font-size:14px;">'+ctaText+'</a>'
       : '') +
     '<div style="border-top:1px solid #e4e4e0;margin-top:28px;padding-top:16px;">' +
-    '<p style="font-size:11px;color:#aaa;margin:0;">&#169; 2026 Home Prep School &middot; Nigeria's Trusted Tutoring Platform<br>' +
+    '<p style="font-size:11px;color:#aaa;margin:0;">&#169; 2026 Home Prep School &middot; Nigeria\'s Trusted Tutoring Platform<br>' +
     'This is an automated message. Please do not reply.</p></div>' +
     '</div></div>';
 }
@@ -2668,7 +2668,7 @@ async function emailTutorAssigned(parentEmail, parentName, tutorName) {
     emailTpl(
       'Great news, '+parentName.split(' ')[0]+'!',
       'We have assigned <strong>'+tutorName+'</strong> to your tutoring request on Home Prep School.<br><br>' +
-      'Please log in to your parent portal to view the tutor's profile and confirm the engagement to get sessions started.',
+      'Please log in to your parent portal to view the tutor\'s profile and confirm the engagement to get sessions started.',
       'View My Tutor', 'https://homeprepschool.ng'
     )
   );
