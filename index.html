@@ -27,6 +27,14 @@ label{display:block;font-size:11px;font-weight:700;color:var(--g600);margin-bott
 .fr{margin-bottom:20px;}
 .fg{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
 @media(max-width:600px){.fg{grid-template-columns:1fr;}}
+@media(max-width:768px){
+  .hcard{transform:none!important;max-width:280px;margin:0 auto;}
+  .hero-grid,.hgrid{grid-template-columns:1fr!important;text-align:center;}
+  .hero-grid > *:last-child,.hgrid > *:last-child{display:none;}
+  .phone-sec-grid{grid-template-columns:1fr!important;gap:32px!important;}
+  .phone-sec-grid > div:last-child{display:none!important;}
+  #phone-mockup-section{padding:60px 20px!important;}
+}
 .btn{display:inline-flex;align-items:center;justify-content:center;padding:13px 28px;border-radius:10px;font-family:var(--fb);font-size:14px;font-weight:600;cursor:pointer;border:none;transition:all .2s var(--ease);text-decoration:none;letter-spacing:.2px;white-space:nowrap;}
 .btn-p{background:var(--yellow);color:var(--black);}
 .btn-p:hover{background:var(--ymid);transform:translateY(-1px);box-shadow:0 4px 14px rgba(212,168,0,.4);}
@@ -59,6 +67,7 @@ tr:hover td{background:var(--g50);}
 .twrap{overflow-x:auto;border:1px solid var(--g200);border-radius:14px;}
 /* NAV */
 nav{position:fixed;top:0;left:0;right:0;z-index:1000;transition:all .3s;}
+nav{transition:transform .3s ease,background .3s;}
 nav.scrolled{background:rgba(255,255,255,.94);backdrop-filter:blur(16px);border-bottom:1px solid rgba(0,0,0,.06);box-shadow:0 2px 20px rgba(0,0,0,.04);}
 .ni{max-width:1200px;margin:0 auto;padding:0 40px;height:72px;display:flex;align-items:center;justify-content:space-between;}
 .nlinks{display:flex;align-items:center;gap:28px;list-style:none;}
@@ -87,7 +96,7 @@ nav.scrolled{background:rgba(255,255,255,.94);backdrop-filter:blur(16px);border-
 .htxt{font-size:12px;color:var(--g400);}
 /* hero card */
 .hr{position:relative;}
-.hcard{background:var(--white);border-radius:20px;box-shadow:0 20px 60px rgba(0,0,0,.12);overflow:hidden;transform:perspective(1000px) rotateY(-4deg) rotateX(1.5deg);transition:transform .5s var(--ease);}
+.hcard{background:var(--white);border-radius:20px;box-shadow:0 20px 60px rgba(0,0,0,.12);overflow:hidden;transform:perspective(1000px) rotateY(-4deg) rotateX(1.5deg);transition:transform .5s var(--ease);max-width:100%;}
 .hcard:hover{transform:perspective(1000px) rotateY(0deg) rotateX(0deg);}
 .hch{background:var(--black);padding:18px 22px;display:flex;align-items:center;justify-content:space-between;}
 .hdots{display:flex;gap:5px;}
@@ -423,7 +432,7 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
 <!-- IPHONE MOCKUP SECTION -->
 <section class="sec" style="background:var(--black);overflow:hidden;padding:88px 40px;" id="phone-mockup-section">
   <div class="si">
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center;max-width:1100px;margin:0 auto;">
+    <div class="phone-sec-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center;max-width:1100px;margin:0 auto;">
 
       <!-- Left: copy -->
       <div>
@@ -729,7 +738,7 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
       <div>
         <div class="fct">Contact</div>
         <ul class="flinks">
-          <li>hello@homeprepschool.ng</li>
+          <li><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="afc7cac3c3c0efc7c0c2cadfddcadfdcccc7c0c0c381c1c8">[email&#160;protected]</a></li>
           <li><a href="#">+234 800 000 0000</a></li>
           <li><a href="#" onclick="return false;" style="cursor:default;opacity:.6;">Privacy Policy</a></li>
           <li><a href="#" onclick="return false;" style="cursor:default;opacity:.6;">Terms of Service</a></li>
@@ -769,7 +778,7 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
       <div class="fr"><label>Password</label><input type="password" id="login-password" placeholder="Your password"/></div>
       <button class="btn btn-p" style="width:100%;" onclick="handleLogin()">Sign In</button>
       <p style="font-size:12px;text-align:center;margin-top:12px;"><span style="color:var(--ydark);cursor:pointer;font-weight:600;" onclick="openPwdReset()">Forgot password?</span></p>
-      <p style="font-size:11.5px;color:var(--g400);text-align:center;margin-top:16px;line-height:1.9;">Demo Parent: <strong style="color:var(--g800);">parent@hps.ng</strong> / <strong style="color:var(--g800);">parent123</strong><br>Demo Tutor: <strong style="color:var(--g800);">tutor@hps.ng</strong> / <strong style="color:var(--g800);">tutor123</strong></p>
+      <p style="font-size:11.5px;color:var(--g400);text-align:center;margin-top:16px;line-height:1.9;">Demo Parent: <strong style="color:var(--g800);"><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="99e9f8ebfcf7edd9f1e9eab7f7fe">[email&#160;protected]</a></strong> / <strong style="color:var(--g800);">parent123</strong><br>Demo Tutor: <strong style="color:var(--g800);"><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="463233322934062e3635682821">[email&#160;protected]</a></strong> / <strong style="color:var(--g800);">tutor123</strong></p>
     </div>
     <div id="form-register" class="hidden">
       <div class="fg">
@@ -781,6 +790,12 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
       <div class="fr"><label>State</label><select id="reg-state"><option value="">Select your state</option><option>Lagos</option><option>Oyo</option><option>Ogun</option><option>Osun</option><option>Ondo</option><option>Ekiti</option><option>Abuja (FCT)</option><option>Kano</option><option>Rivers</option><option>Anambra</option><option>Others</option></select></div>
       <div class="fr"><label>Password</label><input type="password" id="reg-password" placeholder="Minimum 8 characters"/></div>
       <button class="btn btn-p" style="width:100%;" onclick="handleRegister()">Create Account</button>
+    </div>
+    <div id="reg-success" class="hidden" style="text-align:center;padding:32px 16px;">
+      <div style="width:52px;height:52px;border-radius:50%;background:var(--ypale);display:flex;align-items:center;justify-content:center;margin:0 auto 18px;font-size:22px;font-weight:700;color:var(--ydark);">&#10003;</div>
+      <div style="font-family:var(--fd);font-size:1.3rem;font-weight:700;margin-bottom:10px;">Account Created!</div>
+      <p style="font-size:13px;color:var(--g600);line-height:1.8;">Welcome to Home Prep School! A confirmation email has been sent to your inbox.<br><br>Click below to go to your portal.</p>
+      <button class="btn btn-p" style="margin-top:20px;" onclick="closeAuth();showPortal('parent');">Go to My Portal</button>
     </div>
   </div>
 </div>
@@ -829,7 +844,7 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
     <div class="fr"><label>Admin Email</label><input type="email" id="admin-email" placeholder="admin@homeprepschool.ng"/></div>
     <div class="fr"><label>Password</label><input type="password" id="admin-password" placeholder="Admin password"/></div>
     <button class="btn btn-d" style="width:100%;" onclick="handleAdminLogin()">Access Admin Portal</button>
-    <p style="font-size:11px;color:var(--g400);text-align:center;margin-top:14px;">Demo: admin@hps.ng / admin123</p>
+    <p style="font-size:11px;color:var(--g400);text-align:center;margin-top:14px;">Login: admin@homeprepschool.ng / admin123</p>
   </div>
 </div>
 
@@ -1277,9 +1292,9 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
           <table>
             <thead><tr><th>Name</th><th>Email</th><th>State</th><th>Active Since</th><th>Status</th></tr></thead>
             <tbody>
-              <tr><td>Mrs. Adunola Okafor</td><td>adunola@email.com</td><td>Lagos</td><td>Jan 2026</td><td><span class="bdg bdg-g">Active</span></td></tr>
-              <tr><td>Mr. Kehinde Adesanya</td><td>kehinde@email.com</td><td>Lagos</td><td>Feb 2026</td><td><span class="bdg bdg-g">Active</span></td></tr>
-              <tr><td>Mr. Adekunle Bello</td><td>bello@email.com</td><td>Oyo</td><td>Mar 2026</td><td><span class="bdg bdg-g">Active</span></td></tr>
+              <tr><td>Mrs. Adunola Okafor</td><td><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="69080d1c07060508290c04080005470a0604">[email&#160;protected]</a></td><td>Lagos</td><td>Jan 2026</td><td><span class="bdg bdg-g">Active</span></td></tr>
+              <tr><td>Mr. Kehinde Adesanya</td><td><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="d2b9b7babbbcb6b792b7bfb3bbbefcb1bdbf">[email&#160;protected]</a></td><td>Lagos</td><td>Feb 2026</td><td><span class="bdg bdg-g">Active</span></td></tr>
+              <tr><td>Mr. Adekunle Bello</td><td><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="24464148484b644149454d480a474b49">[email&#160;protected]</a></td><td>Oyo</td><td>Mar 2026</td><td><span class="bdg bdg-g">Active</span></td></tr>
             </tbody>
           </table>
         </div>
@@ -1358,7 +1373,7 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
   </div>
 </div>
 
-<script>
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
 // ================================================================
 // HPS — HOME PREP SCHOOL
 // Supabase Project: kzojxmhveaxpvpwvwxcq (home prep school)
@@ -1438,6 +1453,14 @@ async function registerParent(d) {
   currentSession = { token: SUPA_KEY, userId: user.id, role: 'parent' };
   localStorage.setItem('hps_session', JSON.stringify(currentSession));
   localStorage.setItem('hps_user', JSON.stringify(currentUser));
+  // Welcome email
+  sendEmail(user.email, 'Welcome to Home Prep School!',
+    '<div style="font-family:sans-serif;max-width:520px;margin:auto;padding:32px;">' +
+    '<h2 style="color:#080808;">Welcome, ' + d.fname + '!</h2>' +
+    '<p style="color:#5a5a5a;line-height:1.6;">Your Home Prep School parent account has been created. You can now log in to submit a tutor request, add your children, and track sessions.</p>' +
+    '<p style="color:#5a5a5a;">Login email: <strong>' + user.email + '</strong></p>' +
+    '<p style="color:#999;font-size:12px;margin-top:24px;">Home Prep School — Nigeria's Trusted Tutoring Platform</p>' +
+    '</div>').catch(function(){});
   return user;
 }
 
@@ -1457,13 +1480,27 @@ async function submitTutorApplication(d) {
 // ================================================================
 // PREMIUM UI — scroll, cursor, counters
 // ================================================================
+var _lastScrollY = 0;
 window.addEventListener('scroll', function() {
   var s = document.documentElement;
   var p = (s.scrollTop / (s.scrollHeight - s.clientHeight)) * 100;
   var bar = document.getElementById('spbar');
   if (bar) bar.style.width = p + '%';
   var nav = document.getElementById('mainnav');
-  if (nav) nav.classList.toggle('scrolled', s.scrollTop > 40);
+  if (nav) {
+    nav.classList.toggle('scrolled', s.scrollTop > 40);
+    // Hide nav on scroll down, show on scroll up
+    if (s.scrollTop > 80) {
+      if (s.scrollTop > _lastScrollY) {
+        nav.style.transform = 'translateY(-100%)';
+      } else {
+        nav.style.transform = 'translateY(0)';
+      }
+    } else {
+      nav.style.transform = 'translateY(0)';
+    }
+    _lastScrollY = s.scrollTop;
+  }
 });
 document.addEventListener('mousemove', function(e) {
   var g = document.getElementById('cglow');
@@ -1512,6 +1549,7 @@ function closeAuthOv(e) { if (e.target === e.currentTarget) closeAuth(); }
 function switchTab(tab) {
   document.getElementById('form-login').classList.toggle('hidden', tab !== 'login');
   document.getElementById('form-register').classList.toggle('hidden', tab !== 'register');
+  if (tab === 'register') { var s = document.getElementById('reg-success'); if(s) s.classList.add('hidden'); }
   document.getElementById('tab-login').classList.toggle('active', tab === 'login');
   document.getElementById('tab-reg').classList.toggle('active', tab === 'register');
   document.getElementById('auth-alert').innerHTML = '';
@@ -1564,7 +1602,8 @@ async function handleRegister() {
   var btn = event.target; btn.textContent = 'Creating…'; btn.disabled = true;
   try {
     var user = await registerParent({ fname,lname,email,phone,state,password:pass });
-    closeAuth(); showPortal('parent');
+    document.getElementById('form-register').classList.add('hidden');
+    document.getElementById('reg-success').classList.remove('hidden');
   } catch(err) { showAl('auth-alert', err.message, 'e'); }
   finally { btn.textContent = 'Create Account'; btn.disabled = false; }
 }
@@ -2721,18 +2760,4 @@ async function emailNewReport(adminEmail, reporterName, tutorName) {
   <div class="mbox" style="max-width:400px;">
     <button class="mclose" onclick="document.getElementById('pwd-reset-modal').classList.add('hidden')">&#215;</button>
     <div class="mtit">Reset Password</div>
-    <p class="msub">Enter your email. If an account exists, a new temporary password will be set.</p>
-    <div id="pwr-alert"></div>
-    <div id="pwr-form">
-      <div class="fr"><label>Email Address</label><input type="email" id="pwr-email" placeholder="your@email.com"/></div>
-      <button class="btn btn-d" style="width:100%;" onclick="doPasswordReset()">Reset My Password</button>
-    </div>
-    <div id="pwr-success" class="hidden" style="text-align:center;padding:24px 0;">
-      <div style="font-size:2rem;margin-bottom:12px;">✅</div>
-      <div style="font-weight:700;margin-bottom:8px;">Temporary password set!</div>
-      <p style="font-size:13px;color:var(--g600);line-height:1.8;">Your temporary password is: <strong id="pwr-tmppass" style="color:var(--black);background:var(--ypale);padding:3px 10px;border-radius:6px;"></strong><br>Log in and change it immediately.</p>
-    </div>
-  </div>
-</div>
-</body>
-</html>
+    <
