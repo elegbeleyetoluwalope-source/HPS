@@ -842,7 +842,7 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
     <div class="mtit" style="text-align:center;">Admin Portal</div>
     <p class="msub">Authorised HPS staff only.</p>
     <div id="admin-alert"></div>
-    <div class="fr"><label>Admin Email</label><input type="email" id="admin-email" placeholder="admin@homeprepschool.ng"/></div>
+    <div class="fr"><label>Admin Email</label><input type="email" id="admin-email" placeholder="admin@homeprepschool.com"/></div>
     <div class="fr"><label>Password</label><input type="password" id="admin-password" placeholder="Admin password"/></div>
     <button class="btn btn-d" style="width:100%;" onclick="handleAdminLogin()">Access Admin Portal</button>
 
@@ -1464,12 +1464,17 @@ async function registerParent(d) {
   localStorage.setItem('hps_user', JSON.stringify(currentUser));
   // Welcome email
   sendEmail(user.email, 'Welcome to Home Prep School!',
-    '<div style="font-family:sans-serif;max-width:520px;margin:auto;padding:32px;">' +
-    '<h2 style="color:#080808;">Welcome, ' + d.fname + '!</h2>' +
-    '<p style="color:#5a5a5a;line-height:1.6;">Your Home Prep School parent account has been created. You can now log in to submit a tutor request, add your children, and track sessions.</p>' +
-    '<p style="color:#5a5a5a;">Login email: <strong>' + user.email + '</strong></p>' +
-    '<p style="color:#999;font-size:12px;margin-top:24px;">Home Prep School &#8212; Nigeria&#39;s Trusted Tutoring Platform</p>' +
-    '</div>').catch(function(){});
+    emailTpl(
+      'Welcome, ' + d.fname + '!',
+      'Your Home Prep School parent account has been created successfully.<br><br>' +
+      'You can now log in to your portal to:<br>' +
+      '&bull; Submit a tutor request<br>' +
+      '&bull; Add your children&#39;s details<br>' +
+      '&bull; Track sessions and payments<br><br>' +
+      'Login email: <strong>' + user.email + '</strong>',
+      'Go to My Portal', 'https://homeprepschool.com'
+    )
+  ).catch(function(){});
   return user;
 }
 
@@ -1574,7 +1579,12 @@ async function handleLogin() {
   var btn = event.target; btn.textContent = 'Signing in…'; btn.disabled = true;
   try {
     var user = await loginUser(email, pass);
-    closeAuth(); showPortal(user.role);
+    closeAuth();
+    if (user.role === 'admin') {
+      showPortal('admin');
+    } else {
+      showPortal(user.role);
+    }
   } catch(err) { showAl('auth-alert', err.message, 'e'); }
   finally { btn.textContent = 'Sign In'; btn.disabled = false; }
 }
@@ -1610,8 +1620,8 @@ async function handleRegister() {
   var btn = event.target; btn.textContent = 'Creating…'; btn.disabled = true;
   try {
     var user = await registerParent({ fname,lname,email,phone,state,password:pass });
-    document.getElementById('form-register').classList.add('hidden');
-    document.getElementById('reg-success').classList.remove('hidden');
+    closeAuth();
+    showPortal('parent');
   } catch(err) { showAl('auth-alert', err.message, 'e'); }
   finally { btn.textContent = 'Create Account'; btn.disabled = false; }
 }
@@ -1698,18 +1708,17 @@ function showPortal(role) {
   document.querySelectorAll('.portal').forEach(function(p) { p.classList.remove('active'); });
   document.getElementById(role + '-portal').classList.add('active');
   if (!currentUser) return;
-  var init = currentUser.full_name
-    ? currentUser.full_name.split(' ').map(function(w){return w[0];}).join('').substring(0,2).toUpperCase()
-    : '??';
+  var init = (currentUser.full_name || 'User')
+    .split(' ').map(function(w){return w[0];}).join('').substring(0,2).toUpperCase();
   if (role === 'parent') {
-    document.getElementById('par-nm').textContent = currentUser.full_name;
-    document.getElementById('par-hn').textContent = currentUser.full_name;
+    document.getElementById('par-nm').textContent = currentUser.full_name || currentUser.email;
+    document.getElementById('par-hn').textContent = currentUser.full_name || currentUser.email;
     document.getElementById('par-av').textContent = init;
     var h = new Date().getHours();
     document.getElementById('par-greet').textContent =
       (h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening') +
-      ', ' + currentUser.full_name.split(' ')[0];
-    loadParentDashboard();
+      ', ' + (currentUser.full_name || currentUser.email).split(' ')[0];
+    loadParentDashboard().catch(function(e){ console.warn('Parent dashboard:', e.message); });
   } else if (role === 'tutor') {
     document.getElementById('tut-nm').textContent = currentUser.full_name;
     document.getElementById('tut-hn').textContent = currentUser.full_name;
@@ -1717,9 +1726,9 @@ function showPortal(role) {
     var h2 = new Date().getHours();
     var greetEl = document.getElementById('tut-greet');
     if (greetEl) greetEl.textContent = (h2<12?'Good morning':h2<17?'Good afternoon':'Good evening') + ', ' + currentUser.full_name.split(' ')[0];
-    loadTutorDashboard();
+    loadTutorDashboard().catch(function(e){ console.warn('Tutor dashboard:', e.message); });
   } else if (role === 'admin') {
-    loadAdminDashboard();
+    loadAdminDashboard().catch(function(e){ console.warn('Admin dashboard:', e.message); });
   }
 }
 
@@ -1783,7 +1792,12 @@ function emptyRow(cols, msg) {
 // ================================================================
 async function getParentId() {
   var rows = await db('hps_parents','GET',null,'user_id=eq.'+currentUser.id+'&select=id');
-  if (!rows || rows.length === 0) throw new Error('Parent profile not found. Please contact support.');
+  if (!rows || rows.length === 0) {
+    // Auto-create parent profile if missing (e.g. legacy registration)
+    var created = await db('hps_parents','POST',{ user_id: currentUser.id, state: '' });
+    if (!created || created.length === 0) throw new Error('Could not create parent profile. Please contact support.');
+    return created[0].id;
+  }
   return rows[0].id;
 }
 async function getActiveEngagement(parentId) {
@@ -2613,13 +2627,13 @@ async function doPasswordReset() {
 }
 
 // ================================================================
-// PATCH showPortal — load notifications on login
+// PATCH showPortal — load notifications on login (crash-safe)
 // ================================================================
 var _origShowPortal = showPortal;
 function showPortal(role) {
-  _origShowPortal(role);
-  setTimeout(function(){ loadNotifications(role); }, 400);
-  if (role === 'parent') setTimeout(checkConfirmSection, 700);
+  try { _origShowPortal(role); } catch(e) { console.warn('showPortal error:', e.message); }
+  setTimeout(function(){ try { loadNotifications(role); } catch(e){} }, 400);
+  if (role === 'parent') setTimeout(function(){ try { checkConfirmSection(); } catch(e){} }, 700);
 }
 
 // ================================================================
@@ -2658,23 +2672,22 @@ async function confirmPayment(payId, btn) {
 // ================================================================
 // RESEND EMAIL (configure when ready)
 // ================================================================
-var RESEND_KEY = 're_YfLqaMTp_5amxeZn5A1KMMxeno5d6pPKU';
-
 // ================================================================
-// EMAIL SYSTEM (Resend)
+// EMAIL SYSTEM (via Supabase Edge Function → Resend)
 // ================================================================
 async function sendEmail(to, subject, htmlBody) {
-  if (!RESEND_KEY || !to) return;
+  if (!to) return;
   try {
-    var resp = await fetch('https://api.resend.com/emails', {
+    var resp = await fetch('https://kzojxmhveaxpvpwvwxcq.supabase.co/functions/v1/send-email', {
       method:'POST',
-      headers:{'Authorization':'Bearer '+RESEND_KEY,'Content-Type':'application/json'},
-      body:JSON.stringify({
-        from:'Home Prep School <onboarding@resend.dev>',
-        to:[to], subject:subject, html:htmlBody
-      })
+      headers:{
+        'Content-Type':'application/json',
+        'apikey': SUPA_KEY,
+        'Authorization':'Bearer ' + SUPA_KEY
+      },
+      body:JSON.stringify({ to:to, subject:subject, html:htmlBody })
     });
-    if (!resp.ok) { var t = await resp.text(); console.warn('Resend error:',t); }
+    if (!resp.ok) { var t = await resp.text(); console.warn('Email error:',t); }
   } catch(e){ console.warn('Email failed:',e.message); }
 }
 
@@ -2707,7 +2720,7 @@ async function emailTutorApproved(tutorEmail, tutorName) {
       'Email: <code>'+tutorEmail+'</code><br>' +
       'Default Password: <code>HPS@Tutor2026</code><br><br>' +
       'Please log in and change your password immediately from your Profile page.',
-      'Log In to Your Portal', 'https://homeprepschool.ng'
+      'Log In to Your Portal', 'https://homeprepschool.com'
     )
   );
 }
@@ -2720,7 +2733,7 @@ async function emailTutorAssigned(parentEmail, parentName, tutorName) {
       'Great news, '+parentName.split(' ')[0]+'!',
       'We have assigned <strong>'+tutorName+'</strong> to your tutoring request on Home Prep School.<br><br>' +
       'Please log in to your parent portal to view the tutor\'s profile and confirm the engagement to get sessions started.',
-      'View My Tutor', 'https://homeprepschool.ng'
+      'View My Tutor', 'https://homeprepschool.com'
     )
   );
 }
@@ -2733,7 +2746,7 @@ async function emailPaymentConfirmed(parentEmail, parentName, amount, month) {
       'Payment Confirmed!',
       'Hi '+parentName.split(' ')[0]+', your payment of <strong>\u20a6'+parseFloat(amount||0).toLocaleString()+'</strong> for <strong>'+month+'</strong> has been confirmed by our admin team.<br><br>' +
       'Thank you for staying on schedule. Your tutor has been notified.',
-      'View My Portal', 'https://homeprepschool.ng'
+      'View My Portal', 'https://homeprepschool.com'
     )
   );
 }
@@ -2747,7 +2760,7 @@ async function emailPasswordReset(userEmail, tmpPass) {
       'A temporary password has been generated for your Home Prep School account.<br><br>' +
       '<strong>Temporary Password:</strong> <span style="background:#FFF5C0;padding:3px 10px;border-radius:5px;font-weight:700;">'+tmpPass+'</span><br><br>' +
       'Log in with this password and change it immediately from your Profile page.',
-      'Log In Now', 'https://homeprepschool.ng'
+      'Log In Now', 'https://homeprepschool.com'
     )
   );
 }
@@ -2760,7 +2773,7 @@ async function emailNewReport(adminEmail, reporterName, tutorName) {
       'New Report Requires Your Attention',
       '<strong>'+reporterName+'</strong> has filed a confidential report about tutor <strong>'+tutorName+'</strong>.<br><br>' +
       'Please log in to the admin portal to review and respond.',
-      'Open Admin Portal', 'https://homeprepschool.ng/#hps-admin'
+      'Open Admin Portal', 'https://homeprepschool.com/#hps-admin'
     )
   );
 }
