@@ -964,12 +964,7 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
         <div class="twrap">
           <table>
             <thead><tr><th>Date</th><th>Time</th><th>Subject</th><th>Status</th></tr></thead>
-            <tbody>
-              <tr><td>Wed, April 2, 2026</td><td>4:00 PM</td><td>Mathematics</td><td><span class="bdg bdg-b">Upcoming</span></td></tr>
-              <tr><td>Mon, March 31, 2026</td><td>4:00 PM</td><td>Physics</td><td><span class="bdg bdg-g">Completed</span></td></tr>
-              <tr><td>Fri, March 28, 2026</td><td>4:00 PM</td><td>Mathematics</td><td><span class="bdg bdg-g">Completed</span></td></tr>
-              <tr><td>Wed, March 26, 2026</td><td>4:00 PM</td><td>Physics</td><td><span class="bdg bdg-g">Completed</span></td></tr>
-            </tbody>
+            <tbody id="sched-tbody"><tr><td colspan="4" style="text-align:center;color:var(--g400);padding:24px;">Loading…</td></tr></tbody>
           </table>
         </div>
       </div>
@@ -988,10 +983,7 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
         <div class="twrap">
           <table>
             <thead><tr><th>Month</th><th>Amount</th><th>Claimed</th><th>Admin Status</th></tr></thead>
-            <tbody>
-              <tr><td>March 2026</td><td>&#8358;35,000</td><td>Yes</td><td><span class="bdg bdg-g">Confirmed</span></td></tr>
-              <tr><td>April 2026</td><td>&#8358;35,000</td><td>Yes</td><td><span class="bdg bdg-y">Pending</span></td></tr>
-            </tbody>
+            <tbody id="pay-hist-tbody"><tr><td colspan="4" style="text-align:center;color:var(--g400);padding:24px;">Loading…</td></tr></tbody>
           </table>
         </div>
       </div>
@@ -1008,9 +1000,11 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
           <button class="btn btn-p btn-sm" onclick="submitRating(this)">Submit Rating</button>
           <div class="dvdr"></div>
           <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--g400);margin-bottom:12px;">Previous Ratings</div>
-          <div style="font-size:13px;display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--g100);">
-            <span style="font-weight:600;">Mathematics</span>
-            <div class="flex"><span style="color:var(--ymid);font-size:14px;">&#9733;&#9733;&#9733;&#9733;&#9733;</span><span class="tmut" style="margin-left:8px;">March 2026</span></div>
+          <div class="twrap" style="margin-top:0;">
+            <table>
+              <thead><tr><th>Subject</th><th>Rating</th><th>Comment</th><th>Date</th></tr></thead>
+              <tbody id="ratings-tbody"><tr><td colspan="4" style="text-align:center;color:var(--g400);padding:24px;">Loading…</td></tr></tbody>
+            </table>
           </div>
         </div>
       </div>
@@ -1117,11 +1111,7 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
         <div class="twrap">
           <table>
             <thead><tr><th>Parent</th><th>Learner</th><th>Subjects</th><th>Class</th><th>Location</th><th>Status</th></tr></thead>
-            <tbody>
-              <tr><td>Mrs. Adunola Okafor</td><td>Chioma</td><td>Mathematics, Physics</td><td>SS2</td><td>Yaba, Lagos</td><td><span class="bdg bdg-g">Active</span></td></tr>
-              <tr><td>Mr. Kehinde Adesanya</td><td>Tobi</td><td>English, Literature</td><td>JSS3</td><td>Ikeja, Lagos</td><td><span class="bdg bdg-g">Active</span></td></tr>
-              <tr><td>Ngozi Eze</td><td>Ngozi (Adult)</td><td>French</td><td>Adult</td><td>Surulere, Lagos</td><td><span class="bdg bdg-g">Active</span></td></tr>
-            </tbody>
+            <tbody id="tutor-clients-tbody"><tr><td colspan="6" style="text-align:center;color:var(--g400);padding:24px;">Loading…</td></tr></tbody>
           </table>
         </div>
       </div>
@@ -1205,10 +1195,10 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
         <div class="pgt">Platform Overview</div>
         <p class="pgs">Live status of all engagements, requests, and finances.</p>
         <div class="srow">
-          <div class="scard"><div class="slbl">Active Engagements</div><div class="sval">47</div></div>
-          <div class="scard"><div class="slbl">Pending Requests</div><div class="sval" style="color:var(--ydark);">12</div></div>
-          <div class="scard"><div class="slbl">Total Tutors</div><div class="sval">634</div></div>
-          <div class="scard"><div class="slbl">Revenue This Month</div><div class="sval" style="font-size:1.2rem;">&#8358;1.6M</div></div>
+          <div class="scard"><div class="slbl">Active Engagements</div><div class="sval adm-engs">—</div></div>
+          <div class="scard"><div class="slbl">Pending Requests</div><div class="sval adm-reqs" style="color:var(--ydark);">—</div></div>
+          <div class="scard"><div class="slbl">Total Tutors</div><div class="sval adm-total">—</div></div>
+          <div class="scard"><div class="slbl">Revenue This Month</div><div class="sval adm-rev" style="font-size:1.2rem;">—</div></div>
         </div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
           <div class="card">
@@ -1238,11 +1228,7 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
         <div class="twrap">
           <table>
             <thead><tr><th>Parent</th><th>Subjects</th><th>Location</th><th>Budget</th><th>Status</th><th>Action</th></tr></thead>
-            <tbody>
-              <tr><td>Mr. Adekunle Bello</td><td>Mathematics, Biology</td><td>Ibadan, Oyo</td><td>&#8358;20&ndash;35K</td><td><span class="bdg bdg-y">Pending</span></td><td><button class="btn btn-p btn-sm" onclick="showPP('admin','matching',document.querySelectorAll('#admin-portal .sitem')[2])">Find Match</button></td></tr>
-              <tr><td>Mrs. Grace Nwosu</td><td>English, Literature</td><td>Abuja</td><td>&#8358;35&ndash;50K</td><td><span class="bdg bdg-y">Pending</span></td><td><button class="btn btn-p btn-sm" onclick="showPP('admin','matching',document.querySelectorAll('#admin-portal .sitem')[2])">Find Match</button></td></tr>
-              <tr><td>Mrs. Adunola Okafor</td><td>Mathematics, Physics</td><td>Yaba, Lagos</td><td>&#8358;35K</td><td><span class="bdg bdg-g">Assigned</span></td><td><button class="btn btn-o btn-sm">View</button></td></tr>
-            </tbody>
+            <tbody id="admin-req-tbody"><tr><td colspan="6" style="text-align:center;color:var(--g400);padding:24px;">Loading…</td></tr></tbody>
           </table>
         </div>
       </div>
@@ -1276,12 +1262,7 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
         <div class="twrap">
           <table>
             <thead><tr><th>Name</th><th>Subjects</th><th>Location</th><th>Gender</th><th>Status</th><th>Action</th></tr></thead>
-            <tbody id="tutors-tbody">
-              <tr><td>Femi Adeyemi</td><td>Mathematics, Physics</td><td>Yaba, Lagos</td><td>Male</td><td><span class="bdg bdg-g">Approved</span></td><td><button class="btn btn-o btn-sm">View</button></td></tr>
-              <tr><td>Aisha Musa</td><td>English, Literature</td><td>Ikeja, Lagos</td><td>Female</td><td><span class="bdg bdg-g">Approved</span></td><td><button class="btn btn-o btn-sm">View</button></td></tr>
-              <tr><td>Emeka Eze</td><td>Mathematics, Biology</td><td>Ibadan, Oyo</td><td>Male</td><td><span class="bdg bdg-g">Approved</span></td><td><button class="btn btn-o btn-sm">View</button></td></tr>
-              <tr><td>Taiwo Ogunleye</td><td>Chemistry, Biology</td><td>Ogba, Lagos</td><td>Female</td><td><span class="bdg bdg-y">Pending</span></td><td><button class="btn btn-o btn-sm">Review</button></td></tr>
-            </tbody>
+            <tbody id="tutors-tbody"><tr><td colspan="6" style="text-align:center;color:var(--g400);padding:24px;">Loading…</td></tr></tbody>
           </table>
         </div>
       </div>
@@ -1292,11 +1273,7 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
         <div class="twrap">
           <table>
             <thead><tr><th>Name</th><th>Email</th><th>State</th><th>Active Since</th><th>Status</th></tr></thead>
-            <tbody>
-              <tr><td>Mrs. Adunola Okafor</td><td><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="8cede8f9e2e3e0edcce9e1ede5e0a2efe3e1">[email&#160;protected]</a></td><td>Lagos</td><td>Jan 2026</td><td><span class="bdg bdg-g">Active</span></td></tr>
-              <tr><td>Mr. Kehinde Adesanya</td><td><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="513a3439383f353411343c30383d7f323e3c">[email&#160;protected]</a></td><td>Lagos</td><td>Feb 2026</td><td><span class="bdg bdg-g">Active</span></td></tr>
-              <tr><td>Mr. Adekunle Bello</td><td><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="14767178787b547179757d783a777b79">[email&#160;protected]</a></td><td>Oyo</td><td>Mar 2026</td><td><span class="bdg bdg-g">Active</span></td></tr>
-            </tbody>
+            <tbody id="admin-parents-tbody"><tr><td colspan="5" style="text-align:center;color:var(--g400);padding:24px;">Loading…</td></tr></tbody>
           </table>
         </div>
       </div>
@@ -1304,22 +1281,7 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
       <div id="admin-page-applications" class="ppage">
         <div class="pgt">Tutor Applications</div>
         <p class="pgs">Review new applications and approve or reject each tutor.</p>
-        <div class="card" style="margin-bottom:20px;">
-          <div class="fxb" style="margin-bottom:12px;">
-            <div><div style="font-size:14px;font-weight:700;">Taiwo Ogunleye</div><div class="tmut" style="margin-top:3px;">B.Sc Biochemistry, UI &middot; Chemistry, Biology &middot; Ogba, Lagos &middot; Female</div></div>
-            <div class="flex"><button class="btn btn-grn btn-sm" onclick="approveApp('demo1', this)">Approve</button><button class="btn btn-red btn-sm" onclick="rejectApp('demo1', this)">Reject</button></div>
-          </div>
-          <div class="dvdr"></div>
-          <div style="font-size:13px;color:var(--g600);">5 years teaching experience in private secondary schools across Lagos. Available weekday afternoons and Saturdays.</div>
-        </div>
-        <div class="card">
-          <div class="fxb" style="margin-bottom:12px;">
-            <div><div style="font-size:14px;font-weight:700;">Oluwaseun Adegoke</div><div class="tmut" style="margin-top:3px;">B.Ed Mathematics Education, LASU &middot; Mathematics &middot; Badagry, Lagos &middot; Male</div></div>
-            <div class="flex"><button class="btn btn-grn btn-sm" onclick="approveApp('demo2', this)">Approve</button><button class="btn btn-red btn-sm" onclick="rejectApp('demo2', this)">Reject</button></div>
-          </div>
-          <div class="dvdr"></div>
-          <div style="font-size:13px;color:var(--g600);">Certified teacher, 3 years classroom and 2 years private tutoring. Specialist in WAEC and NECO preparation.</div>
-        </div>
+        <div id="admin-apps-container"><div style="text-align:center;color:var(--g400);padding:24px;">Loading…</div></div>
       </div>
 
       <div id="admin-page-payments" class="ppage">
@@ -1328,12 +1290,7 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
         <div class="twrap">
           <table>
             <thead><tr><th>Parent</th><th>Month</th><th>Amount</th><th>Claimed</th><th>Action</th></tr></thead>
-            <tbody>
-              <tr><td>Mrs. Adunola Okafor</td><td>April 2026</td><td>&#8358;35,000</td><td>Yes</td><td><button class="btn btn-grn btn-sm" onclick="confirmPayment(this)">Confirm</button></td></tr>
-              <tr><td>Mr. Kehinde Adesanya</td><td>April 2026</td><td>&#8358;28,000</td><td>Yes</td><td><button class="btn btn-grn btn-sm" onclick="confirmPayment(this)">Confirm</button></td></tr>
-              <tr><td>Mr. Adekunle Bello</td><td>April 2026</td><td>&#8358;22,000</td><td>Yes</td><td><button class="btn btn-grn btn-sm" onclick="confirmPayment(this)">Confirm</button></td></tr>
-              <tr><td>Mrs. Grace Nwosu</td><td>March 2026</td><td>&#8358;40,000</td><td>Yes</td><td><span class="bdg bdg-g">Confirmed</span></td></tr>
-            </tbody>
+            <tbody id="admin-payments-tbody"><tr><td colspan="5" style="text-align:center;color:var(--g400);padding:24px;">Loading…</td></tr></tbody>
           </table>
         </div>
       </div>
@@ -1344,11 +1301,7 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
         <div class="twrap">
           <table>
             <thead><tr><th>Tutor</th><th>Month</th><th>Amount Owed</th><th>Status</th><th>Action</th></tr></thead>
-            <tbody>
-              <tr><td>Femi Adeyemi</td><td>April 2026</td><td>&#8358;28,000</td><td><span class="bdg bdg-y">Pending</span></td><td><button class="btn btn-p btn-sm" onclick="processPayout(this)">Process Payout</button></td></tr>
-              <tr><td>Aisha Musa</td><td>April 2026</td><td>&#8358;22,400</td><td><span class="bdg bdg-y">Pending</span></td><td><button class="btn btn-p btn-sm" onclick="processPayout(this)">Process Payout</button></td></tr>
-              <tr><td>Emeka Eze</td><td>March 2026</td><td>&#8358;17,600</td><td><span class="bdg bdg-g">Processed</span></td><td><span style="font-size:12px;color:var(--g400);">Done</span></td></tr>
-            </tbody>
+            <tbody id="admin-payouts-tbody"><tr><td colspan="5" style="text-align:center;color:var(--g400);padding:24px;">Loading…</td></tr></tbody>
           </table>
         </div>
       </div>
@@ -1631,8 +1584,9 @@ async function handleRegister(btn) {
   btn.textContent = 'Creating…'; btn.disabled = true;
   try {
     var user = await registerParent({ fname,lname,email,phone,state,password:pass });
-    closeAuth();
-    showPortal('parent');
+    // Show welcome screen first, then portal opens via button click
+    document.getElementById('form-register').classList.add('hidden');
+    document.getElementById('reg-success').classList.remove('hidden');
   } catch(err) { showAl('auth-alert', err.message, 'e'); }
   finally { btn.textContent = 'Create Account'; btn.disabled = false; }
 }
@@ -2259,7 +2213,7 @@ async function rejectApp(tutorId, btn) {
 }
 
 async function loadAdminPayments() {
-  var tbody = document.getElementById('admin-pay-tbody'); if (!tbody) return;
+  var tbody = document.getElementById('admin-payments-tbody'); if (!tbody) return;
   try {
     var rows = await db('hps_payments','GET',null,
       'order=created_at.desc&limit=30&select=id,amount,month_covered,parent_claimed,admin_confirmed,hps_parents(hps_users(full_name))');
