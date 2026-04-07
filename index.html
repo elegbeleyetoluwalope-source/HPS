@@ -1557,8 +1557,17 @@ function toggleFaq(btn) {
 // ================================================================
 // AUTH MODALS
 // ================================================================
-function openAuth(tab) { document.getElementById('auth-modal').classList.remove('hidden'); switchTab(tab); }
-function closeAuth() { document.getElementById('auth-modal').classList.add('hidden'); }
+function openAuth(tab) {
+  var modal = document.getElementById('auth-modal');
+  if (!modal) { console.error('auth-modal element not found'); return; }
+  modal.classList.remove('hidden');
+  switchTab(tab || 'login');
+}
+function closeAuth() {
+  var modal = document.getElementById('auth-modal');
+  if (!modal) return;
+  modal.classList.add('hidden');
+}
 function closeAuthOv(e) { if (e.target === e.currentTarget) closeAuth(); }
 function switchTab(tab) {
   document.getElementById('form-login').classList.toggle('hidden', tab !== 'login');
@@ -1707,34 +1716,7 @@ var PAGE_TITLES = {
   applications:'Applications', payouts:'Tutor Payouts', reports:'Tutor Reports'
 };
 
-function showPortal(role) {
-  document.getElementById('landing').classList.remove('active');
-  document.querySelectorAll('.portal').forEach(function(p) { p.classList.remove('active'); });
-  document.getElementById(role + '-portal').classList.add('active');
-  if (!currentUser) return;
-  var init = (currentUser.full_name || 'User')
-    .split(' ').map(function(w){return w[0];}).join('').substring(0,2).toUpperCase();
-  if (role === 'parent') {
-    document.getElementById('par-nm').textContent = currentUser.full_name || currentUser.email;
-    document.getElementById('par-hn').textContent = currentUser.full_name || currentUser.email;
-    document.getElementById('par-av').textContent = init;
-    var h = new Date().getHours();
-    document.getElementById('par-greet').textContent =
-      (h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening') +
-      ', ' + (currentUser.full_name || currentUser.email).split(' ')[0];
-    loadParentDashboard().catch(function(e){ console.warn('Parent dashboard:', e.message); });
-  } else if (role === 'tutor') {
-    document.getElementById('tut-nm').textContent = currentUser.full_name;
-    document.getElementById('tut-hn').textContent = currentUser.full_name;
-    document.getElementById('tut-av').textContent = init;
-    var h2 = new Date().getHours();
-    var greetEl = document.getElementById('tut-greet');
-    if (greetEl) greetEl.textContent = (h2<12?'Good morning':h2<17?'Good afternoon':'Good evening') + ', ' + currentUser.full_name.split(' ')[0];
-    loadTutorDashboard().catch(function(e){ console.warn('Tutor dashboard:', e.message); });
-  } else if (role === 'admin') {
-    loadAdminDashboard().catch(function(e){ console.warn('Admin dashboard:', e.message); });
-  }
-}
+// showPortal is defined below (single authoritative version)
 
 function showPP(portal, page, el) {
   document.querySelectorAll('#' + portal + '-portal .ppage').forEach(function(p) { p.classList.remove('active'); });
@@ -2634,11 +2616,50 @@ async function doPasswordReset(btn) {
 }
 
 // ================================================================
-// PATCH showPortal — load notifications on login (crash-safe)
+// showPortal — single authoritative version
 // ================================================================
-var _origShowPortal = showPortal;
 function showPortal(role) {
-  try { _origShowPortal(role); } catch(e) { console.warn('showPortal error:', e.message); }
+  // 1. Hide landing page
+  var landing = document.getElementById('landing');
+  if (landing) landing.classList.remove('active');
+
+  // 2. Hide all portals
+  document.querySelectorAll('.portal').forEach(function(p) { p.classList.remove('active'); });
+
+  // 3. Show the correct portal
+  var portalEl = document.getElementById(role + '-portal');
+  if (!portalEl) {
+    console.error('showPortal: no portal element for role "' + role + '"');
+    return;
+  }
+  portalEl.classList.add('active');
+
+  // 4. Populate user info (all with null-checks so nothing crashes)
+  if (!currentUser) return;
+  var name = currentUser.full_name || currentUser.email || 'User';
+  var init = name.split(' ').map(function(w){ return w[0] || ''; }).join('').substring(0,2).toUpperCase();
+  var h = new Date().getHours();
+  var greet = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+
+  function setText(id, val) { var el = document.getElementById(id); if (el) el.textContent = val; }
+
+  if (role === 'parent') {
+    setText('par-nm', name);
+    setText('par-hn', name);
+    setText('par-av', init);
+    setText('par-greet', greet + ', ' + name.split(' ')[0]);
+    loadParentDashboard().catch(function(e){ console.warn('Parent dashboard load error:', e.message); });
+  } else if (role === 'tutor') {
+    setText('tut-nm', name);
+    setText('tut-hn', name);
+    setText('tut-av', init);
+    setText('tut-greet', greet + ', ' + name.split(' ')[0]);
+    loadTutorDashboard().catch(function(e){ console.warn('Tutor dashboard load error:', e.message); });
+  } else if (role === 'admin') {
+    loadAdminDashboard().catch(function(e){ console.warn('Admin dashboard load error:', e.message); });
+  }
+
+  // 5. Side-effects: notifications + payment confirmation check
   setTimeout(function(){ try { loadNotifications(role); } catch(e){} }, 400);
   if (role === 'parent') setTimeout(function(){ try { checkConfirmSection(); } catch(e){} }, 700);
 }
