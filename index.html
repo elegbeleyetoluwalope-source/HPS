@@ -739,7 +739,7 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
       <div>
         <div class="fct">Contact</div>
         <ul class="flinks">
-          <li><a href="mailto:hello@homeprepschool.ng">hello@homeprepschool.ng</a></li>
+          <li><a href="/cdn-cgi/l/email-protection#b5ddd0d9d9daf5dddad8d0c5c7d0c5c6d6dddadad99bdbd2"><span class="__cf_email__" data-cfemail="b6ded3dadad9f6ded9dbd3c6c4d3c6c5d5ded9d9da98d8d1">[email&#160;protected]</span></a></li>
           <li><a href="#">+234 800 000 0000</a></li>
           <li><a href="#" onclick="return false;" style="cursor:default;opacity:.6;">Privacy Policy</a></li>
           <li><a href="#" onclick="return false;" style="cursor:default;opacity:.6;">Terms of Service</a></li>
@@ -777,7 +777,7 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
     <div id="form-login">
       <div class="fr"><label>Email Address</label><input type="email" id="login-email" placeholder="parent@email.com"/></div>
       <div class="fr"><label>Password</label><input type="password" id="login-password" placeholder="Your password"/></div>
-      <button class="btn btn-p" style="width:100%;" onclick="handleLogin()">Sign In</button>
+      <button class="btn btn-p" style="width:100%;" onclick="handleLogin(this)">Sign In</button>
       <p style="font-size:12px;text-align:center;margin-top:12px;"><span style="color:var(--ydark);cursor:pointer;font-weight:600;" onclick="openPwdReset()">Forgot password?</span></p>
       
     </div>
@@ -790,7 +790,7 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
       <div class="fr"><label>Phone Number</label><input type="tel" id="reg-phone" placeholder="08012345678"/></div>
       <div class="fr"><label>State</label><select id="reg-state"><option value="">Select your state</option><option>Lagos</option><option>Oyo</option><option>Ogun</option><option>Osun</option><option>Ondo</option><option>Ekiti</option><option>Abuja (FCT)</option><option>Kano</option><option>Rivers</option><option>Anambra</option><option>Others</option></select></div>
       <div class="fr"><label>Password</label><input type="password" id="reg-password" placeholder="Minimum 8 characters"/></div>
-      <button class="btn btn-p" style="width:100%;" onclick="handleRegister()">Create Account</button>
+      <button class="btn btn-p" style="width:100%;" onclick="handleRegister(this)">Create Account</button>
     </div>
     <div id="reg-success" class="hidden" style="text-align:center;padding:32px 16px;">
       <div style="width:52px;height:52px;border-radius:50%;background:var(--ypale);display:flex;align-items:center;justify-content:center;margin:0 auto 18px;font-size:22px;font-weight:700;color:var(--ydark);">&#10003;</div>
@@ -824,7 +824,7 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
       <div class="fr"><label>Subjects You Can Teach</label><input type="text" id="t-subjects" placeholder="e.g. Mathematics, Physics, Chemistry"/></div>
       <div class="fr"><label>Class Levels</label><input type="text" id="t-levels" placeholder="e.g. JSS1&ndash;SS3, Primary 1&ndash;6"/></div>
       <div class="fr"><label>Additional Notes</label><textarea id="t-notes" rows="3" placeholder="Teaching experience, availability, anything else relevant..."></textarea></div>
-      <button class="btn btn-p" style="width:100%;margin-top:4px;" onclick="handleTutorApply()">Submit Application</button>
+      <button class="btn btn-p" style="width:100%;margin-top:4px;" onclick="handleTutorApply(this)">Submit Application</button>
     </div>
     <div id="tutor-success" class="hidden" style="text-align:center;padding:32px 16px;">
       <div style="width:52px;height:52px;border-radius:50%;background:var(--ypale);display:flex;align-items:center;justify-content:center;margin:0 auto 18px;font-size:22px;font-weight:700;color:var(--ydark);">&#10003;</div>
@@ -844,7 +844,7 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
     <div id="admin-alert"></div>
     <div class="fr"><label>Admin Email</label><input type="email" id="admin-email" placeholder="admin@homeprepschool.com"/></div>
     <div class="fr"><label>Password</label><input type="password" id="admin-password" placeholder="Admin password"/></div>
-    <button class="btn btn-d" style="width:100%;" onclick="handleAdminLogin()">Access Admin Portal</button>
+    <button class="btn btn-d" style="width:100%;" onclick="handleAdminLogin(this)">Access Admin Portal</button>
 
   </div>
 </div>
@@ -924,7 +924,7 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
           <div class="fr"><label>Preferred Days</label><input type="text" id="req-days" placeholder="e.g. Mondays, Wednesdays, Saturdays"/></div>
           <div class="fr"><label>Preferred Time</label><input type="text" id="req-time" placeholder="e.g. 4:00 PM &ndash; 6:00 PM"/></div>
           <div class="fr"><label>Additional Notes</label><textarea id="req-notes" rows="3" placeholder="Any special requirements..."></textarea></div>
-          <button class="btn btn-p" onclick="submitRequest()">Submit Request</button>
+          <button class="btn btn-p" onclick="submitRequest(this)">Submit Request</button>
         </div>
       </div>
 
@@ -953,7 +953,7 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
           <div id="confirm-tutor-section" style="margin-top:18px;" class="hidden">
             <div class="dvdr"></div>
             <div class="al al-i" style="margin-bottom:14px;">Please confirm your tutor to activate the engagement. Once confirmed, sessions can begin.</div>
-            <button class="btn btn-p btn-sm" onclick="confirmTutor()">&#10003; Confirm My Tutor</button>
+            <button class="btn btn-p btn-sm" onclick="confirmTutor(this)">&#10003; Confirm My Tutor</button>
           </div>
         </div>
       </div>
@@ -1005,7 +1005,7 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
           <div class="fr"><label>Subject</label><select id="rate-subject"><option>Mathematics</option><option>Physics</option><option>Chemistry</option></select></div>
           <div class="fr"><label>Rating (1 &ndash; 5)</label><select id="rate-score"><option value="5">5 &mdash; Excellent</option><option value="4">4 &mdash; Very Good</option><option value="3">3 &mdash; Good</option><option value="2">2 &mdash; Needs Improvement</option><option value="1">1 &mdash; Poor</option></select></div>
           <div class="fr"><label>Comment (optional)</label><textarea id="rate-comment" rows="3" placeholder="How is your child progressing in this subject?"></textarea></div>
-          <button class="btn btn-p btn-sm" onclick="submitRating()">Submit Rating</button>
+          <button class="btn btn-p btn-sm" onclick="submitRating(this)">Submit Rating</button>
           <div class="dvdr"></div>
           <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--g400);margin-bottom:12px;">Previous Ratings</div>
           <div style="font-size:13px;display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--g100);">
@@ -1107,7 +1107,7 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
           <div class="fr"><label>Duration (minutes)</label><input type="number" id="sess-dur" placeholder="60" min="30" max="240"/></div>
           <div class="fr"><label>Subject Covered</label><input type="text" id="sess-subj" placeholder="e.g. Quadratic Equations"/></div>
           <div class="fr"><label>Session Notes</label><textarea id="sess-notes" rows="3" placeholder="Progress notes, homework assigned, topics for next session…"></textarea></div>
-          <button class="btn btn-p btn-sm" onclick="logSession()">Save Session</button>
+          <button class="btn btn-p btn-sm" onclick="logSession(this)">Save Session</button>
         </div>
       </div>
 
@@ -1293,9 +1293,9 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
           <table>
             <thead><tr><th>Name</th><th>Email</th><th>State</th><th>Active Since</th><th>Status</th></tr></thead>
             <tbody>
-              <tr><td>Mrs. Adunola Okafor</td><td>adunola@email.com</td><td>Lagos</td><td>Jan 2026</td><td><span class="bdg bdg-g">Active</span></td></tr>
-              <tr><td>Mr. Kehinde Adesanya</td><td>kehinde@email.com</td><td>Lagos</td><td>Feb 2026</td><td><span class="bdg bdg-g">Active</span></td></tr>
-              <tr><td>Mr. Adekunle Bello</td><td>bello@email.com</td><td>Oyo</td><td>Mar 2026</td><td><span class="bdg bdg-g">Active</span></td></tr>
+              <tr><td>Mrs. Adunola Okafor</td><td><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="8cede8f9e2e3e0edcce9e1ede5e0a2efe3e1">[email&#160;protected]</a></td><td>Lagos</td><td>Jan 2026</td><td><span class="bdg bdg-g">Active</span></td></tr>
+              <tr><td>Mr. Kehinde Adesanya</td><td><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="513a3439383f353411343c30383d7f323e3c">[email&#160;protected]</a></td><td>Lagos</td><td>Feb 2026</td><td><span class="bdg bdg-g">Active</span></td></tr>
+              <tr><td>Mr. Adekunle Bello</td><td><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="14767178787b547179757d783a777b79">[email&#160;protected]</a></td><td>Oyo</td><td>Mar 2026</td><td><span class="bdg bdg-g">Active</span></td></tr>
             </tbody>
           </table>
         </div>
@@ -1374,7 +1374,7 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
   </div>
 </div>
 
-<script>
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
 // ================================================================
 // HPS — HOME PREP SCHOOL
 // Supabase Project: kzojxmhveaxpvpwvwxcq (home prep school)
@@ -1572,11 +1572,12 @@ function showAl(id, msg, type) {
   var el = document.getElementById(id);
   if (el) el.innerHTML = '<div class="al al-' + type + '">' + msg + '</div>';
 }
-async function handleLogin() {
+async function handleLogin(btn) {
   var email = document.getElementById('login-email').value.trim();
   var pass = document.getElementById('login-password').value.trim();
   if (!email || !pass) { showAl('auth-alert', 'Please enter your email and password.', 'e'); return; }
-  var btn = event.target; btn.textContent = 'Signing in…'; btn.disabled = true;
+  if (!btn) btn = document.querySelector('#form-login .btn-p');
+  btn.textContent = 'Signing in…'; btn.disabled = true;
   try {
     var user = await loginUser(email, pass);
     closeAuth();
@@ -1608,7 +1609,7 @@ async function changePassword() {
   } catch(err) { showAl('chg-alert', err.message,'e'); }
   finally { btn.textContent = 'Change Password'; btn.disabled = false; }
 }
-async function handleRegister() {
+async function handleRegister(btn) {
   var fname = document.getElementById('reg-fname').value.trim();
   var lname = document.getElementById('reg-lname').value.trim();
   var email = document.getElementById('reg-email').value.trim();
@@ -1617,7 +1618,8 @@ async function handleRegister() {
   var pass  = document.getElementById('reg-password').value.trim();
   if (!fname||!lname||!email||!phone||!state||!pass) { showAl('auth-alert','Please complete all fields.','e'); return; }
   if (pass.length < 8) { showAl('auth-alert','Password must be at least 8 characters.','e'); return; }
-  var btn = event.target; btn.textContent = 'Creating…'; btn.disabled = true;
+  if (!btn) btn = document.querySelector('#form-register .btn-p');
+  btn.textContent = 'Creating…'; btn.disabled = true;
   try {
     var user = await registerParent({ fname,lname,email,phone,state,password:pass });
     closeAuth();
@@ -1638,12 +1640,13 @@ function openTutorApply() {
 }
 function closeTutorApply() { document.getElementById('tutor-modal').classList.add('hidden'); }
 function closeTutorOv(e) { if (e.target === e.currentTarget) closeTutorApply(); }
-async function handleTutorApply() {
+async function handleTutorApply(btn) {
   var ids = ['t-fname','t-lname','t-email','t-phone','t-gender','t-state','t-lga','t-degree','t-subjects','t-levels'];
   for (var i = 0; i < ids.length; i++) {
     if (!document.getElementById(ids[i]).value.trim()) { showAl('tutor-alert','Please fill all required fields.','e'); return; }
   }
-  var btn = event.target; btn.textContent = 'Submitting…'; btn.disabled = true;
+  if (!btn) btn = document.querySelector('#tutor-form .btn-p');
+  btn.textContent = 'Submitting…'; btn.disabled = true;
   try {
     await submitTutorApplication({
       fname: document.getElementById('t-fname').value.trim(),
@@ -1679,11 +1682,12 @@ function checkHash() {
 }
 function closeAdminLogin() { document.getElementById('admin-ov').classList.add('hidden'); }
 function closeAdminOv(e) { if (e.target === e.currentTarget) closeAdminLogin(); }
-async function handleAdminLogin() {
+async function handleAdminLogin(btn) {
   var email = document.getElementById('admin-email').value.trim();
   var pass  = document.getElementById('admin-password').value.trim();
   if (!email || !pass) { showAl('admin-alert','Please enter credentials.','e'); return; }
-  var btn = event.target; btn.textContent = 'Verifying…'; btn.disabled = true;
+  if (!btn) btn = document.querySelector('#admin-ov .btn-d');
+  btn.textContent = 'Verifying…'; btn.disabled = true;
   try {
     var user = await loginUser(email, pass);
     if (user.role !== 'admin') throw new Error('This account does not have admin access.');
@@ -1882,7 +1886,7 @@ async function loadRatings() {
   } catch(err) { tbody.innerHTML = emptyRow(4, err.message); }
 }
 
-async function submitRequest() {
+async function submitRequest(btn) {
   var subj = document.getElementById('req-subjects').value.trim();
   var lga  = document.getElementById('req-lga').value.trim();
   if (!subj || !lga) { showAl('req-alert','Please complete all required fields.','e'); return; }
@@ -1942,7 +1946,7 @@ async function submitPayment() {
   finally { btn.textContent = 'Mark Payment as Made'; btn.disabled = false; }
 }
 
-async function submitRating() {
+async function submitRating(btn) {
   var subject = document.getElementById('rate-subject').value;
   var score   = parseInt(document.getElementById('rate-score').value);
   var comment = document.getElementById('rate-comment').value.trim();
@@ -2509,8 +2513,9 @@ async function markAllRead(role) {
 // ================================================================
 // CONFIRM TUTOR (parent)
 // ================================================================
-async function confirmTutor() {
-  var btn = event.target; btn.textContent = 'Confirming...'; btn.disabled = true;
+async function confirmTutor(btn) {
+  if (!btn) btn = document.querySelector('#parent-page-tutor .btn-p');
+  btn.textContent = 'Confirming...'; btn.disabled = true;
   try {
     var pid = await getParentId();
     var eng = await getActiveEngagement(pid);
@@ -2560,7 +2565,7 @@ async function loadSessionEngDropdown() {
   } catch(err) { sel.innerHTML = '<option value="">Error loading clients</option>'; }
 }
 
-async function logSession() {
+async function logSession(btn) {
   var engId = document.getElementById('sess-eng').value;
   var date  = document.getElementById('sess-date').value;
   var time  = document.getElementById('sess-time').value;
@@ -2568,7 +2573,8 @@ async function logSession() {
   var subj  = document.getElementById('sess-subj').value.trim();
   var notes = document.getElementById('sess-notes').value.trim();
   if (!engId || !date) { showAl('sess-alert','Please select a client and session date.','e'); return; }
-  var btn = event.target; btn.textContent = 'Saving...'; btn.disabled = true;
+  if (!btn) btn = document.querySelector('#tutor-page-session-log .btn-p');
+  btn.textContent = 'Saving...'; btn.disabled = true;
   try {
     await db('hps_sessions','POST',{
       engagement_id: engId, session_date: date,
@@ -2601,10 +2607,11 @@ function closePwdReset(e) {
   if (!e || e.target === e.currentTarget) document.getElementById('pwd-reset-modal').classList.add('hidden');
 }
 
-async function doPasswordReset() {
+async function doPasswordReset(btn) {
   var email = document.getElementById('pwr-email').value.trim();
   if (!email) { showAl('pwr-alert','Please enter your email address.','e'); return; }
-  var btn = event.target; btn.textContent = 'Processing...'; btn.disabled = true;
+  if (!btn) btn = document.querySelector('#pwd-reset-modal .btn-p');
+  btn.textContent = 'Processing...'; btn.disabled = true;
   try {
     var rows = await db('hps_users','GET',null,'email=eq.'+encodeURIComponent(email)+'&is_active=eq.true&select=id,role');
     if (!rows || rows.length === 0) throw new Error('No active account found with that email.');
@@ -2760,25 +2767,4 @@ async function emailPasswordReset(userEmail, tmpPass) {
       'A temporary password has been generated for your Home Prep School account.<br><br>' +
       '<strong>Temporary Password:</strong> <span style="background:#FFF5C0;padding:3px 10px;border-radius:5px;font-weight:700;">'+tmpPass+'</span><br><br>' +
       'Log in with this password and change it immediately from your Profile page.',
-      'Log In Now', 'https://homeprepschool.com'
-    )
-  );
-}
-
-async function emailNewReport(adminEmail, reporterName, tutorName) {
-  await sendEmail(
-    adminEmail,
-    'New Confidential Tutor Report Filed',
-    emailTpl(
-      'New Report Requires Your Attention',
-      '<strong>'+reporterName+'</strong> has filed a confidential report about tutor <strong>'+tutorName+'</strong>.<br><br>' +
-      'Please log in to the admin portal to review and respond.',
-      'Open Admin Portal', 'https://homeprepschool.com/#hps-admin'
-    )
-  );
-}
-
-</script>
-
-<!-- PASSWORD RESET MODAL -->
-<div id="pwd-reset-modal" class="mov hidden" onclick="closePw
+      'Log In Now', 'https://homepre
