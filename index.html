@@ -836,16 +836,22 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
 
 <!-- ADMIN LOGIN (hidden — URL: #hps-admin) -->
 <div id="admin-ov" class="mov hidden" onclick="closeAdminOv(event)">
-  <div class="mbox" style="max-width:370px;">
+  <div class="mbox" style="max-width:400px;">
     <button class="mclose" onclick="closeAdminLogin()">&#215;</button>
     <div style="font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--g400);text-align:center;margin-bottom:12px;">Restricted Access</div>
     <div class="mtit" style="text-align:center;">Admin Portal</div>
     <p class="msub">Authorised HPS staff only.</p>
+    <div class="al al-i" style="font-size:12px;margin-bottom:16px;">
+      <strong>First-time setup?</strong> You need to insert your admin account directly in Supabase.<br>
+      Go to your Supabase dashboard → Table Editor → <code>hps_users</code> → Insert row:<br>
+      <code>email</code>, <code>role = admin</code>, <code>is_active = true</code>, <code>full_name</code>, and set <code>password_hash</code> using the SHA-256 of your chosen password.<br><br>
+      <strong>Quick test password:</strong> To get a SHA-256 hash, open browser console and run:<br>
+      <code style="word-break:break-all;">crypto.subtle.digest('SHA-256',new TextEncoder().encode('YourPassword')).then(b=>console.log([...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')))</code>
+    </div>
     <div id="admin-alert"></div>
     <div class="fr"><label>Admin Email</label><input type="email" id="admin-email" placeholder="admin@homeprepschool.com"/></div>
     <div class="fr"><label>Password</label><input type="password" id="admin-password" placeholder="Admin password"/></div>
     <button class="btn btn-d" style="width:100%;" onclick="handleAdminLogin(this)">Access Admin Portal</button>
-
   </div>
 </div>
 
@@ -875,25 +881,15 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
         <div class="pgt" id="par-greet">Good morning</div>
         <p class="pgs">Here is an overview of your active engagement.</p>
         <div class="srow">
-          <div class="scard"><div class="slbl">Active Tutors</div><div class="sval">1</div></div>
-          <div class="scard"><div class="slbl">Sessions This Month</div><div class="sval">8</div></div>
-          <div class="scard"><div class="slbl">Payment Status</div><div class="sval" style="font-size:1rem;padding-top:6px;"><span class="bdg bdg-g">Confirmed</span></div></div>
-          <div class="scard"><div class="slbl">Open Reports</div><div class="sval">0</div></div>
+          <div class="scard"><div class="slbl">Active Tutors</div><div class="sval par-tutor-count">—</div></div>
+          <div class="scard"><div class="slbl">Sessions This Month</div><div class="sval par-sess-count">—</div></div>
+          <div class="scard"><div class="slbl">Payment Status</div><div class="sval par-pay-status" style="font-size:1rem;padding-top:6px;">—</div></div>
+          <div class="scard"><div class="slbl">Open Reports</div><div class="sval par-open-reports">—</div></div>
         </div>
-        <div class="card">
+        <div class="card" id="par-engagement-card">
           <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--g400);margin-bottom:16px;">Current Engagement</div>
-          <div class="fxb" style="margin-bottom:16px;">
-            <div class="flex">
-              <div style="width:44px;height:44px;border-radius:50%;background:var(--ypale);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;color:var(--ydark);">FA</div>
-              <div><div style="font-size:15px;font-weight:700;">Mr. Femi Adeyemi</div><div class="tmut">Mathematics &middot; Physics &middot; SS2</div></div>
-            </div>
-            <span class="bdg bdg-g">Active</span>
-          </div>
-          <div class="dvdr"></div>
-          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;font-size:13px;">
-            <div><div class="tmut">Next Session</div><div style="font-weight:600;margin-top:5px;">Wed, April 2</div></div>
-            <div><div class="tmut">Time</div><div style="font-weight:600;margin-top:5px;">4:00 PM</div></div>
-            <div><div class="tmut">Monthly Fee</div><div style="font-weight:600;margin-top:5px;">&#8358;35,000</div></div>
+          <div id="par-engagement-body">
+            <div style="text-align:center;padding:24px;color:var(--g400);font-size:13px;">Loading engagement…</div>
           </div>
         </div>
       </div>
@@ -931,30 +927,8 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
       <div id="parent-page-tutor" class="ppage">
         <div class="pgt">My Tutor</div>
         <p class="pgs">Profile and details of your currently assigned tutor.</p>
-        <div class="card" style="max-width:540px;">
-          <div class="fxb" style="margin-bottom:20px;">
-            <div class="flex">
-              <div style="width:50px;height:50px;border-radius:50%;background:var(--ypale);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;color:var(--ydark);">FA</div>
-              <div><div style="font-size:15px;font-weight:700;">Mr. Femi Adeyemi</div><div class="tmut">Joined HPS &mdash; January 2026</div></div>
-            </div>
-            <span class="bdg bdg-g">Confirmed</span>
-          </div>
-          <div class="dvdr"></div>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;font-size:13px;">
-            <div><div class="tmut">Subjects</div><div style="font-weight:600;margin-top:5px;">Mathematics, Physics</div></div>
-            <div><div class="tmut">Class Level</div><div style="font-weight:600;margin-top:5px;">SS2</div></div>
-            <div><div class="tmut">Qualification</div><div style="font-weight:600;margin-top:5px;">B.Sc Mathematics, UNILAG</div></div>
-            <div><div class="tmut">Location</div><div style="font-weight:600;margin-top:5px;">Yaba, Lagos</div></div>
-            <div><div class="tmut">Gender</div><div style="font-weight:600;margin-top:5px;">Male</div></div>
-            <div><div class="tmut">Monthly Fee</div><div style="font-weight:600;margin-top:5px;">&#8358;35,000</div></div>
-          </div>
-          <div class="dvdr"></div>
-          <p style="font-size:13px;color:var(--g600);">Not satisfied? <span style="color:var(--ydark);font-weight:600;cursor:pointer;" onclick="showPP('parent','report',null)">Submit a confidential report to admin.</span></p>
-          <div id="confirm-tutor-section" style="margin-top:18px;" class="hidden">
-            <div class="dvdr"></div>
-            <div class="al al-i" style="margin-bottom:14px;">Please confirm your tutor to activate the engagement. Once confirmed, sessions can begin.</div>
-            <button class="btn btn-p btn-sm" onclick="confirmTutor(this)">&#10003; Confirm My Tutor</button>
-          </div>
+        <div id="par-tutor-content">
+          <div style="text-align:center;padding:32px;color:var(--g400);font-size:13px;">Loading tutor details…</div>
         </div>
       </div>
 
@@ -1034,7 +1008,7 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
       <div class="sitem" onclick="showPP('tutor','profile',this)">My Profile</div>
       <div class="sitem" onclick="showPP('tutor','clients',this)">My Clients</div>
       <div class="sitem" onclick="showPP('tutor','availability',this)">Availability</div>
-      <div class="sitem" onclick="showPP('tutor','session-log',this)">Log Session</div>
+      <div class="sitem" onclick="showPP('tutor','session-log',this);loadSessionEngDropdown()">Log Session</div>
       <div class="sitem" onclick="showPP('tutor','earnings',this)">Earnings</div>
     </div>
     <div class="sbot">
@@ -1047,15 +1021,15 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
     <div class="pbody">
 
       <div id="tutor-page-dashboard" class="ppage active">
-        <div class="pgt">Your Overview</div>
-        <p class="pgs">All your clients, sessions, and earnings.</p>
+        <div class="pgt" id="tut-greet">Good morning</div>
+        <p class="pgs">All your clients, sessions, and earnings at a glance.</p>
         <div class="srow">
-          <div class="scard"><div class="slbl">Active Clients</div><div class="sval">3</div></div>
-          <div class="scard"><div class="slbl">Sessions This Month</div><div class="sval">22</div></div>
-          <div class="scard"><div class="slbl">Amount Earned</div><div class="sval" style="font-size:1.3rem;">&#8358;82K</div></div>
-          <div class="scard"><div class="slbl">Pending Payout</div><div class="sval" style="font-size:1.3rem;color:var(--ydark);">&#8358;35K</div></div>
+          <div class="scard"><div class="slbl">Active Clients</div><div class="sval tut-clients">—</div></div>
+          <div class="scard"><div class="slbl">Sessions This Month</div><div class="sval tut-sessions">—</div></div>
+          <div class="scard"><div class="slbl">Total Earned</div><div class="sval tut-earned" style="font-size:1.3rem;">—</div></div>
+          <div class="scard"><div class="slbl">Pending Payout</div><div class="sval tut-pending" style="font-size:1.3rem;color:var(--ydark);">—</div></div>
         </div>
-        <div class="al al-i">Next session: Wednesday, April 2 at 4:00 PM &mdash; Chioma Okafor (Mathematics)</div>
+        <div id="tut-next-session-wrap" class="al al-i hidden"></div>
       </div>
 
       <div id="tutor-page-profile" class="ppage">
@@ -1064,17 +1038,17 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
         <div class="card" style="max-width:560px;">
           <div id="profile-alert"></div>
           <div class="fg">
-            <div class="fr"><label>Full Name</label><input type="text" id="tp-name" value="Femi Adeyemi"/></div>
-            <div class="fr"><label>Phone</label><input type="tel" id="tp-phone" value="08099887766"/></div>
+            <div class="fr"><label>Full Name</label><input type="text" id="tp-name" placeholder="Your full name"/></div>
+            <div class="fr"><label>Phone</label><input type="tel" id="tp-phone" placeholder="08012345678"/></div>
           </div>
-          <div class="fr"><label>Address</label><input type="text" id="tp-address" value="12 Ojuelegba Road, Yaba, Lagos"/></div>
+          <div class="fr"><label>Address</label><input type="text" id="tp-address" placeholder="Street address"/></div>
           <div class="fg">
-            <div class="fr"><label>State</label><select id="tp-state"><option>Lagos</option><option>Oyo</option></select></div>
-            <div class="fr"><label>LGA</label><input type="text" id="tp-lga" value="Yaba"/></div>
+            <div class="fr"><label>State</label><select id="tp-state"><option value="">Select state</option><option>Lagos</option><option>Oyo</option><option>Ogun</option><option>Osun</option><option>Ondo</option><option>Ekiti</option><option>Abuja (FCT)</option><option>Kano</option><option>Rivers</option><option>Anambra</option><option>Others</option></select></div>
+            <div class="fr"><label>LGA</label><input type="text" id="tp-lga" placeholder="Your LGA"/></div>
           </div>
-          <div class="fr"><label>Degree / Qualification</label><input type="text" id="tp-degree" value="B.Sc Mathematics, University of Lagos"/></div>
-          <div class="fr"><label>Subjects</label><input type="text" id="tp-subjects" value="Mathematics, Physics"/></div>
-          <div class="fr"><label>Class Levels</label><input type="text" id="tp-levels" value="JSS1 &ndash; SS3"/></div>
+          <div class="fr"><label>Degree / Qualification</label><input type="text" id="tp-degree" placeholder="e.g. B.Sc Mathematics, UNILAG"/></div>
+          <div class="fr"><label>Subjects (comma-separated)</label><input type="text" id="tp-subjects" placeholder="e.g. Mathematics, Physics"/></div>
+          <div class="fr"><label>Class Levels</label><input type="text" id="tp-levels" placeholder="e.g. JSS1 – SS3"/></div>
           <button class="btn btn-p btn-sm" onclick="saveProfile()">Save Changes</button>
         </div>
 
@@ -1128,10 +1102,7 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
         <div class="twrap">
           <table id="avail-table">
             <thead><tr><th>Date</th><th>Time Slot</th><th>Status</th></tr></thead>
-            <tbody>
-              <tr><td>Wednesday, April 2</td><td>4:00 PM &ndash; 6:00 PM</td><td><span class="bdg bdg-y">Available</span></td></tr>
-              <tr><td>Friday, April 4</td><td>4:00 PM &ndash; 6:00 PM</td><td><span class="bdg bdg-b">Booked</span></td></tr>
-            </tbody>
+            <tbody id="avail-tbody"><tr><td colspan="3" style="text-align:center;color:var(--g400);padding:24px;">Loading availability…</td></tr></tbody>
           </table>
         </div>
       </div>
@@ -1140,18 +1111,14 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
         <div class="pgt">Earnings</div>
         <p class="pgs">Monthly payments processed to you by HPS admin.</p>
         <div class="srow" style="grid-template-columns:repeat(3,1fr);">
-          <div class="scard"><div class="slbl">Total Earned</div><div class="sval" style="font-size:1.4rem;">&#8358;117K</div></div>
-          <div class="scard"><div class="slbl">Processed This Year</div><div class="sval" style="font-size:1.4rem;">&#8358;82K</div></div>
-          <div class="scard"><div class="slbl">Awaiting Payout</div><div class="sval" style="font-size:1.4rem;color:var(--ydark);">&#8358;35K</div></div>
+          <div class="scard"><div class="slbl">Total Earned</div><div class="sval tut-earn-total" style="font-size:1.4rem;">—</div></div>
+          <div class="scard"><div class="slbl">Processed This Year</div><div class="sval tut-earn-year" style="font-size:1.4rem;">—</div></div>
+          <div class="scard"><div class="slbl">Awaiting Payout</div><div class="sval tut-earn-pend" style="font-size:1.4rem;color:var(--ydark);">—</div></div>
         </div>
         <div class="twrap">
           <table>
             <thead><tr><th>Month</th><th>Amount</th><th>Processed By</th><th>Status</th></tr></thead>
-            <tbody>
-              <tr><td>February 2026</td><td>&#8358;47,000</td><td>HPS Admin</td><td><span class="bdg bdg-g">Processed</span></td></tr>
-              <tr><td>March 2026</td><td>&#8358;35,000</td><td>HPS Admin</td><td><span class="bdg bdg-g">Processed</span></td></tr>
-              <tr><td>April 2026</td><td>&#8358;35,000</td><td>&mdash;</td><td><span class="bdg bdg-y">Pending</span></td></tr>
-            </tbody>
+            <tbody id="earnings-tbody"><tr><td colspan="4" style="text-align:center;color:var(--g400);padding:24px;">Loading earnings…</td></tr></tbody>
           </table>
         </div>
       </div>
@@ -1197,26 +1164,23 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
         <div class="srow">
           <div class="scard"><div class="slbl">Active Engagements</div><div class="sval adm-engs">—</div></div>
           <div class="scard"><div class="slbl">Pending Requests</div><div class="sval adm-reqs" style="color:var(--ydark);">—</div></div>
-          <div class="scard"><div class="slbl">Total Tutors</div><div class="sval adm-total">—</div></div>
+          <div class="scard"><div class="slbl">Total Tutors</div><div class="sval adm-tuts">—</div></div>
           <div class="scard"><div class="slbl">Revenue This Month</div><div class="sval adm-rev" style="font-size:1.2rem;">—</div></div>
         </div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
           <div class="card">
             <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--g600);margin-bottom:16px;">Pending Actions</div>
-            <div style="font-size:13px;">
-              <div class="fxb" style="padding:10px 0;border-bottom:1px solid var(--g100);"><span>Unreviewed applications</span><span class="bdg bdg-y">3</span></div>
-              <div class="fxb" style="padding:10px 0;border-bottom:1px solid var(--g100);"><span>Open parent reports</span><span class="bdg bdg-r">1</span></div>
-              <div class="fxb" style="padding:10px 0;border-bottom:1px solid var(--g100);"><span>Payments to confirm</span><span class="bdg bdg-y">5</span></div>
-              <div class="fxb" style="padding:10px 0;"><span>Unmatched requests</span><span class="bdg bdg-b">4</span></div>
+            <div style="font-size:13px;" id="adm-pending-actions">
+              <div class="fxb" style="padding:10px 0;border-bottom:1px solid var(--g100);"><span>Unreviewed applications</span><span class="bdg bdg-y adm-pending-apps">—</span></div>
+              <div class="fxb" style="padding:10px 0;border-bottom:1px solid var(--g100);"><span>Open parent reports</span><span class="bdg bdg-r adm-pending-reps">—</span></div>
+              <div class="fxb" style="padding:10px 0;border-bottom:1px solid var(--g100);"><span>Payments to confirm</span><span class="bdg bdg-y adm-pending-pays">—</span></div>
+              <div class="fxb" style="padding:10px 0;"><span>Unmatched requests</span><span class="bdg bdg-b adm-unmatched">—</span></div>
             </div>
           </div>
           <div class="card">
             <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--g600);margin-bottom:16px;">Recent Activity</div>
-            <div style="font-size:13px;color:var(--g600);">
-              <div style="padding:9px 0;border-bottom:1px solid var(--g100);">New tutor application &mdash; Taiwo Ogunleye</div>
-              <div style="padding:9px 0;border-bottom:1px solid var(--g100);">Payment confirmed &mdash; Mrs. Adunola Okafor (Apr)</div>
-              <div style="padding:9px 0;border-bottom:1px solid var(--g100);">New request &mdash; Mr. Bello, Ibadan, Mathematics</div>
-              <div style="padding:9px 0;">Tutor assigned &mdash; Femi Adeyemi to Okafor family</div>
+            <div style="font-size:13px;color:var(--g600);" id="adm-recent-activity">
+              <div style="padding:16px 0;text-align:center;color:var(--g400);">Loading…</div>
             </div>
           </div>
         </div>
@@ -1235,17 +1199,14 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
 
       <div id="admin-page-matching" class="ppage">
         <div class="pgt">Smart Tutor Matching</div>
-        <p class="pgs">Select a pending request and run the automated matching system.</p>
-        <div class="card" style="margin-bottom:24px;">
+        <p class="pgs">Select a pending request from the Requests tab and click "Find Match", or run matching on the latest pending request below.</p>
+        <div class="card" style="margin-bottom:24px;" id="match-req-summary">
           <div class="fxb">
-            <div>
-              <div style="font-size:14px;font-weight:700;">Request &mdash; Mr. Adekunle Bello</div>
-              <div class="tmut" style="margin-top:4px;">Mathematics, Biology &middot; Ibadan, Oyo &middot; &#8358;20&ndash;35K &middot; Male preferred &middot; Weekday afternoons</div>
-            </div>
+            <div style="font-size:13px;color:var(--g400);">No request selected. Go to Tutor Requests and click "Find Match" on a pending request, or click Run below to match the latest one.</div>
             <button class="btn btn-p btn-sm" onclick="runMatching()">Run Matching</button>
           </div>
         </div>
-        <div id="match-loading" class="hidden"><div class="al al-i">Scanning 634 tutors in database&hellip;</div></div>
+        <div id="match-loading" class="hidden"><div class="al al-i">Scanning tutors in database…</div></div>
         <div id="match-results" class="hidden">
           <div style="font-size:12px;font-weight:700;color:var(--g600);text-transform:uppercase;letter-spacing:.5px;margin-bottom:16px;">Top 3 Matches Found</div>
           <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;" id="match-cards"></div>
@@ -1366,43 +1327,34 @@ async function db(path, method, body, qs) {
 var currentUser = null;
 var currentSession = null;
 
-function restoreSession() {
-  try {
-    var s = localStorage.getItem('hps_session');
-    var u = localStorage.getItem('hps_user');
-    if (s && u) { currentSession = JSON.parse(s); currentUser = JSON.parse(u); }
-  } catch(e) { currentSession = null; currentUser = null; }
-}
-restoreSession();
-
-// Auto-redirect only after validating the stored session is still valid in Supabase
-(function(){
-  if (currentUser && currentSession && currentUser.id) {
-    document.addEventListener('DOMContentLoaded', function(){
-      // Validate the stored user still exists and is active before auto-logging in
-      db('hps_users','GET',null,'id=eq.'+currentUser.id+'&is_active=eq.true&select=id,email,role,full_name,phone')
-        .then(function(rows) {
-          if (rows && rows.length > 0) {
-            // Session valid — refresh user data then enter portal
-            currentUser = rows[0];
-            localStorage.setItem('hps_user', JSON.stringify(currentUser));
-            showPortal(currentUser.role);
-          } else {
-            // Session no longer valid — clear it
-            currentUser = null; currentSession = null;
-            localStorage.removeItem('hps_session');
-            localStorage.removeItem('hps_user');
-          }
-        })
-        .catch(function() {
-          // Network error — clear stale session rather than auto-logging in
-          currentUser = null; currentSession = null;
-          localStorage.removeItem('hps_session');
-          localStorage.removeItem('hps_user');
-        });
-    });
+// Always start on landing page — validate stored session async after DOM ready
+document.addEventListener('DOMContentLoaded', function() {
+  var rawS = localStorage.getItem('hps_session');
+  var rawU = localStorage.getItem('hps_user');
+  if (!rawS || !rawU) return; // No stored session — stay on landing
+  var storedSession, storedUser;
+  try { storedSession = JSON.parse(rawS); storedUser = JSON.parse(rawU); } catch(e) {
+    localStorage.removeItem('hps_session'); localStorage.removeItem('hps_user'); return;
   }
-})();
+  if (!storedUser || !storedUser.id || !storedSession) return;
+  // Validate against Supabase before entering portal
+  var url = SUPA_URL + '/rest/v1/hps_users?id=eq.' + storedUser.id + '&is_active=eq.true&select=id,email,role,full_name,phone';
+  fetch(url, { headers: { 'apikey': SUPA_KEY, 'Authorization': 'Bearer ' + SUPA_KEY } })
+    .then(function(r) { return r.ok ? r.json() : Promise.reject(); })
+    .then(function(rows) {
+      if (rows && rows.length > 0) {
+        currentUser = rows[0];
+        currentSession = storedSession;
+        localStorage.setItem('hps_user', JSON.stringify(currentUser));
+        showPortal(currentUser.role);
+      } else {
+        localStorage.removeItem('hps_session'); localStorage.removeItem('hps_user');
+      }
+    })
+    .catch(function() {
+      localStorage.removeItem('hps_session'); localStorage.removeItem('hps_user');
+    });
+});
 
 // ---- Auth ----
 async function loginUser(email, pass) {
@@ -1707,16 +1659,16 @@ function showPP(portal, page, el) {
   // Load data for the opened page
   if (portal === 'parent') {
     if (page === 'dashboard') loadParentDashboard().catch(function(){});
-    if (page === 'tutor')    { loadMyTutor(); checkConfirmSection(); }
-    if (page === 'schedule') loadSchedule();
-    if (page === 'payments') loadPaymentHistory();
-    if (page === 'ratings')  loadRatings();
+    if (page === 'tutor')     loadMyTutor();
+    if (page === 'schedule')  loadSchedule();
+    if (page === 'payments')  loadPaymentHistory();
+    if (page === 'ratings')   loadRatings();
   }
   if (portal === 'tutor') {
     if (page === 'dashboard')    loadTutorDashboard().catch(function(){});
     if (page === 'clients')      loadTutorClients();
     if (page === 'availability') loadAvailability();
-    if (page === 'earnings')     loadEarnings();
+    if (page === 'earnings')     { loadEarnings(); loadTutorDashboard().catch(function(){}); }
     if (page === 'session-log')  loadSessionEngDropdown();
   }
   if (portal === 'admin') {
@@ -1771,7 +1723,7 @@ async function getParentId() {
 }
 async function getActiveEngagement(parentId) {
   var rows = await db('hps_engagements','GET',null,
-    'parent_id=eq.'+parentId+'&status=eq.active&select=id,monthly_fee,tutor_id,hps_tutors(full_name,subjects,degree,state,lga,gender)&limit=1');
+    'parent_id=eq.'+parentId+'&status=eq.active&select=id,monthly_fee,tutor_id,parent_confirmed,hps_tutors(full_name,subjects,degree,state,lga,gender,class_levels)&limit=1');
   return (rows && rows.length > 0) ? rows[0] : null;
 }
 
@@ -1779,37 +1731,107 @@ async function loadParentDashboard() {
   try {
     var pid = await getParentId();
     var eng = await getActiveEngagement(pid);
+
+    // Stats
+    var tutorCount = document.querySelector('.par-tutor-count');
+    var sessCount  = document.querySelector('.par-sess-count');
+    var payStatus  = document.querySelector('.par-pay-status');
+    var openReps   = document.querySelector('.par-open-reports');
+
     if (eng) {
-      var t = eng.hps_tutors || {};
-      var init = t.full_name ? t.full_name.split(' ').map(function(w){return w[0];}).join('').substring(0,2).toUpperCase() : '??';
-      var av = document.querySelector('.par-tutor-av'); if (av) av.textContent = init;
-      var nm = document.querySelector('.par-tutor-name'); if (nm) nm.textContent = t.full_name || '—';
-      var sb = document.querySelector('.par-tutor-sub'); if (sb) sb.textContent = (t.subjects||[]).join(', ') || '—';
-      var fe = document.querySelector('.par-fee'); if (fe) fe.textContent = money(eng.monthly_fee);
+      if (tutorCount) tutorCount.textContent = '1';
       var sessions = await db('hps_sessions','GET',null,'engagement_id=eq.'+eng.id+'&status=eq.completed&select=id');
-      var sc = document.querySelector('.par-sess-count'); if (sc) sc.textContent = sessions ? sessions.length : '0';
+      if (sessCount) sessCount.textContent = sessions ? sessions.length : '0';
+      // Payment status
+      var latestPay = await db('hps_payments','GET',null,'parent_id=eq.'+pid+'&order=created_at.desc&select=admin_confirmed&limit=1');
+      if (payStatus) {
+        if (latestPay && latestPay.length > 0) {
+          payStatus.innerHTML = latestPay[0].admin_confirmed
+            ? '<span class="bdg bdg-g">Confirmed</span>'
+            : '<span class="bdg bdg-y">Pending</span>';
+        } else {
+          payStatus.innerHTML = '<span class="bdg bdg-b">None</span>';
+        }
+      }
+    } else {
+      if (tutorCount) tutorCount.textContent = '0';
+      if (sessCount) sessCount.textContent = '0';
+      if (payStatus) payStatus.innerHTML = '<span class="bdg bdg-b">None</span>';
     }
-    var open = await db('hps_reports','GET',null,'reported_by=eq.'+currentUser.id+'&status=eq.open&select=id');
-    var or = document.querySelector('.par-open-reports'); if (or) or.textContent = open ? open.length : '0';
-    var pendPay = await db('hps_payments','GET',null,'parent_id=eq.'+pid+'&admin_confirmed=eq.false&parent_claimed=eq.true&select=id');
-    var pp = document.querySelector('.par-pend-pay'); if (pp) pp.textContent = pendPay ? pendPay.length : '0';
+
+    var openReports = await db('hps_reports','GET',null,'reported_by=eq.'+currentUser.id+'&status=eq.open&select=id');
+    if (openReps) openReps.textContent = openReports ? openReports.length : '0';
+
+    // Engagement card
+    var body = document.getElementById('par-engagement-body');
+    if (body) {
+      if (eng) {
+        var t = eng.hps_tutors || {};
+        var init = t.full_name ? t.full_name.split(' ').map(function(w){return w[0];}).join('').substring(0,2).toUpperCase() : '??';
+        var subj = (t.subjects||[]).join(', ') || '—';
+        body.innerHTML =
+          '<div class="fxb" style="margin-bottom:16px;">' +
+            '<div class="flex">' +
+              '<div style="width:44px;height:44px;border-radius:50%;background:var(--ypale);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;color:var(--ydark);">' + init + '</div>' +
+              '<div><div style="font-size:15px;font-weight:700;">' + (t.full_name||'—') + '</div><div class="tmut">' + subj + '</div></div>' +
+            '</div>' +
+            '<span class="bdg bdg-g">Active</span>' +
+          '</div>' +
+          '<div class="dvdr"></div>' +
+          '<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:16px;font-size:13px;">' +
+            '<div><div class="tmut">Qualification</div><div style="font-weight:600;margin-top:5px;">' + (t.degree||'—') + '</div></div>' +
+            '<div><div class="tmut">Monthly Fee</div><div style="font-weight:600;margin-top:5px;">&#8358;' + parseFloat(eng.monthly_fee||0).toLocaleString() + '</div></div>' +
+            '<div><div class="tmut">Location</div><div style="font-weight:600;margin-top:5px;">' + ((t.lga||'') + (t.state ? ', '+t.state : '') || '—') + '</div></div>' +
+            '<div><div class="tmut">Gender</div><div style="font-weight:600;margin-top:5px;">' + (t.gender||'—') + '</div></div>' +
+          '</div>';
+      } else {
+        body.innerHTML = '<div style="text-align:center;padding:24px;color:var(--g400);font-size:13px;">No active engagement yet. <span style="color:var(--ydark);font-weight:600;cursor:pointer;" onclick="showPP(\'parent\',\'request\',document.querySelector(\'#parent-portal .sitem:nth-child(2)\'))">Submit a tutor request →</span></div>';
+      }
+    }
   } catch(err) { console.warn('Parent dashboard:', err.message); }
 }
 
 async function loadMyTutor() {
-  var el = document.getElementById('parent-page-tutor'); if (!el) return;
+  var el = document.getElementById('par-tutor-content'); if (!el) return;
+  el.innerHTML = '<div style="text-align:center;padding:32px;color:var(--g400);font-size:13px;">Loading tutor details…</div>';
   try {
     var pid = await getParentId();
     var eng = await getActiveEngagement(pid);
-    if (!eng) { el.innerHTML = '<div class="pgt">My Tutor</div><p class="pgs" style="color:var(--g400);">No tutor assigned yet. Please submit a tutor request first.</p>'; return; }
+    if (!eng) {
+      el.innerHTML = '<div class="al al-i">No tutor assigned yet. Please submit a tutor request and admin will match you with the best available tutor.</div>';
+      return;
+    }
     var t = eng.hps_tutors || {};
     var init = t.full_name ? t.full_name.split(' ').map(function(w){return w[0];}).join('').substring(0,2).toUpperCase() : '??';
-    var s = function(cls) { var e = el.querySelector(cls); return e; };
-    var set = function(cls, val) { var e = el.querySelector(cls); if (e) e.textContent = val; };
-    set('.mt-av', init); set('.mt-name', t.full_name||'—'); set('.mt-sub', (t.subjects||[]).join(', ')||'—');
-    set('.mt-deg', t.degree||'—'); set('.mt-loc', (t.lga||'')+(t.state?', '+t.state:'')||'—');
-    set('.mt-gender', t.gender||'—'); set('.mt-fee', money(eng.monthly_fee));
-  } catch(err) { console.warn('loadMyTutor:', err.message); }
+    var subj = (t.subjects||[]).join(', ') || '—';
+    var confirmSection = !eng.parent_confirmed
+      ? '<div class="dvdr"></div>' +
+        '<div class="al al-i" style="margin-bottom:14px;">Please confirm your tutor to activate the engagement. Once confirmed, sessions can begin.</div>' +
+        '<button class="btn btn-p btn-sm" onclick="confirmTutor(this)">&#10003; Confirm My Tutor</button>'
+      : '';
+    el.innerHTML =
+      '<div class="card" style="max-width:540px;">' +
+        '<div class="fxb" style="margin-bottom:20px;">' +
+          '<div class="flex">' +
+            '<div style="width:50px;height:50px;border-radius:50%;background:var(--ypale);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;color:var(--ydark);">' + init + '</div>' +
+            '<div><div style="font-size:15px;font-weight:700;">' + (t.full_name||'—') + '</div><div class="tmut">Assigned to you</div></div>' +
+          '</div>' +
+          '<span class="bdg ' + (eng.parent_confirmed?'bdg-g':'bdg-y') + '">' + (eng.parent_confirmed?'Confirmed':'Pending Confirmation') + '</span>' +
+        '</div>' +
+        '<div class="dvdr"></div>' +
+        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;font-size:13px;">' +
+          '<div><div class="tmut">Subjects</div><div style="font-weight:600;margin-top:5px;">' + subj + '</div></div>' +
+          '<div><div class="tmut">Class Levels</div><div style="font-weight:600;margin-top:5px;">' + ((t.class_levels||[]).join(', ')||'—') + '</div></div>' +
+          '<div><div class="tmut">Qualification</div><div style="font-weight:600;margin-top:5px;">' + (t.degree||'—') + '</div></div>' +
+          '<div><div class="tmut">Location</div><div style="font-weight:600;margin-top:5px;">' + ((t.lga||'')+(t.state?', '+t.state:'')||'—') + '</div></div>' +
+          '<div><div class="tmut">Gender</div><div style="font-weight:600;margin-top:5px;">' + (t.gender||'—') + '</div></div>' +
+          '<div><div class="tmut">Monthly Fee</div><div style="font-weight:600;margin-top:5px;">&#8358;' + parseFloat(eng.monthly_fee||0).toLocaleString() + '</div></div>' +
+        '</div>' +
+        '<div class="dvdr"></div>' +
+        '<p style="font-size:13px;color:var(--g600);">Not satisfied? <span style="color:var(--ydark);font-weight:600;cursor:pointer;" onclick="showPP(\'parent\',\'report\',null)">Submit a confidential report to admin.</span></p>' +
+        confirmSection +
+      '</div>';
+  } catch(err) { el.innerHTML = '<div class="al al-e">' + err.message + '</div>'; }
 }
 
 async function loadSchedule() {
@@ -1972,24 +1994,57 @@ async function loadTutorDashboard() {
     setVal('tp-subjects', (t.subjects||[]).join(', '));
     setVal('tp-levels', (t.class_levels||[]).join(', '));
     if (t.state) { var sel=document.getElementById('tp-state'); if(sel){ for(var i=0;i<sel.options.length;i++){if(sel.options[i].value===t.state||sel.options[i].text===t.state){sel.selectedIndex=i;break;}} } }
+
     if (t.status !== 'approved') {
       var gs = document.querySelector('#tutor-page-dashboard .pgs');
       if (gs) gs.textContent = 'Your application is ' + t.status + '. You will be notified when approved.';
       return;
     }
+
     var engs = await db('hps_engagements','GET',null,'tutor_id=eq.'+t.id+'&status=eq.active&select=id');
     var tc = document.querySelector('.tut-clients'); if (tc) tc.textContent = engs ? engs.length : '0';
+
+    var totalSess = 0;
     if (engs && engs.length > 0) {
       var ids = engs.map(function(e){return e.id;}).join(',');
       var sessions = await db('hps_sessions','GET',null,'engagement_id=in.('+ids+')&status=eq.completed&select=id');
-      var ts = document.querySelector('.tut-sessions'); if (ts) ts.textContent = sessions ? sessions.length : '0';
+      totalSess = sessions ? sessions.length : 0;
+      var ts = document.querySelector('.tut-sessions'); if (ts) ts.textContent = totalSess;
+    } else {
+      var ts2 = document.querySelector('.tut-sessions'); if (ts2) ts2.textContent = '0';
     }
+
     var processed = await db('hps_tutor_payouts','GET',null,'tutor_id=eq.'+t.id+'&status=eq.processed&select=amount');
     var total = processed ? processed.reduce(function(a,p){return a+parseFloat(p.amount||0);},0) : 0;
-    var te = document.querySelector('.tut-earned'); if (te) te.textContent = money(total);
     var pending = await db('hps_tutor_payouts','GET',null,'tutor_id=eq.'+t.id+'&status=eq.pending&select=amount');
     var pend = pending ? pending.reduce(function(a,p){return a+parseFloat(p.amount||0);},0) : 0;
+    var te = document.querySelector('.tut-earned'); if (te) te.textContent = money(total);
     var tp = document.querySelector('.tut-pending'); if (tp) tp.textContent = money(pend);
+
+    // Populate earnings page summary cards too
+    var et = document.querySelector('.tut-earn-total'); if (et) et.textContent = money(total);
+    var ey = document.querySelector('.tut-earn-year'); if (ey) ey.textContent = money(total);
+    var ep = document.querySelector('.tut-earn-pend'); if (ep) ep.textContent = money(pend);
+
+    // Show next session if any
+    var wrap = document.getElementById('tut-next-session-wrap');
+    if (wrap) {
+      if (engs && engs.length > 0) {
+        var ids2 = engs.map(function(e){return e.id;}).join(',');
+        var upcoming = await db('hps_sessions','GET',null,
+          'engagement_id=in.('+ids2+')&status=eq.scheduled&order=session_date.asc&limit=1&select=session_date,session_time,hps_engagements(hps_parents(hps_users(full_name)))');
+        if (upcoming && upcoming.length > 0) {
+          var s = upcoming[0];
+          var pname = s.hps_engagements && s.hps_engagements.hps_parents && s.hps_engagements.hps_parents.hps_users ? s.hps_engagements.hps_parents.hps_users.full_name : 'Client';
+          wrap.textContent = 'Next scheduled session: ' + dt(s.session_date) + (s.session_time ? ' at ' + s.session_time : '') + ' — ' + pname;
+          wrap.classList.remove('hidden');
+        } else {
+          wrap.classList.add('hidden');
+        }
+      } else {
+        wrap.classList.add('hidden');
+      }
+    }
   } catch(err) { console.warn('Tutor dashboard:', err.message); }
 }
 
@@ -2012,7 +2067,7 @@ async function loadTutorClients() {
 }
 
 async function loadAvailability() {
-  var tbody = document.querySelector('#avail-table tbody'); if (!tbody) return;
+  var tbody = document.getElementById('avail-tbody'); if (!tbody) return;
   try {
     var t = await getTutorRow(); if (!t) return;
     var rows = await db('hps_tutor_availability','GET',null,'tutor_id=eq.'+t.id+'&order=available_date.desc&limit=20');
@@ -2092,6 +2147,39 @@ async function loadAdminDashboard() {
     set('.adm-pending-reps', reps?reps.length:0);
     set('.adm-pending-pays', pays?pays.length:0);
     set('.adm-unmatched', reqs?reqs.length:0);
+
+    // Recent activity — load latest events from multiple tables
+    var actEl = document.getElementById('adm-recent-activity');
+    if (actEl) {
+      try {
+        var recentApps  = await db('hps_tutors','GET',null,'order=created_at.desc&limit=3&select=full_name,created_at,status');
+        var recentPays  = await db('hps_payments','GET',null,'order=created_at.desc&limit=3&select=amount,month_covered,created_at,hps_parents(hps_users(full_name))');
+        var recentReqs  = await db('hps_tutor_requests','GET',null,'order=created_at.desc&limit=3&select=subjects,lga,state,created_at,hps_parents(hps_users(full_name))');
+        var items = [];
+        if (recentApps) recentApps.forEach(function(a){
+          items.push({ time: a.created_at, text: 'Tutor application — ' + a.full_name + ' (' + (a.status||'pending') + ')' });
+        });
+        if (recentPays) recentPays.forEach(function(p){
+          var pname = p.hps_parents && p.hps_parents.hps_users ? p.hps_parents.hps_users.full_name : 'Parent';
+          items.push({ time: p.created_at, text: 'Payment ₦' + parseFloat(p.amount||0).toLocaleString() + ' — ' + pname + (p.month_covered ? ' (' + p.month_covered + ')' : '') });
+        });
+        if (recentReqs) recentReqs.forEach(function(r){
+          var pname = r.hps_parents && r.hps_parents.hps_users ? r.hps_parents.hps_users.full_name : 'Parent';
+          var subj = (r.subjects||[]).join(', ') || '—';
+          items.push({ time: r.created_at, text: 'New request — ' + pname + ' · ' + subj + (r.lga ? ', ' + r.lga : '') });
+        });
+        items.sort(function(a,b){ return (b.time||'') > (a.time||'') ? 1 : -1; });
+        var top = items.slice(0,6);
+        if (top.length === 0) {
+          actEl.innerHTML = '<div style="padding:16px 0;text-align:center;color:var(--g400);">No activity yet.</div>';
+        } else {
+          actEl.innerHTML = top.map(function(item, i) {
+            var border = i < top.length-1 ? 'border-bottom:1px solid var(--g100);' : '';
+            return '<div style="padding:9px 0;' + border + '">' + item.text + '</div>';
+          }).join('');
+        }
+      } catch(e) { actEl.innerHTML = '<div style="padding:9px 0;color:var(--g400);">Could not load activity.</div>'; }
+    }
   } catch(err) { console.warn('Admin dashboard:', err.message); }
 }
 
@@ -2259,7 +2347,6 @@ async function loadAdminPayments() {
 async function confirmPayment(payId, btn) {
   btn.textContent='…'; btn.disabled=true;
   try {
-    // Fetch payment details before updating
     var pays = await db('hps_payments','GET',null,'id=eq.'+payId+'&select=parent_id,amount,month_covered');
     await db('hps_payments?id=eq.'+payId,'PATCH',{ admin_confirmed:true, confirmed_at:new Date().toISOString(), confirmed_by:currentUser.id, status:'confirmed' });
     btn.closest('td').innerHTML = badge('confirmed');
@@ -2495,7 +2582,7 @@ async function markAllRead(role) {
 // CONFIRM TUTOR (parent)
 // ================================================================
 async function confirmTutor(btn) {
-  if (!btn) btn = document.querySelector('#parent-page-tutor .btn-p');
+  if (!btn) btn = document.querySelector('#par-tutor-content .btn-p');
   btn.textContent = 'Confirming...'; btn.disabled = true;
   try {
     var pid = await getParentId();
@@ -2512,21 +2599,14 @@ async function confirmTutor(btn) {
         await db('hps_notifications','POST',{user_id:tutorRow[0].user_id,title:'Engagement Confirmed!',message:'Your client has confirmed the engagement. Sessions can now begin.'});
       }
     }
-    document.getElementById('confirm-tutor-section').classList.add('hidden');
-    loadParentDashboard();
-    alert('Tutor confirmed! Sessions can now begin.');
+    // Reload My Tutor page to reflect confirmed status
+    loadMyTutor();
+    loadParentDashboard().catch(function(){});
   } catch(err) { btn.textContent='Confirm My Tutor'; btn.disabled=false; alert('Error: '+err.message); }
 }
 
-async function checkConfirmSection() {
-  try {
-    var pid = await getParentId();
-    var eng = await getActiveEngagement(pid);
-    var sec = document.getElementById('confirm-tutor-section');
-    if (sec && eng && !eng.parent_confirmed) sec.classList.remove('hidden');
-    else if (sec) sec.classList.add('hidden');
-  } catch(e) {}
-}
+// checkConfirmSection is no longer needed (confirm button is rendered dynamically in loadMyTutor)
+function checkConfirmSection() { /* handled by loadMyTutor */ }
 
 // ================================================================
 // SESSION LOGGING (tutor)
@@ -2658,16 +2738,9 @@ function showPortal(role) {
     loadAdminDashboard().catch(function(e){ console.warn('Admin dashboard load error:', e.message); });
   }
 
-  // 5. Side-effects: notifications + payment confirmation check
+  // 5. Load notifications
   setTimeout(function(){ try { loadNotifications(role); } catch(e){} }, 400);
-  if (role === 'parent') setTimeout(function(){ try { checkConfirmSection(); } catch(e){} }, 700);
 }
-
-// showPP extra logic is already merged into the main showPP function above
-
-// ================================================================
-// PATCH confirmPayment — notify parent (merged inline)
-// ================================================================
 
 // ================================================================
 // RESEND EMAIL (configure when ready)
