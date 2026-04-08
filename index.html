@@ -1034,7 +1034,7 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
       <div class="sitem" onclick="showPP('tutor','profile',this)">My Profile</div>
       <div class="sitem" onclick="showPP('tutor','clients',this)">My Clients</div>
       <div class="sitem" onclick="showPP('tutor','availability',this)">Availability</div>
-      <div class="sitem" onclick="showPP('tutor','session-log',this);loadSessionEngDropdown()">Log Session</div>
+      <div class="sitem" onclick="showPP('tutor','session-log',this)">Log Session</div>
       <div class="sitem" onclick="showPP('tutor','earnings',this)">Earnings</div>
     </div>
     <div class="sbot">
@@ -1371,14 +1371,35 @@ function restoreSession() {
     var s = localStorage.getItem('hps_session');
     var u = localStorage.getItem('hps_user');
     if (s && u) { currentSession = JSON.parse(s); currentUser = JSON.parse(u); }
-  } catch(e) {}
+  } catch(e) { currentSession = null; currentUser = null; }
 }
 restoreSession();
-// Auto-redirect if already logged in
+
+// Auto-redirect only after validating the stored session is still valid in Supabase
 (function(){
-  if (currentUser && currentSession) {
+  if (currentUser && currentSession && currentUser.id) {
     document.addEventListener('DOMContentLoaded', function(){
-      showPortal(currentUser.role);
+      // Validate the stored user still exists and is active before auto-logging in
+      db('hps_users','GET',null,'id=eq.'+currentUser.id+'&is_active=eq.true&select=id,email,role,full_name,phone')
+        .then(function(rows) {
+          if (rows && rows.length > 0) {
+            // Session valid — refresh user data then enter portal
+            currentUser = rows[0];
+            localStorage.setItem('hps_user', JSON.stringify(currentUser));
+            showPortal(currentUser.role);
+          } else {
+            // Session no longer valid — clear it
+            currentUser = null; currentSession = null;
+            localStorage.removeItem('hps_session');
+            localStorage.removeItem('hps_user');
+          }
+        })
+        .catch(function() {
+          // Network error — clear stale session rather than auto-logging in
+          currentUser = null; currentSession = null;
+          localStorage.removeItem('hps_session');
+          localStorage.removeItem('hps_user');
+        });
     });
   }
 })();
@@ -1673,27 +1694,35 @@ var PAGE_TITLES = {
 // showPortal is defined below (single authoritative version)
 
 function showPP(portal, page, el) {
+  // Switch active page
   document.querySelectorAll('#' + portal + '-portal .ppage').forEach(function(p) { p.classList.remove('active'); });
   var pg = document.getElementById(portal + '-page-' + page);
   if (pg) pg.classList.add('active');
+  // Switch active nav item
   document.querySelectorAll('#' + portal + '-portal .sitem').forEach(function(i) { i.classList.remove('active'); });
   if (el) el.classList.add('active');
+  // Update header title
   var titleEl = document.getElementById(portal === 'admin' ? 'adm-ptit' : portal === 'tutor' ? 'tut-ptit' : 'par-ptit');
   if (titleEl) titleEl.textContent = PAGE_TITLES[page] || page;
+  // Load data for the opened page
   if (portal === 'parent') {
-    if (page === 'tutor')    loadMyTutor();
+    if (page === 'dashboard') loadParentDashboard().catch(function(){});
+    if (page === 'tutor')    { loadMyTutor(); checkConfirmSection(); }
     if (page === 'schedule') loadSchedule();
     if (page === 'payments') loadPaymentHistory();
     if (page === 'ratings')  loadRatings();
   }
   if (portal === 'tutor') {
+    if (page === 'dashboard')    loadTutorDashboard().catch(function(){});
     if (page === 'clients')      loadTutorClients();
     if (page === 'availability') loadAvailability();
     if (page === 'earnings')     loadEarnings();
     if (page === 'session-log')  loadSessionEngDropdown();
   }
   if (portal === 'admin') {
+    if (page === 'dashboard')    loadAdminDashboard().catch(function(){});
     if (page === 'requests')     loadAdminRequests();
+    if (page === 'matching')     runMatching();
     if (page === 'tutors')       loadAdminTutors('');
     if (page === 'parents')      loadAdminParents();
     if (page === 'applications') loadAdminApplications();
@@ -2230,9 +2259,25 @@ async function loadAdminPayments() {
 async function confirmPayment(payId, btn) {
   btn.textContent='…'; btn.disabled=true;
   try {
+    // Fetch payment details before updating
+    var pays = await db('hps_payments','GET',null,'id=eq.'+payId+'&select=parent_id,amount,month_covered');
     await db('hps_payments?id=eq.'+payId,'PATCH',{ admin_confirmed:true, confirmed_at:new Date().toISOString(), confirmed_by:currentUser.id, status:'confirmed' });
     btn.closest('td').innerHTML = badge('confirmed');
     loadAdminDashboard();
+    // Notify parent in-app + email
+    if (pays && pays[0]) {
+      var par = await db('hps_parents','GET',null,'id=eq.'+pays[0].parent_id+'&select=user_id');
+      if (par && par[0]) {
+        db('hps_notifications','POST',{
+          user_id: par[0].user_id, title: 'Payment Confirmed',
+          message: 'Your payment of ₦'+parseFloat(pays[0].amount||0).toLocaleString()+' for '+pays[0].month_covered+' has been confirmed by admin.'
+        }).catch(function(){});
+        var parUser = await db('hps_users','GET',null,'id=eq.'+par[0].user_id+'&select=email,full_name');
+        if (parUser && parUser[0]) {
+          emailPaymentConfirmed(parUser[0].email, parUser[0].full_name, pays[0].amount, pays[0].month_covered).catch(function(){});
+        }
+      }
+    }
   } catch(err) { btn.textContent='Confirm'; btn.disabled=false; alert('Error: '+err.message); }
 }
 
@@ -2618,38 +2663,11 @@ function showPortal(role) {
   if (role === 'parent') setTimeout(function(){ try { checkConfirmSection(); } catch(e){} }, 700);
 }
 
-// ================================================================
-// PATCH showPP — session-log dropdown
-// ================================================================
-var _origShowPP = showPP;
-function showPP(portal, page, el) {
-  _origShowPP(portal, page, el);
-  if (portal === 'tutor' && page === 'session-log') loadSessionEngDropdown();
-  if (portal === 'parent' && page === 'tutor') checkConfirmSection();
-}
+// showPP extra logic is already merged into the main showPP function above
 
 // ================================================================
-// PATCH confirmPayment — notify parent
+// PATCH confirmPayment — notify parent (merged inline)
 // ================================================================
-var _origConfirmPayment = confirmPayment;
-async function confirmPayment(payId, btn) {
-  var pays = await db('hps_payments','GET',null,'id=eq.'+payId+'&select=parent_id,amount,month_covered');
-  await _origConfirmPayment(payId, btn);
-  if (pays && pays[0]) {
-    var par = await db('hps_parents','GET',null,'id=eq.'+pays[0].parent_id+'&select=user_id');
-    if (par && par[0]) {
-      await db('hps_notifications','POST',{
-        user_id: par[0].user_id, title: 'Payment Confirmed',
-        message: 'Your payment of \u20a6'+parseFloat(pays[0].amount||0).toLocaleString()+' for '+pays[0].month_covered+' has been confirmed by admin.'
-      }).catch(function(){});
-      // Send confirmation email
-      var parUser = await db('hps_users','GET',null,'id=eq.'+par[0].user_id+'&select=email,full_name');
-      if (parUser && parUser[0]) {
-        emailPaymentConfirmed(parUser[0].email, parUser[0].full_name, pays[0].amount, pays[0].month_covered).catch(function(){});
-      }
-    }
-  }
-}
 
 // ================================================================
 // RESEND EMAIL (configure when ready)
