@@ -1674,17 +1674,22 @@ async function handleTutorApply(btn) {
 
 // ---- Admin hidden login ----
 window.addEventListener('hashchange', checkHash);
-window.addEventListener('load', checkHash);
-document.addEventListener('DOMContentLoaded', checkHash);
 function checkHash() {
   if (location.hash === '#hps-admin') {
-    var adminOv = document.getElementById('admin-ov');
-    if (adminOv) {
-      adminOv.classList.remove('hidden');
-      setTimeout(function(){ history.replaceState(null, '', location.pathname); }, 100);
-    }
+    history.replaceState(null, '', location.pathname);
+    setTimeout(function() {
+      currentUser = null; currentSession = null;
+      document.querySelectorAll('.portal').forEach(function(p){ p.classList.remove('active'); });
+      var landing = document.getElementById('landing');
+      if (landing) landing.classList.add('active');
+      var adminOv = document.getElementById('admin-ov');
+      if (adminOv) adminOv.classList.remove('hidden');
+    }, 80);
   }
 }
+window.addEventListener('load', function() {
+  if (location.hash === '#hps-admin') checkHash();
+});
 function closeAdminLogin() { document.getElementById('admin-ov').classList.add('hidden'); }
 function closeAdminOv(e) { if (e.target === e.currentTarget) closeAdminLogin(); }
 async function handleAdminLogin(btn) {
