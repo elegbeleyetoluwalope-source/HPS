@@ -739,7 +739,7 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
       <div>
         <div class="fct">Contact</div>
         <ul class="flinks">
-          <li><a href="mailto:info@homeprepschool.com">info@homeprepschool.com</a></li>
+          <li><a href="/cdn-cgi/l/email-protection#7e171018113e1611131b0e0c1b0e0d1d16111112501d1113"><span class="__cf_email__" data-cfemail="b0d9ded6dff0d8dfddd5c0c2d5c0c3d3d8dfdfdc9ed3dfdd">[email&#160;protected]</span></a></li>
           <li><a href="tel:+2348060446001">+2348060446001</a></li>
           <li><a href="#" onclick="return false;" style="cursor:default;opacity:.6;">Privacy Policy</a></li>
           <li><a href="#" onclick="return false;" style="cursor:default;opacity:.6;">Terms of Service</a></li>
@@ -795,8 +795,8 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
     <div id="reg-success" class="hidden" style="text-align:center;padding:32px 16px;">
       <div style="width:52px;height:52px;border-radius:50%;background:var(--ypale);display:flex;align-items:center;justify-content:center;margin:0 auto 18px;font-size:22px;font-weight:700;color:var(--ydark);">&#10003;</div>
       <div style="font-family:var(--fd);font-size:1.3rem;font-weight:700;margin-bottom:10px;">Account Created!</div>
-      <p style="font-size:13px;color:var(--g600);line-height:1.8;">Welcome to Home Prep School! A confirmation email has been sent to your inbox.<br><br>Click below to go to your portal.</p>
-      <button class="btn btn-p" style="margin-top:20px;" onclick="closeAuth();showPortal('parent');">Go to My Portal</button>
+      <p style="font-size:13px;color:var(--g600);line-height:1.8;">Welcome to Home Prep School! A confirmation email has been sent to your inbox.<br><br>Please sign in with the email and password you just registered with to access your portal.</p>
+      <button class="btn btn-p" style="margin-top:20px;" onclick="goToLoginAfterReg()">Sign In to My Portal</button>
     </div>
   </div>
 </div>
@@ -935,6 +935,19 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
       <div id="parent-page-schedule" class="ppage">
         <div class="pgt">Session Schedule</div>
         <p class="pgs">Upcoming and past sessions with your tutor.</p>
+        <div class="card" style="max-width:520px;margin-bottom:24px;">
+          <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:16px;color:var(--g600);">Virtual Sessions — Zoom Link</div>
+          <div id="zoom-alert-par"></div>
+          <p style="font-size:13px;color:var(--g600);margin-bottom:14px;line-height:1.7;">If your sessions are online, your admin will assign a Zoom link below. You can also add your own meeting link to share with your tutor.</p>
+          <div id="par-zoom-display" style="margin-bottom:14px;display:none;">
+            <div class="al al-i" style="font-size:13px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+              <span>📹 <strong>Zoom:</strong> <span id="par-zoom-link-text">—</span></span>
+              <a id="par-zoom-link-href" href="#" target="_blank" class="btn btn-p btn-sm" style="text-decoration:none;">Join Meeting</a>
+            </div>
+          </div>
+          <div class="fr"><label>Your Zoom / Meeting Link (optional)</label><input type="url" id="par-zoom-input" placeholder="https://zoom.us/j/..."/></div>
+          <button class="btn btn-d btn-sm" onclick="saveParentZoom(this)">Save Zoom Link</button>
+        </div>
         <div class="twrap">
           <table>
             <thead><tr><th>Date</th><th>Time</th><th>Subject</th><th>Status</th></tr></thead>
@@ -1142,12 +1155,14 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
       <div class="ssec">People</div>
       <div class="sitem" onclick="showPP('admin','tutors',this)">Tutors</div>
       <div class="sitem" onclick="showPP('admin','parents',this)">Parents</div>
+      <div class="sitem" onclick="showPP('admin','admins',this)">Admins</div>
       <div class="sitem" onclick="showPP('admin','applications',this)">Applications</div>
       <div class="ssec">Finance</div>
       <div class="sitem" onclick="showPP('admin','payments',this)">Payments</div>
       <div class="sitem" onclick="showPP('admin','payouts',this)">Tutor Payouts</div>
       <div class="ssec">Other</div>
       <div class="sitem" onclick="showPP('admin','reports',this)">Reports</div>
+      <div class="sitem" onclick="showPP('admin','zoom',this)">Zoom Links</div>
     </div>
     <div class="sbot">
       <div class="susr"><div class="sav" style="background:rgba(245,200,0,.15);color:var(--yellow);">AD</div><div class="snm">Administrator</div></div>
@@ -1233,8 +1248,22 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
         <p class="pgs">All registered parent accounts on the platform.</p>
         <div class="twrap">
           <table>
-            <thead><tr><th>Name</th><th>Email</th><th>State</th><th>Active Since</th><th>Status</th></tr></thead>
-            <tbody id="admin-parents-tbody"><tr><td colspan="5" style="text-align:center;color:var(--g400);padding:24px;">Loading…</td></tr></tbody>
+            <thead><tr><th>Name</th><th>Email</th><th>State</th><th>Active Since</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="admin-parents-tbody"><tr><td colspan="6" style="text-align:center;color:var(--g400);padding:24px;">Loading…</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="admin-page-admins" class="ppage">
+        <div class="pgt">Admin Accounts</div>
+        <p class="pgs">Manage administrator accounts on the platform.</p>
+        <div style="margin-bottom:20px;">
+          <button class="btn btn-d btn-sm" onclick="openAddAdminModal()">+ Add New Admin</button>
+        </div>
+        <div class="twrap">
+          <table>
+            <thead><tr><th>Name</th><th>Email</th><th>Created</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="admin-admins-tbody"><tr><td colspan="5" style="text-align:center;color:var(--g400);padding:24px;">Loading…</td></tr></tbody>
           </table>
         </div>
       </div>
@@ -1273,11 +1302,19 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
         <div id="admin-reports-container"><div style="text-align:center;color:var(--g400);padding:24px;">Loading…</div></div>
       </div>
 
+      <div id="admin-page-zoom" class="ppage">
+        <div class="pgt">Zoom Links</div>
+        <p class="pgs">Assign or update Zoom meeting links for active engagements. Parents and tutors will see these links in their portals.</p>
+        <div id="admin-zoom-container">
+          <div style="text-align:center;color:var(--g400);padding:24px;">Loading engagements…</div>
+        </div>
+      </div>
+
     </div>
   </div>
 </div>
 
-<script>
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
 // ================================================================
 // HPS — HOME PREP SCHOOL
 // Supabase Project: kzojxmhveaxpvpwvwxcq (home prep school)
@@ -2822,12 +2859,327 @@ async function emailPasswordReset(userEmail, tmpPass) {
     emailTpl(
       'Password Reset',
       'A temporary password has been generated for your Home Prep School account.<br><br>' +
-      '<strong>Temporary Password:</strong> <span style="background:#FFF5C0;padding:3px 10px;border-radius:5px;font-weight:700;">'+tmpPass+'</span><br><br>' +
-      'Log in with this password and change it immediately from your Profile page.',
+      '<strong>Temporary Password:</strong> <span style="background:#FFF5C0;padding:3px 10px 8px;border-radius:4px;font-family:monospace;font-size:13px;">'+tmpPass+'</span><br><br>' +
+      'This password is valid immediately. Log in and go to your Profile page to set a permanent password.',
       'Log In Now', 'https://homeprepschool.com'
     )
   );
 }
+
+async function emailNewReport(adminEmail, parentName, details) {
+  await sendEmail(
+    adminEmail,
+    'New Confidential Tutor Report Filed',
+    emailTpl(
+      'New Report from ' + parentName,
+      'A confidential report has been filed by <strong>'+parentName+'</strong>.<br><br>' +
+      'Please log in to the admin portal to review the report and take appropriate action.',
+      'View Report', 'https://homeprepschool.com'
+    )
+  );
+}
+
+// ================================================================
+// NEW: goToLoginAfterReg — after registration, go to login tab
+// ================================================================
+function goToLoginAfterReg() {
+  var regEmail = document.getElementById('reg-email') ? document.getElementById('reg-email').value : '';
+  document.getElementById('reg-success').classList.add('hidden');
+  document.getElementById('form-register').classList.add('hidden');
+  document.getElementById('form-login').classList.remove('hidden');
+  document.getElementById('tab-login').classList.add('active');
+  document.getElementById('tab-reg').classList.remove('active');
+  document.getElementById('auth-alert').innerHTML = '';
+  if (regEmail) {
+    var loginEmailEl = document.getElementById('login-email');
+    if (loginEmailEl) loginEmailEl.value = regEmail;
+  }
+  // Clear session so they must actually log in
+  currentUser = null; currentSession = null;
+  localStorage.removeItem('hps_session'); localStorage.removeItem('hps_user');
+}
+
+// ================================================================
+// NEW: loadAdminParents (updated — with Edit/Delete)
+// ================================================================
+async function loadAdminParents() {
+  var tbody = document.getElementById('admin-parents-tbody'); if (!tbody) return;
+  try {
+    var rows = await db('hps_parents','GET',null,'order=created_at.desc&limit=50&select=id,state,created_at,user_id,hps_users(id,full_name,email,is_active)');
+    if (!rows || rows.length === 0) { tbody.innerHTML = emptyRow(6,'No parents registered yet.'); return; }
+    tbody.innerHTML = rows.map(function(p) {
+      var u = p.hps_users || {};
+      var uid = u.id || p.user_id || '';
+      return '<tr>' +
+        '<td>'+(u.full_name||'—')+'</td>' +
+        '<td>'+(u.email||'—')+'</td>' +
+        '<td>'+(p.state||'—')+'</td>' +
+        '<td>'+dt(p.created_at)+'</td>' +
+        '<td>'+badge(u.is_active?'active':'inactive')+'</td>' +
+        '<td><div style="display:flex;gap:6px;">' +
+          '<button class="btn btn-o btn-sm" onclick="editParent(\''+uid+'\',\''+p.id+'\',this)">Edit</button>' +
+          '<button class="btn btn-red btn-sm" onclick="deleteParent(\''+uid+'\',\''+p.id+'\',this)">Delete</button>' +
+        '</div></td>' +
+      '</tr>';
+    }).join('');
+  } catch(err) { tbody.innerHTML = emptyRow(6, err.message); }
+}
+
+async function deleteParent(userId, parentId, btn) {
+  if (!confirm('Are you sure you want to delete this parent account? This cannot be undone.')) return;
+  btn.textContent = '…'; btn.disabled = true;
+  try {
+    if (parentId) await db('hps_parents?id=eq.'+parentId,'DELETE',null);
+    if (userId)   await db('hps_users?id=eq.'+userId,'DELETE',null);
+    btn.closest('tr').remove();
+    loadAdminDashboard().catch(function(){});
+  } catch(err) { btn.textContent='Delete'; btn.disabled=false; alert('Delete failed: '+err.message); }
+}
+
+async function editParent(userId, parentId, btn) {
+  var row = btn.closest('tr');
+  var cells = row.cells;
+  var curName  = cells[0].textContent.trim();
+  var curEmail = cells[1].textContent.trim();
+  var curState = cells[2].textContent.trim();
+
+  var newName  = prompt('Full name:', curName);
+  if (newName === null) return;
+  var newEmail = prompt('Email address:', curEmail);
+  if (newEmail === null) return;
+  var newState = prompt('State:', curState);
+  if (newState === null) return;
+
+  btn.textContent = '…'; btn.disabled = true;
+  try {
+    if (userId) await db('hps_users?id=eq.'+userId,'PATCH',{ full_name: newName.trim(), email: newEmail.trim() });
+    if (parentId) await db('hps_parents?id=eq.'+parentId,'PATCH',{ state: newState.trim() });
+    cells[0].textContent = newName.trim();
+    cells[1].textContent = newEmail.trim();
+    cells[2].textContent = newState.trim();
+    btn.textContent = 'Edit'; btn.disabled = false;
+  } catch(err) { btn.textContent='Edit'; btn.disabled=false; alert('Edit failed: '+err.message); }
+}
+
+// ================================================================
+// NEW: Admin management — loadAdminAdmins, add, edit, delete
+// ================================================================
+async function loadAdminAdmins() {
+  var tbody = document.getElementById('admin-admins-tbody'); if (!tbody) return;
+  try {
+    var rows = await db('hps_users','GET',null,'role=eq.admin&order=created_at.desc&select=id,full_name,email,created_at,is_active');
+    if (!rows || rows.length === 0) { tbody.innerHTML = emptyRow(5,'No admin accounts found.'); return; }
+    tbody.innerHTML = rows.map(function(u) {
+      var isSelf = currentUser && u.id === currentUser.id;
+      var actions = isSelf
+        ? '<span style="font-size:11px;color:var(--g400);">Current session</span>'
+        : '<div style="display:flex;gap:6px;">' +
+            '<button class="btn btn-o btn-sm" onclick="editAdminUser(\''+u.id+'\',this)">Edit</button>' +
+            '<button class="btn btn-red btn-sm" onclick="deleteAdminUser(\''+u.id+'\',this)">Delete</button>' +
+          '</div>';
+      return '<tr>' +
+        '<td>'+(u.full_name||'—')+'</td>' +
+        '<td>'+(u.email||'—')+'</td>' +
+        '<td>'+dt(u.created_at)+'</td>' +
+        '<td>'+badge(u.is_active?'active':'inactive')+'</td>' +
+        '<td>'+actions+'</td>' +
+      '</tr>';
+    }).join('');
+  } catch(err) { tbody.innerHTML = emptyRow(5, err.message); }
+}
+
+async function deleteAdminUser(userId, btn) {
+  if (!confirm('Delete this admin account? They will lose access immediately.')) return;
+  btn.textContent = '…'; btn.disabled = true;
+  try {
+    await db('hps_users?id=eq.'+userId,'DELETE',null);
+    btn.closest('tr').remove();
+  } catch(err) { btn.textContent='Delete'; btn.disabled=false; alert('Delete failed: '+err.message); }
+}
+
+async function editAdminUser(userId, btn) {
+  var row = btn.closest('tr');
+  var curName  = row.cells[0].textContent.trim();
+  var curEmail = row.cells[1].textContent.trim();
+
+  var newName  = prompt('Full name:', curName);
+  if (newName === null) return;
+  var newEmail = prompt('Email address:', curEmail);
+  if (newEmail === null) return;
+  var newPassRaw = prompt('New password (leave blank to keep current):','');
+  if (newPassRaw === null) return;
+
+  btn.textContent = '…'; btn.disabled = true;
+  try {
+    var patch = { full_name: newName.trim(), email: newEmail.trim() };
+    if (newPassRaw && newPassRaw.trim().length >= 8) {
+      patch.password_hash = await sha256(newPassRaw.trim());
+    } else if (newPassRaw && newPassRaw.trim().length > 0) {
+      throw new Error('Password must be at least 8 characters.');
+    }
+    await db('hps_users?id=eq.'+userId,'PATCH', patch);
+    row.cells[0].textContent = newName.trim();
+    row.cells[1].textContent = newEmail.trim();
+    btn.textContent = 'Edit'; btn.disabled = false;
+  } catch(err) { btn.textContent='Edit'; btn.disabled=false; alert('Edit failed: '+err.message); }
+}
+
+function openAddAdminModal() {
+  var name  = prompt('New admin full name:','');
+  if (!name || !name.trim()) return;
+  var email = prompt('New admin email:','');
+  if (!email || !email.trim()) return;
+  var pass  = prompt('Set a password (min 8 characters):','');
+  if (!pass || pass.trim().length < 8) { alert('Password must be at least 8 characters.'); return; }
+  createAdminAccount(name.trim(), email.trim(), pass.trim());
+}
+
+async function createAdminAccount(name, email, pass) {
+  try {
+    var existing = await db('hps_users','GET',null,'email=eq.'+encodeURIComponent(email)+'&select=id');
+    if (existing && existing.length > 0) { alert('An account with this email already exists.'); return; }
+    var hash = await sha256(pass);
+    await db('hps_users','POST',{ full_name: name, email: email, password_hash: hash, role: 'admin', is_active: true });
+    alert('Admin account created successfully for '+name+'.');
+    loadAdminAdmins();
+  } catch(err) { alert('Failed to create admin: '+err.message); }
+}
+
+// ================================================================
+// NEW: Zoom link management
+// ================================================================
+async function loadAdminZoom() {
+  var container = document.getElementById('admin-zoom-container'); if (!container) return;
+  try {
+    var engs = await db('hps_engagements','GET',null,
+      'status=eq.active&order=created_at.desc&limit=30&select=id,zoom_link,hps_parents(hps_users(full_name)),hps_tutors(full_name)');
+    if (!engs || engs.length === 0) { container.innerHTML = '<div class="al al-i">No active engagements found.</div>'; return; }
+    container.innerHTML = '<div class="twrap"><table>' +
+      '<thead><tr><th>Parent</th><th>Tutor</th><th>Current Zoom Link</th><th>Update</th></tr></thead>' +
+      '<tbody>' +
+      engs.map(function(e) {
+        var pname = e.hps_parents && e.hps_parents.hps_users ? e.hps_parents.hps_users.full_name : '—';
+        var tname = e.hps_tutors ? e.hps_tutors.full_name : '—';
+        var link  = e.zoom_link || '';
+        var linkDisplay = link
+          ? '<a href="'+link+'" target="_blank" style="color:var(--ydark);font-size:12px;word-break:break-all;">'+link+'</a>'
+          : '<span style="color:var(--g400);font-size:12px;">Not set</span>';
+        return '<tr>' +
+          '<td>'+pname+'</td>' +
+          '<td>'+tname+'</td>' +
+          '<td style="max-width:260px;">'+linkDisplay+'</td>' +
+          '<td>' +
+            '<div style="display:flex;gap:8px;align-items:center;min-width:280px;">' +
+              '<input type="url" id="zoom-inp-'+e.id+'" placeholder="https://zoom.us/j/..." value="'+link+'" style="flex:1;padding:8px 12px;font-size:12px;"/>' +
+              '<button class="btn btn-p btn-sm" onclick="saveAdminZoom(\''+e.id+'\',this)">Save</button>' +
+            '</div>' +
+          '</td>' +
+        '</tr>';
+      }).join('') +
+      '</tbody></table></div>';
+  } catch(err) { container.innerHTML = '<div class="al al-e">'+err.message+'</div>'; }
+}
+
+async function saveAdminZoom(engId, btn) {
+  var input = document.getElementById('zoom-inp-'+engId);
+  if (!input) return;
+  var link = input.value.trim();
+  btn.textContent = '…'; btn.disabled = true;
+  try {
+    await db('hps_engagements?id=eq.'+engId,'PATCH',{ zoom_link: link || null });
+    btn.textContent = 'Saved ✓'; btn.style.background = 'var(--green)'; btn.style.color = '#fff';
+    setTimeout(function(){ btn.textContent='Save'; btn.style.background=''; btn.style.color=''; btn.disabled=false; }, 2000);
+    // Notify parent + tutor
+    var eng = await db('hps_engagements','GET',null,'id=eq.'+engId+'&select=parent_id,tutor_id,hps_parents(user_id),hps_tutors(user_id)');
+    if (eng && eng[0]) {
+      var msg = link
+        ? 'Your Zoom meeting link has been updated: ' + link
+        : 'Your Zoom meeting link has been removed by admin.';
+      if (eng[0].hps_parents && eng[0].hps_parents.user_id) {
+        db('hps_notifications','POST',{ user_id:eng[0].hps_parents.user_id, title:'Zoom Link Updated', message:msg }).catch(function(){});
+      }
+      if (eng[0].hps_tutors && eng[0].hps_tutors.user_id) {
+        db('hps_notifications','POST',{ user_id:eng[0].hps_tutors.user_id, title:'Zoom Link Updated', message:msg }).catch(function(){});
+      }
+    }
+  } catch(err) { btn.textContent='Save'; btn.disabled=false; alert('Error: '+err.message); }
+}
+
+async function saveParentZoom(btn) {
+  var input = document.getElementById('par-zoom-input');
+  if (!input) return;
+  var link = input.value.trim();
+  if (link && !link.startsWith('http')) { showAl('zoom-alert-par','Please enter a valid URL starting with https://','e'); return; }
+  btn.textContent = '…'; btn.disabled = true;
+  try {
+    var pid = await getParentId();
+    var eng = await getActiveEngagement(pid);
+    if (!eng) throw new Error('No active engagement found. You need an assigned tutor first.');
+    await db('hps_engagements?id=eq.'+eng.id,'PATCH',{ zoom_link: link || null });
+    showAl('zoom-alert-par', link ? 'Zoom link saved! Your tutor has been notified.' : 'Zoom link removed.', 's');
+    var parZoomDisplay = document.getElementById('par-zoom-display');
+    var parZoomHref    = document.getElementById('par-zoom-link-href');
+    var parZoomText    = document.getElementById('par-zoom-link-text');
+    if (link) {
+      if (parZoomText) parZoomText.textContent = link;
+      if (parZoomHref) parZoomHref.href = link;
+      if (parZoomDisplay) parZoomDisplay.style.display = '';
+    } else {
+      if (parZoomDisplay) parZoomDisplay.style.display = 'none';
+    }
+    // Notify tutor
+    var tutorRow = await db('hps_tutors','GET',null,'id=eq.'+eng.tutor_id+'&select=user_id');
+    if (tutorRow && tutorRow[0] && tutorRow[0].user_id) {
+      var msg = link ? 'Your client has updated the Zoom meeting link: '+link : 'The Zoom meeting link was removed by the parent.';
+      db('hps_notifications','POST',{ user_id:tutorRow[0].user_id, title:'Zoom Link Updated', message:msg }).catch(function(){});
+    }
+  } catch(err) { showAl('zoom-alert-par', err.message, 'e'); }
+  finally { btn.textContent = 'Save Zoom Link'; btn.disabled = false; }
+}
+
+async function loadParentZoom(engId) {
+  try {
+    var rows = await db('hps_engagements','GET',null,'id=eq.'+engId+'&select=zoom_link');
+    if (rows && rows[0] && rows[0].zoom_link) {
+      var link = rows[0].zoom_link;
+      var input = document.getElementById('par-zoom-input');
+      var display = document.getElementById('par-zoom-display');
+      var href = document.getElementById('par-zoom-link-href');
+      var txt  = document.getElementById('par-zoom-link-text');
+      if (input) input.value = link;
+      if (txt) txt.textContent = link;
+      if (href) href.href = link;
+      if (display) display.style.display = '';
+    }
+  } catch(e) {}
+}
+
+// ================================================================
+// PAGE_TITLES — add new pages
+// ================================================================
+PAGE_TITLES['admins'] = 'Admin Accounts';
+PAGE_TITLES['zoom']   = 'Zoom Links';
+
+// ================================================================
+// Hook showPP admin to load new pages
+// ================================================================
+var _origShowPP = showPP;
+showPP = function(portal, page, el) {
+  _origShowPP(portal, page, el);
+  if (portal === 'admin') {
+    if (page === 'admins') loadAdminAdmins();
+    if (page === 'zoom')   loadAdminZoom();
+  }
+  if (portal === 'parent' && page === 'schedule') {
+    // Load zoom link for current engagement
+    getParentId().then(function(pid) {
+      return getActiveEngagement(pid);
+    }).then(function(eng) {
+      if (eng) loadParentZoom(eng.id);
+    }).catch(function(){});
+  }
+};
+
 </script>
 </body>
 </html>
