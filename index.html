@@ -739,7 +739,7 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
       <div>
         <div class="fct">Contact</div>
         <ul class="flinks">
-          <li><a href="mailto:info@homeprepschool.com">info@homeprepschool.com</a></li>
+          <li><a href="/cdn-cgi/l/email-protection#533a3d353c133b3c3e362321362320303b3c3c3f7d303c3e"><span class="__cf_email__" data-cfemail="2e474048416e4641434b5e5c4b5e5d4d46414142004d4143">[email&#160;protected]</span></a></li>
           <li><a href="tel:+2348060446001">+2348060446001</a></li>
           <li><a href="#" onclick="return false;" style="cursor:default;opacity:.6;">Privacy Policy</a></li>
           <li><a href="#" onclick="return false;" style="cursor:default;opacity:.6;">Terms of Service</a></li>
@@ -846,13 +846,7 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
     <div style="font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--g400);text-align:center;margin-bottom:12px;">Restricted Access</div>
     <div class="mtit" style="text-align:center;">Admin Portal</div>
     <p class="msub">Authorised HPS staff only.</p>
-    <div class="al al-i" style="font-size:12px;margin-bottom:16px;">
-      <strong>First-time setup?</strong> You need to insert your admin account directly in Supabase.<br>
-      Go to your Supabase dashboard → Table Editor → <code>hps_users</code> → Insert row:<br>
-      <code>email</code>, <code>role = admin</code>, <code>is_active = true</code>, <code>full_name</code>, and set <code>password_hash</code> using the SHA-256 of your chosen password.<br><br>
-      <strong>Quick test password:</strong> To get a SHA-256 hash, open browser console and run:<br>
-      <code style="word-break:break-all;">crypto.subtle.digest('SHA-256',new TextEncoder().encode('YourPassword')).then(b=>console.log([...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')))</code>
-    </div>
+
     <div id="admin-alert"></div>
     <div class="fr"><label>Admin Email</label><input type="email" id="admin-email" placeholder="admin@homeprepschool.com"/></div>
     <div class="fr"><label>Password</label><input type="password" id="admin-password" placeholder="Admin password"/></div>
@@ -1345,7 +1339,7 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
   </div>
 </div>
 
-<script>
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
 // ================================================================
 // HPS — HOME PREP SCHOOL
 // Supabase Project: kzojxmhveaxpvpwvwxcq (home prep school)
@@ -3220,15 +3214,3 @@ showPP = function(portal, page, el) {
     if (page === 'zoom')   loadAdminZoom();
   }
   if (portal === 'parent' && page === 'schedule') {
-    // Load zoom link for current engagement
-    getParentId().then(function(pid) {
-      return getActiveEngagement(pid);
-    }).then(function(eng) {
-      if (eng) loadParentZoom(eng.id);
-    }).catch(function(){});
-  }
-};
-
-</script>
-</body>
-</html>
