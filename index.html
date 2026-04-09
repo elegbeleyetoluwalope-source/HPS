@@ -739,7 +739,7 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
       <div>
         <div class="fct">Contact</div>
         <ul class="flinks">
-          <li><a href="/cdn-cgi/l/email-protection#7e171018113e1611131b0e0c1b0e0d1d16111112501d1113"><span class="__cf_email__" data-cfemail="b0d9ded6dff0d8dfddd5c0c2d5c0c3d3d8dfdfdc9ed3dfdd">[email&#160;protected]</span></a></li>
+          <li><a href="mailto:info@homeprepschool.com">info@homeprepschool.com</a></li>
           <li><a href="tel:+2348060446001">+2348060446001</a></li>
           <li><a href="#" onclick="return false;" style="cursor:default;opacity:.6;">Privacy Policy</a></li>
           <li><a href="#" onclick="return false;" style="cursor:default;opacity:.6;">Terms of Service</a></li>
@@ -775,8 +775,8 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
     </div>
     <div id="auth-alert"></div>
     <div id="form-login">
-      <div class="fr"><label>Email Address</label><input type="email" id="login-email" placeholder="parent@email.com"/></div>
-      <div class="fr"><label>Password</label><input type="password" id="login-password" placeholder="Your password"/></div>
+      <div class="fr"><label>Email Address</label><input type="email" id="login-email" placeholder="parent@email.com" oninput="document.getElementById('auth-alert').innerHTML=''"/></div>
+      <div class="fr"><label>Password</label><input type="password" id="login-password" placeholder="Your password" oninput="document.getElementById('auth-alert').innerHTML=''"/></div>
       <button class="btn btn-p" style="width:100%;" onclick="handleLogin(this)">Sign In</button>
       <p style="font-size:12px;text-align:center;margin-top:12px;"><span style="color:var(--ydark);cursor:pointer;font-weight:600;" onclick="openPwdReset()">Forgot password?</span></p>
       
@@ -786,10 +786,15 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
         <div class="fr"><label>First Name</label><input type="text" id="reg-fname" placeholder="Adeola"/></div>
         <div class="fr"><label>Last Name</label><input type="text" id="reg-lname" placeholder="Bello"/></div>
       </div>
-      <div class="fr"><label>Email Address</label><input type="email" id="reg-email" placeholder="you@email.com"/></div>
-      <div class="fr"><label>Phone Number</label><input type="tel" id="reg-phone" placeholder="08012345678"/></div>
+      <div class="fr"><label>Email Address</label><input type="email" id="reg-email" placeholder="you@email.com" oninput="document.getElementById('auth-alert').innerHTML=''"/></div>
+      <div class="fr"><label>Phone Number</label><input type="tel" id="reg-phone" placeholder="08012345678" oninput="document.getElementById('auth-alert').innerHTML=''"/></div>
       <div class="fr"><label>State</label><select id="reg-state"><option value="">Select your state</option><option>Lagos</option><option>Oyo</option><option>Ogun</option><option>Osun</option><option>Ondo</option><option>Ekiti</option><option>Abuja (FCT)</option><option>Kano</option><option>Rivers</option><option>Anambra</option><option>Others</option></select></div>
-      <div class="fr"><label>Password</label><input type="password" id="reg-password" placeholder="Minimum 8 characters"/></div>
+      <div class="fr"><label>Password</label><input type="password" id="reg-password" placeholder="Minimum 8 characters" oninput="document.getElementById('auth-alert').innerHTML=''"/></div>
+      <div class="fr"><label>Confirm Password</label><input type="password" id="reg-confirm" placeholder="Re-enter your password" oninput="document.getElementById('auth-alert').innerHTML=''"/></div>
+      <div class="fr" id="reg-captcha-wrap">
+        <label id="reg-captcha-label">Security Check: What is <span id="reg-cap-q"></span>?</label>
+        <input type="number" id="reg-captcha" placeholder="Enter answer" oninput="document.getElementById('auth-alert').innerHTML=''"/>
+      </div>
       <button class="btn btn-p" style="width:100%;" onclick="handleRegister(this)">Create Account</button>
     </div>
     <div id="reg-success" class="hidden" style="text-align:center;padding:32px 16px;">
@@ -1314,7 +1319,7 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
   </div>
 </div>
 
-<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+<script>
 // ================================================================
 // HPS — HOME PREP SCHOOL
 // Supabase Project: kzojxmhveaxpvpwvwxcq (home prep school)
@@ -1521,10 +1526,18 @@ function closeAuth() {
   modal.classList.add('hidden');
 }
 function closeAuthOv(e) { if (e.target === e.currentTarget) closeAuth(); }
+function initCaptcha() {
+  var a = Math.floor(Math.random()*10)+1;
+  var b = Math.floor(Math.random()*10)+1;
+  window._hpsCaptchaAnswer = a + b;
+  var q = document.getElementById('reg-cap-q');
+  if(q) q.textContent = a + ' + ' + b;
+  var inp = document.getElementById('reg-captcha'); if(inp) inp.value='';
+}
 function switchTab(tab) {
   document.getElementById('form-login').classList.toggle('hidden', tab !== 'login');
   document.getElementById('form-register').classList.toggle('hidden', tab !== 'register');
-  if (tab === 'register') { var s = document.getElementById('reg-success'); if(s) s.classList.add('hidden'); }
+  if (tab === 'register') { var s = document.getElementById('reg-success'); if(s) s.classList.add('hidden'); initCaptcha(); }
   document.getElementById('tab-login').classList.toggle('active', tab === 'login');
   document.getElementById('tab-reg').classList.toggle('active', tab === 'register');
   document.getElementById('auth-alert').innerHTML = '';
@@ -1577,13 +1590,23 @@ async function handleRegister(btn) {
   var phone = document.getElementById('reg-phone').value.trim();
   var state = document.getElementById('reg-state').value;
   var pass  = document.getElementById('reg-password').value.trim();
-  if (!fname||!lname||!email||!phone||!state||!pass) { showAl('auth-alert','Please complete all fields.','e'); return; }
+  var conf  = document.getElementById('reg-confirm').value.trim();
+  var captchaAns = document.getElementById('reg-captcha').value.trim();
+  if (!fname||!lname||!email||!phone||!state||!pass||!conf) { showAl('auth-alert','Please complete all fields.','e'); return; }
   if (pass.length < 8) { showAl('auth-alert','Password must be at least 8 characters.','e'); return; }
+  if (pass !== conf) { showAl('auth-alert','Passwords do not match. Please re-enter.','e'); return; }
+  if (parseInt(captchaAns) !== window._hpsCaptchaAnswer) { showAl('auth-alert','Incorrect answer to the security check.','e'); return; }
   if (!btn) btn = document.querySelector('#form-register .btn-p');
   btn.textContent = 'Creating…'; btn.disabled = true;
   try {
     var user = await registerParent({ fname,lname,email,phone,state,password:pass });
-    // Show welcome screen first, then portal opens via button click
+    // Clear all register fields
+    ['reg-fname','reg-lname','reg-email','reg-phone','reg-password','reg-confirm','reg-captcha'].forEach(function(id){
+      var el = document.getElementById(id); if(el) el.value = '';
+    });
+    var sel = document.getElementById('reg-state'); if(sel) sel.value = '';
+    initCaptcha();
+    // Show welcome screen
     document.getElementById('form-register').classList.add('hidden');
     document.getElementById('reg-success').classList.remove('hidden');
   } catch(err) { showAl('auth-alert', err.message, 'e'); }
