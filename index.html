@@ -839,7 +839,7 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
   </div>
 </div>
 
-<!-- ADMIN LOGIN (hidden — URL: #hps-admin) -->
+<!-- ADMIN LOGIN (hidden — press Ctrl+Shift+A to open) -->
 <div id="admin-ov" class="mov hidden" onclick="closeAdminOv(event)">
   <div class="mbox" style="max-width:400px;">
     <button class="mclose" onclick="closeAdminLogin()">&#215;</button>
@@ -1672,23 +1672,23 @@ async function handleTutorApply(btn) {
   finally { btn.textContent = 'Submit Application'; btn.disabled = false; }
 }
 
-// ---- Admin hidden login ----
-window.addEventListener('hashchange', checkHash);
-function checkHash() {
-  if (location.hash === '#hps-admin') {
-    history.replaceState(null, '', location.pathname);
-    setTimeout(function() {
-      currentUser = null; currentSession = null;
-      document.querySelectorAll('.portal').forEach(function(p){ p.classList.remove('active'); });
-      var landing = document.getElementById('landing');
-      if (landing) landing.classList.add('active');
-      var adminOv = document.getElementById('admin-ov');
-      if (adminOv) adminOv.classList.remove('hidden');
-    }, 80);
-  }
+// ---- Admin hidden login — press Ctrl+Shift+A ----
+function openAdminLogin() {
+  currentUser = null; currentSession = null;
+  localStorage.removeItem('hps_session'); localStorage.removeItem('hps_user');
+  document.querySelectorAll('.portal').forEach(function(p){ p.classList.remove('active'); });
+  var landing = document.getElementById('landing');
+  if (landing) landing.classList.add('active');
+  document.getElementById('admin-email').value = '';
+  document.getElementById('admin-password').value = '';
+  document.getElementById('admin-alert').innerHTML = '';
+  document.getElementById('admin-ov').classList.remove('hidden');
 }
-window.addEventListener('load', function() {
-  if (location.hash === '#hps-admin') checkHash();
+document.addEventListener('keydown', function(e) {
+  if (e.ctrlKey && e.shiftKey && (e.key === 'A' || e.key === 'a')) {
+    e.preventDefault();
+    openAdminLogin();
+  }
 });
 function closeAdminLogin() { document.getElementById('admin-ov').classList.add('hidden'); }
 function closeAdminOv(e) { if (e.target === e.currentTarget) closeAdminLogin(); }
