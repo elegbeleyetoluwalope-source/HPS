@@ -1672,7 +1672,7 @@ async function handleTutorApply(btn) {
   finally { btn.textContent = 'Submit Application'; btn.disabled = false; }
 }
 
-// ---- Admin hidden login — press Ctrl+Shift+A ----
+// ---- Admin hidden login — yoursite.com#hps-admin ----
 function openAdminLogin() {
   currentUser = null; currentSession = null;
   localStorage.removeItem('hps_session'); localStorage.removeItem('hps_user');
@@ -1684,9 +1684,10 @@ function openAdminLogin() {
   document.getElementById('admin-alert').innerHTML = '';
   document.getElementById('admin-ov').classList.remove('hidden');
 }
-document.addEventListener('keydown', function(e) {
-  if (e.ctrlKey && e.shiftKey && (e.key === 'A' || e.key === 'a')) {
-    e.preventDefault();
+// Fires after EVERYTHING on the page is fully loaded and settled
+window.addEventListener('load', function() {
+  if (window.location.hash === '#hps-admin') {
+    history.replaceState(null, '', location.pathname);
     openAdminLogin();
   }
 });
