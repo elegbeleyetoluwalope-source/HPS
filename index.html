@@ -1380,24 +1380,7 @@ var currentSession = null;
 
 // Always start on landing page — validate stored session async after DOM ready
 document.addEventListener('DOMContentLoaded', function() {
-  // Check for admin session coming from /admin login page
-  var goAdmin = window.location.search.indexOf('go=admin') !== -1;
-  var adminS = sessionStorage.getItem('hps_admin_session');
-  var adminU = sessionStorage.getItem('hps_admin_user');
-  if (goAdmin && adminS && adminU) {
-    try {
-      currentSession = JSON.parse(adminS);
-      currentUser = JSON.parse(adminU);
-      sessionStorage.removeItem('hps_admin_session');
-      sessionStorage.removeItem('hps_admin_user');
-      history.replaceState(null, '', '/');
-      showPortal('admin');
-      return;
-    } catch(e) {
-      sessionStorage.removeItem('hps_admin_session');
-      sessionStorage.removeItem('hps_admin_user');
-    }
-  }
+
   var rawS = localStorage.getItem('hps_session');
   var rawU = localStorage.getItem('hps_user');
   if (!rawS || !rawU) return; // No stored session — stay on landing
@@ -1412,13 +1395,7 @@ document.addEventListener('DOMContentLoaded', function() {
     .then(function(r) { return r.ok ? r.json() : Promise.reject(); })
     .then(function(rows) {
       if (rows && rows.length > 0) {
-        var u = rows[0];
-        // Admins must always log in via /admin — never auto-restore on main site
-        if (u.role === 'admin') {
-          localStorage.removeItem('hps_session'); localStorage.removeItem('hps_user');
-          return;
-        }
-        currentUser = u;
+        currentUser = rows[0];
         currentSession = storedSession;
         localStorage.setItem('hps_user', JSON.stringify(currentUser));
         showPortal(currentUser.role);
