@@ -1478,17 +1478,51 @@ async function loadAdminApplications() {
     var rows = await db('hps_tutors','GET',null,'status=eq.pending&order=created_at.desc&select=id,full_name,email,phone,degree,subjects,class_levels,state,lga,gender,application_notes,linkedin_url,created_at');
     if (!rows || rows.length === 0) { container.innerHTML = '<div class="al al-i">No pending applications.</div>'; return; }
     container.innerHTML = rows.map(function(a) {
-      var subj = (a.subjects||[]).join(', ') || '—';
+      var subj   = (a.subjects||[]).join(', ') || '—';
+      var levels = (a.class_levels||[]).join(', ') || '—';
+      var linkedin = a.linkedin_url
+        ? '<a href="'+a.linkedin_url+'" target="_blank" style="color:var(--ydark);word-break:break-all;">'+a.linkedin_url+'</a>'
+        : '<span style="color:var(--g400);">Not provided</span>';
       return '<div class="card" style="margin-bottom:20px;">' +
-        '<div class="fxb" style="margin-bottom:12px;">' +
-          '<div><div style="font-size:14px;font-weight:700;">'+a.full_name+'</div>' +
-          '<div class="tmut" style="margin-top:3px;">'+(a.degree||'—')+' &middot; '+subj+' &middot; '+(a.lga||'')+', '+(a.state||'')+' &middot; '+(a.gender||'')+'</div></div>' +
+        '<div class="fxb" style="margin-bottom:14px;">' +
+          '<div>' +
+            '<div style="font-size:15px;font-weight:700;">'+a.full_name+'</div>' +
+            '<div class="tmut" style="margin-top:3px;">'+(a.gender||'')+' &middot; '+(a.state||'')+', '+(a.lga||'')+'</div>' +
+          '</div>' +
           '<div class="flex" id="app-btns-'+a.id+'">' +
-            '<button class="btn btn-grn btn-sm" onclick="approveApp(\'' + a.id + '\', this)">Approve</button>' +
-            '<button class="btn btn-red btn-sm" onclick="rejectApp(\'' + a.id + '\', this)">Reject</button>' +
-          '</div></div>' +
+            '<button class="btn btn-grn btn-sm" onclick="approveApp(''+a.id+'', this)">Approve</button>' +
+            '<button class="btn btn-red btn-sm" onclick="rejectApp(''+a.id+'', this)">Reject</button>' +
+          '</div>' +
+        '</div>' +
+        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;">' +
+          '<div style="background:var(--g50);border-radius:8px;padding:10px 14px;">' +
+            '<div style="font-size:10px;font-weight:700;color:var(--g400);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px;">Email</div>' +
+            '<div style="font-size:13px;">'+a.email+'</div>' +
+          '</div>' +
+          '<div style="background:var(--g50);border-radius:8px;padding:10px 14px;">' +
+            '<div style="font-size:10px;font-weight:700;color:var(--g400);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px;">Phone</div>' +
+            '<div style="font-size:13px;">'+(a.phone||'—')+'</div>' +
+          '</div>' +
+          '<div style="background:var(--g50);border-radius:8px;padding:10px 14px;">' +
+            '<div style="font-size:10px;font-weight:700;color:var(--g400);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px;">Qualification</div>' +
+            '<div style="font-size:13px;">'+(a.degree||'—')+'</div>' +
+          '</div>' +
+          '<div style="background:var(--g50);border-radius:8px;padding:10px 14px;">' +
+            '<div style="font-size:10px;font-weight:700;color:var(--g400);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px;">Subjects</div>' +
+            '<div style="font-size:13px;">'+subj+'</div>' +
+          '</div>' +
+          '<div style="background:var(--g50);border-radius:8px;padding:10px 14px;">' +
+            '<div style="font-size:10px;font-weight:700;color:var(--g400);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px;">Class Levels</div>' +
+            '<div style="font-size:13px;">'+levels+'</div>' +
+          '</div>' +
+          '<div style="background:var(--g50);border-radius:8px;padding:10px 14px;">' +
+            '<div style="font-size:10px;font-weight:700;color:var(--g400);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px;">LinkedIn</div>' +
+            '<div style="font-size:13px;">'+linkedin+'</div>' +
+          '</div>' +
+        '</div>' +
         '<div class="dvdr"></div>' +
-        '<div style="font-size:13px;color:var(--g600);">'+(a.application_notes||'No additional notes.')+'</div>' +
+        '<div style="font-size:11px;font-weight:700;color:var(--g400);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;">Notes</div>' +
+        '<div style="font-size:13px;color:var(--g600);line-height:1.7;">'+(a.application_notes||'No additional notes.')+'</div>' +
       '</div>';
     }).join('');
   } catch(err) { container.innerHTML = '<div class="al al-e">'+err.message+'</div>'; }
