@@ -303,6 +303,105 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
 .fadeup-4{animation-delay:.4s;}
 /* PREMIUM: smooth number counter */
 @keyframes countup{from{opacity:0;}to{opacity:1;}}
+
+/* ===== MOBILE PORTAL FIX ===== */
+/* Overlay when sidebar is open on mobile */
+.mob-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:1099;}
+.mob-overlay.show{display:block;}
+
+/* Mobile top bar for portals */
+.mob-topbar{display:none;position:sticky;top:0;z-index:1100;background:var(--black);padding:0 16px;height:56px;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(255,255,255,.08);}
+.mob-topbar svg{width:80px;height:22px;}
+.mob-menu-btn{background:none;border:none;cursor:pointer;display:flex;flex-direction:column;gap:5px;padding:8px;}
+.mob-menu-btn span{display:block;width:22px;height:2px;background:#fff;border-radius:1px;transition:all .3s;}
+
+@media(max-width:768px){
+  /* Show mobile topbar, hide desktop-only sidebar header on mobile */
+  .mob-topbar{display:flex;}
+
+  /* Portal layout: stack vertically */
+  .portal{flex-direction:column!important;}
+  .portal.active{display:flex!important;}
+
+  /* Sidebar becomes off-canvas drawer */
+  .sidebar{
+    position:fixed!important;
+    top:0;left:0;bottom:0;
+    width:260px!important;
+    z-index:1100;
+    transform:translateX(-100%);
+    transition:transform .3s var(--ease);
+    min-height:100vh;
+    overflow-y:auto;
+  }
+  .sidebar.open{transform:translateX(0)!important;}
+
+  /* Main content takes full width */
+  .pmain{width:100%!important;min-width:0!important;overflow-x:hidden!important;}
+
+  /* Portal header: compact on mobile */
+  .phdr{padding:0 16px!important;height:52px!important;position:sticky;top:0;z-index:99;}
+  .phdr .phtit{font-size:14px!important;}
+
+  /* Body padding smaller on mobile */
+  .pbody{padding:16px!important;}
+
+  /* Stat row: 2 columns on mobile */
+  .srow{grid-template-columns:1fr 1fr!important;}
+  .srow .sval{font-size:1.4rem!important;}
+
+  /* Admin dashboard 2-col card grid → 1 col */
+  #admin-page-dashboard > div[style*="grid-template-columns:1fr 1fr"]{
+    grid-template-columns:1fr!important;
+  }
+
+  /* Match results 3-col → 1 col */
+  #match-cards{grid-template-columns:1fr!important;}
+
+  /* Tables: allow horizontal scroll within wrapper */
+  .twrap{overflow-x:auto!important;-webkit-overflow-scrolling:touch;}
+  table{min-width:520px;}
+
+  /* Notification dropdown: full width */
+  .ndrop{width:calc(100vw - 32px)!important;right:-60px!important;max-height:60vh;overflow-y:auto;}
+
+  /* Cards max-width override for mobile */
+  .card[style*="max-width"]{max-width:100%!important;}
+
+  /* Form grids stay 1 col on mobile */
+  .fg{grid-template-columns:1fr!important;}
+
+  /* Stats bar 2 col on very small */
+  .stgrid{grid-template-columns:1fr 1fr!important;}
+
+  /* Admin pending actions fxb: stack */
+  #adm-pending-actions .fxb{flex-wrap:wrap;gap:6px;}
+
+  /* Match request summary fxb: stack */
+  #match-req-summary .fxb{flex-direction:column;align-items:flex-start;gap:12px;}
+
+  /* Zoom input row: stack */
+  div[style*="min-width:280px"]{flex-direction:column!important;min-width:0!important;}
+  div[style*="min-width:280px"] input{width:100%!important;}
+
+  /* Tutor filter row: stack */
+  #admin-page-tutors > div[style*="display:flex"]{flex-direction:column!important;}
+  #admin-page-tutors input[type="text"]{max-width:100%!important;}
+
+  /* Phdr right side: smaller gap */
+  .phdr .flex{gap:6px!important;}
+  .phdr .flex > span:first-child{display:none;}
+}
+
+/* Extra small phones */
+@media(max-width:480px){
+  .srow{grid-template-columns:1fr 1fr!important;}
+  .pbody{padding:12px!important;}
+  .phdr{padding:0 12px!important;}
+  .scard{padding:14px!important;}
+  .sval{font-size:1.3rem!important;}
+}
+/* ===== END MOBILE PORTAL FIX ===== */
 </style>
 </head>
 <body>
@@ -883,6 +982,11 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
 
 <!-- PARENT PORTAL -->
 <div id="parent-portal" class="portal">
+  <div class="mob-overlay" id="par-overlay" onclick="closeMobSidebar('parent-portal')"></div>
+  <div class="mob-topbar">
+    <svg viewBox="0 0 110 28" xmlns="http://www.w3.org/2000/svg"><rect x="0" y="1" width="22" height="22" rx="5" fill="#F5C800"/><text x="11" y="15.5" font-family="Georgia,serif" font-size="10" font-weight="900" fill="#080808" text-anchor="middle">HPS</text><text x="28" y="11" font-family="'Playfair Display',Georgia,serif" font-size="10" font-weight="800" fill="#ffffff" dominant-baseline="middle">Home Prep</text><text x="28" y="21" font-family="'DM Sans',system-ui,sans-serif" font-size="7" font-weight="600" fill="#F5C800" letter-spacing="1.5" dominant-baseline="middle">SCHOOL</text></svg>
+    <button class="mob-menu-btn" onclick="openMobSidebar('parent-portal')" aria-label="Open menu"><span></span><span></span><span></span></button>
+  </div>
   <div class="sidebar">
     <div class="slw"><svg width="110" height="28" viewBox="0 0 110 28" xmlns="http://www.w3.org/2000/svg"><rect x="0" y="1" width="22" height="22" rx="5" fill="#F5C800"/><text x="11" y="15.5" font-family="Georgia,serif" font-size="10" font-weight="900" fill="#080808" text-anchor="middle">HPS</text><text x="28" y="11" font-family="'Playfair Display',Georgia,serif" font-size="10" font-weight="800" fill="#ffffff" dominant-baseline="middle">Home Prep</text><text x="28" y="21" font-family="'DM Sans',system-ui,sans-serif" font-size="7" font-weight="600" fill="#F5C800" letter-spacing="1.5" dominant-baseline="middle">SCHOOL</text></svg></div>
     <div class="snav">
@@ -1040,6 +1144,11 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
 
 <!-- TUTOR PORTAL -->
 <div id="tutor-portal" class="portal">
+  <div class="mob-overlay" id="tut-overlay" onclick="closeMobSidebar('tutor-portal')"></div>
+  <div class="mob-topbar">
+    <svg viewBox="0 0 110 28" xmlns="http://www.w3.org/2000/svg"><rect x="0" y="1" width="22" height="22" rx="5" fill="#F5C800"/><text x="11" y="15.5" font-family="Georgia,serif" font-size="10" font-weight="900" fill="#080808" text-anchor="middle">HPS</text><text x="28" y="11" font-family="'Playfair Display',Georgia,serif" font-size="10" font-weight="800" fill="#ffffff" dominant-baseline="middle">Home Prep</text><text x="28" y="21" font-family="'DM Sans',system-ui,sans-serif" font-size="7" font-weight="600" fill="#F5C800" letter-spacing="1.5" dominant-baseline="middle">SCHOOL</text></svg>
+    <button class="mob-menu-btn" onclick="openMobSidebar('tutor-portal')" aria-label="Open menu"><span></span><span></span><span></span></button>
+  </div>
   <div class="sidebar">
     <div class="slw"><svg width="110" height="28" viewBox="0 0 110 28" xmlns="http://www.w3.org/2000/svg"><rect x="0" y="1" width="22" height="22" rx="5" fill="#F5C800"/><text x="11" y="15.5" font-family="Georgia,serif" font-size="10" font-weight="900" fill="#080808" text-anchor="middle">HPS</text><text x="28" y="11" font-family="'Playfair Display',Georgia,serif" font-size="10" font-weight="800" fill="#ffffff" dominant-baseline="middle">Home Prep</text><text x="28" y="21" font-family="'DM Sans',system-ui,sans-serif" font-size="7" font-weight="600" fill="#F5C800" letter-spacing="1.5" dominant-baseline="middle">SCHOOL</text></svg></div>
     <div class="snav">
@@ -1168,6 +1277,11 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
 
 <!-- ADMIN PORTAL -->
 <div id="admin-portal" class="portal">
+  <div class="mob-overlay" id="adm-overlay" onclick="closeMobSidebar('admin-portal')"></div>
+  <div class="mob-topbar">
+    <svg viewBox="0 0 110 28" xmlns="http://www.w3.org/2000/svg"><rect x="0" y="1" width="22" height="22" rx="5" fill="#F5C800"/><text x="11" y="15.5" font-family="Georgia,serif" font-size="10" font-weight="900" fill="#080808" text-anchor="middle">HPS</text><text x="28" y="11" font-family="'Playfair Display',Georgia,serif" font-size="10" font-weight="800" fill="#ffffff" dominant-baseline="middle">Home Prep</text><text x="28" y="21" font-family="'DM Sans',system-ui,sans-serif" font-size="7" font-weight="600" fill="#F5C800" letter-spacing="1.5" dominant-baseline="middle">SCHOOL</text></svg>
+    <button class="mob-menu-btn" onclick="openMobSidebar('admin-portal')" aria-label="Open menu"><span></span><span></span><span></span></button>
+  </div>
   <div class="sidebar">
     <div class="slw" style="display:flex;align-items:center;gap:10px;">
       <svg width="110" height="28" viewBox="0 0 110 28" xmlns="http://www.w3.org/2000/svg"><rect x="0" y="1" width="22" height="22" rx="5" fill="#F5C800"/><text x="11" y="15.5" font-family="Georgia,serif" font-size="10" font-weight="900" fill="#080808" text-anchor="middle">HPS</text><text x="28" y="11" font-family="'Playfair Display',Georgia,serif" font-size="10" font-weight="800" fill="#ffffff" dominant-baseline="middle">Home Prep</text><text x="28" y="21" font-family="'DM Sans',system-ui,sans-serif" font-size="7" font-weight="600" fill="#F5C800" letter-spacing="1.5" dominant-baseline="middle">SCHOOL</text></svg>
@@ -3260,7 +3374,37 @@ showPP = function(portal, page, el) {
       if (eng) loadParentZoom(eng.id);
     }).catch(function(){});
   }
+  // Auto-close sidebar on mobile after nav click
+  closeMobSidebar(portal + '-portal');
 };
+
+// ================================================================
+// MOBILE SIDEBAR FUNCTIONS
+// ================================================================
+function openMobSidebar(portalId) {
+  var portal = document.getElementById(portalId);
+  if (!portal) return;
+  var sidebar = portal.querySelector('.sidebar');
+  var overlay = portal.querySelector('.mob-overlay');
+  if (sidebar) sidebar.classList.add('open');
+  if (overlay) overlay.classList.add('show');
+  document.body.style.overflow = 'hidden';
+}
+function closeMobSidebar(portalId) {
+  var portal = document.getElementById(portalId);
+  if (!portal) return;
+  var sidebar = portal.querySelector('.sidebar');
+  var overlay = portal.querySelector('.mob-overlay');
+  if (sidebar) sidebar.classList.remove('open');
+  if (overlay) overlay.classList.remove('show');
+  document.body.style.overflow = '';
+}
+// Auto-close all sidebars on desktop resize
+window.addEventListener('resize', function() {
+  if (window.innerWidth > 768) {
+    ['parent-portal','tutor-portal','admin-portal'].forEach(function(id) { closeMobSidebar(id); });
+  }
+});
 
 </script>
 </body>
