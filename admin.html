@@ -419,6 +419,16 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
     margin:0!important;
   }
 }
+/* Mobile table improvements */
+@media(max-width:768px){
+  .twrap{overflow-x:auto;-webkit-overflow-scrolling:touch;}
+  .twrap table{min-width:520px;}
+  table th,table td{padding:10px 12px;font-size:12px;}
+  .card{padding:16px;}
+  .fxb{flex-wrap:wrap;gap:10px;}
+  .fg{grid-template-columns:1fr!important;}
+  .pbody > .card{margin-bottom:14px;}
+}
 .ppage{display:none;}
 .ppage.active{display:block;}
 .srow{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:28px;}
@@ -1849,10 +1859,12 @@ async function runMatching() {
     });
     scored.sort(function(a,b){return b.score-a.score;});
     var top3 = scored.slice(0,3);
-    // Save to hps_tutor_matches
-    for (var i=0;i<top3.length;i++) {
-      await db('hps_tutor_matches','POST',{ request_id:activeMatchReqId, tutor_id:top3[i].id, match_score:top3[i].score });
-    }
+    // Save to hps_tutor_matches (non-blocking)
+    try {
+      for (var i=0;i<top3.length;i++) {
+        await db('hps_tutor_matches','POST',{ request_id:activeMatchReqId, tutor_id:top3[i].id, match_score:top3[i].score });
+      }
+    } catch(e) { console.warn('Match save error (non-critical):', e.message); }
     var cards = document.getElementById('match-cards');
     cards.innerHTML = top3.map(function(t,i) {
       var subj  = (t.subjects||[]).join(', ') || '—';
