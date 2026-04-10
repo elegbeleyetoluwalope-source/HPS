@@ -829,6 +829,7 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
       <div class="fr"><label>Subjects You Can Teach</label><input type="text" id="t-subjects" placeholder="e.g. Mathematics, Physics, Chemistry"/></div>
       <div class="fr"><label>Class Levels</label><input type="text" id="t-levels" placeholder="e.g. JSS1&ndash;SS3, Primary 1&ndash;6"/></div>
       <div class="fr"><label>Additional Notes</label><textarea id="t-notes" rows="3" placeholder="Teaching experience, availability, anything else relevant..."></textarea></div>
+      <div class="fr"><label>LinkedIn Profile URL <span style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--g400);">(optional)</span></label><input type="url" id="t-linkedin" placeholder="https://linkedin.com/in/yourname"/></div>
       <button class="btn btn-p" style="width:100%;margin-top:4px;" onclick="handleTutorApply(this)">Submit Application</button>
     </div>
     <div id="tutor-success" class="hidden" style="text-align:center;padding:32px 16px;">
@@ -1465,7 +1466,7 @@ async function submitTutorApplication(d) {
     state: d.state, lga: d.lga, degree: d.degree,
     subjects: d.subjects ? d.subjects.split(',').map(s=>s.trim()).filter(Boolean) : [],
     class_levels: d.levels ? d.levels.split(',').map(s=>s.trim()).filter(Boolean) : [],
-    application_notes: d.notes || null, status: 'pending'
+    application_notes: d.notes || null, linkedin_url: d.linkedin || null, status: 'pending'
   });
 }
 
@@ -1665,7 +1666,8 @@ async function handleTutorApply(btn) {
       degree: document.getElementById('t-degree').value.trim(),
       subjects: document.getElementById('t-subjects').value.trim(),
       levels: document.getElementById('t-levels').value.trim(),
-      notes: document.getElementById('t-notes').value.trim()
+      notes: document.getElementById('t-notes').value.trim(),
+      linkedin: document.getElementById('t-linkedin').value.trim()
     });
     document.getElementById('tutor-form').classList.add('hidden');
     document.getElementById('tutor-success').classList.remove('hidden');
@@ -2314,7 +2316,7 @@ async function loadAdminParents() {
 async function loadAdminApplications() {
   var container = document.getElementById('admin-apps-container'); if (!container) return;
   try {
-    var rows = await db('hps_tutors','GET',null,'status=eq.pending&order=created_at.desc&select=id,full_name,email,degree,subjects,state,lga,gender,application_notes,created_at');
+    var rows = await db('hps_tutors','GET',null,'status=eq.pending&order=created_at.desc&select=id,full_name,email,phone,degree,subjects,class_levels,state,lga,gender,application_notes,linkedin_url,created_at');
     if (!rows || rows.length === 0) { container.innerHTML = '<div class="al al-i">No pending applications.</div>'; return; }
     container.innerHTML = rows.map(function(a) {
       var subj = (a.subjects||[]).join(', ') || '—';
@@ -3221,3 +3223,14 @@ showPP = function(portal, page, el) {
     if (page === 'zoom')   loadAdminZoom();
   }
   if (portal === 'parent' && page === 'schedule') {
+    getParentId().then(function(pid) {
+      return getActiveEngagement(pid);
+    }).then(function(eng) {
+      if (eng) loadParentZoom(eng.id);
+    }).catch(function(){});
+  }
+};
+
+</script>
+</body>
+</html>
