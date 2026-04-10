@@ -739,7 +739,7 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
       <div>
         <div class="fct">Contact</div>
         <ul class="flinks">
-          <li><a href="/cdn-cgi/l/email-protection#7e171018113e1611131b0e0c1b0e0d1d16111112501d1113"><span class="__cf_email__" data-cfemail="b0d9ded6dff0d8dfddd5c0c2d5c0c3d3d8dfdfdc9ed3dfdd">[email&#160;protected]</span></a></li>
+          <li><a href="/cdn-cgi/l/email-protection#533a3d353c133b3c3e362321362320303b3c3c3f7d303c3e"><span class="__cf_email__" data-cfemail="2e474048416e4641434b5e5c4b5e5d4d46414142004d4143">[email&#160;protected]</span></a></li>
           <li><a href="tel:+2348060446001">+2348060446001</a></li>
           <li><a href="#" onclick="return false;" style="cursor:default;opacity:.6;">Privacy Policy</a></li>
           <li><a href="#" onclick="return false;" style="cursor:default;opacity:.6;">Terms of Service</a></li>
@@ -775,8 +775,8 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
     </div>
     <div id="auth-alert"></div>
     <div id="form-login">
-      <div class="fr"><label>Email Address</label><input type="email" id="login-email" placeholder="parent@email.com"/></div>
-      <div class="fr"><label>Password</label><input type="password" id="login-password" placeholder="Your password"/></div>
+      <div class="fr"><label>Email Address</label><input type="email" id="login-email" placeholder="parent@email.com" oninput="document.getElementById('auth-alert').innerHTML=''"/></div>
+      <div class="fr"><label>Password</label><input type="password" id="login-password" placeholder="Your password" oninput="document.getElementById('auth-alert').innerHTML=''"/></div>
       <button class="btn btn-p" style="width:100%;" onclick="handleLogin(this)">Sign In</button>
       <p style="font-size:12px;text-align:center;margin-top:12px;"><span style="color:var(--ydark);cursor:pointer;font-weight:600;" onclick="openPwdReset()">Forgot password?</span></p>
       
@@ -786,10 +786,15 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
         <div class="fr"><label>First Name</label><input type="text" id="reg-fname" placeholder="Adeola"/></div>
         <div class="fr"><label>Last Name</label><input type="text" id="reg-lname" placeholder="Bello"/></div>
       </div>
-      <div class="fr"><label>Email Address</label><input type="email" id="reg-email" placeholder="you@email.com"/></div>
-      <div class="fr"><label>Phone Number</label><input type="tel" id="reg-phone" placeholder="08012345678"/></div>
+      <div class="fr"><label>Email Address</label><input type="email" id="reg-email" placeholder="you@email.com" oninput="document.getElementById('auth-alert').innerHTML=''"/></div>
+      <div class="fr"><label>Phone Number</label><input type="tel" id="reg-phone" placeholder="08012345678" oninput="document.getElementById('auth-alert').innerHTML=''"/></div>
       <div class="fr"><label>State</label><select id="reg-state"><option value="">Select your state</option><option>Lagos</option><option>Oyo</option><option>Ogun</option><option>Osun</option><option>Ondo</option><option>Ekiti</option><option>Abuja (FCT)</option><option>Kano</option><option>Rivers</option><option>Anambra</option><option>Others</option></select></div>
-      <div class="fr"><label>Password</label><input type="password" id="reg-password" placeholder="Minimum 8 characters"/></div>
+      <div class="fr"><label>Password</label><input type="password" id="reg-password" placeholder="Minimum 8 characters" oninput="document.getElementById('auth-alert').innerHTML=''"/></div>
+      <div class="fr"><label>Confirm Password</label><input type="password" id="reg-confirm" placeholder="Re-enter your password" oninput="document.getElementById('auth-alert').innerHTML=''"/></div>
+      <div class="fr" id="reg-captcha-wrap">
+        <label id="reg-captcha-label">Security Check: What is <span id="reg-cap-q"></span>?</label>
+        <input type="number" id="reg-captcha" placeholder="Enter answer" oninput="document.getElementById('auth-alert').innerHTML=''"/>
+      </div>
       <button class="btn btn-p" style="width:100%;" onclick="handleRegister(this)">Create Account</button>
     </div>
     <div id="reg-success" class="hidden" style="text-align:center;padding:32px 16px;">
@@ -834,7 +839,7 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
   </div>
 </div>
 
-<!-- ADMIN LOGIN (hidden — URL: #hps-admin) -->
+<!-- ADMIN LOGIN (hidden — press Ctrl+Shift+A to open) -->
 <div id="admin-ov" class="mov hidden" onclick="closeAdminOv(event)">
   <div class="mbox" style="max-width:400px;">
     <button class="mclose" onclick="closeAdminLogin()">&#215;</button>
@@ -846,6 +851,32 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
     <div class="fr"><label>Admin Email</label><input type="email" id="admin-email" placeholder="admin@homeprepschool.com"/></div>
     <div class="fr"><label>Password</label><input type="password" id="admin-password" placeholder="Admin password"/></div>
     <button class="btn btn-d" style="width:100%;" onclick="handleAdminLogin(this)">Access Admin Portal</button>
+  </div>
+</div>
+
+<!-- PASSWORD RESET MODAL -->
+<div id="pwd-reset-modal" class="mov hidden" onclick="closePwdReset(event)">
+  <div class="mbox" style="max-width:420px;">
+    <button class="mclose" onclick="document.getElementById('pwd-reset-modal').classList.add('hidden')">&#215;</button>
+    <div style="text-align:center;margin-bottom:20px;">
+      <div style="width:48px;height:48px;border-radius:50%;background:var(--ypale);display:flex;align-items:center;justify-content:center;margin:0 auto;font-size:22px;">&#128274;</div>
+    </div>
+    <div class="mtit" style="text-align:center;">Reset Password</div>
+    <p class="msub" style="text-align:center;">Enter your registered email address. We'll generate a temporary password for you.</p>
+    <div id="pwr-alert"></div>
+    <div id="pwr-form">
+      <div class="fr"><label>Email Address</label><input type="email" id="pwr-email" placeholder="you@email.com" oninput="document.getElementById('pwr-alert').innerHTML=''"/></div>
+      <button class="btn btn-p" style="width:100%;" onclick="doPasswordReset(this)">Reset My Password</button>
+      <p style="font-size:12px;text-align:center;margin-top:14px;color:var(--g400);">Remembered it? <span style="color:var(--ydark);cursor:pointer;font-weight:600;" onclick="document.getElementById('pwd-reset-modal').classList.add('hidden');openAuth('login');">Sign In</span></p>
+    </div>
+    <div id="pwr-success" class="hidden" style="text-align:center;padding:24px 16px;">
+      <div style="width:52px;height:52px;border-radius:50%;background:#D1FAE5;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;font-size:22px;">&#10003;</div>
+      <div style="font-family:var(--fd);font-size:1.2rem;font-weight:700;margin-bottom:10px;">Temporary Password Sent</div>
+      <p style="font-size:13px;color:var(--g600);line-height:1.8;margin-bottom:16px;">Your temporary password is:</p>
+      <div style="background:var(--ypale);border:1px solid rgba(212,168,0,.3);border-radius:10px;padding:14px 20px;font-family:monospace;font-size:1.1rem;font-weight:700;letter-spacing:.05em;margin-bottom:16px;" id="pwr-tmppass"></div>
+      <p style="font-size:12px;color:var(--g400);margin-bottom:20px;">A copy has been sent to your email. Please log in and change your password immediately.</p>
+      <button class="btn btn-p" style="width:100%;" onclick="document.getElementById('pwd-reset-modal').classList.add('hidden');openAuth('login');">Go to Sign In</button>
+    </div>
   </div>
 </div>
 
@@ -1349,6 +1380,24 @@ var currentSession = null;
 
 // Always start on landing page — validate stored session async after DOM ready
 document.addEventListener('DOMContentLoaded', function() {
+  // Check for admin session coming from /admin login page
+  var goAdmin = window.location.search.indexOf('go=admin') !== -1;
+  var adminS = sessionStorage.getItem('hps_admin_session');
+  var adminU = sessionStorage.getItem('hps_admin_user');
+  if (goAdmin && adminS && adminU) {
+    try {
+      currentSession = JSON.parse(adminS);
+      currentUser = JSON.parse(adminU);
+      sessionStorage.removeItem('hps_admin_session');
+      sessionStorage.removeItem('hps_admin_user');
+      history.replaceState(null, '', '/');
+      showPortal('admin');
+      return;
+    } catch(e) {
+      sessionStorage.removeItem('hps_admin_session');
+      sessionStorage.removeItem('hps_admin_user');
+    }
+  }
   var rawS = localStorage.getItem('hps_session');
   var rawU = localStorage.getItem('hps_user');
   if (!rawS || !rawU) return; // No stored session — stay on landing
@@ -1363,7 +1412,13 @@ document.addEventListener('DOMContentLoaded', function() {
     .then(function(r) { return r.ok ? r.json() : Promise.reject(); })
     .then(function(rows) {
       if (rows && rows.length > 0) {
-        currentUser = rows[0];
+        var u = rows[0];
+        // Admins must always log in via /admin — never auto-restore on main site
+        if (u.role === 'admin') {
+          localStorage.removeItem('hps_session'); localStorage.removeItem('hps_user');
+          return;
+        }
+        currentUser = u;
         currentSession = storedSession;
         localStorage.setItem('hps_user', JSON.stringify(currentUser));
         showPortal(currentUser.role);
@@ -1515,10 +1570,18 @@ function closeAuth() {
   modal.classList.add('hidden');
 }
 function closeAuthOv(e) { if (e.target === e.currentTarget) closeAuth(); }
+function initCaptcha() {
+  var a = Math.floor(Math.random()*10)+1;
+  var b = Math.floor(Math.random()*10)+1;
+  window._hpsCaptchaAnswer = a + b;
+  var q = document.getElementById('reg-cap-q');
+  if(q) q.textContent = a + ' + ' + b;
+  var inp = document.getElementById('reg-captcha'); if(inp) inp.value='';
+}
 function switchTab(tab) {
   document.getElementById('form-login').classList.toggle('hidden', tab !== 'login');
   document.getElementById('form-register').classList.toggle('hidden', tab !== 'register');
-  if (tab === 'register') { var s = document.getElementById('reg-success'); if(s) s.classList.add('hidden'); }
+  if (tab === 'register') { var s = document.getElementById('reg-success'); if(s) s.classList.add('hidden'); initCaptcha(); }
   document.getElementById('tab-login').classList.toggle('active', tab === 'login');
   document.getElementById('tab-reg').classList.toggle('active', tab === 'register');
   document.getElementById('auth-alert').innerHTML = '';
@@ -1571,13 +1634,23 @@ async function handleRegister(btn) {
   var phone = document.getElementById('reg-phone').value.trim();
   var state = document.getElementById('reg-state').value;
   var pass  = document.getElementById('reg-password').value.trim();
-  if (!fname||!lname||!email||!phone||!state||!pass) { showAl('auth-alert','Please complete all fields.','e'); return; }
+  var conf  = document.getElementById('reg-confirm').value.trim();
+  var captchaAns = document.getElementById('reg-captcha').value.trim();
+  if (!fname||!lname||!email||!phone||!state||!pass||!conf) { showAl('auth-alert','Please complete all fields.','e'); return; }
   if (pass.length < 8) { showAl('auth-alert','Password must be at least 8 characters.','e'); return; }
+  if (pass !== conf) { showAl('auth-alert','Passwords do not match. Please re-enter.','e'); return; }
+  if (parseInt(captchaAns) !== window._hpsCaptchaAnswer) { showAl('auth-alert','Incorrect answer to the security check.','e'); return; }
   if (!btn) btn = document.querySelector('#form-register .btn-p');
   btn.textContent = 'Creating…'; btn.disabled = true;
   try {
     var user = await registerParent({ fname,lname,email,phone,state,password:pass });
-    // Show welcome screen first, then portal opens via button click
+    // Clear all register fields
+    ['reg-fname','reg-lname','reg-email','reg-phone','reg-password','reg-confirm','reg-captcha'].forEach(function(id){
+      var el = document.getElementById(id); if(el) el.value = '';
+    });
+    var sel = document.getElementById('reg-state'); if(sel) sel.value = '';
+    initCaptcha();
+    // Show welcome screen
     document.getElementById('form-register').classList.add('hidden');
     document.getElementById('reg-success').classList.remove('hidden');
   } catch(err) { showAl('auth-alert', err.message, 'e'); }
@@ -1623,19 +1696,25 @@ async function handleTutorApply(btn) {
   finally { btn.textContent = 'Submit Application'; btn.disabled = false; }
 }
 
-// ---- Admin hidden login ----
-window.addEventListener('hashchange', checkHash);
-window.addEventListener('load', checkHash);
-document.addEventListener('DOMContentLoaded', checkHash);
-function checkHash() {
-  if (location.hash === '#hps-admin') {
-    var adminOv = document.getElementById('admin-ov');
-    if (adminOv) {
-      adminOv.classList.remove('hidden');
-      setTimeout(function(){ history.replaceState(null, '', location.pathname); }, 100);
-    }
-  }
+// ---- Admin hidden login — yoursite.com#hps-admin ----
+function openAdminLogin() {
+  currentUser = null; currentSession = null;
+  localStorage.removeItem('hps_session'); localStorage.removeItem('hps_user');
+  document.querySelectorAll('.portal').forEach(function(p){ p.classList.remove('active'); });
+  var landing = document.getElementById('landing');
+  if (landing) landing.classList.add('active');
+  document.getElementById('admin-email').value = '';
+  document.getElementById('admin-password').value = '';
+  document.getElementById('admin-alert').innerHTML = '';
+  document.getElementById('admin-ov').classList.remove('hidden');
+  history.replaceState(null, '', location.pathname);
 }
+// Check hash on DOMContentLoaded (early) AND load (after async settle)
+function checkAdminHash() {
+  if (window.location.hash === '#hps-admin') openAdminLogin();
+}
+document.addEventListener('DOMContentLoaded', checkAdminHash);
+window.addEventListener('load', checkAdminHash);
 function closeAdminLogin() { document.getElementById('admin-ov').classList.add('hidden'); }
 function closeAdminOv(e) { if (e.target === e.currentTarget) closeAdminLogin(); }
 async function handleAdminLogin(btn) {
@@ -3165,15 +3244,3 @@ showPP = function(portal, page, el) {
     if (page === 'zoom')   loadAdminZoom();
   }
   if (portal === 'parent' && page === 'schedule') {
-    // Load zoom link for current engagement
-    getParentId().then(function(pid) {
-      return getActiveEngagement(pid);
-    }).then(function(eng) {
-      if (eng) loadParentZoom(eng.id);
-    }).catch(function(){});
-  }
-};
-
-</script>
-</body>
-</html>
