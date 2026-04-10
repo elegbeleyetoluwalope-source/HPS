@@ -834,40 +834,7 @@ async function handleTutorApply(btn) {
   finally { btn.textContent = 'Submit Application'; btn.disabled = false; }
 }
 
-// ---- Admin hidden login — yoursite.com#hps-admin ----
-function openAdminLogin() {
-  currentUser = null; currentSession = null;
-  localStorage.removeItem('hps_session'); localStorage.removeItem('hps_user');
-  document.querySelectorAll('.portal').forEach(function(p){ p.classList.remove('active'); });
-  var landing = document.getElementById('landing');
-  if (landing) landing.classList.add('active');
-  document.getElementById('admin-email').value = '';
-  document.getElementById('admin-password').value = '';
-  document.getElementById('admin-alert').innerHTML = '';
-  document.getElementById('admin-ov').classList.remove('hidden');
-  history.replaceState(null, '', location.pathname);
-}
-// Check hash on DOMContentLoaded (early) AND load (after async settle)
-function checkAdminHash() {
-  if (window.location.hash === '#hps-admin') openAdminLogin();
-}
-document.addEventListener('DOMContentLoaded', checkAdminHash);
-window.addEventListener('load', checkAdminHash);
-function closeAdminLogin() { document.getElementById('admin-ov').classList.add('hidden'); }
-function closeAdminOv(e) { if (e.target === e.currentTarget) closeAdminLogin(); }
-async function handleAdminLogin(btn) {
-  var email = document.getElementById('admin-email').value.trim();
-  var pass  = document.getElementById('admin-password').value.trim();
-  if (!email || !pass) { showAl('admin-alert','Please enter credentials.','e'); return; }
-  if (!btn) btn = document.querySelector('#admin-ov .btn-d');
-  btn.textContent = 'Verifying…'; btn.disabled = true;
-  try {
-    var user = await loginUser(email, pass);
-    if (user.role !== 'admin') throw new Error('This account does not have admin access.');
-    closeAdminLogin(); showPortal('admin');
-  } catch(err) { showAl('admin-alert', err.message, 'e'); }
-  finally { btn.textContent = 'Access Admin Portal'; btn.disabled = false; }
-}
+// (dead overlay code removed — login handled by admLogin() below)
 
 // ================================================================
 // PORTAL SHELL
@@ -924,9 +891,7 @@ function showPP(portal, page, el) {
 function logout() {
   currentUser = null; currentSession = null;
   localStorage.removeItem('hps_session'); localStorage.removeItem('hps_user');
-  document.querySelectorAll('.portal').forEach(function(p) { p.classList.remove('active'); });
-  document.getElementById('landing').classList.add('active');
-  window.scrollTo(0, 0);
+  window.location.href = '/';
 }
 
 // ================================================================
@@ -1490,8 +1455,8 @@ async function loadAdminApplications() {
             '<div class="tmut" style="margin-top:3px;">'+(a.gender||'')+' &middot; '+(a.state||'')+', '+(a.lga||'')+'</div>' +
           '</div>' +
           '<div class="flex" id="app-btns-'+a.id+'">' +
-            '<button class="btn btn-grn btn-sm" onclick="approveApp(''+a.id+'', this)">Approve</button>' +
-            '<button class="btn btn-red btn-sm" onclick="rejectApp(''+a.id+'', this)">Reject</button>' +
+            '<button class="btn btn-grn btn-sm" onclick="approveApp(\'' + a.id + '\', this)">Approve</button>' +
+            '<button class="btn btn-red btn-sm" onclick="rejectApp(\'' + a.id + '\', this)">Reject</button>' +
           '</div>' +
         '</div>' +
         '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;">' +
@@ -1971,9 +1936,9 @@ async function doPasswordReset(btn) {
 // showPortal — single authoritative version
 // ================================================================
 function showPortal(role) {
-  // 1. Hide landing page
-  var landing = document.getElementById('landing');
-  if (landing) landing.classList.remove('active');
+  // 1. Hide the login screen
+  var wrap = document.getElementById('adm-wrap');
+  if (wrap) wrap.classList.add('gone');
 
   // 2. Hide all portals
   document.querySelectorAll('.portal').forEach(function(p) { p.classList.remove('active'); });
