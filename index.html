@@ -1395,7 +1395,7 @@ document.addEventListener('DOMContentLoaded', function() {
   fetch(url, { headers: { 'apikey': SUPA_KEY, 'Authorization': 'Bearer ' + SUPA_KEY } })
     .then(function(r) { return r.ok ? r.json() : Promise.reject(); })
     .then(function(rows) {
-      if (rows && rows.length > 0) {
+      if (rows && rows.length > 0 && rows[0].role !== 'admin') {
         currentUser = rows[0];
         currentSession = storedSession;
         localStorage.setItem('hps_user', JSON.stringify(currentUser));
@@ -1576,12 +1576,9 @@ async function handleLogin(btn) {
   btn.textContent = 'Signing in…'; btn.disabled = true;
   try {
     var user = await loginUser(email, pass);
+    if (user.role === 'admin') throw new Error('Incorrect email or password.');
     closeAuth();
-    if (user.role === 'admin') {
-      showPortal('admin');
-    } else {
-      showPortal(user.role);
-    }
+    showPortal(user.role);
   } catch(err) { showAl('auth-alert', err.message, 'e'); }
   finally { btn.textContent = 'Sign In'; btn.disabled = false; }
 }
