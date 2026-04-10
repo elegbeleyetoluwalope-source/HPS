@@ -80,11 +80,11 @@ async function doLogin() {
       headers: { 'apikey': SUPA_KEY, 'Authorization': 'Bearer ' + SUPA_KEY, 'Content-Type': 'application/json', 'Prefer': 'return=minimal' },
       body: JSON.stringify({ last_login: new Date().toISOString() })
     }).catch(function(){});
-    // Save admin session then redirect with flag
-    sessionStorage.setItem('hps_admin_session', JSON.stringify({ token: SUPA_KEY, userId: user.id, role: 'admin' }));
-    sessionStorage.setItem('hps_admin_user', JSON.stringify(user));
-    showAlert('Login successful! Redirecting…', 's');
-    setTimeout(function(){ window.location.href = '/?go=admin'; }, 800);
+    // Store in localStorage like normal login then redirect
+    localStorage.setItem('hps_session', JSON.stringify({ token: SUPA_KEY, userId: user.id, role: 'admin' }));
+    localStorage.setItem('hps_user', JSON.stringify(user));
+    showAlert('Login successful! Loading admin portal…', 's');
+    setTimeout(function(){ window.location.href = '/'; }, 800);
   } catch(err) {
     showAlert(err.message || 'Login failed. Please try again.');
   } finally {
