@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8"/>
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes"/>
+<meta name="viewport" content="width=1280"/>
 <title>HPS Admin Portal</title>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet"/>
 <style>
@@ -280,168 +280,9 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
 .pwr-modal.show{display:flex;}
 
 .pbody{padding:32px;}
+@media(max-width:768px){.pbody{padding:16px;}}
 
-/* ===== MOBILE RESPONSIVE ADMIN PORTAL ===== */
 
-/* Sidebar overlay backdrop */
-.sidebar-overlay{
-  display:none;
-  position:fixed;
-  inset:0;
-  background:rgba(0,0,0,.55);
-  z-index:199;
-  backdrop-filter:blur(2px);
-}
-.sidebar-overlay.open{display:block;}
-
-/* Hamburger toggle button */
-.mob-menu-btn{
-  display:none;
-  align-items:center;
-  justify-content:center;
-  width:36px;
-  height:36px;
-  border-radius:8px;
-  background:var(--g100);
-  border:none;
-  cursor:pointer;
-  flex-direction:column;
-  gap:5px;
-  padding:8px;
-  transition:background .2s;
-  flex-shrink:0;
-}
-.mob-menu-btn span{
-  display:block;
-  width:18px;
-  height:2px;
-  background:var(--g800);
-  border-radius:2px;
-  transition:all .25s;
-}
-.mob-menu-btn:hover{background:var(--g200);}
-
-@media(max-width:768px){
-  /* Show hamburger */
-  .mob-menu-btn{display:flex;}
-
-  /* Portal: lock to full viewport height, clip so only inner areas scroll */
-  .portal.active{
-    flex-direction:column;
-    height:100vh;
-    height:100dvh;
-    overflow:hidden;
-  }
-
-  /* Sidebar: fixed off-canvas drawer */
-  .sidebar{
-    position:fixed;
-    top:0;left:0;bottom:0;
-    width:268px;
-    height:100%;
-    z-index:200;
-    transform:translateX(-100%);
-    transition:transform .3s cubic-bezier(0.16,1,0.3,1);
-    min-height:unset;
-    flex-shrink:0;
-  }
-  .sidebar.open{transform:translateX(0);}
-
-  /* Main: flex:1 + height:0 fills remaining space and enables scroll */
-  .pmain{
-    flex:1!important;
-    height:0!important;
-    min-width:0!important;
-    overflow-y:auto;
-    -webkit-overflow-scrolling:touch;
-    display:flex!important;
-    flex-direction:column;
-  }
-
-  /* Header: sticky within pmain, never collapses */
-  .phdr{
-    position:sticky;
-    top:0;
-    z-index:100;
-    flex-shrink:0;
-    padding:0 16px;
-    height:56px;
-    gap:8px;
-    flex-wrap:nowrap;
-  }
-  .phtit{font-size:14px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-
-  /* Body: scrollable, fills remaining height */
-  .pbody{
-    flex:1;
-    overflow-y:auto;
-    -webkit-overflow-scrolling:touch;
-    padding:14px;
-  }
-
-  /* Stats row — 2 cols on mobile */
-  .srow{grid-template-columns:1fr 1fr!important;gap:10px;margin-bottom:20px;}
-  .scard{padding:14px;}
-  .sval{font-size:1.4rem!important;}
-
-  /* Dashboard 2-col grid → 1 col */
-  #admin-page-dashboard > div[style*="grid-template-columns:1fr 1fr"]{
-    grid-template-columns:1fr!important;
-  }
-
-  /* Match cards — 1 col on mobile */
-  #match-cards{grid-template-columns:1fr!important;}
-
-  /* Tutor detail modal tabs — scrollable */
-  #tutor-detail-modal > div > div:nth-child(2){
-    overflow-x:auto;
-    -webkit-overflow-scrolling:touch;
-  }
-  .tdm-tab{white-space:nowrap;padding:12px 14px!important;font-size:12px!important;}
-
-  /* Tutor detail modal grid */
-  #tdm-profile-grid,#tdm-account-grid{grid-template-columns:1fr!important;}
-
-  /* Tutor detail modal padding */
-  #tutor-detail-modal > div > div:last-child{padding:16px!important;}
-
-  /* Notifications dropdown */
-  .ndrop{width:280px;right:-8px;}
-
-  /* Page titles */
-  .pgt{font-size:1.25rem;}
-
-  /* Input / filter row */
-  #admin-page-tutors > div:nth-child(3){flex-direction:column;}
-  #admin-page-tutors > div:nth-child(3) input{max-width:100%!important;}
-
-  /* Show sidebar close button only on mobile */
-  .adm-sidebar-close{display:block!important;}
-}
-
-/* Hide close button on desktop by default */
-.adm-sidebar-close{display:none!important;}
-
-@media(max-width:480px){
-  .srow{grid-template-columns:1fr!important;}
-  .ndrop{width:calc(100vw - 24px);right:auto;left:50%;transform:translateX(-50%);}
-  .nbadge.show + .ndrop{left:auto;right:-4px;transform:none;}
-  .phdr .flex{gap:6px;}
-}
-
-/* Tutor detail modal full-screen on small screens */
-@media(max-width:600px){
-  #tutor-detail-modal{padding:0!important;}
-  #tutor-detail-modal > div{
-    border-radius:0!important;
-    max-width:100%!important;
-    min-height:100vh;
-    margin:0!important;
-  }
-}
-/* Mobile table improvements */
-@media(max-width:768px){
-  .twrap{overflow-x:auto;-webkit-overflow-scrolling:touch;}
   .twrap table{min-width:520px;}
   table th,table td{padding:10px 12px;font-size:12px;}
   .card{padding:16px;}
