@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8"/>
-<meta name="viewport" content="width=1200, initial-scale=0.35, minimum-scale=0.1, maximum-scale=5.0, user-scalable=yes"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes"/>
 <title>Home Prep School — Nigeria's Trusted Tutoring Platform</title>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet"/>
 <style>
@@ -304,107 +304,148 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
 /* PREMIUM: smooth number counter */
 @keyframes countup{from{opacity:0;}to{opacity:1;}}
 
-/* ===== MOBILE PORTAL FIX ===== */
-/* Overlay when sidebar is open on mobile */
-.mob-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:1099;}
-.mob-overlay.show{display:block;}
+/* ===== MOBILE PORTAL — BOTTOM TAB NAV ===== */
+.mob-overlay{display:none;}
+.mob-topbar{display:none;}
+.mob-menu-btn{display:none;}
 
-/* Mobile top bar for portals */
-.mob-topbar{display:none;position:sticky;top:0;z-index:1100;background:var(--black);padding:0 16px;height:56px;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(255,255,255,.08);}
-.mob-topbar svg{width:80px;height:22px;}
-.mob-menu-btn{background:none;border:none;cursor:pointer;display:flex;flex-direction:column;gap:5px;padding:8px;}
-.mob-menu-btn span{display:block;width:22px;height:2px;background:#fff;border-radius:1px;transition:all .3s;}
+/* Bottom tab bar — hidden on desktop */
+.mob-tabnav{
+  display:none;
+  position:fixed;
+  bottom:0;left:0;right:0;
+  background:var(--black);
+  border-top:1px solid rgba(255,255,255,.1);
+  z-index:900;
+  padding:0;
+  padding-bottom:env(safe-area-inset-bottom);
+}
+.mob-tabnav-inner{
+  display:flex;
+  align-items:stretch;
+  height:58px;
+}
+.mob-tab{
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:3px;
+  cursor:pointer;
+  border:none;
+  background:none;
+  padding:6px 2px;
+  color:rgba(255,255,255,.4);
+  font-family:var(--fb);
+  font-size:9px;
+  font-weight:600;
+  letter-spacing:.3px;
+  text-transform:uppercase;
+  transition:color .2s;
+  -webkit-tap-highlight-color:transparent;
+}
+.mob-tab svg{width:20px;height:20px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;}
+.mob-tab.active{color:var(--yellow);}
+.mob-tab:active{opacity:.7;}
 
 @media(max-width:768px){
-  /* Show mobile topbar, hide desktop-only sidebar header on mobile */
-  .mob-topbar{display:flex;}
-
-  /* Portal layout: stack vertically */
-  .portal{flex-direction:column!important;}
-  .portal.active{display:flex!important;}
-
-  /* Sidebar becomes off-canvas drawer */
-  .sidebar{
-    position:fixed!important;
-    top:0;left:0;bottom:0;
-    width:260px!important;
-    z-index:1100;
-    transform:translateX(-100%);
-    transition:transform .3s var(--ease);
+  /* ---- Portal shell ---- */
+  .portal.active{
+    display:flex!important;
+    flex-direction:column!important;
     min-height:100vh;
-    overflow-y:auto;
+    height:auto;
   }
-  .sidebar.open{transform:translateX(0)!important;}
 
-  /* Main content takes full width and scrolls */
-  .pmain{width:100%!important;min-width:0!important;overflow-x:hidden!important;overflow-y:auto!important;height:auto!important;}
+  /* ---- Sidebar: hidden on mobile, replaced by bottom tabs ---- */
+  .sidebar{display:none!important;}
 
-  /* Portal itself should not restrict height */
-  .portal.active{min-height:100vh;height:auto!important;}
+  /* ---- Show bottom tab nav ---- */
+  .mob-tabnav{display:block;}
 
-  /* Portal header: compact on mobile */
-  .phdr{padding:0 16px!important;height:52px!important;position:sticky;top:0;z-index:99;}
-  .phdr .phtit{font-size:14px!important;}
+  /* ---- Main content: full width, pad bottom for tab bar ---- */
+  .pmain{
+    width:100%!important;
+    min-width:0!important;
+    flex:1;
+    overflow-x:hidden;
+    overflow-y:auto;
+    padding-bottom:calc(58px + env(safe-area-inset-bottom))!important;
+  }
 
-  /* Body padding smaller on mobile */
+  /* ---- Portal header ---- */
+  .phdr{
+    padding:0 16px!important;
+    height:54px!important;
+    position:sticky;
+    top:0;
+    z-index:200;
+  }
+  .phdr .phtit{font-size:15px!important;font-weight:700;}
+
+  /* ---- Page body ---- */
   .pbody{padding:16px!important;}
 
-  /* Stat row: 2 columns on mobile */
-  .srow{grid-template-columns:1fr 1fr!important;}
-  .srow .sval{font-size:1.4rem!important;}
+  /* ---- Stat cards: 2 col ---- */
+  .srow{grid-template-columns:1fr 1fr!important;gap:10px!important;margin-bottom:20px!important;}
+  .scard{padding:14px!important;}
+  .sval{font-size:1.5rem!important;}
 
-  /* Admin dashboard 2-col card grid → 1 col */
-  #admin-page-dashboard > div[style*="grid-template-columns:1fr 1fr"]{
-    grid-template-columns:1fr!important;
-  }
-
-  /* Match results 3-col → 1 col */
-  #match-cards{grid-template-columns:1fr!important;}
-
-  /* Tables: allow horizontal scroll within wrapper */
-  .twrap{overflow-x:auto!important;-webkit-overflow-scrolling:touch;}
-  table{min-width:520px;}
-
-  /* Notification dropdown: full width */
-  .ndrop{width:calc(100vw - 32px)!important;right:-60px!important;max-height:60vh;overflow-y:auto;}
-
-  /* Cards max-width override for mobile */
-  .card[style*="max-width"]{max-width:100%!important;}
-
-  /* Form grids stay 1 col on mobile */
+  /* ---- Form grids: 1 col ---- */
   .fg{grid-template-columns:1fr!important;}
 
-  /* Stats bar 2 col on very small */
-  .stgrid{grid-template-columns:1fr 1fr!important;}
+  /* ---- Tables scroll horizontally ---- */
+  .twrap{overflow-x:auto!important;-webkit-overflow-scrolling:touch;}
+  .twrap table{min-width:480px;}
 
-  /* Admin pending actions fxb: stack */
-  #adm-pending-actions .fxb{flex-wrap:wrap;gap:6px;}
+  /* ---- Cards: no max-width restriction ---- */
+  .card[style*="max-width"]{max-width:100%!important;}
 
-  /* Match request summary fxb: stack */
-  #match-req-summary .fxb{flex-direction:column;align-items:flex-start;gap:12px;}
+  /* ---- Dashboard grids: 1 col ---- */
+  #admin-page-dashboard > div[style*="grid-template-columns:1fr 1fr"]{grid-template-columns:1fr!important;}
+  #match-cards{grid-template-columns:1fr!important;}
 
-  /* Zoom input row: stack */
+  /* ---- Notification dropdown ---- */
+  .ndrop{
+    position:fixed!important;
+    top:54px!important;
+    left:8px!important;
+    right:8px!important;
+    width:auto!important;
+    max-height:60vh;
+    overflow-y:auto;
+  }
+
+  /* ---- Zoom row ---- */
   div[style*="min-width:280px"]{flex-direction:column!important;min-width:0!important;}
   div[style*="min-width:280px"] input{width:100%!important;}
 
-  /* Tutor filter row: stack */
+  /* ---- Tutor search row ---- */
   #admin-page-tutors > div[style*="display:flex"]{flex-direction:column!important;}
   #admin-page-tutors input[type="text"]{max-width:100%!important;}
 
-  /* Phdr right side: smaller gap */
-  .phdr .flex{gap:6px!important;}
-  .phdr .flex > span:first-child{display:none;}
+  /* ---- Header right side ---- */
+  .phdr .flex > .bdg{display:none;}
+
+  /* ---- Match request summary ---- */
+  #match-req-summary .fxb{flex-direction:column!important;align-items:flex-start!important;gap:12px!important;}
+
+  /* ---- Page title ---- */
+  .pgt{font-size:1.3rem!important;}
+  .pgs{margin-bottom:16px!important;}
+
+  /* ---- Application accordion grid: 1 col on mobile ---- */
+  #admin-apps-container div[style*="grid-template-columns:1fr 1fr"]{grid-template-columns:1fr!important;}
 }
 
-/* Extra small phones */
-@media(max-width:480px){
+@media(max-width:400px){
   .srow{grid-template-columns:1fr 1fr!important;}
   .pbody{padding:12px!important;}
-  .phdr{padding:0 12px!important;}
-  .scard{padding:14px!important;}
   .sval{font-size:1.3rem!important;}
+  .mob-tab{font-size:8px;}
 }
-/* ===== END MOBILE PORTAL FIX ===== */
+/* ===== END MOBILE PORTAL ===== */
 </style>
 </head>
 <body>
@@ -993,10 +1034,43 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
 
 <!-- PARENT PORTAL -->
 <div id="parent-portal" class="portal">
-  <div class="mob-overlay" id="par-overlay" onclick="closeMobSidebar('parent-portal')"></div>
-  <div class="mob-topbar">
-    <svg viewBox="0 0 110 28" xmlns="http://www.w3.org/2000/svg"><rect x="0" y="1" width="22" height="22" rx="5" fill="#F5C800"/><text x="11" y="15.5" font-family="Georgia,serif" font-size="10" font-weight="900" fill="#080808" text-anchor="middle">HPS</text><text x="28" y="11" font-family="'Playfair Display',Georgia,serif" font-size="10" font-weight="800" fill="#ffffff" dominant-baseline="middle">Home Prep</text><text x="28" y="21" font-family="'DM Sans',system-ui,sans-serif" font-size="7" font-weight="600" fill="#F5C800" letter-spacing="1.5" dominant-baseline="middle">SCHOOL</text></svg>
-    <button class="mob-menu-btn" onclick="openMobSidebar('parent-portal')" aria-label="Open menu"><span></span><span></span><span></span></button>
+  <!-- Mobile bottom tab nav -->
+  <nav class="mob-tabnav" id="par-tabnav">
+    <div class="mob-tabnav-inner">
+      <button class="mob-tab active" onclick="showPP('parent','dashboard',null);setMobTab('par-tabnav',this)">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        Dashboard
+      </button>
+      <button class="mob-tab" onclick="showPP('parent','request',null);setMobTab('par-tabnav',this)">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+        Request
+      </button>
+      <button class="mob-tab" onclick="showPP('parent','tutor',null);setMobTab('par-tabnav',this)">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+        My Tutor
+      </button>
+      <button class="mob-tab" onclick="showPP('parent','schedule',null);setMobTab('par-tabnav',this)">
+        <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        Schedule
+      </button>
+      <button class="mob-tab" onclick="showPP('parent','payments',null);setMobTab('par-tabnav',this)">
+        <svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+        Payments
+      </button>
+      <button class="mob-tab" onclick="showMobMore('parent')">
+        <svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5" fill="currentColor"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><circle cx="19" cy="12" r="1.5" fill="currentColor"/></svg>
+        More
+      </button>
+    </div>
+  </nav>
+  <!-- Mobile "More" sheet -->
+  <div id="par-more-sheet" style="display:none;position:fixed;inset:0;z-index:1200;background:rgba(0,0,0,.5);" onclick="hideMobMore('parent')">
+    <div style="position:absolute;bottom:0;left:0;right:0;background:var(--black);border-radius:20px 20px 0 0;padding:20px 0 32px;" onclick="event.stopPropagation()">
+      <div style="width:40px;height:4px;background:rgba(255,255,255,.2);border-radius:2px;margin:0 auto 20px;"></div>
+      <div onclick="showPP('parent','ratings',null);hideMobMore('parent')" style="padding:14px 24px;color:rgba(255,255,255,.7);font-size:15px;font-weight:500;cursor:pointer;display:flex;align-items:center;gap:14px;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>Ratings</div>
+      <div onclick="showPP('parent','report',null);hideMobMore('parent')" style="padding:14px 24px;color:rgba(255,255,255,.7);font-size:15px;font-weight:500;cursor:pointer;display:flex;align-items:center;gap:14px;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>Report Tutor</div>
+      <div onclick="logout()" style="padding:14px 24px;color:rgba(255,100,100,.7);font-size:15px;font-weight:500;cursor:pointer;display:flex;align-items:center;gap:14px;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>Sign Out</div>
+    </div>
   </div>
   <div class="sidebar">
     <div class="slw"><svg width="110" height="28" viewBox="0 0 110 28" xmlns="http://www.w3.org/2000/svg"><rect x="0" y="1" width="22" height="22" rx="5" fill="#F5C800"/><text x="11" y="15.5" font-family="Georgia,serif" font-size="10" font-weight="900" fill="#080808" text-anchor="middle">HPS</text><text x="28" y="11" font-family="'Playfair Display',Georgia,serif" font-size="10" font-weight="800" fill="#ffffff" dominant-baseline="middle">Home Prep</text><text x="28" y="21" font-family="'DM Sans',system-ui,sans-serif" font-size="7" font-weight="600" fill="#F5C800" letter-spacing="1.5" dominant-baseline="middle">SCHOOL</text></svg></div>
@@ -1155,10 +1229,39 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
 
 <!-- TUTOR PORTAL -->
 <div id="tutor-portal" class="portal">
-  <div class="mob-overlay" id="tut-overlay" onclick="closeMobSidebar('tutor-portal')"></div>
-  <div class="mob-topbar">
-    <svg viewBox="0 0 110 28" xmlns="http://www.w3.org/2000/svg"><rect x="0" y="1" width="22" height="22" rx="5" fill="#F5C800"/><text x="11" y="15.5" font-family="Georgia,serif" font-size="10" font-weight="900" fill="#080808" text-anchor="middle">HPS</text><text x="28" y="11" font-family="'Playfair Display',Georgia,serif" font-size="10" font-weight="800" fill="#ffffff" dominant-baseline="middle">Home Prep</text><text x="28" y="21" font-family="'DM Sans',system-ui,sans-serif" font-size="7" font-weight="600" fill="#F5C800" letter-spacing="1.5" dominant-baseline="middle">SCHOOL</text></svg>
-    <button class="mob-menu-btn" onclick="openMobSidebar('tutor-portal')" aria-label="Open menu"><span></span><span></span><span></span></button>
+  <!-- Mobile bottom tab nav -->
+  <nav class="mob-tabnav" id="tut-tabnav">
+    <div class="mob-tabnav-inner">
+      <button class="mob-tab active" onclick="showPP('tutor','dashboard',null);setMobTab('tut-tabnav',this)">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        Dashboard
+      </button>
+      <button class="mob-tab" onclick="showPP('tutor','clients',null);setMobTab('tut-tabnav',this)">
+        <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+        Clients
+      </button>
+      <button class="mob-tab" onclick="showPP('tutor','session-log',null);loadSessionEngDropdown();setMobTab('tut-tabnav',this)">
+        <svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+        Log
+      </button>
+      <button class="mob-tab" onclick="showPP('tutor','earnings',null);setMobTab('tut-tabnav',this)">
+        <svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+        Earnings
+      </button>
+      <button class="mob-tab" onclick="showMobMore('tutor')">
+        <svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5" fill="currentColor"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><circle cx="19" cy="12" r="1.5" fill="currentColor"/></svg>
+        More
+      </button>
+    </div>
+  </nav>
+  <!-- Mobile "More" sheet -->
+  <div id="tut-more-sheet" style="display:none;position:fixed;inset:0;z-index:1200;background:rgba(0,0,0,.5);" onclick="hideMobMore('tutor')">
+    <div style="position:absolute;bottom:0;left:0;right:0;background:var(--black);border-radius:20px 20px 0 0;padding:20px 0 32px;" onclick="event.stopPropagation()">
+      <div style="width:40px;height:4px;background:rgba(255,255,255,.2);border-radius:2px;margin:0 auto 20px;"></div>
+      <div onclick="showPP('tutor','profile',null);hideMobMore('tutor')" style="padding:14px 24px;color:rgba(255,255,255,.7);font-size:15px;font-weight:500;cursor:pointer;display:flex;align-items:center;gap:14px;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>My Profile</div>
+      <div onclick="showPP('tutor','availability',null);hideMobMore('tutor')" style="padding:14px 24px;color:rgba(255,255,255,.7);font-size:15px;font-weight:500;cursor:pointer;display:flex;align-items:center;gap:14px;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>Availability</div>
+      <div onclick="logout()" style="padding:14px 24px;color:rgba(255,100,100,.7);font-size:15px;font-weight:500;cursor:pointer;display:flex;align-items:center;gap:14px;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>Sign Out</div>
+    </div>
   </div>
   <div class="sidebar">
     <div class="slw"><svg width="110" height="28" viewBox="0 0 110 28" xmlns="http://www.w3.org/2000/svg"><rect x="0" y="1" width="22" height="22" rx="5" fill="#F5C800"/><text x="11" y="15.5" font-family="Georgia,serif" font-size="10" font-weight="900" fill="#080808" text-anchor="middle">HPS</text><text x="28" y="11" font-family="'Playfair Display',Georgia,serif" font-size="10" font-weight="800" fill="#ffffff" dominant-baseline="middle">Home Prep</text><text x="28" y="21" font-family="'DM Sans',system-ui,sans-serif" font-size="7" font-weight="600" fill="#F5C800" letter-spacing="1.5" dominant-baseline="middle">SCHOOL</text></svg></div>
@@ -1288,10 +1391,44 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
 
 <!-- ADMIN PORTAL -->
 <div id="admin-portal" class="portal">
-  <div class="mob-overlay" id="adm-overlay" onclick="closeMobSidebar('admin-portal')"></div>
-  <div class="mob-topbar">
-    <svg viewBox="0 0 110 28" xmlns="http://www.w3.org/2000/svg"><rect x="0" y="1" width="22" height="22" rx="5" fill="#F5C800"/><text x="11" y="15.5" font-family="Georgia,serif" font-size="10" font-weight="900" fill="#080808" text-anchor="middle">HPS</text><text x="28" y="11" font-family="'Playfair Display',Georgia,serif" font-size="10" font-weight="800" fill="#ffffff" dominant-baseline="middle">Home Prep</text><text x="28" y="21" font-family="'DM Sans',system-ui,sans-serif" font-size="7" font-weight="600" fill="#F5C800" letter-spacing="1.5" dominant-baseline="middle">SCHOOL</text></svg>
-    <button class="mob-menu-btn" onclick="openMobSidebar('admin-portal')" aria-label="Open menu"><span></span><span></span><span></span></button>
+  <!-- Mobile bottom tab nav -->
+  <nav class="mob-tabnav" id="adm-tabnav">
+    <div class="mob-tabnav-inner">
+      <button class="mob-tab active" onclick="showPP('admin','dashboard',null);setMobTab('adm-tabnav',this)">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        Dashboard
+      </button>
+      <button class="mob-tab" onclick="showPP('admin','requests',null);setMobTab('adm-tabnav',this)">
+        <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+        Requests
+      </button>
+      <button class="mob-tab" onclick="showPP('admin','tutors',null);loadAdminTutors('');setMobTab('adm-tabnav',this)">
+        <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+        Tutors
+      </button>
+      <button class="mob-tab" onclick="showPP('admin','payments',null);setMobTab('adm-tabnav',this)">
+        <svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+        Payments
+      </button>
+      <button class="mob-tab" onclick="showMobMore('admin')">
+        <svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5" fill="currentColor"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><circle cx="19" cy="12" r="1.5" fill="currentColor"/></svg>
+        More
+      </button>
+    </div>
+  </nav>
+  <!-- Mobile "More" sheet -->
+  <div id="adm-more-sheet" style="display:none;position:fixed;inset:0;z-index:1200;background:rgba(0,0,0,.5);" onclick="hideMobMore('admin')">
+    <div style="position:absolute;bottom:0;left:0;right:0;background:var(--black);border-radius:20px 20px 0 0;padding:20px 0 32px;" onclick="event.stopPropagation()">
+      <div style="width:40px;height:4px;background:rgba(255,255,255,.2);border-radius:2px;margin:0 auto 20px;"></div>
+      <div onclick="showPP('admin','matching',null);hideMobMore('admin')" style="padding:14px 24px;color:rgba(255,255,255,.7);font-size:15px;font-weight:500;cursor:pointer;display:flex;align-items:center;gap:14px;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>Smart Matching</div>
+      <div onclick="showPP('admin','parents',null);hideMobMore('admin')" style="padding:14px 24px;color:rgba(255,255,255,.7);font-size:15px;font-weight:500;cursor:pointer;display:flex;align-items:center;gap:14px;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>Parents</div>
+      <div onclick="showPP('admin','applications',null);hideMobMore('admin')" style="padding:14px 24px;color:rgba(255,255,255,.7);font-size:15px;font-weight:500;cursor:pointer;display:flex;align-items:center;gap:14px;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>Applications</div>
+      <div onclick="showPP('admin','payouts',null);hideMobMore('admin')" style="padding:14px 24px;color:rgba(255,255,255,.7);font-size:15px;font-weight:500;cursor:pointer;display:flex;align-items:center;gap:14px;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>Tutor Payouts</div>
+      <div onclick="showPP('admin','reports',null);hideMobMore('admin')" style="padding:14px 24px;color:rgba(255,255,255,.7);font-size:15px;font-weight:500;cursor:pointer;display:flex;align-items:center;gap:14px;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>Reports</div>
+      <div onclick="showPP('admin','zoom',null);hideMobMore('admin')" style="padding:14px 24px;color:rgba(255,255,255,.7);font-size:15px;font-weight:500;cursor:pointer;display:flex;align-items:center;gap:14px;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>Zoom Links</div>
+      <div onclick="showPP('admin','admins',null);hideMobMore('admin')" style="padding:14px 24px;color:rgba(255,255,255,.7);font-size:15px;font-weight:500;cursor:pointer;display:flex;align-items:center;gap:14px;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>Admins</div>
+      <div onclick="logout()" style="padding:14px 24px;color:rgba(255,100,100,.7);font-size:15px;font-weight:500;cursor:pointer;display:flex;align-items:center;gap:14px;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>Sign Out</div>
+    </div>
   </div>
   <div class="sidebar">
     <div class="slw" style="display:flex;align-items:center;gap:10px;">
@@ -3449,37 +3586,39 @@ showPP = function(portal, page, el) {
       if (eng) loadParentZoom(eng.id);
     }).catch(function(){});
   }
-  // Auto-close sidebar on mobile after nav click
-  closeMobSidebar(portal + '-portal');
+  // Close any open more sheets on mobile
+  ['par-more-sheet','tut-more-sheet','adm-more-sheet'].forEach(function(id){
+    var s = document.getElementById(id); if(s) s.style.display='none';
+  });
+  document.body.style.overflow = '';
 };
 
 // ================================================================
-// MOBILE SIDEBAR FUNCTIONS
+// MOBILE BOTTOM TAB NAV
 // ================================================================
-function openMobSidebar(portalId) {
-  var portal = document.getElementById(portalId);
-  if (!portal) return;
-  var sidebar = portal.querySelector('.sidebar');
-  var overlay = portal.querySelector('.mob-overlay');
-  if (sidebar) sidebar.classList.add('open');
-  if (overlay) overlay.classList.add('show');
+function setMobTab(navId, btn) {
+  var nav = document.getElementById(navId);
+  if (!nav) return;
+  nav.querySelectorAll('.mob-tab').forEach(function(t){ t.classList.remove('active'); });
+  if (btn) btn.classList.add('active');
+}
+function showMobMore(portal) {
+  var sheet = document.getElementById(portal === 'admin' ? 'adm-more-sheet' : portal === 'tutor' ? 'tut-more-sheet' : 'par-more-sheet');
+  if (sheet) sheet.style.display = 'block';
   document.body.style.overflow = 'hidden';
 }
-function closeMobSidebar(portalId) {
-  var portal = document.getElementById(portalId);
-  if (!portal) return;
-  var sidebar = portal.querySelector('.sidebar');
-  var overlay = portal.querySelector('.mob-overlay');
-  if (sidebar) sidebar.classList.remove('open');
-  if (overlay) overlay.classList.remove('show');
+function hideMobMore(portal) {
+  var sheet = document.getElementById(portal === 'admin' ? 'adm-more-sheet' : portal === 'tutor' ? 'tut-more-sheet' : 'par-more-sheet');
+  if (sheet) sheet.style.display = 'none';
   document.body.style.overflow = '';
 }
-// Auto-close all sidebars on desktop resize
-window.addEventListener('resize', function() {
-  if (window.innerWidth > 768) {
-    ['parent-portal','tutor-portal','admin-portal'].forEach(function(id) { closeMobSidebar(id); });
-  }
-});
+// Auto-close more sheet when a page is navigated
+var _origShowPPMob = showPP;
+// (showPP already wrapped below by admin extension — this is handled there)
+
+// Legacy stubs so old references don't crash
+function openMobSidebar(){}
+function closeMobSidebar(){}
 
 </script>
 </body>
