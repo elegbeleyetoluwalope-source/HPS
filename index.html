@@ -18,6 +18,10 @@
 }
 html{scroll-behavior:smooth;}
 body{font-family:var(--fb);color:var(--black);background:var(--white);overflow-x:hidden;}
+@media(max-width:768px){
+  body{overflow-x:hidden;}
+  body.portal-open{overflow:hidden;height:100vh;height:100dvh;}
+}
 .hidden{display:none!important;}
 .page{display:none;min-height:100vh;}
 .page.active{display:block;}
@@ -356,6 +360,8 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
     height:100vh;
     height:100dvh;
     overflow:hidden;
+    position:fixed;
+    top:0;left:0;right:0;bottom:0;
   }
 
   /* ---- Sidebar: hidden, replaced by bottom tab nav ---- */
@@ -2048,6 +2054,7 @@ function showPP(portal, page, el) {
 function logout() {
   currentUser = null; currentSession = null;
   localStorage.removeItem('hps_session'); localStorage.removeItem('hps_user');
+  document.body.classList.remove('portal-open');
   document.querySelectorAll('.portal').forEach(function(p) { p.classList.remove('active'); });
   document.getElementById('landing').classList.add('active');
   window.scrollTo(0, 0);
@@ -3124,7 +3131,10 @@ function showPortal(role) {
   var landing = document.getElementById('landing');
   if (landing) landing.classList.remove('active');
 
-  // 2. Hide all portals
+  // 2. Lock body on mobile
+  document.body.classList.add('portal-open');
+
+  // 3. Hide all portals
   document.querySelectorAll('.portal').forEach(function(p) { p.classList.remove('active'); });
 
   // 3. Show the correct portal
