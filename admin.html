@@ -430,10 +430,8 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
 /* ===== END BOTTOM TAB NAV ===== */
 
 @media(max-width:768px){
-  html,body{overflow-x:hidden;width:100%;-webkit-text-size-adjust:100%;}
   /* Show hamburger */
   .mob-menu-btn{display:flex;}
-  /* Hide desktop sidebar on mobile — replaced by hamburger drawer */
   /* Portal layout — stack on mobile */
   .portal.active{flex-direction:column;}
   /* Sidebar becomes a fixed drawer */
@@ -447,7 +445,7 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
   /* Show bottom tab nav */
   .mob-tabnav{display:block;}
   /* Main content takes full width, pad bottom for tab bar */
-  .pmain{width:100%;min-width:0;overflow-y:auto;height:auto;padding-bottom:calc(58px + env(safe-area-inset-bottom))!important;}
+  .pmain{width:100%;min-width:0;overflow-x:hidden;overflow-y:auto;height:auto;padding-bottom:calc(58px + env(safe-area-inset-bottom))!important;}
   /* Portal itself should not restrict height */
   .portal.active{min-height:100vh;height:auto!important;}
   /* Header — tighter on mobile */
@@ -479,13 +477,6 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
   #admin-page-tutors > div:nth-child(3) input{max-width:100%!important;}
   /* Show sidebar close button only on mobile */
   .adm-sidebar-close{display:block!important;}
-  /* Inline grids/flex that bypass classes */
-  .pbody > div[style*="display:grid"]{grid-template-columns:1fr!important;}
-  .pbody > div[style*="display:flex"]{flex-wrap:wrap!important;}
-  /* Inline max-width constraints */
-  div[style*="max-width:480px"],div[style*="max-width:520px"],div[style*="max-width:560px"],
-  div[style*="max-width:600px"],div[style*="max-width:640px"],div[style*="max-width:700px"],
-  div[style*="max-width:720px"],div[style*="max-width:800px"],div[style*="max-width:900px"]{max-width:100%!important;}
   /* Application accordion grid */
   #admin-apps-container div[style*="grid-template-columns:1fr 1fr"]{grid-template-columns:1fr!important;}
   /* Zoom row */
@@ -493,13 +484,11 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
   div[style*="min-width:280px"] input{width:100%!important;}
   /* Match request summary */
   #match-req-summary .fxb{flex-direction:column!important;align-items:flex-start!important;gap:12px!important;}
-  .fxb{flex-wrap:wrap!important;gap:10px;}
 }
 
 @media(max-width:480px){
   .srow{grid-template-columns:1fr!important;}
   .ndrop{width:calc(100vw - 24px);right:auto;left:50%;transform:translateX(-50%);}
-  .nbadge.show + .ndrop{left:auto;right:-4px;transform:none;}
   .phdr .flex{gap:6px;}
   .mob-tab{font-size:8px;}
   .pbody{padding:12px;}
