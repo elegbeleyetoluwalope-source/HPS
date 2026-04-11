@@ -18,6 +18,9 @@
 }
 html{scroll-behavior:smooth;}
 body{font-family:var(--fb);color:var(--black);background:var(--white);overflow-x:hidden;}
+@media(max-width:768px){
+  body:has(.portal.active){overflow:hidden;height:100vh;height:100dvh;}
+}
 .hidden{display:none!important;}
 .page{display:none;min-height:100vh;}
 .page.active{display:block;}
@@ -280,7 +283,7 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
 .pwr-modal.show{display:flex;}
 
 .pbody{padding:32px;}
-@media(max-width:768px){.pbody{padding:20px;}}
+
 .ppage{display:none;}
 .ppage.active{display:block;}
 .srow{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:28px;}
@@ -350,12 +353,13 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
 .mob-tab:active{opacity:.7;}
 
 @media(max-width:768px){
-  /* ---- Portal shell ---- */
+  /* ---- Portal shell: bounded height so children can scroll ---- */
   .portal.active{
     display:flex!important;
     flex-direction:column!important;
-    min-height:100vh;
-    height:auto;
+    height:100vh;
+    height:100dvh;
+    overflow:hidden;
   }
 
   /* ---- Sidebar: hidden on mobile, replaced by bottom tabs ---- */
@@ -364,28 +368,37 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
   /* ---- Show bottom tab nav ---- */
   .mob-tabnav{display:block;}
 
-  /* ---- Main content: full width, pad bottom for tab bar ---- */
+  /* ---- Main content: flex:1 + height:0 fills remaining space ---- */
   .pmain{
-    width:100%!important;
+    flex:1!important;
+    height:0!important;
     min-width:0!important;
-    flex:1;
     overflow-x:hidden;
     overflow-y:auto;
-    padding-bottom:calc(58px + env(safe-area-inset-bottom))!important;
+    -webkit-overflow-scrolling:touch;
+    display:flex!important;
+    flex-direction:column;
   }
 
-  /* ---- Portal header ---- */
+  /* ---- Portal header: sticky within pmain scroll context ---- */
   .phdr{
+    position:sticky!important;
+    top:0!important;
+    z-index:200;
+    flex-shrink:0;
     padding:0 16px!important;
     height:54px!important;
-    position:sticky;
-    top:0;
-    z-index:200;
   }
   .phdr .phtit{font-size:15px!important;font-weight:700;}
 
-  /* ---- Page body ---- */
-  .pbody{padding:16px!important;}
+  /* ---- Page body: fills remaining space, pads for bottom tab bar ---- */
+  .pbody{
+    flex:1;
+    overflow-y:auto;
+    -webkit-overflow-scrolling:touch;
+    padding:16px!important;
+    padding-bottom:calc(58px + env(safe-area-inset-bottom) + 16px)!important;
+  }
 
   /* ---- Stat cards: 2 col ---- */
   .srow{grid-template-columns:1fr 1fr!important;gap:10px!important;margin-bottom:20px!important;}
@@ -1760,7 +1773,7 @@ async function submitTutorApplication(d) {
     subjects: d.subjects ? d.subjects.split(',').map(s=>s.trim()).filter(Boolean) : [],
     class_levels: d.levels ? d.levels.split(',').map(s=>s.trim()).filter(Boolean) : [],
     application_notes: d.notes || null, linkedin_url: d.linkedin || null,
-    profile_photo_url: d.profile_photo_url || null, status: 'pending'
+    profile_photo_url: d.photo_url || null, status: 'pending'
   });
 }
 
