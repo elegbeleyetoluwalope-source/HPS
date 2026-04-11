@@ -280,7 +280,6 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
 .pwr-modal.show{display:flex;}
 
 .pbody{padding:32px;}
-@media(max-width:768px){.pbody{padding:16px;}}
 
 /* ===== MOBILE RESPONSIVE ADMIN PORTAL ===== */
 
@@ -326,16 +325,20 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
   /* Show hamburger */
   .mob-menu-btn{display:flex;}
 
-  /* Portal layout — stack on mobile */
-  .portal.active{flex-direction:column;}
+  /* Portal: lock to full viewport height, clip so only inner areas scroll */
+  .portal.active{
+    flex-direction:column;
+    height:100vh;
+    height:100dvh;
+    overflow:hidden;
+  }
 
-  /* Sidebar becomes a fixed drawer */
+  /* Sidebar: fixed off-canvas drawer */
   .sidebar{
     position:fixed;
-    top:0;
-    left:0;
-    bottom:0;
+    top:0;left:0;bottom:0;
     width:268px;
+    height:100%;
     z-index:200;
     transform:translateX(-100%);
     transition:transform .3s cubic-bezier(0.16,1,0.3,1);
@@ -344,20 +347,37 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
   }
   .sidebar.open{transform:translateX(0);}
 
-  /* Main content takes full width */
-  .pmain{width:100%;min-width:0;overflow-y:auto;height:auto;}
+  /* Main: flex:1 + height:0 fills remaining space and enables scroll */
+  .pmain{
+    flex:1!important;
+    height:0!important;
+    min-width:0!important;
+    overflow-y:auto;
+    -webkit-overflow-scrolling:touch;
+    display:flex!important;
+    flex-direction:column;
+  }
 
-  /* Portal itself should not restrict height */
-  .portal.active{min-height:100vh;height:auto!important;}
-
-  /* Header — tighter on mobile */
+  /* Header: sticky within pmain, never collapses */
   .phdr{
+    position:sticky;
+    top:0;
+    z-index:100;
+    flex-shrink:0;
     padding:0 16px;
     height:56px;
     gap:8px;
     flex-wrap:nowrap;
   }
   .phtit{font-size:14px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+
+  /* Body: scrollable, fills remaining height */
+  .pbody{
+    flex:1;
+    overflow-y:auto;
+    -webkit-overflow-scrolling:touch;
+    padding:14px;
+  }
 
   /* Stats row — 2 cols on mobile */
   .srow{grid-template-columns:1fr 1fr!important;gap:10px;margin-bottom:20px;}
@@ -387,9 +407,6 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
 
   /* Notifications dropdown */
   .ndrop{width:280px;right:-8px;}
-
-  /* Page body */
-  .pbody{padding:14px;}
 
   /* Page titles */
   .pgt{font-size:1.25rem;}
