@@ -336,8 +336,11 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
   }
   .sidebar.open{transform:translateX(0)!important;}
 
-  /* Main content takes full width */
-  .pmain{width:100%!important;min-width:0!important;overflow-x:hidden!important;}
+  /* Main content takes full width and scrolls */
+  .pmain{width:100%!important;min-width:0!important;overflow-x:hidden!important;overflow-y:auto!important;height:auto!important;}
+
+  /* Portal itself should not restrict height */
+  .portal.active{min-height:100vh;height:auto!important;}
 
   /* Portal header: compact on mobile */
   .phdr{padding:0 16px!important;height:52px!important;position:sticky;top:0;z-index:99;}
@@ -929,6 +932,14 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
       <div class="fr"><label>Class Levels</label><input type="text" id="t-levels" placeholder="e.g. JSS1&ndash;SS3, Primary 1&ndash;6"/></div>
       <div class="fr"><label>Additional Notes</label><textarea id="t-notes" rows="3" placeholder="Teaching experience, availability, anything else relevant..."></textarea></div>
       <div class="fr"><label>LinkedIn Profile URL <span style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--g400);">(optional)</span></label><input type="url" id="t-linkedin" placeholder="https://linkedin.com/in/yourname"/></div>
+      <div class="fr">
+        <label>Profile Photo <span style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--g400);">(required — clear face photo)</span></label>
+        <div style="border:1.5px dashed var(--g200);border-radius:10px;padding:16px;text-align:center;cursor:pointer;transition:border-color .2s;" id="t-photo-drop" onclick="document.getElementById('t-photo-input').click()">
+          <div id="t-photo-preview" style="display:none;margin-bottom:10px;"><img id="t-photo-img" src="" alt="Preview" style="width:80px;height:80px;border-radius:50%;object-fit:cover;border:2px solid var(--g200);"/></div>
+          <div id="t-photo-label" style="font-size:13px;color:var(--g400);">📷 Click to upload your photo</div>
+          <input type="file" id="t-photo-input" accept="image/*" style="display:none;" onchange="previewTutorPhoto(this)"/>
+        </div>
+      </div>
       <button class="btn btn-p" style="width:100%;margin-top:4px;" onclick="handleTutorApply(this)">Submit Application</button>
     </div>
     <div id="tutor-success" class="hidden" style="text-align:center;padding:32px 16px;">
@@ -1571,6 +1582,37 @@ async function registerParent(d) {
   return user;
 }
 
+function previewTutorPhoto(input) {
+  var file = input.files[0];
+  if (!file) return;
+  if (file.size > 5 * 1024 * 1024) { alert('Photo must be under 5MB.'); input.value = ''; return; }
+  var reader = new FileReader();
+  reader.onload = function(e) {
+    var img = document.getElementById('t-photo-img');
+    var preview = document.getElementById('t-photo-preview');
+    var label = document.getElementById('t-photo-label');
+    img.src = e.target.result;
+    preview.style.display = 'block';
+    label.textContent = '✓ ' + file.name;
+    document.getElementById('t-photo-drop').style.borderColor = 'var(--ymid)';
+  };
+  reader.readAsDataURL(file);
+}
+
+async function uploadTutorPhoto(file) {
+  // Upload to Supabase Storage bucket 'tutor-photos'
+  var ext = file.name.split('.').pop() || 'jpg';
+  var filename = 'tutor-' + Date.now() + '-' + Math.random().toString(36).slice(2) + '.' + ext;
+  var url = SUPA_URL + '/storage/v1/object/tutor-photos/' + filename;
+  var res = await fetch(url, {
+    method: 'POST',
+    headers: { 'apikey': SUPA_KEY, 'Authorization': 'Bearer ' + SUPA_KEY, 'Content-Type': file.type, 'x-upsert': 'true' },
+    body: file
+  });
+  if (!res.ok) throw new Error('Photo upload failed. Please try again.');
+  return SUPA_URL + '/storage/v1/object/public/tutor-photos/' + filename;
+}
+
 async function submitTutorApplication(d) {
   var existing = await db('hps_tutors', 'GET', null, 'email=eq.' + encodeURIComponent(d.email) + '&select=id');
   if (existing && existing.length > 0) throw new Error('An application with this email already exists.');
@@ -1580,7 +1622,8 @@ async function submitTutorApplication(d) {
     state: d.state, lga: d.lga, degree: d.degree,
     subjects: d.subjects ? d.subjects.split(',').map(s=>s.trim()).filter(Boolean) : [],
     class_levels: d.levels ? d.levels.split(',').map(s=>s.trim()).filter(Boolean) : [],
-    application_notes: d.notes || null, linkedin_url: d.linkedin || null, status: 'pending'
+    application_notes: d.notes || null, linkedin_url: d.linkedin || null,
+    photo_url: d.photo_url || null, status: 'pending'
   });
 }
 
@@ -1763,9 +1806,15 @@ async function handleTutorApply(btn) {
   for (var i = 0; i < ids.length; i++) {
     if (!document.getElementById(ids[i]).value.trim()) { showAl('tutor-alert','Please fill all required fields.','e'); return; }
   }
+  var photoInput = document.getElementById('t-photo-input');
+  if (!photoInput || !photoInput.files || !photoInput.files[0]) {
+    showAl('tutor-alert','Please upload a clear profile photo.','e'); return;
+  }
   if (!btn) btn = document.querySelector('#tutor-form .btn-p');
-  btn.textContent = 'Submitting…'; btn.disabled = true;
+  btn.textContent = 'Uploading photo…'; btn.disabled = true;
   try {
+    var photoUrl = await uploadTutorPhoto(photoInput.files[0]);
+    btn.textContent = 'Submitting…';
     await submitTutorApplication({
       fname: document.getElementById('t-fname').value.trim(),
       lname: document.getElementById('t-lname').value.trim(),
@@ -1778,7 +1827,8 @@ async function handleTutorApply(btn) {
       subjects: document.getElementById('t-subjects').value.trim(),
       levels: document.getElementById('t-levels').value.trim(),
       notes: document.getElementById('t-notes').value.trim(),
-      linkedin: document.getElementById('t-linkedin').value.trim()
+      linkedin: document.getElementById('t-linkedin').value.trim(),
+      photo_url: photoUrl
     });
     document.getElementById('tutor-form').classList.add('hidden');
     document.getElementById('tutor-success').classList.remove('hidden');
@@ -2427,58 +2477,83 @@ async function loadAdminParents() {
 async function loadAdminApplications() {
   var container = document.getElementById('admin-apps-container'); if (!container) return;
   try {
-    var rows = await db('hps_tutors','GET',null,'status=eq.pending&order=created_at.desc&select=id,full_name,email,phone,degree,subjects,class_levels,state,lga,gender,application_notes,linkedin_url,created_at');
+    var rows = await db('hps_tutors','GET',null,'status=eq.pending&order=created_at.desc&select=id,full_name,email,phone,degree,subjects,class_levels,state,lga,gender,application_notes,linkedin_url,photo_url,created_at');
     if (!rows || rows.length === 0) { container.innerHTML = '<div class="al al-i">No pending applications.</div>'; return; }
-    container.innerHTML = rows.map(function(a) {
-      var subj   = (a.subjects||[]).join(', ') || '—';
-      var levels = (a.class_levels||[]).join(', ') || '—';
-      var linkedin = a.linkedin_url
-        ? '<a href="'+a.linkedin_url+'" target="_blank" style="color:var(--ydark);word-break:break-all;">'+a.linkedin_url+'</a>'
-        : '<span style="color:var(--g400);">Not provided</span>';
-      return '<div class="card" style="margin-bottom:20px;">' +
-        '<div class="fxb" style="margin-bottom:14px;">' +
-          '<div>' +
-            '<div style="font-size:15px;font-weight:700;">'+a.full_name+'</div>' +
-            '<div class="tmut" style="margin-top:3px;">'+(a.gender||'')+' &middot; '+(a.state||'')+', '+(a.lga||'')+'</div>' +
+    container.innerHTML = '<div style="display:flex;flex-direction:column;gap:8px;">' +
+      rows.map(function(a, idx) {
+        var subj   = (a.subjects||[]).join(', ') || '—';
+        var levels = (a.class_levels||[]).join(', ') || '—';
+        var linkedin = a.linkedin_url
+          ? '<a href="'+a.linkedin_url+'" target="_blank" style="color:var(--ydark);word-break:break-all;">'+a.linkedin_url+'</a>'
+          : '<span style="color:var(--g400);">Not provided</span>';
+        var photoHtml = a.photo_url
+          ? '<img src="'+a.photo_url+'" alt="'+a.full_name+'" style="width:56px;height:56px;border-radius:50%;object-fit:cover;border:2px solid var(--g200);flex-shrink:0;"/>'
+          : '<div style="width:56px;height:56px;border-radius:50%;background:var(--ypale);display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:800;color:var(--ydark);flex-shrink:0;">'+a.full_name.charAt(0).toUpperCase()+'</div>';
+        var created = a.created_at ? a.created_at.substring(0,10) : '—';
+        return '<div style="border:1px solid var(--g200);border-radius:12px;overflow:hidden;">' +
+          // Header row — always visible, click to expand
+          '<div style="display:flex;align-items:center;gap:12px;padding:14px 18px;cursor:pointer;background:var(--white);user-select:none;" onclick="toggleApp(\'app-body-'+a.id+'\')" id="app-hdr-'+a.id+'">' +
+            photoHtml +
+            '<div style="flex:1;min-width:0;">' +
+              '<div style="font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">'+a.full_name+'</div>' +
+              '<div style="font-size:12px;color:var(--g400);margin-top:2px;">'+(a.gender||'')+' &middot; '+(a.state||'')+', '+(a.lga||'')+' &middot; '+created+'</div>' +
+            '</div>' +
+            '<div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">' +
+              '<span class="bdg bdg-y" style="font-size:11px;">Pending</span>' +
+              '<span style="font-size:18px;color:var(--g400);transition:transform .2s;" id="app-chevron-'+a.id+'">›</span>' +
+            '</div>' +
           '</div>' +
-          '<div class="flex" id="app-btns-'+a.id+'">' +
-            '<button class="btn btn-grn btn-sm" onclick="approveApp(\''+a.id+'\', this)">Approve</button>' +
-            '<button class="btn btn-red btn-sm" onclick="rejectApp(\''+a.id+'\', this)">Reject</button>' +
+          // Expandable body
+          '<div id="app-body-'+a.id+'" style="display:none;border-top:1px solid var(--g100);padding:18px;background:var(--g50);">' +
+            '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;">' +
+              '<div style="background:var(--white);border-radius:8px;padding:10px 14px;">' +
+                '<div style="font-size:10px;font-weight:700;color:var(--g400);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px;">Email</div>' +
+                '<div style="font-size:13px;">'+a.email+'</div>' +
+              '</div>' +
+              '<div style="background:var(--white);border-radius:8px;padding:10px 14px;">' +
+                '<div style="font-size:10px;font-weight:700;color:var(--g400);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px;">Phone</div>' +
+                '<div style="font-size:13px;">'+(a.phone||'—')+'</div>' +
+              '</div>' +
+              '<div style="background:var(--white);border-radius:8px;padding:10px 14px;">' +
+                '<div style="font-size:10px;font-weight:700;color:var(--g400);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px;">Qualification</div>' +
+                '<div style="font-size:13px;">'+(a.degree||'—')+'</div>' +
+              '</div>' +
+              '<div style="background:var(--white);border-radius:8px;padding:10px 14px;">' +
+                '<div style="font-size:10px;font-weight:700;color:var(--g400);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px;">Subjects</div>' +
+                '<div style="font-size:13px;">'+subj+'</div>' +
+              '</div>' +
+              '<div style="background:var(--white);border-radius:8px;padding:10px 14px;">' +
+                '<div style="font-size:10px;font-weight:700;color:var(--g400);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px;">Class Levels</div>' +
+                '<div style="font-size:13px;">'+levels+'</div>' +
+              '</div>' +
+              '<div style="background:var(--white);border-radius:8px;padding:10px 14px;">' +
+                '<div style="font-size:10px;font-weight:700;color:var(--g400);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px;">LinkedIn</div>' +
+                '<div style="font-size:13px;">'+linkedin+'</div>' +
+              '</div>' +
+            '</div>' +
+            '<div style="font-size:11px;font-weight:700;color:var(--g400);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;">Notes</div>' +
+            '<div style="font-size:13px;color:var(--g600);line-height:1.7;margin-bottom:16px;">'+(a.application_notes||'No additional notes.')+'</div>' +
+            '<div class="flex" id="app-btns-'+a.id+'">' +
+              '<button class="btn btn-grn btn-sm" onclick="approveApp(\''+a.id+'\', this)">Approve</button>' +
+              '<button class="btn btn-red btn-sm" onclick="rejectApp(\''+a.id+'\', this)">Reject</button>' +
+            '</div>' +
           '</div>' +
-        '</div>' +
-        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;">' +
-          '<div style="background:var(--g50);border-radius:8px;padding:10px 14px;">' +
-            '<div style="font-size:10px;font-weight:700;color:var(--g400);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px;">Email</div>' +
-            '<div style="font-size:13px;">'+a.email+'</div>' +
-          '</div>' +
-          '<div style="background:var(--g50);border-radius:8px;padding:10px 14px;">' +
-            '<div style="font-size:10px;font-weight:700;color:var(--g400);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px;">Phone</div>' +
-            '<div style="font-size:13px;">'+(a.phone||'—')+'</div>' +
-          '</div>' +
-          '<div style="background:var(--g50);border-radius:8px;padding:10px 14px;">' +
-            '<div style="font-size:10px;font-weight:700;color:var(--g400);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px;">Qualification</div>' +
-            '<div style="font-size:13px;">'+(a.degree||'—')+'</div>' +
-          '</div>' +
-          '<div style="background:var(--g50);border-radius:8px;padding:10px 14px;">' +
-            '<div style="font-size:10px;font-weight:700;color:var(--g400);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px;">Subjects</div>' +
-            '<div style="font-size:13px;">'+subj+'</div>' +
-          '</div>' +
-          '<div style="background:var(--g50);border-radius:8px;padding:10px 14px;">' +
-            '<div style="font-size:10px;font-weight:700;color:var(--g400);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px;">Class Levels</div>' +
-            '<div style="font-size:13px;">'+levels+'</div>' +
-          '</div>' +
-          '<div style="background:var(--g50);border-radius:8px;padding:10px 14px;">' +
-            '<div style="font-size:10px;font-weight:700;color:var(--g400);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px;">LinkedIn</div>' +
-            '<div style="font-size:13px;">'+linkedin+'</div>' +
-          '</div>' +
-        '</div>' +
-        '<div class="dvdr"></div>' +
-        '<div style="font-size:11px;font-weight:700;color:var(--g400);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;">Notes</div>' +
-        '<div style="font-size:13px;color:var(--g600);line-height:1.7;">'+(a.application_notes||'No additional notes.')+'</div>' +
-      '</div>';
-    }).join('');
+        '</div>';
+      }).join('') +
+    '</div>';
   } catch(err) { container.innerHTML = '<div class="al al-e">'+err.message+'</div>'; }
 }
+
+function toggleApp(bodyId) {
+  var body = document.getElementById(bodyId);
+  if (!body) return;
+  var appId = bodyId.replace('app-body-','');
+  var chevron = document.getElementById('app-chevron-'+appId);
+  var open = body.style.display === 'none';
+  body.style.display = open ? 'block' : 'none';
+  if (chevron) chevron.style.transform = open ? 'rotate(90deg)' : '';
+}
+
 
 async function approveApp(tutorId, btn) {
   btn.textContent = '…'; btn.disabled = true;
