@@ -1650,34 +1650,10 @@ async function db(path, method, body, qs) {
 var currentUser = null;
 var currentSession = null;
 
-// Always start on landing page — validate stored session async after DOM ready
+// Always start on landing page — clear any stored session so users log in fresh
 document.addEventListener('DOMContentLoaded', function() {
-
-  var rawS = localStorage.getItem('hps_session');
-  var rawU = localStorage.getItem('hps_user');
-  if (!rawS || !rawU) return; // No stored session — stay on landing
-  var storedSession, storedUser;
-  try { storedSession = JSON.parse(rawS); storedUser = JSON.parse(rawU); } catch(e) {
-    localStorage.removeItem('hps_session'); localStorage.removeItem('hps_user'); return;
-  }
-  if (!storedUser || !storedUser.id || !storedSession) return;
-  // Validate against Supabase before entering portal
-  var url = SUPA_URL + '/rest/v1/hps_users?id=eq.' + storedUser.id + '&is_active=eq.true&select=id,email,role,full_name,phone';
-  fetch(url, { headers: { 'apikey': SUPA_KEY, 'Authorization': 'Bearer ' + SUPA_KEY } })
-    .then(function(r) { return r.ok ? r.json() : Promise.reject(); })
-    .then(function(rows) {
-      if (rows && rows.length > 0 && rows[0].role !== 'admin') {
-        currentUser = rows[0];
-        currentSession = storedSession;
-        localStorage.setItem('hps_user', JSON.stringify(currentUser));
-        showPortal(currentUser.role);
-      } else {
-        localStorage.removeItem('hps_session'); localStorage.removeItem('hps_user');
-      }
-    })
-    .catch(function() {
-      localStorage.removeItem('hps_session'); localStorage.removeItem('hps_user');
-    });
+  localStorage.removeItem('hps_session');
+  localStorage.removeItem('hps_user');
 });
 
 // ---- Auth ----
