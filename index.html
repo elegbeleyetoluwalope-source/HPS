@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8"/>
-<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<meta name="viewport" content="width=1200, initial-scale=0.35, minimum-scale=0.1, maximum-scale=5.0, user-scalable=yes"/>
 <title>Home Prep School — Nigeria's Trusted Tutoring Platform</title>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet"/>
 <style>
@@ -241,7 +241,7 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
 /* PORTAL */
 .portal{display:none;min-height:100vh;background:var(--g50);}
 .portal.active{display:flex;}
-.sidebar{width:248px;background:var(--black);min-height:100vh;display:flex;flex-direction:column;flex-shrink:0;}
+.sidebar{width:248px;background:var(--black);height:100vh;position:sticky;top:0;display:flex;flex-direction:column;flex-shrink:0;overflow-y:auto;}
 .slw{padding:22px 20px;border-bottom:1px solid rgba(255,255,255,.06);}
 .snav{flex:1;padding:12px 0;}
 .sitem{display:flex;align-items:center;padding:11px 20px;color:rgba(255,255,255,.48);font-size:13px;font-weight:500;cursor:pointer;transition:all .2s;border-left:3px solid transparent;}
@@ -1623,7 +1623,7 @@ async function submitTutorApplication(d) {
     subjects: d.subjects ? d.subjects.split(',').map(s=>s.trim()).filter(Boolean) : [],
     class_levels: d.levels ? d.levels.split(',').map(s=>s.trim()).filter(Boolean) : [],
     application_notes: d.notes || null, linkedin_url: d.linkedin || null,
-    photo_url: d.photo_url || null, status: 'pending'
+    profile_photo_url: d.photo_url || null, status: 'pending'
   });
 }
 
@@ -1828,7 +1828,7 @@ async function handleTutorApply(btn) {
       levels: document.getElementById('t-levels').value.trim(),
       notes: document.getElementById('t-notes').value.trim(),
       linkedin: document.getElementById('t-linkedin').value.trim(),
-      photo_url: photoUrl
+      profile_photo_url: photoUrl
     });
     document.getElementById('tutor-form').classList.add('hidden');
     document.getElementById('tutor-success').classList.remove('hidden');
@@ -2477,7 +2477,7 @@ async function loadAdminParents() {
 async function loadAdminApplications() {
   var container = document.getElementById('admin-apps-container'); if (!container) return;
   try {
-    var rows = await db('hps_tutors','GET',null,'status=eq.pending&order=created_at.desc&select=id,full_name,email,phone,degree,subjects,class_levels,state,lga,gender,application_notes,linkedin_url,photo_url,created_at');
+    var rows = await db('hps_tutors','GET',null,'status=eq.pending&order=created_at.desc&select=id,full_name,email,phone,degree,subjects,class_levels,state,lga,gender,application_notes,linkedin_url,profile_photo_url,created_at');
     if (!rows || rows.length === 0) { container.innerHTML = '<div class="al al-i">No pending applications.</div>'; return; }
     container.innerHTML = '<div style="display:flex;flex-direction:column;gap:8px;">' +
       rows.map(function(a, idx) {
@@ -2486,8 +2486,8 @@ async function loadAdminApplications() {
         var linkedin = a.linkedin_url
           ? '<a href="'+a.linkedin_url+'" target="_blank" style="color:var(--ydark);word-break:break-all;">'+a.linkedin_url+'</a>'
           : '<span style="color:var(--g400);">Not provided</span>';
-        var photoHtml = a.photo_url
-          ? '<img src="'+a.photo_url+'" alt="'+a.full_name+'" style="width:56px;height:56px;border-radius:50%;object-fit:cover;border:2px solid var(--g200);flex-shrink:0;"/>'
+        var photoHtml = a.profile_photo_url
+          ? '<img src="'+a.profile_photo_url+'" alt="'+a.full_name+'" style="width:56px;height:56px;border-radius:50%;object-fit:cover;border:2px solid var(--g200);flex-shrink:0;"/>'
           : '<div style="width:56px;height:56px;border-radius:50%;background:var(--ypale);display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:800;color:var(--ydark);flex-shrink:0;">'+a.full_name.charAt(0).toUpperCase()+'</div>';
         var created = a.created_at ? a.created_at.substring(0,10) : '—';
         return '<div style="border:1px solid var(--g200);border-radius:12px;overflow:hidden;">' +
