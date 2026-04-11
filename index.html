@@ -18,10 +18,6 @@
 }
 html{scroll-behavior:smooth;}
 body{font-family:var(--fb);color:var(--black);background:var(--white);overflow-x:hidden;}
-@media(max-width:768px){
-  body{overflow-x:hidden;}
-  body.portal-open{overflow:hidden;height:100vh;height:100dvh;}
-}
 .hidden{display:none!important;}
 .page{display:none;min-height:100vh;}
 .page.active{display:block;}
@@ -284,6 +280,7 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
 .pwr-modal.show{display:flex;}
 
 .pbody{padding:32px;}
+@media(max-width:768px){.pbody{padding:20px;}}
 .ppage{display:none;}
 .ppage.active{display:block;}
 .srow{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:28px;}
@@ -353,49 +350,42 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
 .mob-tab:active{opacity:.7;}
 
 @media(max-width:768px){
-  /* ---- Portal: lock to full viewport, clip so children scroll ---- */
+  /* ---- Portal shell ---- */
   .portal.active{
     display:flex!important;
     flex-direction:column!important;
-    height:100vh;
-    height:100dvh;
-    overflow:hidden;
-    position:fixed;
-    top:0;left:0;right:0;bottom:0;
+    min-height:100vh;
+    height:auto;
   }
 
-  /* ---- Sidebar: hidden, replaced by bottom tab nav ---- */
+  /* ---- Sidebar: hidden on mobile, replaced by bottom tabs ---- */
   .sidebar{display:none!important;}
 
   /* ---- Show bottom tab nav ---- */
   .mob-tabnav{display:block;}
 
-  /* ---- Main: fills remaining space, scrolls naturally ---- */
+  /* ---- Main content: full width, pad bottom for tab bar ---- */
   .pmain{
-    flex:1!important;
-    height:0!important;
+    width:100%!important;
     min-width:0!important;
+    flex:1;
     overflow-x:hidden;
     overflow-y:auto;
-    -webkit-overflow-scrolling:touch;
+    padding-bottom:calc(58px + env(safe-area-inset-bottom))!important;
   }
 
-  /* ---- Header: sticky at top of pmain scroll container ---- */
+  /* ---- Portal header ---- */
   .phdr{
-    position:sticky!important;
-    top:0!important;
-    z-index:200;
-    flex-shrink:0;
     padding:0 16px!important;
     height:54px!important;
+    position:sticky;
+    top:0;
+    z-index:200;
   }
   .phdr .phtit{font-size:15px!important;font-weight:700;}
 
-  /* ---- Body: normal block, pads bottom for tab bar ---- */
-  .pbody{
-    padding:16px!important;
-    padding-bottom:calc(74px + env(safe-area-inset-bottom))!important;
-  }
+  /* ---- Page body ---- */
+  .pbody{padding:16px!important;}
 
   /* ---- Stat cards: 2 col ---- */
   .srow{grid-template-columns:1fr 1fr!important;gap:10px!important;margin-bottom:20px!important;}
@@ -445,7 +435,7 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
   .pgt{font-size:1.3rem!important;}
   .pgs{margin-bottom:16px!important;}
 
-  /* ---- Application accordion grid: 1 col ---- */
+  /* ---- Application accordion grid: 1 col on mobile ---- */
   #admin-apps-container div[style*="grid-template-columns:1fr 1fr"]{grid-template-columns:1fr!important;}
 }
 
@@ -1651,10 +1641,34 @@ async function db(path, method, body, qs) {
 var currentUser = null;
 var currentSession = null;
 
-// Always start on landing page — clear any stored session so users log in fresh
+// Always start on landing page — validate stored session async after DOM ready
 document.addEventListener('DOMContentLoaded', function() {
-  localStorage.removeItem('hps_session');
-  localStorage.removeItem('hps_user');
+
+  var rawS = localStorage.getItem('hps_session');
+  var rawU = localStorage.getItem('hps_user');
+  if (!rawS || !rawU) return; // No stored session — stay on landing
+  var storedSession, storedUser;
+  try { storedSession = JSON.parse(rawS); storedUser = JSON.parse(rawU); } catch(e) {
+    localStorage.removeItem('hps_session'); localStorage.removeItem('hps_user'); return;
+  }
+  if (!storedUser || !storedUser.id || !storedSession) return;
+  // Validate against Supabase before entering portal
+  var url = SUPA_URL + '/rest/v1/hps_users?id=eq.' + storedUser.id + '&is_active=eq.true&select=id,email,role,full_name,phone';
+  fetch(url, { headers: { 'apikey': SUPA_KEY, 'Authorization': 'Bearer ' + SUPA_KEY } })
+    .then(function(r) { return r.ok ? r.json() : Promise.reject(); })
+    .then(function(rows) {
+      if (rows && rows.length > 0 && rows[0].role !== 'admin') {
+        currentUser = rows[0];
+        currentSession = storedSession;
+        localStorage.setItem('hps_user', JSON.stringify(currentUser));
+        showPortal(currentUser.role);
+      } else {
+        localStorage.removeItem('hps_session'); localStorage.removeItem('hps_user');
+      }
+    })
+    .catch(function() {
+      localStorage.removeItem('hps_session'); localStorage.removeItem('hps_user');
+    });
 });
 
 // ---- Auth ----
@@ -2049,7 +2063,6 @@ function showPP(portal, page, el) {
 function logout() {
   currentUser = null; currentSession = null;
   localStorage.removeItem('hps_session'); localStorage.removeItem('hps_user');
-  document.body.classList.remove('portal-open');
   document.querySelectorAll('.portal').forEach(function(p) { p.classList.remove('active'); });
   document.getElementById('landing').classList.add('active');
   window.scrollTo(0, 0);
@@ -3126,10 +3139,7 @@ function showPortal(role) {
   var landing = document.getElementById('landing');
   if (landing) landing.classList.remove('active');
 
-  // 2. Lock body on mobile
-  document.body.classList.add('portal-open');
-
-  // 3. Hide all portals
+  // 2. Hide all portals
   document.querySelectorAll('.portal').forEach(function(p) { p.classList.remove('active'); });
 
   // 3. Show the correct portal
