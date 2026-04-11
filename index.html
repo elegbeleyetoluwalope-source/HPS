@@ -18,9 +18,6 @@
 }
 html{scroll-behavior:smooth;}
 body{font-family:var(--fb);color:var(--black);background:var(--white);overflow-x:hidden;}
-@media(max-width:768px){
-  body:has(.portal.active){overflow:hidden;height:100vh;height:100dvh;}
-}
 .hidden{display:none!important;}
 .page{display:none;min-height:100vh;}
 .page.active{display:block;}
@@ -283,7 +280,6 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
 .pwr-modal.show{display:flex;}
 
 .pbody{padding:32px;}
-
 .ppage{display:none;}
 .ppage.active{display:block;}
 .srow{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:28px;}
@@ -353,7 +349,7 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
 .mob-tab:active{opacity:.7;}
 
 @media(max-width:768px){
-  /* ---- Portal shell: bounded height so children can scroll ---- */
+  /* ---- Portal: lock to full viewport, clip so children scroll ---- */
   .portal.active{
     display:flex!important;
     flex-direction:column!important;
@@ -362,13 +358,13 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
     overflow:hidden;
   }
 
-  /* ---- Sidebar: hidden on mobile, replaced by bottom tabs ---- */
+  /* ---- Sidebar: hidden, replaced by bottom tab nav ---- */
   .sidebar{display:none!important;}
 
   /* ---- Show bottom tab nav ---- */
   .mob-tabnav{display:block;}
 
-  /* ---- Main content: flex:1 + height:0 fills remaining space ---- */
+  /* ---- Main: flex:1 + height:0 fills remaining space, enables scroll ---- */
   .pmain{
     flex:1!important;
     height:0!important;
@@ -380,7 +376,7 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
     flex-direction:column;
   }
 
-  /* ---- Portal header: sticky within pmain scroll context ---- */
+  /* ---- Header: sticky within pmain, never collapses ---- */
   .phdr{
     position:sticky!important;
     top:0!important;
@@ -391,7 +387,7 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
   }
   .phdr .phtit{font-size:15px!important;font-weight:700;}
 
-  /* ---- Page body: fills remaining space, pads for bottom tab bar ---- */
+  /* ---- Body: scrollable, pads for bottom tab bar ---- */
   .pbody{
     flex:1;
     overflow-y:auto;
@@ -448,7 +444,7 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
   .pgt{font-size:1.3rem!important;}
   .pgs{margin-bottom:16px!important;}
 
-  /* ---- Application accordion grid: 1 col on mobile ---- */
+  /* ---- Application accordion grid: 1 col ---- */
   #admin-apps-container div[style*="grid-template-columns:1fr 1fr"]{grid-template-columns:1fr!important;}
 }
 
