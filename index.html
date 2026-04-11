@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8"/>
-<meta name="viewport" content="width=1280"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
 <title>Home Prep School — Nigeria's Trusted Tutoring Platform</title>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet"/>
 <style>
@@ -76,6 +76,18 @@ nav.scrolled{background:rgba(255,255,255,.94);backdrop-filter:blur(16px);border-
 .nlinks a:hover{color:var(--ydark);}
 .ncta{display:flex;align-items:center;gap:10px;}
 @media(max-width:900px){.nlinks{display:none;}.ni{padding:0 24px;}}
+/* MOBILE NAV */
+.hamburger{display:none;flex-direction:column;justify-content:center;gap:5px;background:none;border:none;cursor:pointer;padding:6px;border-radius:6px;}
+.hamburger span{width:22px;height:2px;background:var(--g800);border-radius:2px;display:block;transition:all .25s var(--ease);}
+.mob-nav{position:fixed;inset:0;z-index:1999;display:none;}
+.mob-nav.open{display:block;}
+.mob-nav-overlay{position:absolute;inset:0;background:rgba(0,0,0,.45);}
+.mob-nav-drawer{position:absolute;top:0;right:0;bottom:0;width:min(280px,80vw);background:var(--white);padding:24px 20px;display:flex;flex-direction:column;gap:4px;overflow-y:auto;box-shadow:-4px 0 24px rgba(0,0,0,.12);}
+.mob-nav-drawer a{display:block;padding:13px 12px;font-size:15px;font-weight:500;color:var(--g800);text-decoration:none;border-radius:8px;transition:background .15s;}
+.mob-nav-drawer a:hover{background:var(--g100);}
+.mob-nav-close{align-self:flex-end;background:var(--g100);border:none;width:32px;height:32px;border-radius:50%;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;margin-bottom:12px;}
+.mob-nav-cta{display:flex;flex-direction:column;gap:10px;margin-top:16px;padding-top:16px;border-top:1px solid var(--g200);}
+@media(max-width:900px){.hamburger{display:flex;}}
 /* HERO */
 .hero-s{min-height:100vh;display:flex;align-items:center;padding:0 40px;position:relative;overflow:hidden;background:linear-gradient(135deg,#fff 0%,#fffef5 55%,#fff8d0 100%);}
 @media(max-width:768px){.hero-s{padding:0 24px;}}
@@ -230,7 +242,7 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
 @media(max-width:900px){.mobcta{display:flex;}}
 /* MODALS */
 .mov{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:2000;display:flex;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(4px);}
-.mbox{background:var(--white);border-radius:20px;padding:40px;width:100%;max-width:460px;max-height:92vh;overflow-y:auto;position:relative;box-shadow:var(--sh3);}
+.mbox{background:var(--white);border-radius:20px;padding:32px 24px;width:100%;max-width:460px;max-height:92vh;overflow-y:auto;position:relative;box-shadow:var(--sh3);}
 .mclose{position:absolute;top:16px;right:18px;width:30px;height:30px;border-radius:50%;background:var(--g100);border:none;font-size:18px;cursor:pointer;color:var(--g600);display:flex;align-items:center;justify-content:center;line-height:1;transition:background .2s;}
 .mclose:hover{background:var(--g200);}
 .mtit{font-family:var(--fd);font-size:1.65rem;font-weight:800;margin-bottom:6px;text-align:center;letter-spacing:-.02em;}
@@ -253,7 +265,7 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
 .sav{width:32px;height:32px;border-radius:50%;background:rgba(245,200,0,.12);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:var(--yellow);}
 .snm{font-size:12px;font-weight:500;color:rgba(255,255,255,.5);}
 .pmain{flex:1;overflow-y:auto;min-width:0;}
-.phdr{background:var(--white);border-bottom:1px solid var(--g200);padding:0 32px;height:64px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;}
+.phdr{background:var(--white);border-bottom:1px solid var(--g200);padding:0 20px;height:64px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;}
 .phtit{font-size:15px;font-weight:700;}
 /* NOTIFICATION BELL */
 .nbell-wrap{position:relative;cursor:pointer;display:flex;align-items:center;padding:6px;border-radius:8px;transition:background .2s;}
@@ -261,7 +273,7 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
 .nbell-wrap svg{width:20px;height:20px;stroke:var(--g600);}
 .nbadge{position:absolute;top:2px;right:2px;width:16px;height:16px;border-radius:50%;background:var(--red);color:#fff;font-size:9px;font-weight:800;display:flex;align-items:center;justify-content:center;display:none;}
 .nbadge.show{display:flex;}
-.ndrop{position:absolute;top:48px;right:0;width:320px;background:var(--white);border:1px solid var(--g200);border-radius:14px;box-shadow:var(--sh3);z-index:500;display:none;overflow:hidden;}
+.ndrop{position:absolute;top:48px;right:0;width:min(320px,90vw);background:var(--white);border:1px solid var(--g200);border-radius:14px;box-shadow:var(--sh3);z-index:500;display:none;overflow:hidden;}
 .ndrop.open{display:block;}
 .ndhdr{padding:14px 18px;border-bottom:1px solid var(--g200);display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:700;color:var(--g600);text-transform:uppercase;letter-spacing:.5px;}
 .ndhdr button{font-size:11px;color:var(--ydark);background:none;border:none;cursor:pointer;font-weight:600;}
@@ -273,8 +285,19 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
 .ntime{font-size:10px;color:var(--g400);margin-top:4px;}
 .nitem.unread{background:var(--ylight);}
 .nempty{padding:24px 18px;text-align:center;color:var(--g400);font-size:13px;}
-/* SESSION LOG FORM */
-.sess-form{background:var(--g50);border:1px solid var(--g200);border-radius:12px;padding:20px;margin-bottom:20px;}
+/* MOBILE HAMBURGER & SIDEBAR */
+.mob-menu-btn{display:none;flex-direction:column;justify-content:center;gap:5px;background:none;border:none;cursor:pointer;padding:6px;border-radius:6px;flex-shrink:0;}
+.mob-menu-btn span{width:20px;height:2px;background:var(--g800);border-radius:2px;display:block;transition:all .2s;}
+.sidebar-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:1999;display:none;}
+.sidebar-overlay.open{display:block;}
+@media(max-width:900px){
+  .mob-menu-btn{display:flex;}
+  .sidebar{position:fixed;left:-260px;top:0;height:100vh;z-index:2000;transition:left .3s var(--ease);}
+  .sidebar.open{left:0;}
+  .sidebar-close-btn{display:flex!important;}
+  .portal.active{display:block;}
+  .pmain{min-height:100vh;}
+}
 /* PWD RESET MODAL */
 .pwr-modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;z-index:2000;display:none;}
 .pwr-modal.show{display:flex;}
@@ -283,8 +306,8 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
 @media(max-width:768px){.pbody{padding:20px;}}
 .ppage{display:none;}
 .ppage.active{display:block;}
-.srow{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:28px;}
-@media(max-width:900px){.srow{grid-template-columns:repeat(2,1fr);}}
+.srow{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:14px;margin-bottom:28px;}
+@media(max-width:480px){.srow{grid-template-columns:1fr 1fr;}}
 .scard{background:var(--white);border:1px solid var(--g200);border-radius:14px;padding:20px;}
 .slbl{font-size:11px;color:var(--g400);text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px;font-weight:700;}
 .sval{font-family:var(--fd);font-size:1.9rem;font-weight:800;letter-spacing:-.03em;}
@@ -333,8 +356,26 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
       <button class="btn btn-o btn-sm" onclick="openAuth('login')">Sign In</button>
       <button class="btn btn-p btn-sm" onclick="openAuth('register')">Get Started</button>
     </div>
+    <button class="hamburger" onclick="openMobNav()" aria-label="Open menu"><span></span><span></span><span></span></button>
   </div>
 </nav>
+<!-- MOBILE NAV DRAWER -->
+<div class="mob-nav" id="mob-nav">
+  <div class="mob-nav-overlay" onclick="closeMobNav()"></div>
+  <div class="mob-nav-drawer">
+    <button class="mob-nav-close" onclick="closeMobNav()">×</button>
+    <a href="#howitworks" onclick="closeMobNav()">How It Works</a>
+    <a href="#forwhom" onclick="closeMobNav()">Who We Serve</a>
+    <a href="#subjects" onclick="closeMobNav()">Subjects</a>
+    <a href="#testimonials" onclick="closeMobNav()">Reviews</a>
+    <a href="#faq" onclick="closeMobNav()">FAQ</a>
+    <a href="#apply" onclick="closeMobNav()">Join as Tutor</a>
+    <div class="mob-nav-cta">
+      <button class="btn btn-o" onclick="closeMobNav();openAuth('login')">Sign In</button>
+      <button class="btn btn-p" onclick="closeMobNav();openAuth('register')">Get Started</button>
+    </div>
+  </div>
+</div>
 
 <!-- HERO -->
 <section class="hero-s">
@@ -893,16 +934,20 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
 
 <!-- PARENT PORTAL -->
 <div id="parent-portal" class="portal">
-  <div class="sidebar">
-    <div class="slw"><svg width="110" height="28" viewBox="0 0 110 28" xmlns="http://www.w3.org/2000/svg"><rect x="0" y="1" width="22" height="22" rx="5" fill="#F5C800"/><text x="11" y="15.5" font-family="Georgia,serif" font-size="10" font-weight="900" fill="#080808" text-anchor="middle">HPS</text><text x="28" y="11" font-family="'Playfair Display',Georgia,serif" font-size="10" font-weight="800" fill="#ffffff" dominant-baseline="middle">Home Prep</text><text x="28" y="21" font-family="'DM Sans',system-ui,sans-serif" font-size="7" font-weight="600" fill="#F5C800" letter-spacing="1.5" dominant-baseline="middle">SCHOOL</text></svg></div>
+  <div class="sidebar-overlay" id="par-sidebar-overlay" onclick="closeSidebar('par')"></div>
+  <div class="sidebar" id="par-sidebar">
+    <div class="slw" style="display:flex;align-items:center;justify-content:space-between;">
+      <svg width="110" height="28" viewBox="0 0 110 28" xmlns="http://www.w3.org/2000/svg"><rect x="0" y="1" width="22" height="22" rx="5" fill="#F5C800"/><text x="11" y="15.5" font-family="Georgia,serif" font-size="10" font-weight="900" fill="#080808" text-anchor="middle">HPS</text><text x="28" y="11" font-family="'Playfair Display',Georgia,serif" font-size="10" font-weight="800" fill="#ffffff" dominant-baseline="middle">Home Prep</text><text x="28" y="21" font-family="'DM Sans',system-ui,sans-serif" font-size="7" font-weight="600" fill="#F5C800" letter-spacing="1.5" dominant-baseline="middle">SCHOOL</text></svg>
+      <button onclick="closeSidebar('par')" style="display:none;background:rgba(255,255,255,.08);border:none;color:rgba(255,255,255,.5);width:28px;height:28px;border-radius:6px;cursor:pointer;font-size:16px;line-height:1;" class="sidebar-close-btn">×</button>
+    </div>
     <div class="snav">
-      <div class="sitem active" onclick="showPP('parent','dashboard',this)">Dashboard</div>
-      <div class="sitem" onclick="showPP('parent','request',this)">Request a Tutor</div>
-      <div class="sitem" onclick="showPP('parent','tutor',this)">My Tutor</div>
-      <div class="sitem" onclick="showPP('parent','schedule',this)">Schedule</div>
-      <div class="sitem" onclick="showPP('parent','payments',this)">Payments</div>
-      <div class="sitem" onclick="showPP('parent','ratings',this)">Ratings</div>
-      <div class="sitem" onclick="showPP('parent','report',this)">Report Tutor</div>
+      <div class="sitem active" onclick="showPP('parent','dashboard',this);closeSidebar('par')">Dashboard</div>
+      <div class="sitem" onclick="showPP('parent','request',this);closeSidebar('par')">Request a Tutor</div>
+      <div class="sitem" onclick="showPP('parent','tutor',this);closeSidebar('par')">My Tutor</div>
+      <div class="sitem" onclick="showPP('parent','schedule',this);closeSidebar('par')">Schedule</div>
+      <div class="sitem" onclick="showPP('parent','payments',this);closeSidebar('par')">Payments</div>
+      <div class="sitem" onclick="showPP('parent','ratings',this);closeSidebar('par')">Ratings</div>
+      <div class="sitem" onclick="showPP('parent','report',this);closeSidebar('par')">Report Tutor</div>
     </div>
     <div class="sbot">
       <div class="susr"><div class="sav" id="par-av">AO</div><div class="snm" id="par-nm">Parent</div></div>
@@ -910,7 +955,7 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
     </div>
   </div>
   <div class="pmain">
-    <div class="phdr"><div class="phtit" id="par-ptit">Dashboard</div><div class="flex"><span class="bdg bdg-g" style="font-size:11px;">Active</span><span style="font-size:13px;color:var(--g400);margin-left:8px;" id="par-hn"></span><div class="nbell-wrap" style="position:relative;margin-left:8px;" onclick="toggleBell('par-bell')"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span class="nbadge" id="par-nbadge">0</span><div class="ndrop" id="par-bell"><div class="ndhdr"><span>Notifications</span><button onclick="markAllRead('parent');event.stopPropagation();">Mark all read</button></div><div id="par-notif-list"><div class="nempty">No notifications</div></div></div></div></div></div>
+    <div class="phdr"><div class="flex" style="gap:10px;align-items:center;min-width:0;"><button class="mob-menu-btn" onclick="openSidebar('par')" aria-label="Open menu"><span></span><span></span><span></span></button><div class="phtit" id="par-ptit">Dashboard</div></div><div class="flex"><span class="bdg bdg-g" style="font-size:11px;">Active</span><span style="font-size:13px;color:var(--g400);margin-left:8px;" id="par-hn"></span><div class="nbell-wrap" style="position:relative;margin-left:8px;" onclick="toggleBell('par-bell')"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span class="nbadge" id="par-nbadge">0</span><div class="ndrop" id="par-bell"><div class="ndhdr"><span>Notifications</span><button onclick="markAllRead('parent');event.stopPropagation();">Mark all read</button></div><div id="par-notif-list"><div class="nempty">No notifications</div></div></div></div></div></div>
     <div class="pbody">
 
       <div id="parent-page-dashboard" class="ppage active">
@@ -1050,15 +1095,19 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
 
 <!-- TUTOR PORTAL -->
 <div id="tutor-portal" class="portal">
-  <div class="sidebar">
-    <div class="slw"><svg width="110" height="28" viewBox="0 0 110 28" xmlns="http://www.w3.org/2000/svg"><rect x="0" y="1" width="22" height="22" rx="5" fill="#F5C800"/><text x="11" y="15.5" font-family="Georgia,serif" font-size="10" font-weight="900" fill="#080808" text-anchor="middle">HPS</text><text x="28" y="11" font-family="'Playfair Display',Georgia,serif" font-size="10" font-weight="800" fill="#ffffff" dominant-baseline="middle">Home Prep</text><text x="28" y="21" font-family="'DM Sans',system-ui,sans-serif" font-size="7" font-weight="600" fill="#F5C800" letter-spacing="1.5" dominant-baseline="middle">SCHOOL</text></svg></div>
+  <div class="sidebar-overlay" id="tut-sidebar-overlay" onclick="closeSidebar('tut')"></div>
+  <div class="sidebar" id="tut-sidebar">
+    <div class="slw" style="display:flex;align-items:center;justify-content:space-between;">
+      <svg width="110" height="28" viewBox="0 0 110 28" xmlns="http://www.w3.org/2000/svg"><rect x="0" y="1" width="22" height="22" rx="5" fill="#F5C800"/><text x="11" y="15.5" font-family="Georgia,serif" font-size="10" font-weight="900" fill="#080808" text-anchor="middle">HPS</text><text x="28" y="11" font-family="'Playfair Display',Georgia,serif" font-size="10" font-weight="800" fill="#ffffff" dominant-baseline="middle">Home Prep</text><text x="28" y="21" font-family="'DM Sans',system-ui,sans-serif" font-size="7" font-weight="600" fill="#F5C800" letter-spacing="1.5" dominant-baseline="middle">SCHOOL</text></svg>
+      <button onclick="closeSidebar('tut')" style="display:none;background:rgba(255,255,255,.08);border:none;color:rgba(255,255,255,.5);width:28px;height:28px;border-radius:6px;cursor:pointer;font-size:16px;line-height:1;" class="sidebar-close-btn">×</button>
+    </div>
     <div class="snav">
-      <div class="sitem active" onclick="showPP('tutor','dashboard',this)">Dashboard</div>
-      <div class="sitem" onclick="showPP('tutor','profile',this)">My Profile</div>
-      <div class="sitem" onclick="showPP('tutor','clients',this)">My Clients</div>
-      <div class="sitem" onclick="showPP('tutor','availability',this)">Availability</div>
-      <div class="sitem" onclick="showPP('tutor','session-log',this);loadSessionEngDropdown()">Log Session</div>
-      <div class="sitem" onclick="showPP('tutor','earnings',this)">Earnings</div>
+      <div class="sitem active" onclick="showPP('tutor','dashboard',this);closeSidebar('tut')">Dashboard</div>
+      <div class="sitem" onclick="showPP('tutor','profile',this);closeSidebar('tut')">My Profile</div>
+      <div class="sitem" onclick="showPP('tutor','clients',this);closeSidebar('tut')">My Clients</div>
+      <div class="sitem" onclick="showPP('tutor','availability',this);closeSidebar('tut')">Availability</div>
+      <div class="sitem" onclick="showPP('tutor','session-log',this);loadSessionEngDropdown();closeSidebar('tut')">Log Session</div>
+      <div class="sitem" onclick="showPP('tutor','earnings',this);closeSidebar('tut')">Earnings</div>
     </div>
     <div class="sbot">
       <div class="susr"><div class="sav" id="tut-av">FA</div><div class="snm" id="tut-nm">Tutor</div></div>
@@ -1066,7 +1115,7 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
     </div>
   </div>
   <div class="pmain">
-    <div class="phdr"><div class="phtit" id="tut-ptit">Dashboard</div><div class="flex"><span style="font-size:13px;color:var(--g400);" id="tut-hn"></span><div class="nbell-wrap" style="position:relative;margin-left:8px;" onclick="toggleBell('tut-bell')"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span class="nbadge" id="tut-nbadge">0</span><div class="ndrop" id="tut-bell"><div class="ndhdr"><span>Notifications</span><button onclick="markAllRead('tutor');event.stopPropagation();">Mark all read</button></div><div id="tut-notif-list"><div class="nempty">No notifications</div></div></div></div></div></div>
+    <div class="phdr"><div class="flex" style="gap:10px;align-items:center;min-width:0;"><button class="mob-menu-btn" onclick="openSidebar('tut')" aria-label="Open menu"><span></span><span></span><span></span></button><div class="phtit" id="tut-ptit">Dashboard</div></div><div class="flex"><span style="font-size:13px;color:var(--g400);" id="tut-hn"></span><div class="nbell-wrap" style="position:relative;margin-left:8px;" onclick="toggleBell('tut-bell')"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span class="nbadge" id="tut-nbadge">0</span><div class="ndrop" id="tut-bell"><div class="ndhdr"><span>Notifications</span><button onclick="markAllRead('tutor');event.stopPropagation();">Mark all read</button></div><div id="tut-notif-list"><div class="nempty">No notifications</div></div></div></div></div></div>
     <div class="pbody">
 
       <div id="tutor-page-dashboard" class="ppage active">
@@ -1159,7 +1208,7 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
       <div id="tutor-page-earnings" class="ppage">
         <div class="pgt">Earnings</div>
         <p class="pgs">Monthly payments processed to you by HPS admin.</p>
-        <div class="srow" style="grid-template-columns:repeat(3,1fr);">
+        <div class="srow">
           <div class="scard"><div class="slbl">Total Earned</div><div class="sval tut-earn-total" style="font-size:1.4rem;">—</div></div>
           <div class="scard"><div class="slbl">Processed This Year</div><div class="sval tut-earn-year" style="font-size:1.4rem;">—</div></div>
           <div class="scard"><div class="slbl">Awaiting Payout</div><div class="sval tut-earn-pend" style="font-size:1.4rem;color:var(--ydark);">—</div></div>
@@ -1178,27 +1227,31 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
 
 <!-- ADMIN PORTAL -->
 <div id="admin-portal" class="portal">
-  <div class="sidebar">
-    <div class="slw" style="display:flex;align-items:center;gap:10px;">
-      <svg width="110" height="28" viewBox="0 0 110 28" xmlns="http://www.w3.org/2000/svg"><rect x="0" y="1" width="22" height="22" rx="5" fill="#F5C800"/><text x="11" y="15.5" font-family="Georgia,serif" font-size="10" font-weight="900" fill="#080808" text-anchor="middle">HPS</text><text x="28" y="11" font-family="'Playfair Display',Georgia,serif" font-size="10" font-weight="800" fill="#ffffff" dominant-baseline="middle">Home Prep</text><text x="28" y="21" font-family="'DM Sans',system-ui,sans-serif" font-size="7" font-weight="600" fill="#F5C800" letter-spacing="1.5" dominant-baseline="middle">SCHOOL</text></svg>
-      <span style="font-size:9px;font-weight:700;color:rgba(255,255,255,.3);text-transform:uppercase;letter-spacing:.8px;line-height:1.3;">Admin<br>Panel</span>
+  <div class="sidebar-overlay" id="adm-sidebar-overlay" onclick="closeSidebar('adm')"></div>
+  <div class="sidebar" id="adm-sidebar">
+    <div class="slw" style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <svg width="110" height="28" viewBox="0 0 110 28" xmlns="http://www.w3.org/2000/svg"><rect x="0" y="1" width="22" height="22" rx="5" fill="#F5C800"/><text x="11" y="15.5" font-family="Georgia,serif" font-size="10" font-weight="900" fill="#080808" text-anchor="middle">HPS</text><text x="28" y="11" font-family="'Playfair Display',Georgia,serif" font-size="10" font-weight="800" fill="#ffffff" dominant-baseline="middle">Home Prep</text><text x="28" y="21" font-family="'DM Sans',system-ui,sans-serif" font-size="7" font-weight="600" fill="#F5C800" letter-spacing="1.5" dominant-baseline="middle">SCHOOL</text></svg>
+        <span style="font-size:9px;font-weight:700;color:rgba(255,255,255,.3);text-transform:uppercase;letter-spacing:.8px;line-height:1.3;">Admin<br>Panel</span>
+      </div>
+      <button onclick="closeSidebar('adm')" style="display:none;background:rgba(255,255,255,.08);border:none;color:rgba(255,255,255,.5);width:28px;height:28px;border-radius:6px;cursor:pointer;font-size:16px;line-height:1;" class="sidebar-close-btn">×</button>
     </div>
     <div class="snav">
-      <div class="sitem active" onclick="showPP('admin','dashboard',this)">Dashboard</div>
+      <div class="sitem active" onclick="showPP('admin','dashboard',this);closeSidebar('adm')">Dashboard</div>
       <div class="ssec">Requests</div>
-      <div class="sitem" onclick="showPP('admin','requests',this)">Tutor Requests</div>
-      <div class="sitem" onclick="showPP('admin','matching',this)">Smart Matching</div>
+      <div class="sitem" onclick="showPP('admin','requests',this);closeSidebar('adm')">Tutor Requests</div>
+      <div class="sitem" onclick="showPP('admin','matching',this);closeSidebar('adm')">Smart Matching</div>
       <div class="ssec">People</div>
-      <div class="sitem" onclick="showPP('admin','tutors',this)">Tutors</div>
-      <div class="sitem" onclick="showPP('admin','parents',this)">Parents</div>
-      <div class="sitem" onclick="showPP('admin','admins',this)">Admins</div>
-      <div class="sitem" onclick="showPP('admin','applications',this)">Applications</div>
+      <div class="sitem" onclick="showPP('admin','tutors',this);closeSidebar('adm')">Tutors</div>
+      <div class="sitem" onclick="showPP('admin','parents',this);closeSidebar('adm')">Parents</div>
+      <div class="sitem" onclick="showPP('admin','admins',this);closeSidebar('adm')">Admins</div>
+      <div class="sitem" onclick="showPP('admin','applications',this);closeSidebar('adm')">Applications</div>
       <div class="ssec">Finance</div>
-      <div class="sitem" onclick="showPP('admin','payments',this)">Payments</div>
-      <div class="sitem" onclick="showPP('admin','payouts',this)">Tutor Payouts</div>
+      <div class="sitem" onclick="showPP('admin','payments',this);closeSidebar('adm')">Payments</div>
+      <div class="sitem" onclick="showPP('admin','payouts',this);closeSidebar('adm')">Tutor Payouts</div>
       <div class="ssec">Other</div>
-      <div class="sitem" onclick="showPP('admin','reports',this)">Reports</div>
-      <div class="sitem" onclick="showPP('admin','zoom',this)">Zoom Links</div>
+      <div class="sitem" onclick="showPP('admin','reports',this);closeSidebar('adm')">Reports</div>
+      <div class="sitem" onclick="showPP('admin','zoom',this);closeSidebar('adm')">Zoom Links</div>
     </div>
     <div class="sbot">
       <div class="susr"><div class="sav" style="background:rgba(245,200,0,.15);color:var(--yellow);">AD</div><div class="snm">Administrator</div></div>
@@ -1206,7 +1259,7 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
     </div>
   </div>
   <div class="pmain">
-    <div class="phdr"><div class="phtit" id="adm-ptit">Dashboard</div><div class="flex"><span class="bdg bdg-r" style="font-size:11px;letter-spacing:.3px;">Admin Access</span><div class="nbell-wrap" style="position:relative;margin-left:8px;" onclick="toggleBell('adm-bell')"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span class="nbadge" id="adm-nbadge">0</span><div class="ndrop" id="adm-bell"><div class="ndhdr"><span>Notifications</span><button onclick="markAllRead('admin');event.stopPropagation();">Mark all read</button></div><div id="adm-notif-list"><div class="nempty">No notifications</div></div></div></div></div></div>
+    <div class="phdr"><div class="flex" style="gap:10px;align-items:center;min-width:0;"><button class="mob-menu-btn" onclick="openSidebar('adm')" aria-label="Open menu"><span></span><span></span><span></span></button><div class="phtit" id="adm-ptit">Dashboard</div></div><div class="flex"><span class="bdg bdg-r" style="font-size:11px;letter-spacing:.3px;">Admin Access</span><div class="nbell-wrap" style="position:relative;margin-left:8px;" onclick="toggleBell('adm-bell')"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span class="nbadge" id="adm-nbadge">0</span><div class="ndrop" id="adm-bell"><div class="ndhdr"><span>Notifications</span><button onclick="markAllRead('admin');event.stopPropagation();">Mark all read</button></div><div id="adm-notif-list"><div class="nempty">No notifications</div></div></div></div></div></div>
     <div class="pbody">
 
       <div id="admin-page-dashboard" class="ppage active">
@@ -1218,7 +1271,7 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
           <div class="scard"><div class="slbl">Total Tutors</div><div class="sval adm-tuts">—</div></div>
           <div class="scard"><div class="slbl">Revenue This Month</div><div class="sval adm-rev" style="font-size:1.2rem;">—</div></div>
         </div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px;">
           <div class="card">
             <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--g600);margin-bottom:16px;">Pending Actions</div>
             <div style="font-size:13px;" id="adm-pending-actions">
@@ -1260,7 +1313,7 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
         <div id="match-loading" class="hidden"><div class="al al-i">Scanning tutors in database…</div></div>
         <div id="match-results" class="hidden">
           <div style="font-size:12px;font-weight:700;color:var(--g600);text-transform:uppercase;letter-spacing:.5px;margin-bottom:16px;">Top 3 Matches Found</div>
-          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;" id="match-cards"></div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;" id="match-cards"></div>
         </div>
       </div>
 
@@ -1577,6 +1630,26 @@ function toggleFaq(btn) {
 // ================================================================
 // AUTH MODALS
 // ================================================================
+function openMobNav(){document.getElementById('mob-nav').classList.add('open');document.body.style.overflow='hidden';}
+function closeMobNav(){document.getElementById('mob-nav').classList.remove('open');document.body.style.overflow='';}
+function openSidebar(prefix){
+  var sb=document.getElementById(prefix+'-sidebar');
+  var ov=document.getElementById(prefix+'-sidebar-overlay');
+  var btn=sb&&sb.querySelector('.sidebar-close-btn');
+  if(sb)sb.classList.add('open');
+  if(ov)ov.classList.add('open');
+  if(btn)btn.style.display='flex';
+  document.body.style.overflow='hidden';
+}
+function closeSidebar(prefix){
+  var sb=document.getElementById(prefix+'-sidebar');
+  var ov=document.getElementById(prefix+'-sidebar-overlay');
+  var btn=sb&&sb.querySelector('.sidebar-close-btn');
+  if(sb)sb.classList.remove('open');
+  if(ov)ov.classList.remove('open');
+  if(btn)btn.style.display='none';
+  document.body.style.overflow='';
+}
 function openAuth(tab) {
   var modal = document.getElementById('auth-modal');
   if (!modal) { console.error('auth-modal element not found'); return; }
@@ -1942,7 +2015,7 @@ async function loadMyTutor() {
           '<span class="bdg ' + (eng.parent_confirmed?'bdg-g':'bdg-y') + '">' + (eng.parent_confirmed?'Confirmed':'Pending Confirmation') + '</span>' +
         '</div>' +
         '<div class="dvdr"></div>' +
-        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;font-size:13px;">' +
+        '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:16px;font-size:13px;">' +
           '<div><div class="tmut">Subjects</div><div style="font-weight:600;margin-top:5px;">' + subj + '</div></div>' +
           '<div><div class="tmut">Class Levels</div><div style="font-weight:600;margin-top:5px;">' + ((t.class_levels||[]).join(', ')||'—') + '</div></div>' +
           '<div><div class="tmut">Qualification</div><div style="font-weight:600;margin-top:5px;">' + (t.degree||'—') + '</div></div>' +
@@ -2389,7 +2462,7 @@ async function loadAdminApplications() {
           '</div>' +
           // Expandable body
           '<div id="app-body-'+a.id+'" style="display:none;border-top:1px solid var(--g100);padding:18px;background:var(--g50);">' +
-            '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;">' +
+            '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:14px;">' +
               '<div style="background:var(--white);border-radius:8px;padding:10px 14px;">' +
                 '<div style="font-size:10px;font-weight:700;color:var(--g400);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px;">Email</div>' +
                 '<div style="font-size:13px;">'+a.email+'</div>' +
