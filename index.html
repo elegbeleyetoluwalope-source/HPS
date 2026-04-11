@@ -445,6 +445,28 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
   .sval{font-size:1.3rem!important;}
   .mob-tab{font-size:8px;}
 }
+/* ===== MOBILE BODY / VIEWPORT FIXES ===== */
+@media(max-width:768px){
+  html,body{overflow-x:hidden;width:100%;-webkit-text-size-adjust:100%;}
+  body{touch-action:pan-y;-webkit-overflow-scrolling:touch;}
+  .portal.active{overflow:hidden;}
+  /* Prevent inline style overrides from breaking layouts on mobile */
+  .pbody > div[style*="display:flex"]{flex-wrap:wrap!important;}
+  .pbody > div[style*="display:grid"]{grid-template-columns:1fr!important;}
+  /* Cards with inline max-width constraints */
+  div[style*="max-width:480px"],div[style*="max-width:520px"],div[style*="max-width:560px"],
+  div[style*="max-width:600px"],div[style*="max-width:640px"],div[style*="max-width:700px"],
+  div[style*="max-width:720px"],div[style*="max-width:800px"],div[style*="max-width:900px"]{
+    max-width:100%!important;
+  }
+  /* Tutor detail modal full screen */
+  #tutor-detail-modal > div{border-radius:0!important;max-width:100%!important;min-height:100vh;margin:0!important;}
+  #tutor-detail-modal{padding:0!important;}
+  /* Modals: full screen on mobile */
+  .pwr-modal > div{max-width:100%!important;max-height:100vh;border-radius:0!important;margin:0!important;}
+  /* Button rows wrap instead of overflow */
+  .hacts,.btn-row{flex-wrap:wrap!important;gap:10px!important;}
+}
 /* ===== END MOBILE PORTAL ===== */
 </style>
 </head>
@@ -1760,7 +1782,7 @@ async function submitTutorApplication(d) {
     subjects: d.subjects ? d.subjects.split(',').map(s=>s.trim()).filter(Boolean) : [],
     class_levels: d.levels ? d.levels.split(',').map(s=>s.trim()).filter(Boolean) : [],
     application_notes: d.notes || null, linkedin_url: d.linkedin || null,
-    profile_photo_url: d.photo_url || null, status: 'pending'
+    profile_photo_url: d.profile_photo_url || null, status: 'pending'
   });
 }
 
