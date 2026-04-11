@@ -370,7 +370,7 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
   /* ---- Show bottom tab nav ---- */
   .mob-tabnav{display:block;}
 
-  /* ---- Main: flex:1 + height:0 fills remaining space, enables scroll ---- */
+  /* ---- Main: fills remaining space, scrolls naturally ---- */
   .pmain{
     flex:1!important;
     height:0!important;
@@ -378,11 +378,9 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
     overflow-x:hidden;
     overflow-y:auto;
     -webkit-overflow-scrolling:touch;
-    display:flex!important;
-    flex-direction:column;
   }
 
-  /* ---- Header: sticky within pmain, never collapses ---- */
+  /* ---- Header: sticky at top of pmain scroll container ---- */
   .phdr{
     position:sticky!important;
     top:0!important;
@@ -393,13 +391,10 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
   }
   .phdr .phtit{font-size:15px!important;font-weight:700;}
 
-  /* ---- Body: scrollable, pads for bottom tab bar ---- */
+  /* ---- Body: normal block, pads bottom for tab bar ---- */
   .pbody{
-    flex:1;
-    overflow-y:auto;
-    -webkit-overflow-scrolling:touch;
     padding:16px!important;
-    padding-bottom:calc(58px + env(safe-area-inset-bottom) + 16px)!important;
+    padding-bottom:calc(74px + env(safe-area-inset-bottom))!important;
   }
 
   /* ---- Stat cards: 2 col ---- */
