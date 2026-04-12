@@ -535,6 +535,28 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
 var SUPA_URL = 'https://kzojxmhveaxpvpwvwxcq.supabase.co';
 var SUPA_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt6b2p4bWh2ZWF4cHZwd3Z3eGNxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzUyNDAxNjIsImV4cCI6MjA5MDgxNjE2Mn0.5F7IyIccF4MFQcFfldi3C5MwiwE6fIEXqH_H4_G5qBM';
 
+// ---- Photo URL helper ----
+// Extracts filename from any stored URL format and builds both public + signed URL attempts.
+// The <img> tag uses onerror to fall back gracefully to an initial avatar if the image can't load.
+function photoImg(url, size, styles) {
+  if (!url) return '';
+  // Normalise: strip any existing base to get just the filename
+  var filename = url.split('/').pop().split('?')[0];
+  // Try public URL first (works if bucket is public), signed URL as data-fallback for display
+  var publicUrl = SUPA_URL + '/storage/v1/object/public/tutor-photos/' + filename;
+  var signedUrl = SUPA_URL + '/storage/v1/object/sign/tutor-photos/' + filename + '?token=' + SUPA_KEY;
+  var s = size || 40;
+  var extra = styles || '';
+  return '<img src="'+publicUrl+'" data-signed="'+signedUrl+'" '+
+    'style="width:'+s+'px;height:'+s+'px;border-radius:50%;object-fit:cover;'+extra+'" '+
+    'onerror="this.src=this.dataset.signed;this.onerror=null;" loading="lazy"/>';
+}
+function initAvatar(name, size, styles) {
+  var s = size || 40;
+  var letter = (name||'?')[0].toUpperCase();
+  return '<div style="width:'+s+'px;height:'+s+'px;border-radius:50%;background:var(--ypale);display:flex;align-items:center;justify-content:center;font-size:'+(s/3)+'px;font-weight:800;color:var(--ydark);flex-shrink:0;'+(styles||'')+'">'+letter+'</div>';
+}
+
 // ---- SHA-256 helper ----
 async function sha256(msg) {
   var buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(msg));
@@ -1435,7 +1457,7 @@ async function loadAdminRequests() {
 async function loadAdminTutors(filterState, filterStatus) {
   var tbody = document.getElementById('tutors-tbody'); if (!tbody) return;
   try {
-    var qs = 'order=created_at.desc&limit=50&select=id,full_name,subjects,state,lga,gender,status,profile_photo_url,user_id';
+    var qs = 'order=created_at.desc&limit=50&select=id,full_name,subjects,state,lga,gender,status,is_active,profile_photo_url,user_id';
     if (filterState) qs += '&state=eq.'+encodeURIComponent(filterState);
     if (filterStatus) qs += '&status=eq.'+encodeURIComponent(filterStatus);
     var rows = await db('hps_tutors','GET',null,qs);
@@ -1444,9 +1466,9 @@ async function loadAdminTutors(filterState, filterStatus) {
       var subj = (t.subjects||[]).join(', ') || '—';
       var loc  = (t.lga||'') + (t.state ? ', '+t.state : '');
       var photo = t.profile_photo_url
-        ? '<img src="'+t.profile_photo_url+'" style="width:36px;height:36px;border-radius:50%;object-fit:cover;border:1.5px solid var(--g200);display:block;"/>'
-        : '<div style="width:36px;height:36px;border-radius:50%;background:var(--ypale);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:var(--ydark);">'+((t.full_name||'?')[0].toUpperCase())+'</div>';
-      var isActive = t.status === 'approved';
+        ? photoImg(t.profile_photo_url, 36, 'border:1.5px solid var(--g200);display:block;flex-shrink:0;')
+        : initAvatar(t.full_name, 36, '');
+      var isActive = (t.is_active !== false); // treat null/undefined as active (legacy)
       return '<tr>'+
         '<td style="padding:8px 12px;">'+photo+'</td>'+
         '<td style="font-weight:600;">'+t.full_name+'</td>'+
@@ -1477,13 +1499,17 @@ function filterByTutorStatus(val) { loadAdminTutors('', val); }
 async function toggleTutorActive(tutorId, userId, makeActive, btn) {
   btn.textContent = '…'; btn.disabled = true;
   try {
-    var newStatus = makeActive ? 'approved' : 'inactive';
-    await db('hps_tutors?id=eq.'+tutorId,'PATCH',{ status: newStatus });
+    // Use is_active field on hps_tutors (doesn't touch the status enum)
+    // AND deactivate/activate the linked login account
+    await db('hps_tutors?id=eq.'+tutorId,'PATCH',{ is_active: makeActive });
     if (userId) await db('hps_users?id=eq.'+userId,'PATCH',{ is_active: makeActive });
-    loadAdminTutors();
-    // If modal is open for same tutor, refresh it
+    await loadAdminTutors();
     if (_tdmTutorId === tutorId) openTutorDetail(tutorId);
-  } catch(err) { btn.textContent = makeActive ? 'Activate' : 'Deactivate'; btn.disabled = false; alert('Error: '+err.message); }
+  } catch(err) {
+    btn.textContent = makeActive ? 'Activate' : 'Deactivate';
+    btn.disabled = false;
+    alert('Error: ' + err.message);
+  }
 }
 
 async function deleteTutor(tutorId, userId, btn) {
@@ -1529,8 +1555,8 @@ async function loadAdminApplications() {
           ? '<a href="'+a.linkedin_url+'" target="_blank" style="color:var(--ydark);word-break:break-all;">'+a.linkedin_url+'</a>'
           : '<span style="color:var(--g400);">Not provided</span>';
         var photoHtml = a.profile_photo_url
-          ? '<img src="'+a.profile_photo_url+'" alt="'+a.full_name+'" style="width:56px;height:56px;border-radius:50%;object-fit:cover;border:2px solid var(--g200);flex-shrink:0;"/>'
-          : '<div style="width:56px;height:56px;border-radius:50%;background:var(--ypale);display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:800;color:var(--ydark);flex-shrink:0;">'+a.full_name.charAt(0).toUpperCase()+'</div>';
+          ? photoImg(a.profile_photo_url, 56, 'border:2px solid var(--g200);flex-shrink:0;')
+          : initAvatar(a.full_name, 56, 'flex-shrink:0;');
         var created = a.created_at ? a.created_at.substring(0,10) : '—';
         return '<div style="border:1px solid var(--g200);border-radius:12px;overflow:hidden;">' +
           '<div style="display:flex;align-items:center;gap:12px;padding:14px 18px;cursor:pointer;background:var(--white);user-select:none;" onclick="toggleApp(\'app-body-'+a.id+'\')" id="app-hdr-'+a.id+'">' +
@@ -2638,21 +2664,21 @@ async function openTutorDetail(tutorId) {
 
   try {
     var tutors = await db('hps_tutors','GET',null,
-      'id=eq.'+tutorId+'&select=id,user_id,full_name,email,phone,gender,state,lga,address,degree,institution,qualifications,subjects,class_levels,hourly_rate,status,application_notes,admin_notes,linkedin_url,profile_photo_url,created_at,approved_at');
+      'id=eq.'+tutorId+'&select=id,user_id,full_name,email,phone,gender,state,lga,address,degree,institution,qualifications,subjects,class_levels,hourly_rate,status,is_active,application_notes,admin_notes,linkedin_url,profile_photo_url,created_at,approved_at');
     if (!tutors || tutors.length === 0) throw new Error('Tutor not found.');
     var t = tutors[0];
 
     // --- Header: photo + name + badge + action buttons ---
     var photoHtml = t.profile_photo_url
-      ? '<img src="'+t.profile_photo_url+'" style="width:44px;height:44px;border-radius:50%;object-fit:cover;border:2px solid rgba(255,255,255,.2);flex-shrink:0;margin-right:12px;"/>'
-      : '<div style="width:44px;height:44px;border-radius:50%;background:rgba(245,200,0,.2);display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:800;color:var(--yellow);flex-shrink:0;margin-right:12px;">'+(t.full_name||'?')[0].toUpperCase()+'</div>';
+      ? photoImg(t.profile_photo_url, 44, 'border:2px solid rgba(255,255,255,.2);flex-shrink:0;margin-right:12px;')
+      : initAvatar(t.full_name, 44, 'background:rgba(245,200,0,.2);color:var(--yellow);flex-shrink:0;margin-right:12px;');
     document.getElementById('tdm-header-photo').innerHTML = photoHtml;
     document.getElementById('tdm-name').textContent = t.full_name;
     document.getElementById('tdm-badge').innerHTML = badge(t.status) +
       (t.approved_at ? ' <span style="font-size:11px;color:rgba(255,255,255,.5);margin-left:6px;">Approved '+dt(t.approved_at)+'</span>' : '');
 
-    // Action buttons in header
-    var isActive = (t.status === 'approved');
+    // Action buttons in header — based on is_active field
+    var isActive = (t.is_active !== false);
     var headerActions = document.getElementById('tdm-header-actions');
     if (headerActions) {
       headerActions.innerHTML =
@@ -2672,7 +2698,7 @@ async function openTutorDetail(tutorId) {
       : null;
     var bigPhoto = t.profile_photo_url
       ? '<div style="grid-column:1/-1;display:flex;align-items:center;gap:16px;background:var(--g50);border-radius:10px;padding:14px 16px;">'+
-          '<img src="'+t.profile_photo_url+'" style="width:72px;height:72px;border-radius:50%;object-fit:cover;border:2px solid var(--g200);flex-shrink:0;"/>'+
+          photoImg(t.profile_photo_url, 72, 'border:2px solid var(--g200);flex-shrink:0;')+
           '<div><div style="font-size:15px;font-weight:700;">'+t.full_name+'</div>'+
           '<div style="font-size:12px;color:var(--g400);margin-top:3px;">'+(t.email||'')+'</div>'+
           '<div style="margin-top:8px;">'+badge(t.status)+'</div></div>'+
