@@ -253,14 +253,14 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
 /* PORTAL */
 .portal{display:none;min-height:100vh;background:var(--g50);}
 .portal.active{display:flex;}
-.sidebar{width:248px;background:var(--black);height:100vh;position:sticky;top:0;display:flex;flex-direction:column;flex-shrink:0;overflow-y:auto;}
+.sidebar{width:248px;background:var(--black);height:100vh;height:-webkit-fill-available;position:sticky;top:0;display:flex;flex-direction:column;flex-shrink:0;overflow-y:auto;-webkit-overflow-scrolling:touch;}
 .slw{padding:22px 20px;border-bottom:1px solid rgba(255,255,255,.06);}
-.snav{flex:1;padding:12px 0;}
+.snav{flex:1;padding:12px 0;overflow-y:auto;-webkit-overflow-scrolling:touch;}
 .sitem{display:flex;align-items:center;padding:11px 20px;color:rgba(255,255,255,.48);font-size:13px;font-weight:500;cursor:pointer;transition:all .2s;border-left:3px solid transparent;}
 .sitem:hover{color:rgba(255,255,255,.8);background:rgba(255,255,255,.04);}
 .sitem.active{color:var(--yellow);border-left-color:var(--yellow);background:rgba(245,200,0,.07);}
 .ssec{padding:18px 20px 6px;font-size:10px;text-transform:uppercase;letter-spacing:1px;color:rgba(255,255,255,.2);font-weight:700;}
-.sbot{padding:16px 20px;border-top:1px solid rgba(255,255,255,.06);}
+.sbot{padding:16px 20px;padding-bottom:max(16px,env(safe-area-inset-bottom));border-top:1px solid rgba(255,255,255,.06);flex-shrink:0;}
 .susr{display:flex;align-items:center;gap:10px;margin-bottom:12px;}
 .sav{width:32px;height:32px;border-radius:50%;background:rgba(245,200,0,.12);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:var(--yellow);}
 .snm{font-size:12px;font-weight:500;color:rgba(255,255,255,.5);}
@@ -292,7 +292,7 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
 .sidebar-overlay.open{display:block;}
 @media(max-width:900px){
   .mob-menu-btn{display:flex;}
-  .sidebar{position:fixed;left:-260px;top:0;height:100vh;z-index:2000;transition:left .3s var(--ease);}
+  .sidebar{position:fixed;left:-260px;top:0;height:100%;height:-webkit-fill-available;z-index:2000;transition:left .3s var(--ease);}
   .sidebar.open{left:0;}
   .sidebar-close-btn{display:flex!important;}
   .portal.active{display:block;}
