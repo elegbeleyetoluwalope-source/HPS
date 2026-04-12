@@ -1457,7 +1457,7 @@ async function loadAdminRequests() {
 async function loadAdminTutors(filterState, filterStatus) {
   var tbody = document.getElementById('tutors-tbody'); if (!tbody) return;
   try {
-    var qs = 'order=created_at.desc&limit=50&select=id,full_name,subjects,state,lga,gender,status,is_active,profile_photo_url,user_id';
+    var qs = 'order=created_at.desc&limit=50&select=id,full_name,subjects,state,lga,gender,status,profile_photo_url,user_id';
     if (filterState) qs += '&state=eq.'+encodeURIComponent(filterState);
     if (filterStatus) qs += '&status=eq.'+encodeURIComponent(filterStatus);
     var rows = await db('hps_tutors','GET',null,qs);
@@ -1468,7 +1468,7 @@ async function loadAdminTutors(filterState, filterStatus) {
       var photo = t.profile_photo_url
         ? photoImg(t.profile_photo_url, 36, 'border:1.5px solid var(--g200);display:block;flex-shrink:0;')
         : initAvatar(t.full_name, 36, '');
-      var isActive = (t.is_active !== false); // treat null/undefined as active (legacy)
+      var isActive = (t.status === 'approved');
       return '<tr>'+
         '<td style="padding:8px 12px;">'+photo+'</td>'+
         '<td style="font-weight:600;">'+t.full_name+'</td>'+
@@ -1499,9 +1499,10 @@ function filterByTutorStatus(val) { loadAdminTutors('', val); }
 async function toggleTutorActive(tutorId, userId, makeActive, btn) {
   btn.textContent = '…'; btn.disabled = true;
   try {
-    // Use is_active field on hps_tutors (doesn't touch the status enum)
-    // AND deactivate/activate the linked login account
-    await db('hps_tutors?id=eq.'+tutorId,'PATCH',{ is_active: makeActive });
+    // hps_tutors has no is_active column — control access via hps_users.is_active only
+    // Also update hps_tutors.status so the badge reflects the state correctly
+    var newStatus = makeActive ? 'approved' : 'pending';
+    await db('hps_tutors?id=eq.'+tutorId,'PATCH',{ status: newStatus });
     if (userId) await db('hps_users?id=eq.'+userId,'PATCH',{ is_active: makeActive });
     await loadAdminTutors();
     if (_tdmTutorId === tutorId) openTutorDetail(tutorId);
@@ -2664,7 +2665,7 @@ async function openTutorDetail(tutorId) {
 
   try {
     var tutors = await db('hps_tutors','GET',null,
-      'id=eq.'+tutorId+'&select=id,user_id,full_name,email,phone,gender,state,lga,address,degree,institution,qualifications,subjects,class_levels,hourly_rate,status,is_active,application_notes,admin_notes,linkedin_url,profile_photo_url,created_at,approved_at');
+      'id=eq.'+tutorId+'&select=id,user_id,full_name,email,phone,gender,state,lga,address,degree,institution,qualifications,subjects,class_levels,hourly_rate,status,application_notes,admin_notes,linkedin_url,profile_photo_url,created_at,approved_at');
     if (!tutors || tutors.length === 0) throw new Error('Tutor not found.');
     var t = tutors[0];
 
@@ -2677,14 +2678,14 @@ async function openTutorDetail(tutorId) {
     document.getElementById('tdm-badge').innerHTML = badge(t.status) +
       (t.approved_at ? ' <span style="font-size:11px;color:rgba(255,255,255,.5);margin-left:6px;">Approved '+dt(t.approved_at)+'</span>' : '');
 
-    // Action buttons in header — based on is_active field
-    var isActive = (t.is_active !== false);
+    // Action buttons in header — based on status field (is_active doesn't exist on hps_tutors)
+    var isActive = (t.status === 'approved');
     var headerActions = document.getElementById('tdm-header-actions');
     if (headerActions) {
       headerActions.innerHTML =
         (t.user_id
           ? (isActive
-              ? '<button class="btn btn-sm" style="background:#FEF3C7;color:#92400E;border:none;" onclick="toggleTutorActive(\''+t.id+'\',\''+t.user_id+'\',false,this)">'+(t.status==='inactive'?'Activate':'Deactivate')+'</button>'
+              ? '<button class="btn btn-sm" style="background:#FEF3C7;color:#92400E;border:none;" onclick="toggleTutorActive(\''+t.id+'\',\''+t.user_id+'\',false,this)">Deactivate</button>'
               : '<button class="btn btn-sm" style="background:#D1FAE5;color:#065F46;border:none;" onclick="toggleTutorActive(\''+t.id+'\',\''+t.user_id+'\',true,this)">Activate</button>')
           : '') +
         '<button class="btn btn-red btn-sm" onclick="if(confirm(\'Permanently delete this tutor?\'))deleteTutorAndClose(\''+t.id+'\',\''+t.user_id+'\')">Delete</button>';
