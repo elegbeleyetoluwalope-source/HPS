@@ -1739,9 +1739,9 @@ async function handleRegister(btn) {
     });
     var sel = document.getElementById('reg-state'); if(sel) sel.value = '';
     initCaptcha();
-    // Show welcome screen
-    document.getElementById('form-register').classList.add('hidden');
-    document.getElementById('reg-success').classList.remove('hidden');
+    // Auto-login directly into parent portal — session already set by registerParent
+    closeAuth();
+    showPortal('parent');
   } catch(err) { showAl('auth-alert', err.message, 'e'); }
   finally { btn.textContent = 'Create Account'; btn.disabled = false; }
 }
@@ -1919,7 +1919,7 @@ async function getParentId() {
 }
 async function getActiveEngagement(parentId) {
   var rows = await db('hps_engagements','GET',null,
-    'parent_id=eq.'+parentId+'&status=eq.active&select=id,monthly_fee,tutor_id,parent_confirmed,hps_tutors(full_name,subjects,degree,state,lga,gender,class_levels)&limit=1');
+    'parent_id=eq.'+parentId+'&status=eq.active&select=id,monthly_fee,tutor_id,parent_id,parent_confirmed,hps_tutors(full_name,subjects,degree,state,lga,gender,class_levels)&limit=1');
   return (rows && rows.length > 0) ? rows[0] : null;
 }
 
@@ -2073,12 +2073,15 @@ async function submitRequest(btn) {
   var subj = document.getElementById('req-subjects').value.trim();
   var lga  = document.getElementById('req-lga').value.trim();
   if (!subj || !lga) { showAl('req-alert','Please complete all required fields.','e'); return; }
-  var btn = document.querySelector('#parent-page-request .btn-p');
+  if (!btn) btn = document.querySelector('#parent-page-request .btn-p');
   btn.textContent = 'Submitting…'; btn.disabled = true;
   try {
     var pid = await getParentId();
     var isAdult = document.getElementById('req-type').value === 'adult';
-    await db('hps_tutor_requests','POST',{
+    var childName  = !isAdult ? (document.getElementById('req-child').value.trim() || null) : null;
+    var childClass = !isAdult ? (document.getElementById('req-class').value || null) : null;
+    var childAge   = !isAdult ? (document.getElementById('req-age').value ? parseInt(document.getElementById('req-age').value) : null) : null;
+    var newReq = await db('hps_tutor_requests','POST',{
       parent_id: pid,
       subjects: subj.split(',').map(function(s){return s.trim();}).filter(Boolean),
       preferred_gender: document.getElementById('req-gender').value || null,
@@ -2088,17 +2091,25 @@ async function submitRequest(btn) {
       preferred_days: document.getElementById('req-days').value ? document.getElementById('req-days').value.split(',').map(function(s){return s.trim();}) : [],
       preferred_time: document.getElementById('req-time').value || null,
       is_adult_learning: isAdult,
-      adult_learner_name: isAdult ? document.getElementById('req-adult-name').value.trim() : null,
+      adult_learner_name: isAdult ? (document.getElementById('req-adult-name').value.trim() || null) : null,
+      child_name: childName,
+      class_level: childClass,
+      child_age: childAge,
       special_notes: document.getElementById('req-notes').value.trim() || null,
       status: 'pending'
     });
     showAl('req-alert','Request submitted. Our team will match you within 24–48 hours.','s');
-    // notify admin
+    // Notify admin
     var adminUser = await db('hps_users','GET',null,'role=eq.admin&select=id&limit=1');
     if (adminUser && adminUser.length > 0) {
-      await db('hps_notifications','POST',{ user_id: adminUser[0].id, title:'New Tutor Request', message:'A new tutor request has been submitted and needs matching.' });
-      // Auto-trigger matching immediately for the new request
-      setTimeout(function(){ try { activeMatchReqId = null; runMatching(); } catch(e){ console.warn('Auto-match error:',e.message); } }, 800);
+      await db('hps_notifications','POST',{ user_id: adminUser[0].id, title:'New Tutor Request', message:'A parent has submitted a new tutor request. Open Smart Matching to find a match.' });
+      // Fix 7: Pass the actual new request ID so matching targets it directly
+      var newReqId = newReq && newReq[0] ? newReq[0].id : null;
+      if (newReqId) {
+        setTimeout(function(){
+          try { activeMatchReqId = newReqId; runMatching(); } catch(e){ console.warn('Auto-match error:',e.message); }
+        }, 800);
+      }
     }
   } catch(err) { showAl('req-alert', err.message, 'e'); }
   finally { btn.textContent = 'Submit Request'; btn.disabled = false; }
@@ -2752,36 +2763,52 @@ async function runMatching() {
 async function assignTutor(tutorId, tutorName) {
   if (!activeMatchReqId) { alert('No active request selected.'); return; }
   try {
+    // Get request details
+    var reqs = await db('hps_tutor_requests','GET',null,'id=eq.'+activeMatchReqId+'&select=parent_id,status');
+    if (!reqs || reqs.length === 0) throw new Error('Request not found.');
+    var req = reqs[0];
+
+    // Fix 12: Guard — check no active engagement already exists for this request
+    var existing = await db('hps_engagements','GET',null,'request_id=eq.'+activeMatchReqId+'&select=id&limit=1');
+    if (existing && existing.length > 0) {
+      alert('This request already has an engagement assigned. Refresh the Requests page to see the current state.');
+      activeMatchReqId = null;
+      loadAdminRequests();
+      return;
+    }
+
     // Mark match assigned
     await db('hps_tutor_matches?request_id=eq.'+activeMatchReqId+'&tutor_id=eq.'+tutorId,'PATCH',
       { is_assigned:true, assigned_at:new Date().toISOString() });
-    // Get request's parent
-    var reqs = await db('hps_tutor_requests','GET',null,'id=eq.'+activeMatchReqId+'&select=parent_id');
-    if (!reqs || reqs.length === 0) throw new Error('Request not found.');
+
     // Create engagement
     await db('hps_engagements','POST',{
-      request_id: activeMatchReqId, parent_id: reqs[0].parent_id,
+      request_id: activeMatchReqId, parent_id: req.parent_id,
       tutor_id: tutorId, status:'active', parent_confirmed:false
     });
-    // Update request status
+
+    // Update request status to assigned
     await db('hps_tutor_requests?id=eq.'+activeMatchReqId,'PATCH',{ status:'assigned' });
-    // Notify parent (in-app + email)
-    var parents = await db('hps_parents','GET',null,'id=eq.'+reqs[0].parent_id+'&select=user_id');
-    if (parents && parents.length>0) {
+
+    // Notify parent in-app + email
+    var parents = await db('hps_parents','GET',null,'id=eq.'+req.parent_id+'&select=user_id');
+    if (parents && parents.length > 0) {
       await db('hps_notifications','POST',{ user_id:parents[0].user_id, title:'Tutor Assigned', message:tutorName+' has been assigned to your request. Please log in to confirm.' });
-      // Get parent email for real email
       var parUser = await db('hps_users','GET',null,'id=eq.'+parents[0].user_id+'&select=email,full_name');
       if (parUser && parUser[0]) {
         emailTutorAssigned(parUser[0].email, parUser[0].full_name, tutorName).catch(function(){});
       }
     }
-    // Notify tutor
-    var tutors = await db('hps_tutors','GET',null,'id=eq.'+tutorId+'&select=user_id');
-    if (tutors && tutors.length>0 && tutors[0].user_id) {
-      await db('hps_notifications','POST',{ user_id:tutors[0].user_id, title:'New Client Assigned', message:'You have been assigned to a new client. Log in to view details.' });
+
+    // Notify tutor in-app
+    var tutorRow = await db('hps_tutors','GET',null,'id=eq.'+tutorId+'&select=user_id');
+    if (tutorRow && tutorRow.length > 0 && tutorRow[0].user_id) {
+      await db('hps_notifications','POST',{ user_id:tutorRow[0].user_id, title:'New Client Assigned', message:'You have been assigned a new client. Log in to view their details.' });
     }
+
     alert(tutorName+' has been assigned successfully.\n\nBoth the parent and tutor have been notified.');
-    loadAdminDashboard(); loadAdminRequests();
+    loadAdminDashboard();
+    loadAdminRequests();
     activeMatchReqId = null;
   } catch(err) { alert('Assignment failed: '+err.message); }
 }
