@@ -3043,6 +3043,25 @@ var EJS_SERVICE  = 'service_kd9js5a';
 var EJS_TEMPLATE = 'template_fu6s1pi';
 var EJS_KEY      = '5oC3Z7WChX1CpIU15';
 
+function emailTpl(heading, bodyHtml, btnText, btnUrl) {
+  return '<div style="font-family:DM Sans,Arial,sans-serif;max-width:600px;margin:0 auto;background:#ffffff;border-radius:12px;overflow:hidden;border:1px solid #e4e4e0;">' +
+    '<div style="background:#080808;padding:24px 32px;text-align:center;">' +
+      '<span style="font-family:Georgia,serif;font-size:22px;font-weight:900;color:#F5C800;letter-spacing:-.5px;">Home Prep School</span>' +
+    '</div>' +
+    '<div style="padding:36px 32px;">' +
+      '<h2 style="font-family:Georgia,serif;font-size:22px;font-weight:800;color:#080808;margin:0 0 16px;">'+heading+'</h2>' +
+      '<div style="font-size:15px;color:#5a5a5a;line-height:1.8;margin-bottom:28px;">'+bodyHtml+'</div>' +
+      (btnText && btnUrl
+        ? '<a href="'+btnUrl+'" style="display:inline-block;background:#F5C800;color:#080808;font-weight:700;font-size:14px;padding:13px 28px;border-radius:8px;text-decoration:none;letter-spacing:.2px;">'+btnText+' →</a>'
+        : '') +
+    '</div>' +
+    '<div style="background:#f9f9f7;border-top:1px solid #e4e4e0;padding:20px 32px;text-align:center;font-size:12px;color:#999;">' +
+      'Home Prep School · Nigeria&#39;s Trusted Home Tutoring Network<br>' +
+      '<a href="https://homeprepschool.com" style="color:#B89500;text-decoration:none;">homeprepschool.com</a>' +
+    '</div>' +
+  '</div>';
+}
+
 async function sendEmail(toEmail, subject, htmlBody) {
   if (!toEmail) return;
   try {
