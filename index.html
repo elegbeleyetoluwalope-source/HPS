@@ -868,7 +868,8 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
         <div class="fr"><label>State</label><select id="t-state"><option value="">Select</option><option>Abia</option><option>Adamawa</option><option>Akwa Ibom</option><option>Anambra</option><option>Bauchi</option><option>Bayelsa</option><option>Benue</option><option>Borno</option><option>Cross River</option><option>Delta</option><option>Ebonyi</option><option>Edo</option><option>Ekiti</option><option>Enugu</option><option>Abuja (FCT)</option><option>Gombe</option><option>Imo</option><option>Jigawa</option><option>Kaduna</option><option>Kano</option><option>Katsina</option><option>Kebbi</option><option>Kogi</option><option>Kwara</option><option>Lagos</option><option>Nasarawa</option><option>Niger</option><option>Ogun</option><option>Ondo</option><option>Osun</option><option>Oyo</option><option>Plateau</option><option>Rivers</option><option>Sokoto</option><option>Taraba</option><option>Yobe</option><option>Zamfara</option></select></div>
       </div>
       <div class="fr"><label>LGA / Area</label><input type="text" id="t-lga" placeholder="e.g. Ikeja, Surulere"/></div>
-      <div class="fr"><label>Degree / Qualification</label><input type="text" id="t-degree" placeholder="e.g. B.Sc Mathematics, University of Lagos"/></div>
+      <div class="fr"><label>Degree / Qualification</label><input type="text" id="t-degree" placeholder="e.g. B.Sc Mathematics"/></div>
+      <div class="fr"><label>University / Institution Attended</label><input type="text" id="t-institution" placeholder="e.g. University of Lagos, OAU, UNILORIN"/></div>
       <div class="fr"><label>Subjects You Can Teach</label><input type="text" id="t-subjects" placeholder="e.g. Mathematics, Physics, Chemistry"/></div>
       <div class="fr"><label>Class Levels</label><input type="text" id="t-levels" placeholder="e.g. JSS1&ndash;SS3, Primary 1&ndash;6"/></div>
       <div class="fr"><label>Additional Notes</label><textarea id="t-notes" rows="3" placeholder="Teaching experience, availability, anything else relevant..."></textarea></div>
@@ -1561,6 +1562,7 @@ async function submitTutorApplication(d) {
     subjects: d.subjects ? d.subjects.split(',').map(s=>s.trim()).filter(Boolean) : [],
     class_levels: d.levels ? d.levels.split(',').map(s=>s.trim()).filter(Boolean) : [],
     application_notes: d.notes || null, linkedin_url: d.linkedin || null,
+    institution: d.institution || null,
     profile_photo_url: d.photo_url || null, status: 'pending'
   });
 }
@@ -1740,9 +1742,13 @@ async function handleRegister(btn) {
     });
     var sel = document.getElementById('reg-state'); if(sel) sel.value = '';
     initCaptcha();
-    // Auto-login directly into parent portal — session already set by registerParent
-    closeAuth();
-    showPortal('parent');
+    // Show congratulatory success view — do NOT auto-login into portal
+    currentUser = null; currentSession = null;
+    localStorage.removeItem('hps_session'); localStorage.removeItem('hps_user');
+    document.getElementById('form-register').classList.add('hidden');
+    var regSuccessEl = document.getElementById('reg-success');
+    regSuccessEl.classList.remove('hidden');
+    regSuccessEl.style.display = 'block';
   } catch(err) { showAl('auth-alert', err.message, 'e'); }
   finally { btn.textContent = 'Create Account'; btn.disabled = false; }
 }
@@ -1782,6 +1788,7 @@ async function handleTutorApply(btn) {
       state: document.getElementById('t-state').value,
       lga: document.getElementById('t-lga').value.trim(),
       degree: document.getElementById('t-degree').value.trim(),
+      institution: document.getElementById('t-institution').value.trim(),
       subjects: document.getElementById('t-subjects').value.trim(),
       levels: document.getElementById('t-levels').value.trim(),
       notes: document.getElementById('t-notes').value.trim(),
@@ -1790,6 +1797,9 @@ async function handleTutorApply(btn) {
     });
     document.getElementById('tutor-form').classList.add('hidden');
     document.getElementById('tutor-success').classList.remove('hidden');
+    // Scroll the mbox to top so success message is visible
+    var mbox = document.querySelector('#tutor-modal .mbox');
+    if (mbox) { mbox.scrollTop = 0; }
   } catch(err) { showAl('tutor-alert', err.message, 'e'); }
   finally { btn.textContent = 'Submit Application'; btn.disabled = false; }
 }
@@ -2101,7 +2111,13 @@ async function submitRequest(btn) {
       status: 'pending'
     };
     var newReq = await db('hps_tutor_requests','POST', reqPayload);
-    showAl('req-alert','Request submitted. Our team will match you within 24–48 hours.','s');
+    showAl('req-alert','✅ Request submitted successfully! Our team will match you with the best available tutor within 24–48 hours.','s');
+    // Clear form fields after successful submission
+    ['req-subjects','req-lga','req-days','req-time','req-notes'].forEach(function(id){
+      var el = document.getElementById(id); if(el) el.value='';
+    });
+    var childEl = document.getElementById('req-child'); if(childEl) childEl.value='';
+    var ageEl = document.getElementById('req-age'); if(ageEl) ageEl.value='';
     // Notify admin
     var adminUser = await db('hps_users','GET',null,'role=eq.admin&select=id&limit=1');
     if (adminUser && adminUser.length > 0) {
@@ -2447,7 +2463,7 @@ async function loadAdminApplications() {
           ? '<a href="'+a.linkedin_url+'" target="_blank" style="color:var(--ydark);word-break:break-all;">'+a.linkedin_url+'</a>'
           : '<span style="color:var(--g400);">Not provided</span>';
         var photoHtml = a.profile_photo_url
-          ? '<img src="'+a.profile_photo_url+'" alt="'+a.full_name+'" style="width:56px;height:56px;border-radius:50%;object-fit:cover;border:2px solid var(--g200);flex-shrink:0;"/>'
+          ? '<img src="'+a.profile_photo_url+'?t='+Date.now()+'" alt="'+a.full_name+'" style="width:56px;height:56px;border-radius:50%;object-fit:cover;border:2px solid var(--g200);flex-shrink:0;" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\'"/><div style="width:56px;height:56px;border-radius:50%;background:var(--ypale);display:none;align-items:center;justify-content:center;font-size:18px;font-weight:800;color:var(--ydark);flex-shrink:0;">'+a.full_name.charAt(0).toUpperCase()+'</div>'
           : '<div style="width:56px;height:56px;border-radius:50%;background:var(--ypale);display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:800;color:var(--ydark);flex-shrink:0;">'+a.full_name.charAt(0).toUpperCase()+'</div>';
         var created = a.created_at ? a.created_at.substring(0,10) : '—';
         return '<div style="border:1px solid var(--g200);border-radius:12px;overflow:hidden;">' +
@@ -2722,10 +2738,21 @@ async function runMatching() {
   loadEl.innerHTML = '<div class="al al-i">Scanning tutor database…</div>';
   try {
     var reqs = activeMatchReqId
-      ? await db('hps_tutor_requests','GET',null,'id=eq.'+activeMatchReqId+'&select=id,subjects,preferred_gender,state,lga,budget_range')
-      : await db('hps_tutor_requests','GET',null,'status=eq.pending&order=created_at.desc&limit=1&select=id,subjects,preferred_gender,state,lga,budget_range');
+      ? await db('hps_tutor_requests','GET',null,'id=eq.'+activeMatchReqId+'&select=id,subjects,preferred_gender,state,lga,budget_range,hps_parents(hps_users(full_name))')
+      : await db('hps_tutor_requests','GET',null,'status=eq.pending&order=created_at.desc&limit=1&select=id,subjects,preferred_gender,state,lga,budget_range,hps_parents(hps_users(full_name))');
     if (!reqs || reqs.length === 0) { loadEl.innerHTML = '<div class="al al-i">No pending requests found.</div>'; return; }
     var req = reqs[0]; activeMatchReqId = req.id;
+    // Show who we are matching for
+    var parentName = req.hps_parents && req.hps_parents.hps_users ? req.hps_parents.hps_users.full_name : 'Unknown Parent';
+    var subjList = (req.subjects||[]).join(', ') || '—';
+    var loc = (req.lga||'') + (req.state ? ', '+req.state : '') || '—';
+    var summaryEl = document.getElementById('match-req-summary');
+    if (summaryEl) {
+      summaryEl.innerHTML = '<div class="fxb"><div style="font-size:13px;line-height:2;"><strong>Matching for:</strong> ' + parentName + '<br>' +
+        '<strong>Subjects:</strong> ' + subjList + '<br>' +
+        '<strong>Location:</strong> ' + loc + (req.preferred_gender ? '<br><strong>Preferred gender:</strong> ' + req.preferred_gender : '') + '</div>' +
+        '<button class="btn btn-p btn-sm" onclick="runMatching()">Re-run Matching</button></div>';
+    }
     var qs = 'status=eq.approved&select=id,full_name,degree,subjects,state,lga,gender,hourly_rate';
     if (req.state) qs += '&state=eq.' + encodeURIComponent(req.state);
     if (req.preferred_gender) qs += '&gender=eq.' + req.preferred_gender.toLowerCase();
@@ -2791,11 +2818,16 @@ async function assignTutor(tutorId, tutorName) {
     await db('hps_tutor_matches?request_id=eq.'+activeMatchReqId+'&tutor_id=eq.'+tutorId,'PATCH',
       { is_assigned:true, assigned_at:new Date().toISOString() });
 
-    // Create engagement
-    await db('hps_engagements','POST',{
-      request_id: activeMatchReqId, parent_id: req.parent_id,
-      tutor_id: tutorId, status:'active', parent_confirmed:false
-    });
+    // Create engagement — ensure IDs are passed as strings to avoid "invalid input syntax" errors
+    var engPayload = {
+      parent_id: String(req.parent_id),
+      tutor_id: String(tutorId),
+      status: 'active',
+      parent_confirmed: false
+    };
+    // Only add request_id if it's a valid non-empty value
+    if (activeMatchReqId) engPayload.request_id = String(activeMatchReqId);
+    await db('hps_engagements','POST', engPayload);
 
     // Update request status to assigned
     await db('hps_tutor_requests?id=eq.'+activeMatchReqId,'PATCH',{ status:'assigned' });
@@ -3083,16 +3115,17 @@ async function sendEmail(toEmail, subject, htmlBody) {
         s.onload = resolve; s.onerror = reject;
         document.head.appendChild(s);
       });
-      window.emailjs.init({ publicKey: EJS_KEY });
     }
+    // Always init (idempotent) — ensures key is set even if SDK was cached
+    window.emailjs.init({ publicKey: EJS_KEY });
     var toName = toEmail.split('@')[0];
-    await window.emailjs.send(EJS_SERVICE, EJS_TEMPLATE, {
+    var result = await window.emailjs.send(EJS_SERVICE, EJS_TEMPLATE, {
       to_name:     toName,
       to_email:    toEmail,
       subject:     subject,
       message_html: htmlBody
     });
-    console.log('Email sent to', toEmail);
+    console.log('Email sent to', toEmail, result);
   } catch(e) {
     console.warn('Email send failed:', e && (e.text || e.message || JSON.stringify(e)));
   }
