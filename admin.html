@@ -583,19 +583,23 @@ async function db(path, method, body, qs) {
 var currentUser = null;
 var currentSession = null;
 
-// Always start on landing page — validate stored session async after DOM ready
+// Always start on login screen — validate stored admin session async after DOM ready
 document.addEventListener('DOMContentLoaded', function() {
 
   var rawS = localStorage.getItem('hps_session');
   var rawU = localStorage.getItem('hps_user');
-  if (!rawS || !rawU) return; // No stored session — stay on landing
+  // No stored session — show login screen (default state)
+  if (!rawS || !rawU) return;
   var storedSession, storedUser;
   try { storedSession = JSON.parse(rawS); storedUser = JSON.parse(rawU); } catch(e) {
     localStorage.removeItem('hps_session'); localStorage.removeItem('hps_user'); return;
   }
-  if (!storedUser || !storedUser.id || !storedSession) return;
+  // This is the admin page — only auto-login admin users
+  if (!storedUser || !storedUser.id || !storedSession || storedUser.role !== 'admin') {
+    localStorage.removeItem('hps_session'); localStorage.removeItem('hps_user'); return;
+  }
   // Validate against Supabase before entering portal
-  var url = SUPA_URL + '/rest/v1/hps_users?id=eq.' + storedUser.id + '&is_active=eq.true&select=id,email,role,full_name,phone';
+  var url = SUPA_URL + '/rest/v1/hps_users?id=eq.' + storedUser.id + '&role=eq.admin&is_active=eq.true&select=id,email,role,full_name,phone';
   fetch(url, { headers: { 'apikey': SUPA_KEY, 'Authorization': 'Bearer ' + SUPA_KEY } })
     .then(function(r) { return r.ok ? r.json() : Promise.reject(); })
     .then(function(rows) {
@@ -603,13 +607,19 @@ document.addEventListener('DOMContentLoaded', function() {
         currentUser = rows[0];
         currentSession = storedSession;
         localStorage.setItem('hps_user', JSON.stringify(currentUser));
-        showPortal(currentUser.role);
+        showPortal('admin');
       } else {
         localStorage.removeItem('hps_session'); localStorage.removeItem('hps_user');
+        // Ensure login screen is visible
+        var wrap = document.getElementById('adm-wrap');
+        if (wrap) wrap.classList.remove('gone');
       }
     })
     .catch(function() {
       localStorage.removeItem('hps_session'); localStorage.removeItem('hps_user');
+      // Ensure login screen is visible on network error
+      var wrap = document.getElementById('adm-wrap');
+      if (wrap) wrap.classList.remove('gone');
     });
 });
 
@@ -2095,6 +2105,8 @@ function showPortal(role) {
   var portalEl = document.getElementById(role + '-portal');
   if (!portalEl) {
     console.error('showPortal: no portal element for role "' + role + '"');
+    // Restore login screen if portal not found
+    if (wrap) wrap.classList.remove('gone');
     return;
   }
   portalEl.classList.add('active');
@@ -2628,6 +2640,7 @@ async function admLogin() {
     var res = await fetch(SUPA_URL + '/rest/v1/hps_users?email=eq.' + encodeURIComponent(email) + '&password_hash=eq.' + encodeURIComponent(hash) + '&role=eq.admin&is_active=eq.true&select=id,email,role,full_name,phone', {
       headers: { 'apikey': SUPA_KEY, 'Authorization': 'Bearer ' + SUPA_KEY }
     });
+    if (!res.ok) throw new Error('Network error. Please try again.');
     var rows = await res.json();
     if (!rows || rows.length === 0) throw new Error('Incorrect email or password.');
     currentUser = rows[0];
@@ -2637,7 +2650,11 @@ async function admLogin() {
     document.getElementById('adm-wrap').classList.add('gone');
     showPortal('admin');
   } catch(err) {
-    al.innerHTML = '<div class="al al-e">' + err.message + '</div>';
+    // Always restore login screen on any failure
+    var wrap = document.getElementById('adm-wrap');
+    if (wrap) wrap.classList.remove('gone');
+    al.innerHTML = '<div class="al al-e">' + (err.message || 'Login failed. Please try again.') + '</div>';
+  } finally {
     btn.textContent = 'Access Admin Portal'; btn.disabled = false;
   }
 }
