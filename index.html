@@ -949,6 +949,7 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
       <div class="sitem" onclick="showPP('parent','payments',this);closeSidebar('par')">Payments</div>
       <div class="sitem" onclick="showPP('parent','ratings',this);closeSidebar('par')">Ratings</div>
       <div class="sitem" onclick="showPP('parent','report',this);closeSidebar('par')">Report Tutor</div>
+      <div class="sitem" onclick="showPP('parent','profile',this);closeSidebar('par')">My Profile</div>
     </div>
     <div class="sbot">
       <div class="susr"><div class="sav" id="par-av">AO</div><div class="snm" id="par-nm">Parent</div></div>
@@ -1090,6 +1091,54 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
         </div>
       </div>
 
+      <div id="parent-page-profile" class="ppage">
+        <div class="pgt">My Profile</div>
+        <p class="pgs">Update your contact details and profile photo.</p>
+        <div class="card" style="max-width:540px;">
+          <div id="par-profile-alert"></div>
+          <!-- Photo Upload Section -->
+          <div style="display:flex;align-items:flex-start;gap:20px;margin-bottom:24px;padding-bottom:24px;border-bottom:1px solid var(--g200);">
+            <div style="display:flex;flex-direction:column;align-items:center;gap:8px;">
+              <div style="position:relative;display:inline-flex;" id="par-photo-wrap">
+                <div id="par-photo-display" style="width:80px;height:80px;border-radius:50%;background:var(--ypale);display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:800;color:var(--ydark);border:2px solid var(--g200);overflow:hidden;">
+                  <span id="par-photo-init">?</span>
+                </div>
+                <label title="Change photo" style="position:absolute;bottom:0;right:0;background:var(--yellow);border-radius:50%;width:26px;height:26px;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.2);">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#080808" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                  <input type="file" id="par-photo-input" accept="image/*" style="position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;" onchange="previewParentPhoto(this)"/>
+                </label>
+              </div>
+              <div style="font-size:10px;color:var(--g400);text-align:center;max-width:90px;line-height:1.4;">Click camera to change photo</div>
+            </div>
+            <div style="flex:1;">
+              <div style="font-size:15px;font-weight:700;" id="par-profile-name-disp">—</div>
+              <div style="font-size:13px;color:var(--g400);margin-top:4px;" id="par-profile-email-disp">—</div>
+              <div style="margin-top:10px;">
+                <button class="btn btn-p btn-sm" id="par-photo-upload-btn" onclick="uploadParentPhoto()" style="display:none;">Save Photo</button>
+              </div>
+            </div>
+          </div>
+          <!-- Profile Fields -->
+          <div class="fg">
+            <div class="fr"><label>Full Name</label><input type="text" id="par-profile-name" placeholder="Your full name"/></div>
+            <div class="fr"><label>Phone</label><input type="tel" id="par-profile-phone" placeholder="08012345678"/></div>
+          </div>
+          <div class="fr"><label>State</label>
+            <select id="par-profile-state"><option value="">Select state</option><option>Abia</option><option>Adamawa</option><option>Akwa Ibom</option><option>Anambra</option><option>Bauchi</option><option>Bayelsa</option><option>Benue</option><option>Borno</option><option>Cross River</option><option>Delta</option><option>Ebonyi</option><option>Edo</option><option>Ekiti</option><option>Enugu</option><option>Abuja (FCT)</option><option>Gombe</option><option>Imo</option><option>Jigawa</option><option>Kaduna</option><option>Kano</option><option>Katsina</option><option>Kebbi</option><option>Kogi</option><option>Kwara</option><option>Lagos</option><option>Nasarawa</option><option>Niger</option><option>Ogun</option><option>Ondo</option><option>Osun</option><option>Oyo</option><option>Plateau</option><option>Rivers</option><option>Sokoto</option><option>Taraba</option><option>Yobe</option><option>Zamfara</option></select>
+          </div>
+          <div class="fr"><label>LGA / Area</label><input type="text" id="par-profile-lga" placeholder="e.g. Gbagada, Ikeja"/></div>
+          <button class="btn btn-p btn-sm" onclick="saveParentProfile()">Save Changes</button>
+        </div>
+        <div class="card" style="max-width:540px;margin-top:24px;">
+          <div style="font-size:14px;font-weight:700;margin-bottom:16px;">Change Password</div>
+          <div id="par-chg-alert"></div>
+          <div class="fr"><label>Current Password</label><input type="password" id="par-chg-old" placeholder="Enter current password"/></div>
+          <div class="fr"><label>New Password</label><input type="password" id="par-chg-new" placeholder="At least 8 characters"/></div>
+          <div class="fr"><label>Confirm New Password</label><input type="password" id="par-chg-conf" placeholder="Repeat new password"/></div>
+          <button class="btn btn-d btn-sm" onclick="changeParentPassword()">Change Password</button>
+        </div>
+      </div>
+
     </div>
   </div>
 </div>
@@ -1136,6 +1185,23 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
         <p class="pgs">Keep your profile current &mdash; this is what parents and admin see.</p>
         <div class="card" style="max-width:560px;">
           <div id="profile-alert"></div>
+          <!-- Photo Upload -->
+          <div style="display:flex;align-items:flex-start;gap:20px;margin-bottom:24px;padding-bottom:24px;border-bottom:1px solid var(--g200);">
+            <div style="display:flex;flex-direction:column;align-items:center;gap:8px;">
+              <div style="position:relative;display:inline-flex;">
+                <div id="tut-photo-display" style="width:80px;height:80px;border-radius:50%;background:var(--ypale);display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:800;color:var(--ydark);border:2px solid var(--g200);overflow:hidden;"><span id="tut-photo-init">?</span></div>
+                <label title="Change photo" style="position:absolute;bottom:0;right:0;background:var(--yellow);border-radius:50%;width:26px;height:26px;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.2);">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#080808" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                  <input type="file" id="tut-photo-input" accept="image/*" style="position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;" onchange="previewTutorProfilePhoto(this)"/>
+                </label>
+              </div>
+              <div style="font-size:10px;color:var(--g400);text-align:center;max-width:90px;line-height:1.4;">Click camera to update photo</div>
+            </div>
+            <div style="flex:1;">
+              <div style="font-size:13px;color:var(--g600);line-height:1.7;">Your profile photo is visible to parents and admin. Upload a clear, professional face photo.</div>
+              <button class="btn btn-p btn-sm" id="tut-photo-save-btn" onclick="saveTutorProfilePhoto()" style="display:none;margin-top:10px;">Save Photo</button>
+            </div>
+          </div>
           <div class="fg">
             <div class="fr"><label>Full Name</label><input type="text" id="tp-name" placeholder="Your full name"/></div>
             <div class="fr"><label>Phone</label><input type="tel" id="tp-phone" placeholder="08012345678"/></div>
@@ -1419,8 +1485,8 @@ var SUPA_URL = 'https://kzojxmhveaxpvpwvwxcq.supabase.co';
 var SUPA_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt6b2p4bWh2ZWF4cHZwd3Z3eGNxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzUyNDAxNjIsImV4cCI6MjA5MDgxNjE2Mn0.5F7IyIccF4MFQcFfldi3C5MwiwE6fIEXqH_H4_G5qBM';
 
 // ---- Photo URL helpers ----
-// Unified helper — auto-detects bucket from URL or uses supplied bucket.
-// Falls back to a coloured initial avatar if image fails or URL is absent.
+// Robust helper: handles full public URLs, relative paths, and filename-only values.
+// Falls back to a signed URL on first error, then to a coloured initial-avatar.
 function _buildPhotoImg(url, bucket, size, styles, name) {
   var s = size || 40;
   var extra = styles || '';
@@ -1435,22 +1501,28 @@ function _buildPhotoImg(url, bucket, size, styles, name) {
     if (url.indexOf('/parent-photos/') > -1) b = 'parent-photos';
     else if (url.indexOf('/tutor-photos/') > -1) b = 'tutor-photos';
   }
-  var filename = url.split('/'+b+'/').pop().split('?')[0];
-  var publicUrl = SUPA_URL + '/storage/v1/object/public/' + b + '/' + filename + '?t=' + Date.now();
-  return '<img src="'+publicUrl+'" style="width:'+s+'px;height:'+s+'px;border-radius:50%;object-fit:cover;'+extra+'" onerror="this.style.display=\'none\';this.onerror=null;this.nextSibling.style.display=\'flex\';" loading="lazy"/>'+fallbackDiv;
+  var publicUrl;
+  if (url.indexOf('/storage/v1/object/public/') > -1) {
+    publicUrl = url.split('?')[0] + '?t=' + Date.now();
+  } else if (url.indexOf('supabase.co') > -1) {
+    var parts = url.split('/'); var fn = parts[parts.length-1].split('?')[0];
+    publicUrl = SUPA_URL + '/storage/v1/object/public/' + b + '/' + fn + '?t=' + Date.now();
+  } else {
+    var cleanPath = url.split('?')[0].replace(/^\//, '');
+    if (cleanPath.indexOf(b + '/') > -1) cleanPath = cleanPath.split(b + '/').pop();
+    publicUrl = SUPA_URL + '/storage/v1/object/public/' + b + '/' + cleanPath + '?t=' + Date.now();
+  }
+  var fn2 = publicUrl.split('/').pop().split('?')[0];
+  var authUrl = SUPA_URL + '/storage/v1/object/authenticated/' + b + '/' + fn2 + '?token=' + SUPA_KEY;
+  var onerr = "if(!this._tried){this._tried=true;this.src='" + authUrl.replace("'","\'") + "';return;}this.style.display='none';this.onerror=null;if(this.nextSibling)this.nextSibling.style.display='flex';";
+  return '<img src="'+publicUrl+'" style="width:'+s+'px;height:'+s+'px;border-radius:50%;object-fit:cover;flex-shrink:0;'+extra+'" onerror="'+onerr+'" loading="lazy"/>'+fallbackDiv;
 }
-function photoImg(url, size, styles, name) {
-  return _buildPhotoImg(url, 'tutor-photos', size, styles, name);
-}
-function parentPhotoImg(url, size, styles, name) {
-  return _buildPhotoImg(url, 'parent-photos', size, styles, name);
-}
+function photoImg(url, size, styles, name) { return _buildPhotoImg(url, 'tutor-photos', size, styles, name); }
+function parentPhotoImg(url, size, styles, name) { return _buildPhotoImg(url, 'parent-photos', size, styles, name); }
 function initAvatar(name, size, styles) {
-  var s = size || 40;
-  var letter = (name||'?')[0].toUpperCase();
+  var s = size || 40; var letter = (name||'?')[0].toUpperCase();
   var colours = ['#FEF3C7,#92400E','#D1FAE5,#065F46','#DBEAFE,#1E40AF','#FCE7F3,#9D174D','#EDE9FE,#5B21B6','#FFF5C0,#B89500'];
-  var ci = (name||'').charCodeAt(0) % colours.length;
-  var cParts = colours[ci].split(',');
+  var ci = (name||'').charCodeAt(0) % colours.length; var cParts = colours[ci].split(',');
   return '<div style="width:'+s+'px;height:'+s+'px;border-radius:50%;background:'+cParts[0]+';display:flex;align-items:center;justify-content:center;font-size:'+(s/2.5)+'px;font-weight:800;color:'+cParts[1]+';flex-shrink:0;'+(styles||'')+'">'+letter+'</div>';
 }
 
@@ -1910,6 +1982,7 @@ function showPP(portal, page, el) {
     if (page === 'schedule')  loadSchedule();
     if (page === 'payments')  loadPaymentHistory();
     if (page === 'ratings')   loadRatings();
+    if (page === 'profile')   loadParentProfile();
   }
   if (portal === 'tutor') {
     if (page === 'dashboard')    loadTutorDashboard().catch(function(){});
@@ -2185,6 +2258,9 @@ async function submitRequest(btn) {
     ['req-subjects','req-lga','req-days','req-time','req-notes'].forEach(function(id){
       var el = document.getElementById(id); if(el) el.value='';
     });
+    // Scroll alert into view
+    var ra = document.getElementById('req-alert');
+    if(ra) ra.scrollIntoView({ behavior:'smooth', block:'center' });
     var childEl = document.getElementById('req-child'); if(childEl) childEl.value='';
     var ageEl = document.getElementById('req-age'); if(ageEl) ageEl.value='';
     // Notify admin
@@ -2220,8 +2296,12 @@ async function submitPayment() {
       payment_date: new Date().toISOString().split('T')[0],
       proof_url: ref, parent_claimed: true, status: 'pending'
     });
-    showAl('pay-alert','Payment recorded. Admin will confirm within 24 hours.','s');
+    showAl('pay-alert','✅ Payment recorded! Admin will confirm within 24 hours.','s');
+    // Clear payment form
+    ['pay-amount','pay-ref'].forEach(function(id){ var el=document.getElementById(id); if(el) el.value=''; });
     loadPaymentHistory();
+    var ra = document.getElementById('pay-alert');
+    if(ra) ra.scrollIntoView({ behavior:'smooth', block:'center' });
     var adminUser = await db('hps_users','GET',null,'role=eq.admin&select=id&limit=1');
     if (adminUser && adminUser.length > 0) {
       await db('hps_notifications','POST',{ user_id: adminUser[0].id, title:'Payment Claimed', message:'A parent has recorded a payment. Please confirm.' });
@@ -2241,8 +2321,11 @@ async function submitRating(btn) {
     var eng = await getActiveEngagement(pid);
     if (!eng) throw new Error('No active engagement to rate.');
     await db('hps_ratings','POST',{ engagement_id: eng.id, subject, rating: score, comment: comment||null, rated_by: currentUser.id });
-    showAl('rating-alert','Rating submitted.','s');
+    showAl('rating-alert','✅ Rating submitted! Thank you for your feedback.','s');
+    document.getElementById('rate-comment').value = '';
     loadRatings();
+    var ra = document.getElementById('rating-alert');
+    if(ra) ra.scrollIntoView({ behavior:'smooth', block:'center' });
   } catch(err) { showAl('rating-alert', err.message, 'e'); }
   finally { btn.textContent = 'Submit Rating'; btn.disabled = false; }
 }
@@ -2257,8 +2340,11 @@ async function submitReport() {
     var eng = await getActiveEngagement(pid);
     if (!eng) throw new Error('No active engagement found.');
     await db('hps_reports','POST',{ engagement_id: eng.id, reported_by: currentUser.id, tutor_id: eng.tutor_id, report_text: text, status: 'open' });
-    showAl('report-alert','Report submitted confidentially to admin. We will respond within 24 hours.','s');
+    showAl('report-alert','✅ Report submitted confidentially. Our team will respond within 24 hours.','s');
     document.getElementById('report-text').value = '';
+    // Scroll to confirmation
+    var ra = document.getElementById('report-alert');
+    if(ra) ra.scrollIntoView({ behavior:'smooth', block:'center' });
     var adminUser = await db('hps_users','GET',null,'role=eq.admin&select=id,email&limit=1');
     if (adminUser && adminUser.length > 0) {
       await db('hps_notifications','POST',{ user_id: adminUser[0].id, title:'New Tutor Report', message:'A parent has filed a confidential report about a tutor.' });
@@ -2268,6 +2354,127 @@ async function submitReport() {
     }
   } catch(err) { showAl('report-alert', err.message, 'e'); }
   finally { btn.textContent = 'Submit Confidential Report'; btn.disabled = false; }
+}
+
+// ================================================================
+// PARENT PROFILE & PHOTO UPLOAD
+// ================================================================
+var _parPhotoFile = null;
+
+function previewParentPhoto(input) {
+  var file = input.files[0];
+  if (!file) return;
+  if (file.size > 5 * 1024 * 1024) { alert('Photo must be under 5MB.'); input.value=''; return; }
+  _parPhotoFile = file;
+  var reader = new FileReader();
+  reader.onload = function(e) {
+    var wrap = document.getElementById('par-photo-display');
+    if (wrap) { wrap.innerHTML = '<img src="'+e.target.result+'" style="width:80px;height:80px;border-radius:50%;object-fit:cover;" />'; }
+    var btn = document.getElementById('par-photo-upload-btn');
+    if (btn) btn.style.display = '';
+  };
+  reader.readAsDataURL(file);
+}
+
+async function uploadParentPhoto() {
+  if (!_parPhotoFile) return;
+  var btn = document.getElementById('par-photo-upload-btn');
+  btn.textContent = 'Uploading…'; btn.disabled = true;
+  try {
+    var ext = _parPhotoFile.name.split('.').pop() || 'jpg';
+    var filename = 'parent-' + Date.now() + '-' + Math.random().toString(36).slice(2) + '.' + ext;
+    var uploadUrl = SUPA_URL + '/storage/v1/object/parent-photos/' + filename;
+    var res = await fetch(uploadUrl, {
+      method: 'POST',
+      headers: { 'apikey': SUPA_KEY, 'Authorization': 'Bearer ' + SUPA_KEY, 'Content-Type': _parPhotoFile.type, 'x-upsert': 'true' },
+      body: _parPhotoFile
+    });
+    if (!res.ok) throw new Error('Upload failed: ' + res.status);
+    var publicUrl = SUPA_URL + '/storage/v1/object/public/parent-photos/' + filename;
+    // Save to hps_parents
+    var pid = await getParentId();
+    await db('hps_parents?id=eq.'+pid, 'PATCH', { profile_photo_url: publicUrl });
+    // Also save to hps_users for consistency
+    await db('hps_users?id=eq.'+currentUser.id, 'PATCH', { profile_photo_url: publicUrl });
+    _parPhotoFile = null;
+    btn.textContent = '✓ Saved'; btn.style.background = 'var(--green)'; btn.style.color = '#fff';
+    setTimeout(function(){ btn.style.background=''; btn.style.color=''; btn.disabled=false; btn.textContent='Save Photo'; btn.style.display='none'; }, 2000);
+    showAl('par-profile-alert','✅ Profile photo updated!','s');
+  } catch(err) { btn.textContent='Save Photo'; btn.disabled=false; showAl('par-profile-alert',err.message,'e'); }
+}
+
+async function loadParentProfile() {
+  try {
+    var pid = await getParentId();
+    var parRows = await db('hps_parents','GET',null,'id=eq.'+pid+'&select=id,state,lga,profile_photo_url,hps_users(full_name,email,phone,profile_photo_url)');
+    if (!parRows || parRows.length === 0) return;
+    var p = parRows[0];
+    var u = p.hps_users || {};
+    // Set name/email display
+    var nd = document.getElementById('par-profile-name-disp'); if(nd) nd.textContent = u.full_name || '—';
+    var ed = document.getElementById('par-profile-email-disp'); if(ed) ed.textContent = u.email || '—';
+    // Set form values
+    var nf = document.getElementById('par-profile-name'); if(nf) nf.value = u.full_name || '';
+    var ph = document.getElementById('par-profile-phone'); if(ph) ph.value = u.phone || '';
+    var lg = document.getElementById('par-profile-lga'); if(lg) lg.value = p.lga || '';
+    // Set state
+    var st = document.getElementById('par-profile-state');
+    if(st && p.state) { for(var i=0;i<st.options.length;i++){if(st.options[i].value===p.state||st.options[i].text===p.state){st.selectedIndex=i;break;}} }
+    // Set photo
+    var photoUrl = p.profile_photo_url || u.profile_photo_url || null;
+    var wrap = document.getElementById('par-photo-display');
+    if (wrap) {
+      if (photoUrl) {
+        var imgHtml = parentPhotoImg(photoUrl, 80, 'border:2px solid var(--g200);', u.full_name||'?');
+        wrap.outerHTML = '<div id="par-photo-display" style="width:80px;height:80px;border-radius:50%;overflow:hidden;position:relative;border:2px solid var(--g200);">' + imgHtml + '</div>';
+      } else {
+        var init = document.getElementById('par-photo-init');
+        if(init) init.textContent = (u.full_name||'?')[0].toUpperCase();
+      }
+    }
+  } catch(e) { console.warn('loadParentProfile:', e.message); }
+}
+
+async function saveParentProfile() {
+  var btn = document.querySelector('#parent-page-profile .btn-p');
+  btn.textContent='Saving…'; btn.disabled=true;
+  try {
+    var name = document.getElementById('par-profile-name').value.trim();
+    var phone = document.getElementById('par-profile-phone').value.trim();
+    var state = document.getElementById('par-profile-state').value;
+    var lga = document.getElementById('par-profile-lga').value.trim();
+    if (!name) { showAl('par-profile-alert','Please enter your name.','e'); return; }
+    await db('hps_users?id=eq.'+currentUser.id,'PATCH',{ full_name:name, phone:phone||null });
+    var pid = await getParentId();
+    await db('hps_parents?id=eq.'+pid,'PATCH',{ state:state||null, lga:lga||null });
+    currentUser.full_name = name;
+    localStorage.setItem('hps_user', JSON.stringify(currentUser));
+    showAl('par-profile-alert','✅ Profile updated successfully!','s');
+    var nd=document.getElementById('par-profile-name-disp'); if(nd) nd.textContent=name;
+    // Update sidebar name
+    var sn=document.getElementById('par-nm'); if(sn) sn.textContent=name;
+    var ra=document.getElementById('par-profile-alert'); if(ra) ra.scrollIntoView({behavior:'smooth',block:'center'});
+  } catch(err) { showAl('par-profile-alert',err.message,'e'); }
+  finally { btn.textContent='Save Changes'; btn.disabled=false; }
+}
+
+async function changeParentPassword() {
+  var oldPass=document.getElementById('par-chg-old').value.trim();
+  var newPass=document.getElementById('par-chg-new').value.trim();
+  var confPass=document.getElementById('par-chg-conf').value.trim();
+  if(!oldPass||!newPass||!confPass){showAl('par-chg-alert','Please fill all fields.','e');return;}
+  if(newPass.length<8){showAl('par-chg-alert','New password must be at least 8 characters.','e');return;}
+  if(newPass!==confPass){showAl('par-chg-alert','Passwords do not match.','e');return;}
+  var btn=document.querySelector('#parent-page-profile .btn-d'); btn.textContent='Saving…'; btn.disabled=true;
+  try {
+    var oldHash=await sha256(oldPass);
+    var check=await db('hps_users','GET',null,'id=eq.'+currentUser.id+'&password_hash=eq.'+encodeURIComponent(oldHash)+'&select=id');
+    if(!check||check.length===0) throw new Error('Current password is incorrect.');
+    await db('hps_users?id=eq.'+currentUser.id,'PATCH',{password_hash:await sha256(newPass)});
+    showAl('par-chg-alert','✅ Password changed successfully!','s');
+    ['par-chg-old','par-chg-new','par-chg-conf'].forEach(function(id){var el=document.getElementById(id);if(el)el.value='';});
+  } catch(err) { showAl('par-chg-alert',err.message,'e'); }
+  finally { btn.textContent='Change Password'; btn.disabled=false; }
 }
 
 // ================================================================
@@ -2291,6 +2498,19 @@ async function loadTutorDashboard() {
     setVal('tp-subjects', (t.subjects||[]).join(', '));
     setVal('tp-levels', (t.class_levels||[]).join(', '));
     if (t.state) { var sel=document.getElementById('tp-state'); if(sel){ for(var i=0;i<sel.options.length;i++){if(sel.options[i].value===t.state||sel.options[i].text===t.state){sel.selectedIndex=i;break;}} } }
+    // Load profile photo in profile page
+    (async function(){
+      try {
+        var tFull = await db('hps_tutors','GET',null,'user_id=eq.'+currentUser.id+'&select=profile_photo_url,full_name');
+        if(tFull && tFull[0] && tFull[0].profile_photo_url) {
+          var wrap = document.getElementById('tut-photo-display');
+          if(wrap) wrap.outerHTML = '<div id="tut-photo-display" style="width:80px;height:80px;border-radius:50%;overflow:hidden;border:2px solid var(--g200);">'+photoImg(tFull[0].profile_photo_url, 80, '', tFull[0].full_name||t.full_name)+'</div>';
+        } else {
+          var ti = document.getElementById('tut-photo-init');
+          if(ti) ti.textContent=(t.full_name||'?')[0].toUpperCase();
+        }
+      } catch(e){}
+    })();
 
     if (t.status !== 'approved') {
       var gs = document.querySelector('#tutor-page-dashboard .pgs');
@@ -2384,10 +2604,11 @@ async function addAvailability() {
   try {
     var t = await getTutorRow(); if (!t) throw new Error('Tutor profile not found.');
     await db('hps_tutor_availability','POST',{ tutor_id: t.id, available_date: date, time_slot: time, is_booked: false });
-    showAl('avail-alert','Availability added.','s');
+    showAl('avail-alert','✅ Availability slot added successfully!','s');
     document.getElementById('avail-date').value = '';
     document.getElementById('avail-time').value = '';
     loadAvailability();
+    var ra=document.getElementById('avail-alert'); if(ra) ra.scrollIntoView({behavior:'smooth',block:'center'});
   } catch(err) { showAl('avail-alert', err.message, 'e'); }
   finally { btn.textContent = 'Add Availability'; btn.disabled = false; }
 }
@@ -2404,6 +2625,47 @@ async function loadEarnings() {
   } catch(err) { tbody.innerHTML = emptyRow(4, err.message); }
 }
 
+var _tutPhotoFile = null;
+
+function previewTutorProfilePhoto(input) {
+  var file = input.files[0];
+  if (!file) return;
+  if (file.size > 5*1024*1024) { alert('Photo must be under 5MB.'); input.value=''; return; }
+  _tutPhotoFile = file;
+  var reader = new FileReader();
+  reader.onload = function(e) {
+    var wrap = document.getElementById('tut-photo-display');
+    if(wrap) wrap.innerHTML = '<img src="'+e.target.result+'" style="width:80px;height:80px;border-radius:50%;object-fit:cover;"/>';
+    var btn = document.getElementById('tut-photo-save-btn');
+    if(btn) btn.style.display='';
+  };
+  reader.readAsDataURL(file);
+}
+
+async function saveTutorProfilePhoto() {
+  if (!_tutPhotoFile) return;
+  var btn = document.getElementById('tut-photo-save-btn');
+  btn.textContent='Uploading…'; btn.disabled=true;
+  try {
+    var ext = _tutPhotoFile.name.split('.').pop()||'jpg';
+    var fn = 'tutor-'+Date.now()+'-'+Math.random().toString(36).slice(2)+'.'+ext;
+    var res = await fetch(SUPA_URL+'/storage/v1/object/tutor-photos/'+fn, {
+      method:'POST',
+      headers:{'apikey':SUPA_KEY,'Authorization':'Bearer '+SUPA_KEY,'Content-Type':_tutPhotoFile.type,'x-upsert':'true'},
+      body:_tutPhotoFile
+    });
+    if (!res.ok) throw new Error('Upload failed: '+res.status);
+    var publicUrl = SUPA_URL+'/storage/v1/object/public/tutor-photos/'+fn;
+    var t = await getTutorRow();
+    if(!t) throw new Error('Tutor profile not found.');
+    await db('hps_tutors?id=eq.'+t.id,'PATCH',{profile_photo_url:publicUrl});
+    _tutPhotoFile = null;
+    btn.textContent='✓ Saved'; btn.style.background='var(--green)'; btn.style.color='#fff';
+    setTimeout(function(){btn.style.background='';btn.style.color='';btn.disabled=false;btn.textContent='Save Photo';btn.style.display='none';},2000);
+    showAl('profile-alert','✅ Profile photo updated!','s');
+  } catch(err) { btn.textContent='Save Photo'; btn.disabled=false; showAl('profile-alert',err.message,'e'); }
+}
+
 async function saveProfile() {
   var btn = document.querySelector('#tutor-page-profile .btn-p');
   btn.textContent = 'Saving…'; btn.disabled = true;
@@ -2418,7 +2680,8 @@ async function saveProfile() {
       subjects: document.getElementById('tp-subjects').value.split(',').map(function(s){return s.trim();}).filter(Boolean),
       class_levels: document.getElementById('tp-levels').value.split(',').map(function(s){return s.trim();}).filter(Boolean)
     });
-    showAl('profile-alert','Profile updated successfully.','s');
+    showAl('profile-alert','✅ Profile updated successfully!','s');
+    var ra=document.getElementById('profile-alert'); if(ra) ra.scrollIntoView({behavior:'smooth',block:'center'});
   } catch(err) { showAl('profile-alert', err.message, 'e'); }
   finally { btn.textContent = 'Save Changes'; btn.disabled = false; }
 }
@@ -3037,10 +3300,14 @@ async function logSession(btn) {
       notes: (subj ? 'Subject: '+subj+'\n' : '') + (notes || ''),
       status: 'completed'
     });
-    showAl('sess-alert','Session logged successfully!','s');
+    showAl('sess-alert','✅ Session logged successfully!','s');
     ['sess-date','sess-time','sess-dur','sess-subj','sess-notes'].forEach(function(id){
       var el = document.getElementById(id); if(el) el.value='';
     });
+    // Reset client dropdown to first option
+    var sd = document.getElementById('sess-eng'); if(sd) sd.selectedIndex=0;
+    var ra = document.getElementById('sess-alert');
+    if(ra) ra.scrollIntoView({ behavior:'smooth', block:'center' });
     loadTutorDashboard();
   } catch(err) { showAl('sess-alert', err.message,'e'); }
   finally { btn.textContent = 'Save Session'; btn.disabled = false; }
