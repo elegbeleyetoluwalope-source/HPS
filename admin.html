@@ -460,7 +460,7 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
         <div id="admin-parents-summary" style="display:flex;gap:12px;margin-bottom:16px;flex-wrap:wrap;"></div>
         <div class="twrap">
           <table>
-            <thead><tr><th>#</th><th>Name</th><th>Email</th><th>State</th><th>Active Since</th><th>Status</th><th>Actions</th></tr></thead>
+            <thead><tr><th style="width:48px;"></th><th>Name</th><th>Email</th><th>Location</th><th>Joined</th><th>Status</th></tr></thead>
             <tbody id="admin-parents-tbody"><tr><td colspan="6" style="text-align:center;color:var(--g400);padding:24px;">Loading…</td></tr></tbody>
           </table>
         </div>
@@ -536,21 +536,42 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
 var SUPA_URL = 'https://kzojxmhveaxpvpwvwxcq.supabase.co';
 var SUPA_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt6b2p4bWh2ZWF4cHZwd3Z3eGNxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzUyNDAxNjIsImV4cCI6MjA5MDgxNjE2Mn0.5F7IyIccF4MFQcFfldi3C5MwiwE6fIEXqH_H4_G5qBM';
 
-// ---- Photo URL helper ----
-// Extracts filename from any stored URL format and builds both public + signed URL attempts.
-// The <img> tag uses onerror to fall back gracefully to an initial avatar if the image can't load.
-function photoImg(url, size, styles) {
-  if (!url) return '';
-  var publicUrl = (url.startsWith('http')) ? url : SUPA_URL + '/storage/v1/object/public/tutor-photos/' + url.split('/').pop().split('?')[0];
-  publicUrl = publicUrl + (publicUrl.includes('?') ? '&' : '?') + 't=' + Date.now();
+// ---- Photo URL helpers ----
+// Unified helper — auto-detects bucket from URL or uses supplied bucket.
+// Falls back to a coloured initial avatar if image fails or URL is absent.
+function _buildPhotoImg(url, bucket, size, styles, name) {
   var s = size || 40;
   var extra = styles || '';
-  return '<img src="'+publicUrl+'" style="width:'+s+'px;height:'+s+'px;border-radius:50%;object-fit:cover;'+extra+'" onerror="this.style.display=\'none\';this.onerror=null;" loading="lazy"/>';
+  var fallbackLetter = (name||'?')[0].toUpperCase();
+  // Pick a stable colour from name initials
+  var colours = ['#FEF3C7,#92400E','#D1FAE5,#065F46','#DBEAFE,#1E40AF','#FCE7F3,#9D174D','#EDE9FE,#5B21B6','#FFF5C0,#B89500'];
+  var ci = (name||'').charCodeAt(0) % colours.length;
+  var cParts = colours[ci].split(',');
+  var fallbackDiv = '<div style="width:'+s+'px;height:'+s+'px;border-radius:50%;background:'+cParts[0]+';display:none;align-items:center;justify-content:center;font-size:'+(s/2.5)+'px;font-weight:800;color:'+cParts[1]+';flex-shrink:0;'+extra+'">'+fallbackLetter+'</div>';
+  if (!url) return fallbackDiv.replace('display:none','display:flex');
+  // Detect bucket from stored URL if not supplied
+  var b = bucket || 'tutor-photos';
+  if (!bucket) {
+    if (url.indexOf('/parent-photos/') > -1) b = 'parent-photos';
+    else if (url.indexOf('/tutor-photos/') > -1) b = 'tutor-photos';
+  }
+  var filename = url.split('/'+b+'/').pop().split('?')[0];
+  var publicUrl = SUPA_URL + '/storage/v1/object/public/' + b + '/' + filename + '?t=' + Date.now();
+  return '<img src="'+publicUrl+'" style="width:'+s+'px;height:'+s+'px;border-radius:50%;object-fit:cover;'+extra+'" onerror="this.style.display=\'none\';this.onerror=null;this.nextSibling.style.display=\'flex\';" loading="lazy"/>'+fallbackDiv;
+}
+function photoImg(url, size, styles, name) {
+  return _buildPhotoImg(url, 'tutor-photos', size, styles, name);
+}
+function parentPhotoImg(url, size, styles, name) {
+  return _buildPhotoImg(url, 'parent-photos', size, styles, name);
 }
 function initAvatar(name, size, styles) {
   var s = size || 40;
   var letter = (name||'?')[0].toUpperCase();
-  return '<div style="width:'+s+'px;height:'+s+'px;border-radius:50%;background:var(--ypale);display:flex;align-items:center;justify-content:center;font-size:'+(s/3)+'px;font-weight:800;color:var(--ydark);flex-shrink:0;'+(styles||'')+'">'+letter+'</div>';
+  var colours = ['#FEF3C7,#92400E','#D1FAE5,#065F46','#DBEAFE,#1E40AF','#FCE7F3,#9D174D','#EDE9FE,#5B21B6','#FFF5C0,#B89500'];
+  var ci = (name||'').charCodeAt(0) % colours.length;
+  var cParts = colours[ci].split(',');
+  return '<div style="width:'+s+'px;height:'+s+'px;border-radius:50%;background:'+cParts[0]+';display:flex;align-items:center;justify-content:center;font-size:'+(s/2.5)+'px;font-weight:800;color:'+cParts[1]+';flex-shrink:0;'+(styles||'')+'">'+letter+'</div>';
 }
 
 // ---- SHA-256 helper ----
@@ -583,23 +604,19 @@ async function db(path, method, body, qs) {
 var currentUser = null;
 var currentSession = null;
 
-// Always start on login screen — validate stored admin session async after DOM ready
+// Always start on landing page — validate stored session async after DOM ready
 document.addEventListener('DOMContentLoaded', function() {
 
   var rawS = localStorage.getItem('hps_session');
   var rawU = localStorage.getItem('hps_user');
-  // No stored session — show login screen (default state)
-  if (!rawS || !rawU) return;
+  if (!rawS || !rawU) return; // No stored session — stay on landing
   var storedSession, storedUser;
   try { storedSession = JSON.parse(rawS); storedUser = JSON.parse(rawU); } catch(e) {
     localStorage.removeItem('hps_session'); localStorage.removeItem('hps_user'); return;
   }
-  // This is the admin page — only auto-login admin users
-  if (!storedUser || !storedUser.id || !storedSession || storedUser.role !== 'admin') {
-    localStorage.removeItem('hps_session'); localStorage.removeItem('hps_user'); return;
-  }
+  if (!storedUser || !storedUser.id || !storedSession) return;
   // Validate against Supabase before entering portal
-  var url = SUPA_URL + '/rest/v1/hps_users?id=eq.' + storedUser.id + '&role=eq.admin&is_active=eq.true&select=id,email,role,full_name,phone';
+  var url = SUPA_URL + '/rest/v1/hps_users?id=eq.' + storedUser.id + '&is_active=eq.true&select=id,email,role,full_name,phone';
   fetch(url, { headers: { 'apikey': SUPA_KEY, 'Authorization': 'Bearer ' + SUPA_KEY } })
     .then(function(r) { return r.ok ? r.json() : Promise.reject(); })
     .then(function(rows) {
@@ -607,19 +624,13 @@ document.addEventListener('DOMContentLoaded', function() {
         currentUser = rows[0];
         currentSession = storedSession;
         localStorage.setItem('hps_user', JSON.stringify(currentUser));
-        showPortal('admin');
+        showPortal(currentUser.role);
       } else {
         localStorage.removeItem('hps_session'); localStorage.removeItem('hps_user');
-        // Ensure login screen is visible
-        var wrap = document.getElementById('adm-wrap');
-        if (wrap) wrap.classList.remove('gone');
       }
     })
     .catch(function() {
       localStorage.removeItem('hps_session'); localStorage.removeItem('hps_user');
-      // Ensure login screen is visible on network error
-      var wrap = document.getElementById('adm-wrap');
-      if (wrap) wrap.classList.remove('gone');
     });
 });
 
@@ -1477,9 +1488,7 @@ async function loadAdminTutors(filterState, filterStatus) {
     tbody.innerHTML = rows.map(function(t) {
       var subj = (t.subjects||[]).join(', ') || '—';
       var loc  = (t.lga||'') + (t.state ? ', '+t.state : '');
-      var photo = t.profile_photo_url
-        ? photoImg(t.profile_photo_url, 36, 'border:1.5px solid var(--g200);display:block;flex-shrink:0;')
-        : initAvatar(t.full_name, 36, '');
+      var photo = photoImg(t.profile_photo_url, 36, 'border:1.5px solid var(--g200);flex-shrink:0;', t.full_name);
       var isActive = (t.status === 'approved');
       return '<tr>'+
         '<td style="padding:8px 12px;">'+photo+'</td>'+
@@ -1546,13 +1555,24 @@ function filterByTutorStatus(val) { loadAdminTutors('', val); }
 async function loadAdminParents() {
   var tbody = document.getElementById('admin-parents-tbody'); if (!tbody) return;
   try {
-    var rows = await db('hps_parents','GET',null,'order=created_at.desc&limit=50&select=id,state,created_at,hps_users(full_name,email,is_active)');
-    if (!rows || rows.length === 0) { tbody.innerHTML = emptyRow(5,'No parents registered yet.'); return; }
+    var rows = await db('hps_parents','GET',null,'order=created_at.desc&limit=50&select=id,state,lga,created_at,profile_photo_url,hps_users(full_name,email,is_active,profile_photo_url)');
+    if (!rows || rows.length === 0) { tbody.innerHTML = emptyRow(6,'No parents registered yet.'); return; }
     tbody.innerHTML = rows.map(function(p) {
       var u = p.hps_users || {};
-      return '<tr><td>'+(u.full_name||'—')+'</td><td>'+(u.email||'—')+'</td><td>'+(p.state||'—')+'</td><td>'+dt(p.created_at)+'</td><td>'+badge(u.is_active?'active':'inactive')+'</td></tr>';
+      // Use parent-level photo first, fall back to hps_users photo
+      var photoUrl = p.profile_photo_url || u.profile_photo_url || null;
+      var avatar = parentPhotoImg(photoUrl, 36, 'border:1.5px solid var(--g200);flex-shrink:0;', u.full_name||'?');
+      var loc = [p.lga, p.state].filter(Boolean).join(', ') || '—';
+      return '<tr>' +
+        '<td style="padding:8px 12px;">' + avatar + '</td>' +
+        '<td style="font-weight:600;">'+(u.full_name||'—')+'</td>' +
+        '<td>'+(u.email||'—')+'</td>' +
+        '<td>'+loc+'</td>' +
+        '<td>'+dt(p.created_at)+'</td>' +
+        '<td>'+badge(u.is_active?'active':'inactive')+'</td>' +
+      '</tr>';
     }).join('');
-  } catch(err) { tbody.innerHTML = emptyRow(5, err.message); }
+  } catch(err) { tbody.innerHTML = emptyRow(6, err.message); }
 }
 
 async function loadAdminApplications() {
@@ -1567,9 +1587,7 @@ async function loadAdminApplications() {
         var linkedin = a.linkedin_url
           ? '<a href="'+a.linkedin_url+'" target="_blank" style="color:var(--ydark);word-break:break-all;">'+a.linkedin_url+'</a>'
           : '<span style="color:var(--g400);">Not provided</span>';
-        var photoHtml = a.profile_photo_url
-          ? photoImg(a.profile_photo_url, 56, 'border:2px solid var(--g200);flex-shrink:0;')
-          : initAvatar(a.full_name, 56, 'flex-shrink:0;');
+        var photoHtml = photoImg(a.profile_photo_url, 56, 'border:2px solid var(--g200);flex-shrink:0;', a.full_name);
         var created = a.created_at ? a.created_at.substring(0,10) : '—';
         return '<div style="border:1px solid var(--g200);border-radius:12px;overflow:hidden;">' +
           '<div style="display:flex;align-items:center;gap:12px;padding:14px 18px;cursor:pointer;background:var(--white);user-select:none;" onclick="toggleApp(\'app-body-'+a.id+'\')" id="app-hdr-'+a.id+'">' +
@@ -2105,8 +2123,6 @@ function showPortal(role) {
   var portalEl = document.getElementById(role + '-portal');
   if (!portalEl) {
     console.error('showPortal: no portal element for role "' + role + '"');
-    // Restore login screen if portal not found
-    if (wrap) wrap.classList.remove('gone');
     return;
   }
   portalEl.classList.add('active');
@@ -2640,7 +2656,6 @@ async function admLogin() {
     var res = await fetch(SUPA_URL + '/rest/v1/hps_users?email=eq.' + encodeURIComponent(email) + '&password_hash=eq.' + encodeURIComponent(hash) + '&role=eq.admin&is_active=eq.true&select=id,email,role,full_name,phone', {
       headers: { 'apikey': SUPA_KEY, 'Authorization': 'Bearer ' + SUPA_KEY }
     });
-    if (!res.ok) throw new Error('Network error. Please try again.');
     var rows = await res.json();
     if (!rows || rows.length === 0) throw new Error('Incorrect email or password.');
     currentUser = rows[0];
@@ -2650,11 +2665,7 @@ async function admLogin() {
     document.getElementById('adm-wrap').classList.add('gone');
     showPortal('admin');
   } catch(err) {
-    // Always restore login screen on any failure
-    var wrap = document.getElementById('adm-wrap');
-    if (wrap) wrap.classList.remove('gone');
-    al.innerHTML = '<div class="al al-e">' + (err.message || 'Login failed. Please try again.') + '</div>';
-  } finally {
+    al.innerHTML = '<div class="al al-e">' + err.message + '</div>';
     btn.textContent = 'Access Admin Portal'; btn.disabled = false;
   }
 }
@@ -2722,6 +2733,33 @@ function closeTutorDetail() {
   _tdmTutorId = null;
 }
 
+// ---- Tutor photo upload (admin-initiated) ----
+async function uploadTutorPhoto(event, tutorId) {
+  var file = event.target.files && event.target.files[0];
+  if (!file) return;
+  if (file.size > 5 * 1024 * 1024) { alert('Image must be under 5MB'); return; }
+  var ext = file.name.split('.').pop().toLowerCase() || 'jpg';
+  var filename = 'tutor_' + tutorId + '_' + Date.now() + '.' + ext;
+  var uploadUrl = SUPA_URL + '/storage/v1/object/tutor-photos/' + filename;
+  try {
+    var res = await fetch(uploadUrl, {
+      method: 'POST',
+      headers: {
+        'apikey': SUPA_KEY,
+        'Authorization': 'Bearer ' + SUPA_KEY,
+        'Content-Type': file.type,
+        'x-upsert': 'true'
+      },
+      body: file
+    });
+    if (!res.ok) throw new Error('Upload failed: ' + res.status);
+    var publicUrl = SUPA_URL + '/storage/v1/object/public/tutor-photos/' + filename;
+    await db('hps_tutors?id=eq.' + tutorId, 'PATCH', { profile_photo_url: publicUrl });
+    // Refresh the modal
+    openTutorDetail(tutorId);
+  } catch(err) { alert('Photo upload error: ' + err.message); }
+}
+
 function switchTdmTab(tab, btn) {
   document.querySelectorAll('.tdm-tab-content').forEach(function(el){ el.style.display = 'none'; });
   document.querySelectorAll('.tdm-tab').forEach(function(b){
@@ -2766,9 +2804,7 @@ async function openTutorDetail(tutorId) {
     var t = tutors[0];
 
     // --- Header: photo + name + badge + action buttons ---
-    var photoHtml = t.profile_photo_url
-      ? photoImg(t.profile_photo_url, 44, 'border:2px solid rgba(255,255,255,.2);flex-shrink:0;margin-right:12px;')
-      : initAvatar(t.full_name, 44, 'background:rgba(245,200,0,.2);color:var(--yellow);flex-shrink:0;margin-right:12px;');
+    var photoHtml = photoImg(t.profile_photo_url, 48, 'border:2px solid rgba(255,255,255,.25);flex-shrink:0;margin-right:14px;', t.full_name);
     document.getElementById('tdm-header-photo').innerHTML = photoHtml;
     document.getElementById('tdm-name').textContent = t.full_name;
     document.getElementById('tdm-badge').innerHTML = badge(t.status) +
@@ -2787,20 +2823,38 @@ async function openTutorDetail(tutorId) {
         '<button class="btn btn-red btn-sm" onclick="if(confirm(\'Permanently delete this tutor?\'))deleteTutorAndClose(\''+t.id+'\',\''+t.user_id+'\')">Delete</button>';
     }
 
-    // --- Profile tab: photo + info grid ---
+    // --- Profile tab: Jaclyn-style card + info grid ---
     var subj = (t.subjects||[]).join(', ') || '—';
     var levels = (t.class_levels||[]).join(', ') || '—';
     var linkedin = t.linkedin_url
       ? '<a href="'+t.linkedin_url+'" target="_blank" style="color:var(--ydark);">'+t.linkedin_url+'</a>'
       : null;
-    var bigPhoto = t.profile_photo_url
-      ? '<div style="grid-column:1/-1;display:flex;align-items:center;gap:16px;background:var(--g50);border-radius:10px;padding:14px 16px;">'+
-          photoImg(t.profile_photo_url, 72, 'border:2px solid var(--g200);flex-shrink:0;')+
-          '<div><div style="font-size:15px;font-weight:700;">'+t.full_name+'</div>'+
+
+    // Build a rich profile card at top (like the screenshot reference)
+    var bigPhoto =
+      '<div style="grid-column:1/-1;background:var(--g50);border:1px solid var(--g200);border-radius:14px;padding:20px;display:flex;align-items:flex-start;gap:20px;flex-wrap:wrap;">' +
+        // Photo + upload controls column
+        '<div style="display:flex;flex-direction:column;align-items:center;gap:8px;">' +
+          '<div style="position:relative;display:inline-flex;">' +
+            photoImg(t.profile_photo_url, 90, 'border:3px solid var(--g200);flex-shrink:0;', t.full_name) +
+            '<label title="Change photo" style="position:absolute;bottom:0;right:0;background:var(--yellow);border-radius:50%;width:26px;height:26px;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.2);">'+
+              '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#080808" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>'+
+              '<input type="file" accept="image/*" style="position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;" onchange="uploadTutorPhoto(event,\''+t.id+'\')"/>'+
+            '</label>'+
+          '</div>'+
+          '<div style="font-size:10px;color:var(--g400);text-align:center;max-width:90px;line-height:1.4;">Click camera to change photo</div>'+
+        '</div>'+
+        // Info column
+        '<div style="flex:1;min-width:160px;">' +
+          '<div style="font-size:17px;font-weight:800;color:var(--black);">'+t.full_name+'</div>'+
           '<div style="font-size:12px;color:var(--g400);margin-top:3px;">'+(t.email||'')+'</div>'+
-          '<div style="margin-top:8px;">'+badge(t.status)+'</div></div>'+
-        '</div>'
-      : '';
+          '<div style="display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap;">'+badge(t.status)+
+            (t.gender ? '<span style="font-size:11px;background:var(--ypale);color:var(--ydark);padding:2px 10px;border-radius:20px;font-weight:600;text-transform:capitalize;">'+t.gender+'</span>' : '')+
+          '</div>'+
+          '<div style="margin-top:8px;font-size:12px;color:var(--g600);">📍 '+(t.lga ? t.lga+', ':'')+(t.state||'Location unknown')+'</div>'+
+          (t.hourly_rate ? '<div style="margin-top:6px;font-size:12px;font-weight:700;color:var(--ydark);">₦'+parseFloat(t.hourly_rate).toLocaleString()+'<span style="font-weight:400;color:var(--g400);"> / month</span></div>' : '')+
+        '</div>'+
+      '</div>';
     document.getElementById('tdm-profile-grid').innerHTML =
       bigPhoto +
       tdmInfoBox('Full Name', t.full_name) +
