@@ -882,6 +882,24 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
           <input type="file" id="t-photo-input" accept="image/*" style="display:none;" onchange="previewTutorPhoto(this)"/>
         </div>
       </div>
+      <div class="fr">
+        <label>Identity Document <span style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--g400);">(required — NIN slip, National ID, or Passport)</span></label>
+        <div class="fr" style="margin-bottom:10px;">
+          <select id="t-id-type" style="margin-bottom:0;">
+            <option value="">Select ID Type</option>
+            <option value="NIN">NIN Slip</option>
+            <option value="National ID">National ID Card</option>
+            <option value="Passport">International Passport</option>
+            <option value="Voter's Card">Voter's Card</option>
+            <option value="Driver's License">Driver's License</option>
+          </select>
+        </div>
+        <div style="border:1.5px dashed var(--g200);border-radius:10px;padding:16px;text-align:center;cursor:pointer;transition:border-color .2s;" id="t-id-drop" onclick="document.getElementById('t-id-input').click()">
+          <div id="t-id-preview" style="display:none;margin-bottom:10px;"><img id="t-id-img" src="" alt="ID preview" style="max-height:100px;max-width:100%;border-radius:6px;object-fit:contain;border:1px solid var(--g200);"/></div>
+          <div id="t-id-label" style="font-size:13px;color:var(--g400);">🪪 Click to upload your ID document</div>
+          <input type="file" id="t-id-input" accept="image/*,application/pdf" style="display:none;" onchange="previewTutorId(this)"/>
+        </div>
+      </div>
       <button class="btn btn-p" style="width:100%;margin-top:4px;" onclick="handleTutorApply(this)">Submit Application</button>
     </div>
     <div id="tutor-success" class="hidden" style="text-align:center;padding:32px 16px;">
@@ -1048,12 +1066,20 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
           <div class="fr"><label>Month Covered</label><select id="pay-month"><option>April 2026</option><option>March 2026</option></select></div>
           <div class="fr"><label>Amount Paid (&#8358;)</label><input type="number" id="pay-amount" placeholder="35000"/></div>
           <div class="fr"><label>Payment Reference or Proof</label><input type="text" id="pay-ref" placeholder="Bank teller ref or transfer ID"/></div>
+          <div class="fr">
+            <label>Upload Receipt <span style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--g400);">(optional — image or PDF)</span></label>
+            <div style="border:1.5px dashed var(--g200);border-radius:10px;padding:14px;text-align:center;cursor:pointer;transition:border-color .2s;" id="pay-receipt-drop" onclick="document.getElementById('pay-receipt-input').click()">
+              <div id="pay-receipt-preview" style="display:none;margin-bottom:8px;"><img id="pay-receipt-img" src="" alt="Receipt preview" style="max-height:80px;max-width:100%;border-radius:6px;object-fit:contain;border:1px solid var(--g200);"/></div>
+              <div id="pay-receipt-label" style="font-size:13px;color:var(--g400);">📎 Click to attach receipt (image or PDF)</div>
+              <input type="file" id="pay-receipt-input" accept="image/*,application/pdf" style="display:none;" onchange="previewPayReceipt(this)"/>
+            </div>
+          </div>
           <button class="btn btn-p btn-sm" onclick="submitPayment()">Mark Payment as Made</button>
         </div>
         <div class="twrap">
           <table>
-            <thead><tr><th>Month</th><th>Amount</th><th>Claimed</th><th>Admin Status</th></tr></thead>
-            <tbody id="pay-hist-tbody"><tr><td colspan="4" style="text-align:center;color:var(--g400);padding:24px;">Loading…</td></tr></tbody>
+            <thead><tr><th>Month</th><th>Amount</th><th>Receipt</th><th>Admin Status</th><th>Your Tutor Receives</th></tr></thead>
+            <tbody id="pay-hist-tbody"><tr><td colspan="5" style="text-align:center;color:var(--g400);padding:24px;">Loading…</td></tr></tbody>
           </table>
         </div>
       </div>
@@ -1085,7 +1111,7 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
         <div class="card" style="max-width:500px;">
           <div id="report-alert"></div>
           <div class="al al-i" style="font-size:12px;margin-bottom:20px;">Your tutor will not be notified of this report. Our team investigates all reports and responds within 24 hours.</div>
-          <div class="fr"><label>Tutor</label><input type="text" value="Mr. Femi Adeyemi" readonly style="background:var(--g50);color:var(--g600);"/></div>
+          <div class="fr"><label>Tutor</label><select id="report-tutor-select"><option value="">Loading assigned tutor…</option></select></div>
           <div class="fr"><label>Report Details</label><textarea id="report-text" rows="5" placeholder="Describe the issue clearly. Include relevant dates, times, and specific incidents..."></textarea></div>
           <button class="btn btn-red btn-sm" onclick="submitReport()">Submit Confidential Report</button>
         </div>
@@ -1274,7 +1300,7 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
 
       <div id="tutor-page-earnings" class="ppage">
         <div class="pgt">Earnings</div>
-        <p class="pgs">Monthly payments processed to you by HPS admin.</p>
+        <p class="pgs">Your net earnings after HPS commission — processed by admin.</p>
         <div class="srow">
           <div class="scard"><div class="slbl">Total Earned</div><div class="sval tut-earn-total" style="font-size:1.4rem;">—</div></div>
           <div class="scard"><div class="slbl">Processed This Year</div><div class="sval tut-earn-year" style="font-size:1.4rem;">—</div></div>
@@ -1282,8 +1308,8 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
         </div>
         <div class="twrap">
           <table>
-            <thead><tr><th>Month</th><th>Amount</th><th>Processed By</th><th>Status</th></tr></thead>
-            <tbody id="earnings-tbody"><tr><td colspan="4" style="text-align:center;color:var(--g400);padding:24px;">Loading earnings…</td></tr></tbody>
+            <thead><tr><th>Month</th><th>Parent Paid</th><th>HPS Commission</th><th>Your Amount</th><th>Status</th></tr></thead>
+            <tbody id="earnings-tbody"><tr><td colspan="5" style="text-align:center;color:var(--g400);padding:24px;">Loading earnings…</td></tr></tbody>
           </table>
         </div>
       </div>
@@ -1433,11 +1459,11 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
 
       <div id="admin-page-payments" class="ppage">
         <div class="pgt">Payment Confirmations</div>
-        <p class="pgs">Confirm parent payments before processing tutor payouts.</p>
+        <p class="pgs">Confirm parent payments, set your commission, and determine the tutor's payout amount.</p>
         <div class="twrap">
           <table>
-            <thead><tr><th>Parent</th><th>Month</th><th>Amount</th><th>Claimed</th><th>Action</th></tr></thead>
-            <tbody id="admin-payments-tbody"><tr><td colspan="5" style="text-align:center;color:var(--g400);padding:24px;">Loading…</td></tr></tbody>
+            <thead><tr><th>Parent</th><th>Month</th><th>Amount</th><th>Receipt</th><th>Admin Remittance</th><th>Tutor Receives</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody id="admin-payments-tbody"><tr><td colspan="8" style="text-align:center;color:var(--g400);padding:24px;">Loading…</td></tr></tbody>
           </table>
         </div>
       </div>
@@ -1676,7 +1702,10 @@ async function submitTutorApplication(d) {
     class_levels: d.levels ? d.levels.split(',').map(s=>s.trim()).filter(Boolean) : [],
     application_notes: d.notes || null, linkedin_url: d.linkedin || null,
     institution: d.institution || null,
-    profile_photo_url: d.photo_url || null, status: 'pending'
+    profile_photo_url: d.profile_photo_url || null,
+    id_document_url: d.id_document_url || null,
+    id_document_type: d.id_document_type || null,
+    status: 'pending'
   });
 }
 
@@ -1887,10 +1916,20 @@ async function handleTutorApply(btn) {
   if (!photoInput || !photoInput.files || !photoInput.files[0]) {
     showAl('tutor-alert','Please upload a clear profile photo.','e'); return;
   }
+  var idInput = document.getElementById('t-id-input');
+  var idType  = document.getElementById('t-id-type');
+  if (!idInput || !idInput.files || !idInput.files[0]) {
+    showAl('tutor-alert','Please upload your identity document (NIN, National ID, or Passport).','e'); return;
+  }
+  if (!idType || !idType.value) {
+    showAl('tutor-alert','Please select your ID document type.','e'); return;
+  }
   if (!btn) btn = document.querySelector('#tutor-form .btn-p');
   btn.textContent = 'Uploading photo…'; btn.disabled = true;
   try {
     var photoUrl = await uploadTutorPhoto(photoInput.files[0]);
+    btn.textContent = 'Uploading ID document…';
+    var idDocUrl = await uploadFileToStorage(idInput.files[0], 'tutor-id-docs');
     btn.textContent = 'Submitting…';
     await submitTutorApplication({
       fname: document.getElementById('t-fname').value.trim(),
@@ -1906,11 +1945,12 @@ async function handleTutorApply(btn) {
       levels: document.getElementById('t-levels').value.trim(),
       notes: document.getElementById('t-notes').value.trim(),
       linkedin: document.getElementById('t-linkedin').value.trim(),
-      profile_photo_url: photoUrl
+      profile_photo_url: photoUrl,
+      id_document_url: idDocUrl,
+      id_document_type: idType.value
     });
     document.getElementById('tutor-form').classList.add('hidden');
     document.getElementById('tutor-success').classList.remove('hidden');
-    // Scroll the mbox to top so success message is visible
     var mbox = document.querySelector('#tutor-modal .mbox');
     if (mbox) { mbox.scrollTop = 0; }
   } catch(err) { showAl('tutor-alert', err.message, 'e'); }
@@ -1984,6 +2024,7 @@ function showPP(portal, page, el) {
     if (page === 'payments')  loadPaymentHistory();
     if (page === 'ratings')   loadRatings();
     if (page === 'profile')   loadParentProfile();
+    if (page === 'report')    loadReportTutorSelect();
   }
   if (portal === 'tutor') {
     if (page === 'dashboard')    loadTutorDashboard().catch(function(){});
@@ -2204,12 +2245,18 @@ async function loadPaymentHistory() {
   var tbody = document.getElementById('pay-hist-tbody'); if (!tbody) return;
   try {
     var pid = await getParentId();
-    var rows = await db('hps_payments','GET',null,'parent_id=eq.'+pid+'&order=created_at.desc&limit=20');
-    if (!rows || rows.length === 0) { tbody.innerHTML = emptyRow(4,'No payments recorded yet.'); return; }
+    var rows = await db('hps_payments','GET',null,'parent_id=eq.'+pid+'&order=created_at.desc&limit=20&select=id,amount,month_covered,parent_claimed,admin_confirmed,receipt_url,tutor_payout_amount,status');
+    if (!rows || rows.length === 0) { tbody.innerHTML = emptyRow(5,'No payments recorded yet.'); return; }
     tbody.innerHTML = rows.map(function(p) {
-      return '<tr><td>'+(p.month_covered||'—')+'</td><td>'+money(p.amount)+'</td><td>'+(p.parent_claimed?'Yes':'No')+'</td><td>'+badge(p.admin_confirmed?'confirmed':'pending')+'</td></tr>';
+      var receiptHtml = p.receipt_url
+        ? '<a href="'+p.receipt_url+'" target="_blank" style="color:var(--ydark);font-size:12px;font-weight:600;">View Receipt</a>'
+        : '<span style="color:var(--g400);font-size:12px;">Not uploaded</span>';
+      var tutorAmt = p.tutor_payout_amount != null
+        ? '<span style="color:var(--green);font-weight:700;">'+money(p.tutor_payout_amount)+'</span>'
+        : '<span style="color:var(--g400);font-size:12px;">Pending</span>';
+      return '<tr><td>'+(p.month_covered||'—')+'</td><td>'+money(p.amount)+'</td><td>'+receiptHtml+'</td><td>'+badge(p.admin_confirmed?'confirmed':'pending')+'</td><td>'+tutorAmt+'</td></tr>';
     }).join('');
-  } catch(err) { tbody.innerHTML = emptyRow(4, err.message); }
+  } catch(err) { tbody.innerHTML = emptyRow(5, err.message); }
 }
 
 async function loadRatings() {
@@ -2280,6 +2327,55 @@ async function submitRequest(btn) {
   finally { btn.textContent = 'Submit Request'; btn.disabled = false; }
 }
 
+function previewPayReceipt(input) {
+  var file = input.files[0]; if (!file) return;
+  var label = document.getElementById('pay-receipt-label');
+  if (label) label.textContent = '✓ ' + file.name;
+  var drop = document.getElementById('pay-receipt-drop');
+  if (drop) drop.style.borderColor = 'var(--ymid)';
+  if (file.type.startsWith('image/')) {
+    var reader = new FileReader();
+    reader.onload = function(e) {
+      var img = document.getElementById('pay-receipt-img');
+      var prev = document.getElementById('pay-receipt-preview');
+      if (img) { img.src = e.target.result; }
+      if (prev) prev.style.display = 'block';
+    };
+    reader.readAsDataURL(file);
+  }
+}
+
+function previewTutorId(input) {
+  var file = input.files[0]; if (!file) return;
+  var label = document.getElementById('t-id-label');
+  if (label) label.textContent = '✓ ' + file.name;
+  var drop = document.getElementById('t-id-drop');
+  if (drop) drop.style.borderColor = 'var(--ymid)';
+  if (file.type.startsWith('image/')) {
+    var reader = new FileReader();
+    reader.onload = function(e) {
+      var img = document.getElementById('t-id-img');
+      var prev = document.getElementById('t-id-preview');
+      if (img) { img.src = e.target.result; }
+      if (prev) prev.style.display = 'block';
+    };
+    reader.readAsDataURL(file);
+  }
+}
+
+async function uploadFileToStorage(file, bucket) {
+  var ext = (file.name.split('.').pop() || 'bin').toLowerCase();
+  var filename = bucket + '-' + Date.now() + '-' + Math.random().toString(36).slice(2) + '.' + ext;
+  var url = SUPA_URL + '/storage/v1/object/' + bucket + '/' + filename;
+  var res = await fetch(url, {
+    method: 'POST',
+    headers: { 'apikey': SUPA_KEY, 'Authorization': 'Bearer ' + SUPA_KEY, 'Content-Type': file.type || 'application/octet-stream', 'x-upsert': 'true', 'Cache-Control': 'max-age=0' },
+    body: file
+  });
+  if (!res.ok) { var err = await res.text(); throw new Error('Upload failed (' + res.status + '): ' + err); }
+  return SUPA_URL + '/storage/v1/object/public/' + bucket + '/' + filename;
+}
+
 async function submitPayment() {
   var amount = document.getElementById('pay-amount').value.trim();
   var ref    = document.getElementById('pay-ref').value.trim();
@@ -2291,15 +2387,29 @@ async function submitPayment() {
     var pid = await getParentId();
     var eng = await getActiveEngagement(pid);
     if (!eng) throw new Error('No active engagement found. Please contact support.');
+
+    // Upload receipt if provided
+    var receiptUrl = null;
+    var receiptInput = document.getElementById('pay-receipt-input');
+    if (receiptInput && receiptInput.files && receiptInput.files[0]) {
+      btn.textContent = 'Uploading receipt…';
+      receiptUrl = await uploadFileToStorage(receiptInput.files[0], 'payment-receipts');
+    }
+
+    btn.textContent = 'Saving…';
     await db('hps_payments','POST',{
       engagement_id: eng.id, parent_id: pid,
       amount: parseFloat(amount), month_covered: month,
       payment_date: new Date().toISOString().split('T')[0],
-      proof_url: ref, parent_claimed: true, status: 'pending'
+      proof_url: ref, receipt_url: receiptUrl,
+      parent_claimed: true, status: 'pending'
     });
     showAl('pay-alert','✅ Payment recorded! Admin will confirm within 24 hours.','s');
-    // Clear payment form
     ['pay-amount','pay-ref'].forEach(function(id){ var el=document.getElementById(id); if(el) el.value=''; });
+    if (receiptInput) receiptInput.value = '';
+    var lbl = document.getElementById('pay-receipt-label'); if (lbl) lbl.textContent = '📎 Click to attach receipt (image or PDF)';
+    var prev = document.getElementById('pay-receipt-preview'); if (prev) prev.style.display = 'none';
+    var drop = document.getElementById('pay-receipt-drop'); if (drop) drop.style.borderColor = '';
     loadPaymentHistory();
     var ra = document.getElementById('pay-alert');
     if(ra) ra.scrollIntoView({ behavior:'smooth', block:'center' });
@@ -2331,16 +2441,43 @@ async function submitRating(btn) {
   finally { btn.textContent = 'Submit Rating'; btn.disabled = false; }
 }
 
+async function loadReportTutorSelect() {
+  var sel = document.getElementById('report-tutor-select'); if (!sel) return;
+  try {
+    var pid = await getParentId();
+    var engs = await db('hps_engagements','GET',null,
+      'parent_id=eq.'+pid+'&status=eq.active&select=id,tutor_id,hps_tutors(id,full_name)');
+    if (!engs || engs.length === 0) {
+      sel.innerHTML = '<option value="">No assigned tutor found</option>'; return;
+    }
+    sel.innerHTML = engs.map(function(e){
+      var tname = e.hps_tutors ? e.hps_tutors.full_name : 'Unknown Tutor';
+      var tid = e.hps_tutors ? e.hps_tutors.id : e.tutor_id;
+      return '<option value="'+tid+'" data-engid="'+e.id+'">'+tname+'</option>';
+    }).join('');
+  } catch(err) {
+    sel.innerHTML = '<option value="">Error loading tutor</option>';
+  }
+}
+
 async function submitReport() {
   var text = document.getElementById('report-text').value.trim();
+  var sel  = document.getElementById('report-tutor-select');
   if (!text) { showAl('report-alert','Please describe the issue before submitting.','e'); return; }
+  if (!sel || !sel.value) { showAl('report-alert','No assigned tutor found. Please contact support.','e'); return; }
+  var selectedOpt = sel.options[sel.selectedIndex];
+  var tutorId = sel.value;
+  var engId   = selectedOpt ? selectedOpt.getAttribute('data-engid') : null;
   var btn = document.querySelector('#parent-page-report .btn-red');
   btn.textContent = 'Submitting…'; btn.disabled = true;
   try {
     var pid = await getParentId();
-    var eng = await getActiveEngagement(pid);
-    if (!eng) throw new Error('No active engagement found.');
-    await db('hps_reports','POST',{ engagement_id: eng.id, reported_by: currentUser.id, tutor_id: eng.tutor_id, report_text: text, status: 'open' });
+    if (!engId) {
+      var eng = await getActiveEngagement(pid);
+      if (!eng) throw new Error('No active engagement found.');
+      engId = eng.id;
+    }
+    await db('hps_reports','POST',{ engagement_id: engId, reported_by: currentUser.id, tutor_id: tutorId, report_text: text, status: 'open' });
     showAl('report-alert','✅ Report submitted confidentially. Our team will respond within 24 hours.','s');
     document.getElementById('report-text').value = '';
     // Scroll to confirmation
@@ -2618,12 +2755,38 @@ async function loadEarnings() {
   var tbody = document.getElementById('earnings-tbody'); if (!tbody) return;
   try {
     var t = await getTutorRow(); if (!t) return;
-    var rows = await db('hps_tutor_payouts','GET',null,'tutor_id=eq.'+t.id+'&order=created_at.desc&limit=24');
-    if (!rows || rows.length === 0) { tbody.innerHTML = emptyRow(4,'No payout records yet.'); return; }
+    // Fetch payouts joined to the parent payment for commission details
+    var rows = await db('hps_tutor_payouts','GET',null,
+      'tutor_id=eq.'+t.id+'&order=created_at.desc&limit=24&select=id,amount,month_covered,status,created_at,hps_payments(amount,admin_remittance_amount,admin_commission_pct)');
+    // Summary stats
+    var thisYear = new Date().getFullYear().toString();
+    var totalEarned = 0, yearEarned = 0, pending = 0;
+    (rows||[]).forEach(function(p){
+      var amt = parseFloat(p.amount)||0;
+      if (p.status === 'processed') { totalEarned += amt; if ((p.month_covered||'').includes(thisYear)) yearEarned += amt; }
+      else { pending += amt; }
+    });
+    var setV = function(cls,val){ var e=document.querySelector(cls); if(e) e.textContent=val; };
+    setV('.tut-earn-total', money(totalEarned));
+    setV('.tut-earn-year',  money(yearEarned));
+    setV('.tut-earn-pend',  money(pending));
+
+    if (!rows || rows.length === 0) { tbody.innerHTML = emptyRow(5,'No payout records yet.'); return; }
     tbody.innerHTML = rows.map(function(p) {
-      return '<tr><td>'+(p.month_covered||'—')+'</td><td>'+money(p.amount)+'</td><td>HPS Admin</td><td>'+badge(p.status)+'</td></tr>';
+      var parentPaid = p.hps_payments ? money(p.hps_payments.amount) : '—';
+      var commPct    = p.hps_payments && p.hps_payments.admin_commission_pct != null
+        ? (parseFloat(p.hps_payments.admin_commission_pct)||0)+'%'
+        : '—';
+      var myAmt = '<span style="font-weight:800;color:var(--green);">'+money(p.amount)+'</span>';
+      return '<tr>'+
+        '<td>'+(p.month_covered||'—')+'</td>'+
+        '<td>'+parentPaid+'</td>'+
+        '<td><span style="color:var(--g600);">'+commPct+'</span></td>'+
+        '<td>'+myAmt+'</td>'+
+        '<td>'+badge(p.status)+'</td>'+
+      '</tr>';
     }).join('');
-  } catch(err) { tbody.innerHTML = emptyRow(4, err.message); }
+  } catch(err) { tbody.innerHTML = emptyRow(5, err.message); }
 }
 
 var _tutPhotoFile = null;
@@ -2958,31 +3121,148 @@ async function loadAdminPayments() {
   var tbody = document.getElementById('admin-payments-tbody'); if (!tbody) return;
   try {
     var rows = await db('hps_payments','GET',null,
-      'order=created_at.desc&limit=30&select=id,amount,month_covered,parent_claimed,admin_confirmed,hps_parents(hps_users(full_name))');
-    if (!rows || rows.length === 0) { tbody.innerHTML = emptyRow(5,'No payments yet.'); return; }
+      'order=created_at.desc&limit=50&select=id,amount,month_covered,parent_claimed,admin_confirmed,receipt_url,admin_remittance_amount,admin_commission_pct,tutor_payout_amount,status,hps_parents(hps_users(full_name))');
+    if (!rows || rows.length === 0) { tbody.innerHTML = emptyRow(8,'No payments yet.'); return; }
     tbody.innerHTML = rows.map(function(p) {
       var name = p.hps_parents && p.hps_parents.hps_users ? p.hps_parents.hps_users.full_name : '—';
-      var action = p.admin_confirmed
-        ? badge('confirmed')
-        : '<button class="btn btn-grn btn-sm" onclick="confirmPayment(\'' + p.id + '\',this)">Confirm</button>';
-      return '<tr><td>'+name+'</td><td>'+(p.month_covered||'—')+'</td><td>'+money(p.amount)+'</td><td>'+(p.parent_claimed?'Yes':'No')+'</td><td>'+action+'</td></tr>';
+      var receiptHtml = p.receipt_url
+        ? '<a href="'+p.receipt_url+'" target="_blank" style="color:var(--ydark);font-weight:600;font-size:12px;">📎 View</a>'
+        : '<span style="color:var(--g400);font-size:12px;">None</span>';
+
+      if (p.admin_confirmed) {
+        var remAmt = p.admin_remittance_amount != null ? money(p.admin_remittance_amount) : '—';
+        var tutAmt = p.tutor_payout_amount != null ? '<span style="color:var(--green);font-weight:700;">'+money(p.tutor_payout_amount)+'</span>' : '—';
+        return '<tr>'+
+          '<td>'+name+'</td>'+
+          '<td>'+(p.month_covered||'—')+'</td>'+
+          '<td>'+money(p.amount)+'</td>'+
+          '<td>'+receiptHtml+'</td>'+
+          '<td>'+remAmt+'</td>'+
+          '<td>'+tutAmt+'</td>'+
+          '<td>'+badge('confirmed')+'</td>'+
+          '<td><span style="font-size:12px;color:var(--g400);">Done</span></td>'+
+        '</tr>';
+      }
+
+      // Pending — show inline remittance fields
+      var amt = parseFloat(p.amount)||0;
+      var defaultPct = 20;
+      var defaultRem = Math.round(amt * defaultPct / 100);
+      var defaultTut = amt - defaultRem;
+      return '<tr id="pay-row-'+p.id+'">'+
+        '<td>'+name+'</td>'+
+        '<td>'+(p.month_covered||'—')+'</td>'+
+        '<td><strong>'+money(p.amount)+'</strong></td>'+
+        '<td>'+receiptHtml+'</td>'+
+        '<td style="min-width:180px;">'+
+          '<div style="display:flex;align-items:center;gap:6px;">'+
+            '<input type="number" id="rem-pct-'+p.id+'" value="'+defaultPct+'" min="0" max="100" style="width:60px;padding:6px 8px;font-size:12px;" placeholder="%" onchange="calcRemittance(\''+p.id+'\','+amt+')" oninput="calcRemittance(\''+p.id+'\','+amt+')"/>'+
+            '<span style="font-size:11px;color:var(--g400);">%</span>'+
+            '<input type="number" id="rem-amt-'+p.id+'" value="'+defaultRem+'" min="0" style="width:80px;padding:6px 8px;font-size:12px;" placeholder="₦" onchange="calcRemittanceFromAmt(\''+p.id+'\','+amt+')" oninput="calcRemittanceFromAmt(\''+p.id+'\','+amt+')"/>'+
+          '</div>'+
+          '<div style="font-size:10px;color:var(--g400);margin-top:3px;">Admin keeps this amount</div>'+
+        '</td>'+
+        '<td style="min-width:120px;">'+
+          '<span id="tut-payout-display-'+p.id+'" style="font-size:14px;font-weight:800;color:var(--green);">'+money(defaultTut)+'</span>'+
+          '<div style="font-size:10px;color:var(--g400);margin-top:2px;">Tutor receives</div>'+
+        '</td>'+
+        '<td>'+badge(p.status||'pending')+'</td>'+
+        '<td>'+
+          '<button class="btn btn-grn btn-sm" onclick="confirmPayment(\''+p.id+'\','+amt+',this)" style="white-space:nowrap;">Confirm & Set Payout</button>'+
+        '</td>'+
+      '</tr>';
     }).join('');
-  } catch(err) { tbody.innerHTML = emptyRow(5, err.message); }
+  } catch(err) { tbody.innerHTML = emptyRow(8, err.message); }
 }
-async function confirmPayment(payId, btn) {
+
+function calcRemittance(payId, totalAmt) {
+  var pctEl = document.getElementById('rem-pct-'+payId);
+  var amtEl = document.getElementById('rem-amt-'+payId);
+  var dispEl = document.getElementById('tut-payout-display-'+payId);
+  if (!pctEl || !amtEl || !dispEl) return;
+  var pct = parseFloat(pctEl.value)||0;
+  var rem = Math.round(totalAmt * pct / 100);
+  amtEl.value = rem;
+  var tutPayout = totalAmt - rem;
+  dispEl.textContent = money(tutPayout);
+  dispEl.style.color = tutPayout > 0 ? 'var(--green)' : 'var(--red)';
+}
+
+function calcRemittanceFromAmt(payId, totalAmt) {
+  var pctEl = document.getElementById('rem-pct-'+payId);
+  var amtEl = document.getElementById('rem-amt-'+payId);
+  var dispEl = document.getElementById('tut-payout-display-'+payId);
+  if (!pctEl || !amtEl || !dispEl) return;
+  var rem = parseFloat(amtEl.value)||0;
+  var pct = totalAmt > 0 ? Math.round((rem/totalAmt)*100*10)/10 : 0;
+  pctEl.value = pct;
+  var tutPayout = totalAmt - rem;
+  dispEl.textContent = money(tutPayout);
+  dispEl.style.color = tutPayout > 0 ? 'var(--green)' : 'var(--red)';
+}
+
+async function confirmPayment(payId, totalAmt, btn) {
+  var pctEl = document.getElementById('rem-pct-'+payId);
+  var amtEl = document.getElementById('rem-amt-'+payId);
+  var remAmt = parseFloat(amtEl ? amtEl.value : 0)||0;
+  var remPct = parseFloat(pctEl ? pctEl.value : 0)||0;
+  var tutorPayoutAmt = totalAmt - remAmt;
+  if (tutorPayoutAmt < 0) { alert('Remittance cannot exceed the total payment amount.'); return; }
   btn.textContent='…'; btn.disabled=true;
   try {
-    var pays = await db('hps_payments','GET',null,'id=eq.'+payId+'&select=parent_id,amount,month_covered');
-    await db('hps_payments?id=eq.'+payId,'PATCH',{ admin_confirmed:true, confirmed_at:new Date().toISOString(), confirmed_by:currentUser.id, status:'confirmed' });
-    btn.closest('td').innerHTML = badge('confirmed');
-    loadAdminDashboard();
-    // Notify parent in-app + email
+    // 1. Update the payment record with remittance breakdown
+    var pays = await db('hps_payments','GET',null,'id=eq.'+payId+'&select=parent_id,amount,month_covered,engagement_id');
+    await db('hps_payments?id=eq.'+payId,'PATCH',{
+      admin_confirmed: true,
+      confirmed_at: new Date().toISOString(),
+      confirmed_by: currentUser.id,
+      status: 'confirmed',
+      admin_remittance_amount: remAmt,
+      admin_commission_pct: remPct,
+      tutor_payout_amount: tutorPayoutAmt,
+      payout_created: true
+    });
+
+    // 2. Get tutor_id from engagement
+    var tutorId = null;
+    if (pays && pays[0] && pays[0].engagement_id) {
+      var eng = await db('hps_engagements','GET',null,'id=eq.'+pays[0].engagement_id+'&select=tutor_id');
+      if (eng && eng[0]) tutorId = eng[0].tutor_id;
+    }
+
+    // 3. Create tutor payout record
+    if (tutorId) {
+      await db('hps_tutor_payouts','POST',{
+        tutor_id: tutorId,
+        payment_id: payId,
+        amount: tutorPayoutAmt,
+        month_covered: pays && pays[0] ? pays[0].month_covered : null,
+        status: 'pending'
+      });
+      // 4. Update tutor's pending_payout running total
+      var tutorRow = await db('hps_tutors','GET',null,'id=eq.'+tutorId+'&select=pending_payout');
+      if (tutorRow && tutorRow[0]) {
+        var newPending = (parseFloat(tutorRow[0].pending_payout)||0) + tutorPayoutAmt;
+        await db('hps_tutors?id=eq.'+tutorId,'PATCH',{ pending_payout: newPending });
+      }
+      // 5. Notify tutor
+      var tutorUserRow = await db('hps_tutors','GET',null,'id=eq.'+tutorId+'&select=user_id,full_name');
+      if (tutorUserRow && tutorUserRow[0] && tutorUserRow[0].user_id) {
+        db('hps_notifications','POST',{
+          user_id: tutorUserRow[0].user_id,
+          title: 'Earnings Update',
+          message: 'A payment of '+money(tutorPayoutAmt)+' has been allocated to you for '+(pays&&pays[0]?pays[0].month_covered:'this month')+'. Awaiting processing.'
+        }).catch(function(){});
+      }
+    }
+
+    // 6. Notify parent
     if (pays && pays[0]) {
       var par = await db('hps_parents','GET',null,'id=eq.'+pays[0].parent_id+'&select=user_id');
       if (par && par[0]) {
         db('hps_notifications','POST',{
           user_id: par[0].user_id, title: 'Payment Confirmed',
-          message: 'Your payment of ₦'+parseFloat(pays[0].amount||0).toLocaleString()+' for '+pays[0].month_covered+' has been confirmed by admin.'
+          message: 'Your payment of '+money(pays[0].amount)+' for '+pays[0].month_covered+' has been confirmed by admin.'
         }).catch(function(){});
         var parUser = await db('hps_users','GET',null,'id=eq.'+par[0].user_id+'&select=email,full_name');
         if (parUser && parUser[0]) {
@@ -2990,7 +3270,10 @@ async function confirmPayment(payId, btn) {
         }
       }
     }
-  } catch(err) { btn.textContent='Confirm'; btn.disabled=false; alert('Error: '+err.message); }
+
+    loadAdminPayments();
+    loadAdminDashboard();
+  } catch(err) { btn.textContent='Confirm & Set Payout'; btn.disabled=false; alert('Error: '+err.message); }
 }
 
 async function loadAdminPayouts() {
@@ -3011,7 +3294,28 @@ async function loadAdminPayouts() {
 async function processPayout(payoutId, btn) {
   btn.textContent='…'; btn.disabled=true;
   try {
+    var payout = await db('hps_tutor_payouts','GET',null,'id=eq.'+payoutId+'&select=tutor_id,amount,month_covered');
     await db('hps_tutor_payouts?id=eq.'+payoutId,'PATCH',{ status:'processed', processed_by:currentUser.id, processed_at:new Date().toISOString() });
+    // Update tutor total_earned and pending_payout
+    if (payout && payout[0]) {
+      var tid = payout[0].tutor_id;
+      var payoutAmt = parseFloat(payout[0].amount)||0;
+      var tutorRow = await db('hps_tutors','GET',null,'id=eq.'+tid+'&select=total_earned,pending_payout');
+      if (tutorRow && tutorRow[0]) {
+        var newTotal = (parseFloat(tutorRow[0].total_earned)||0) + payoutAmt;
+        var newPending = Math.max(0, (parseFloat(tutorRow[0].pending_payout)||0) - payoutAmt);
+        await db('hps_tutors?id=eq.'+tid,'PATCH',{ total_earned: newTotal, pending_payout: newPending });
+      }
+      // Notify tutor
+      var tutRow = await db('hps_tutors','GET',null,'id=eq.'+tid+'&select=user_id');
+      if (tutRow && tutRow[0] && tutRow[0].user_id) {
+        db('hps_notifications','POST',{
+          user_id: tutRow[0].user_id,
+          title: 'Payout Processed',
+          message: money(payoutAmt)+' has been processed to you for '+(payout[0].month_covered||'this month')+'. Check your earnings.'
+        }).catch(function(){});
+      }
+    }
     var row = btn.closest('tr');
     row.cells[3].innerHTML = badge('processed');
     row.cells[4].innerHTML = '<span style="font-size:12px;color:var(--g400);">Done</span>';
