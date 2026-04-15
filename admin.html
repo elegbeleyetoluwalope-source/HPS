@@ -3077,41 +3077,60 @@ async function loadTdmEarnings(tutorId) {
   var el = document.getElementById('tdm-earnings-content');
   el.innerHTML = '<div style="text-align:center;padding:32px;color:var(--g400);">Loading…</div>';
   try {
-    var engs = await db('hps_engagements','GET',null,'tutor_id=eq.'+tutorId+'&select=id,monthly_fee,status,hps_parents(hps_users(full_name))');
-    if (!engs || engs.length === 0) { el.innerHTML = '<div class="al al-i">No engagements found.</div>'; return; }
-    var ids = engs.map(function(e){ return e.id; }).join(',');
-    var payments = await db('hps_payments','GET',null,
-      'engagement_id=in.('+ids+')&order=created_at.desc&limit=50&select=id,amount,month_covered,status,payment_date,admin_confirmed,hps_engagements(hps_parents(hps_users(full_name)))');
+    // Get tutor row for running totals
+    var tutorRow = await db('hps_tutors','GET',null,'id=eq.'+tutorId+'&select=id,full_name,total_earned,pending_payout');
+    var tutorData = tutorRow && tutorRow[0] ? tutorRow[0] : {};
 
-    // Totals
-    var totalPaid = 0, totalPending = 0;
-    (payments||[]).forEach(function(p){
-      if (p.status === 'processed' || p.admin_confirmed) totalPaid += parseFloat(p.amount)||0;
-      else totalPending += parseFloat(p.amount)||0;
+    // Get all payouts for this tutor joined with parent payment for remittance detail
+    var payouts = await db('hps_tutor_payouts','GET',null,
+      'tutor_id=eq.'+tutorId+'&order=created_at.desc&limit=50&select=id,amount,month_covered,status,created_at,hps_payments(amount,admin_remittance_amount,admin_commission_pct,hps_parents(hps_users(full_name)))');
+
+    var totalEarned  = parseFloat(tutorData.total_earned)||0;
+    var pendingPayout = parseFloat(tutorData.pending_payout)||0;
+    var processedThisYear = 0;
+    var thisYear = new Date().getFullYear().toString();
+    (payouts||[]).forEach(function(p){
+      if (p.status==='processed' && (p.month_covered||'').includes(thisYear)) processedThisYear += parseFloat(p.amount)||0;
     });
 
-    var html = '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:20px;">' +
-      '<div style="background:var(--g50);border-radius:8px;padding:14px;text-align:center;">' +
-        '<div style="font-size:11px;color:var(--g400);font-weight:700;text-transform:uppercase;letter-spacing:.5px;">Active Engagements</div>' +
-        '<div style="font-size:22px;font-weight:800;margin-top:4px;">'+engs.filter(function(e){return e.status==='active';}).length+'</div>' +
+    var html = '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:20px;">' +
+      '<div style="background:#d4edda;border-radius:10px;padding:16px;text-align:center;">' +
+        '<div style="font-size:10px;color:#155724;font-weight:700;text-transform:uppercase;letter-spacing:.5px;">Total Earned</div>' +
+        '<div style="font-size:24px;font-weight:900;margin-top:4px;color:#155724;">₦'+totalEarned.toLocaleString()+'</div>' +
       '</div>' +
-      '<div style="background:#d4edda;border-radius:8px;padding:14px;text-align:center;">' +
-        '<div style="font-size:11px;color:#155724;font-weight:700;text-transform:uppercase;letter-spacing:.5px;">Total Paid</div>' +
-        '<div style="font-size:22px;font-weight:800;margin-top:4px;color:#155724;">₦'+totalPaid.toLocaleString()+'</div>' +
+      '<div style="background:#fff3cd;border-radius:10px;padding:16px;text-align:center;">' +
+        '<div style="font-size:10px;color:#856404;font-weight:700;text-transform:uppercase;letter-spacing:.5px;">Awaiting Payout</div>' +
+        '<div style="font-size:24px;font-weight:900;margin-top:4px;color:#856404;">₦'+pendingPayout.toLocaleString()+'</div>' +
       '</div>' +
-      '<div style="background:#fff3cd;border-radius:8px;padding:14px;text-align:center;">' +
-        '<div style="font-size:11px;color:#856404;font-weight:700;text-transform:uppercase;letter-spacing:.5px;">Pending</div>' +
-        '<div style="font-size:22px;font-weight:800;margin-top:4px;color:#856404;">₦'+totalPending.toLocaleString()+'</div>' +
+      '<div style="background:#dbeafe;border-radius:10px;padding:16px;text-align:center;">' +
+        '<div style="font-size:10px;color:#1e40af;font-weight:700;text-transform:uppercase;letter-spacing:.5px;">Processed '+thisYear+'</div>' +
+        '<div style="font-size:24px;font-weight:900;margin-top:4px;color:#1e40af;">₦'+processedThisYear.toLocaleString()+'</div>' +
       '</div>' +
     '</div>';
 
-    if (!payments || payments.length === 0) {
-      html += '<div class="al al-i">No payment records yet.</div>';
+    if (!payouts || payouts.length === 0) {
+      html += '<div class="al al-i">No payout records yet.</div>';
     } else {
-      html += '<div class="twrap"><table><thead><tr><th>Month</th><th>Amount</th><th>Parent</th><th>Pay Date</th><th>Status</th><th>Confirmed</th></tr></thead><tbody>';
-      html += payments.map(function(p) {
-        var parent = (p.hps_engagements && p.hps_engagements.hps_parents && p.hps_engagements.hps_parents.hps_users) || {};
-        return '<tr><td>'+(p.month_covered||'—')+'</td><td>₦'+(parseFloat(p.amount)||0).toLocaleString()+'</td><td>'+(parent.full_name||'—')+'</td><td>'+dt(p.payment_date)+'</td><td>'+badge(p.status)+'</td><td>'+(p.admin_confirmed?'<span style="color:green;font-weight:700;">✓ Yes</span>':'<span style="color:var(--g400);">No</span>')+'</td></tr>';
+      html += '<div class="twrap"><table><thead><tr>' +
+        '<th>Month</th><th>Parent Paid</th><th>HPS Kept</th><th>Commission %</th><th>Tutor Net</th><th>Status</th>' +
+        '</tr></thead><tbody>';
+      html += payouts.map(function(p) {
+        var parentAmt  = p.hps_payments ? '₦'+(parseFloat(p.hps_payments.amount)||0).toLocaleString() : '—';
+        var remAmt     = p.hps_payments && p.hps_payments.admin_remittance_amount != null
+          ? '₦'+(parseFloat(p.hps_payments.admin_remittance_amount)||0).toLocaleString() : '—';
+        var commPct    = p.hps_payments && p.hps_payments.admin_commission_pct != null
+          ? (parseFloat(p.hps_payments.admin_commission_pct)||0)+'%' : '—';
+        var parentName = p.hps_payments && p.hps_payments.hps_parents && p.hps_payments.hps_parents.hps_users
+          ? p.hps_payments.hps_parents.hps_users.full_name : '—';
+        var netColor = p.status === 'processed' ? '#155724' : '#856404';
+        return '<tr>'+
+          '<td>'+(p.month_covered||'—')+'<div style="font-size:11px;color:var(--g400);">'+parentName+'</div></td>'+
+          '<td>'+parentAmt+'</td>'+
+          '<td style="color:var(--red);">'+remAmt+'</td>'+
+          '<td>'+commPct+'</td>'+
+          '<td><strong style="color:'+netColor+';">₦'+(parseFloat(p.amount)||0).toLocaleString()+'</strong></td>'+
+          '<td>'+badge(p.status)+'</td>'+
+        '</tr>';
       }).join('');
       html += '</tbody></table></div>';
     }
