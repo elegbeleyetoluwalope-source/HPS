@@ -1516,7 +1516,7 @@ function _buildPhotoImg(url, bucket, size, styles, name) {
     publicUrl = SUPA_URL + '/storage/v1/object/public/' + b + '/' + cleanPath + '?t=' + Date.now();
   }
   var onerr = "this.style.display='none';this.onerror=null;if(this.nextSibling)this.nextSibling.style.display='flex';";
-  return '<img src="'+publicUrl+'" style="width:'+s+'px;height:'+s+'px;border-radius:50%;object-fit:cover;flex-shrink:0;'+extra+'" onerror="'+onerr+'" loading="lazy"/>'+fallbackDiv;
+  return '<img src="'+publicUrl+'" style="width:'+s+'px;height:'+s+'px;border-radius:50%;object-fit:cover;flex-shrink:0;'+extra+'" onerror="'+onerr+'" loading="eager" fetchpriority="high"/>'+fallbackDiv;
 }
 function photoImg(url, size, styles, name) { return _buildPhotoImg(url, 'tutor-photos', size, styles, name); }
 function parentPhotoImg(url, size, styles, name) { return _buildPhotoImg(url, 'parent-photos', size, styles, name); }
@@ -2111,7 +2111,7 @@ async function loadParentDashboard() {
               '<div style="font-size:10px;color:var(--g400);margin-top:2px;">per month</div>' +
             '</div>' +
           '</div>' +
-          '<div style="font-size:11px;color:var(--g400);margin-top:10px;padding-top:10px;border-top:1px solid var(--g100);">Has the skills you need</div>';
+          (eng.parent_confirmed ? '' : '<div style="font-size:11px;color:var(--g400);margin-top:10px;padding-top:10px;border-top:1px solid var(--g100);">Has the skills you need</div>');
       } else {
         body.innerHTML = '<div style="text-align:center;padding:24px;color:var(--g400);font-size:13px;">No active engagement yet. <span style="color:var(--ydark);font-weight:600;cursor:pointer;" onclick="showPP(\'parent\',\'request\',document.querySelector(\'#parent-portal .sitem:nth-child(2)\'))">Submit a tutor request →</span></div>';
       }
@@ -2167,8 +2167,8 @@ async function loadMyTutor() {
             '<div style="font-size:10px;color:var(--g400);">/ month</div>' +
           '</div>' +
         '</div>' +
-        // "Has the skills you need" tag
-        '<div style="background:var(--ypale);border:1px solid rgba(212,168,0,.3);border-radius:8px;padding:8px 14px;margin-bottom:20px;font-size:12px;font-weight:700;color:var(--ydark);">&#10003; Has the skills you need</div>' +
+        // Show skills tag only before parent confirms
+        (!eng.parent_confirmed ? '<div style="background:var(--ypale);border:1px solid rgba(212,168,0,.3);border-radius:8px;padding:8px 14px;margin-bottom:20px;font-size:12px;font-weight:700;color:var(--ydark);">&#10003; Has the skills you need</div>' : '') +
         '<div class="dvdr"></div>' +
         // Details grid
         '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px;font-size:13px;">' +
