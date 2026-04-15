@@ -537,8 +537,8 @@ var SUPA_URL = 'https://kzojxmhveaxpvpwvwxcq.supabase.co';
 var SUPA_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt6b2p4bWh2ZWF4cHZwd3Z3eGNxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzUyNDAxNjIsImV4cCI6MjA5MDgxNjE2Mn0.5F7IyIccF4MFQcFfldi3C5MwiwE6fIEXqH_H4_G5qBM';
 
 // ---- Photo URL helpers ----
-// Robust helper: handles full public URLs, relative paths, and filename-only values.
-// Falls back to a signed URL on first error, then to a coloured initial-avatar.
+// Robust helper: handles full public URLs, relative paths, filename-only values, and uppercase extensions.
+// Falls back to a coloured initial-avatar on error.
 function _buildPhotoImg(url, bucket, size, styles, name) {
   var s = size || 40;
   var extra = styles || '';
@@ -553,20 +553,21 @@ function _buildPhotoImg(url, bucket, size, styles, name) {
     if (url.indexOf('/parent-photos/') > -1) b = 'parent-photos';
     else if (url.indexOf('/tutor-photos/') > -1) b = 'tutor-photos';
   }
+  // Normalise URL: strip query string, preserve exact filename (case-sensitive in Supabase)
+  var cleanUrl = url.split('?')[0];
   var publicUrl;
-  if (url.indexOf('/storage/v1/object/public/') > -1) {
-    publicUrl = url.split('?')[0] + '?t=' + Date.now();
-  } else if (url.indexOf('supabase.co') > -1) {
-    var parts = url.split('/'); var fn = parts[parts.length-1].split('?')[0];
+  if (cleanUrl.indexOf('/storage/v1/object/public/') > -1) {
+    publicUrl = cleanUrl + '?t=' + Date.now();
+  } else if (cleanUrl.indexOf('supabase.co') > -1) {
+    var parts = cleanUrl.split('/');
+    var fn = parts[parts.length - 1];
     publicUrl = SUPA_URL + '/storage/v1/object/public/' + b + '/' + fn + '?t=' + Date.now();
   } else {
-    var cleanPath = url.split('?')[0].replace(/^\//, '');
+    var cleanPath = cleanUrl.replace(/^\//, '');
     if (cleanPath.indexOf(b + '/') > -1) cleanPath = cleanPath.split(b + '/').pop();
     publicUrl = SUPA_URL + '/storage/v1/object/public/' + b + '/' + cleanPath + '?t=' + Date.now();
   }
-  var fn2 = publicUrl.split('/').pop().split('?')[0];
-  var authUrl = SUPA_URL + '/storage/v1/object/authenticated/' + b + '/' + fn2 + '?token=' + SUPA_KEY;
-  var onerr = "if(!this._tried){this._tried=true;this.src='" + authUrl.replace("'","\'") + "';return;}this.style.display='none';this.onerror=null;if(this.nextSibling)this.nextSibling.style.display='flex';";
+  var onerr = "this.style.display='none';this.onerror=null;if(this.nextSibling)this.nextSibling.style.display='flex';";
   return '<img src="'+publicUrl+'" style="width:'+s+'px;height:'+s+'px;border-radius:50%;object-fit:cover;flex-shrink:0;'+extra+'" onerror="'+onerr+'" loading="lazy"/>'+fallbackDiv;
 }
 function photoImg(url, size, styles, name) { return _buildPhotoImg(url, 'tutor-photos', size, styles, name); }
@@ -2759,22 +2760,28 @@ async function uploadTutorPhoto(event, tutorId) {
   if (!file) return;
   if (file.size > 5 * 1024 * 1024) { alert('Image must be under 5MB'); return; }
   var ext = file.name.split('.').pop().toLowerCase() || 'jpg';
-  var filename = 'tutor_' + tutorId + '_' + Date.now() + '.' + ext;
+  var filename = 'tutor-' + Date.now() + '-' + Math.random().toString(36).slice(2,10) + '.' + ext;
   var uploadUrl = SUPA_URL + '/storage/v1/object/tutor-photos/' + filename;
   try {
+    // Use PUT with x-upsert so both new uploads and replacements work
     var res = await fetch(uploadUrl, {
       method: 'POST',
       headers: {
         'apikey': SUPA_KEY,
         'Authorization': 'Bearer ' + SUPA_KEY,
-        'Content-Type': file.type,
-        'x-upsert': 'true'
+        'Content-Type': file.type || 'image/jpeg',
+        'x-upsert': 'true',
+        'Cache-Control': 'max-age=0'
       },
       body: file
     });
-    if (!res.ok) throw new Error('Upload failed: ' + res.status);
+    if (!res.ok) {
+      var errText = await res.text().catch(function(){return res.status;});
+      throw new Error('Upload failed (' + res.status + '): ' + errText);
+    }
     var publicUrl = SUPA_URL + '/storage/v1/object/public/tutor-photos/' + filename;
-    await db('hps_tutors?id=eq.' + tutorId, 'PATCH', { profile_photo_url: publicUrl });
+    var patchRes = await db('hps_tutors?id=eq.' + tutorId, 'PATCH', { profile_photo_url: publicUrl });
+    if (patchRes === null || patchRes === undefined) throw new Error('DB save failed — photo uploaded but not linked');
     // Refresh the modal
     openTutorDetail(tutorId);
   } catch(err) { alert('Photo upload error: ' + err.message); }
