@@ -491,8 +491,8 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
         <p class="pgs">Confirm parent payments before processing tutor payouts.</p>
         <div class="twrap">
           <table>
-            <thead><tr><th>Parent</th><th>Month</th><th>Amount</th><th>Claimed</th><th>Action</th></tr></thead>
-            <tbody id="admin-payments-tbody"><tr><td colspan="5" style="text-align:center;color:var(--g400);padding:24px;">Loading…</td></tr></tbody>
+            <thead><tr><th>Parent</th><th>Month</th><th>Amount</th><th>Claimed</th><th>Receipt</th><th>Action</th></tr></thead>
+            <tbody id="admin-payments-tbody"><tr><td colspan="6" style="text-align:center;color:var(--g400);padding:24px;">Loading…</td></tr></tbody>
           </table>
         </div>
       </div>
@@ -1595,7 +1595,7 @@ async function loadAdminParents() {
 async function loadAdminApplications() {
   var container = document.getElementById('admin-apps-container'); if (!container) return;
   try {
-    var rows = await db('hps_tutors','GET',null,'status=eq.pending&order=created_at.desc&select=id,full_name,email,phone,degree,subjects,class_levels,state,lga,gender,application_notes,linkedin_url,profile_photo_url,created_at');
+    var rows = await db('hps_tutors','GET',null,'status=eq.pending&order=created_at.desc&select=id,full_name,email,phone,degree,subjects,class_levels,state,lga,gender,application_notes,linkedin_url,profile_photo_url,id_document_url,id_document_type,created_at');
     if (!rows || rows.length === 0) { container.innerHTML = '<div class="al al-i">No pending applications.</div>'; return; }
     container.innerHTML = '<div style="display:flex;flex-direction:column;gap:8px;">' +
       rows.map(function(a) {
@@ -1627,6 +1627,16 @@ async function loadAdminApplications() {
               '<div style="background:var(--white);border-radius:8px;padding:10px 14px;"><div style="font-size:10px;font-weight:700;color:var(--g400);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px;">Class Levels</div><div style="font-size:13px;">'+levels+'</div></div>' +
               '<div style="background:var(--white);border-radius:8px;padding:10px 14px;"><div style="font-size:10px;font-weight:700;color:var(--g400);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px;">LinkedIn</div><div style="font-size:13px;">'+linkedin+'</div></div>' +
             '</div>' +
+            (a.id_document_url
+              ? '<div style="background:var(--white);border:1px solid rgba(212,168,0,.3);border-radius:8px;padding:12px 14px;margin-bottom:14px;display:flex;align-items:center;gap:12px;">' +
+                  '<div style="font-size:22px;">🪪</div>' +
+                  '<div style="flex:1;min-width:0;">' +
+                    '<div style="font-size:10px;font-weight:700;color:var(--g400);text-transform:uppercase;letter-spacing:.5px;margin-bottom:3px;">Identity Document</div>' +
+                    '<div style="font-size:13px;font-weight:600;">'+(a.id_document_type||'Document uploaded')+'</div>' +
+                  '</div>' +
+                  '<a href="'+a.id_document_url+'" target="_blank" style="display:inline-flex;align-items:center;gap:5px;background:var(--ypale);color:var(--ydark);font-weight:700;font-size:12px;padding:7px 14px;border-radius:8px;text-decoration:none;border:1px solid rgba(212,168,0,.3);white-space:nowrap;">👁 View ID</a>' +
+                '</div>'
+              : '<div style="background:#FEE2E2;border-radius:8px;padding:10px 14px;margin-bottom:14px;font-size:12px;color:#991B1B;">⚠️ No identity document submitted</div>') +
             '<div style="font-size:11px;font-weight:700;color:var(--g400);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;">Notes</div>' +
             '<div style="font-size:13px;color:var(--g600);line-height:1.7;margin-bottom:16px;">'+(a.application_notes||'No additional notes.')+'</div>' +
             '<div class="flex" id="app-btns-'+a.id+'">' +
@@ -1747,16 +1757,19 @@ async function loadAdminPayments() {
   var tbody = document.getElementById('admin-payments-tbody'); if (!tbody) return;
   try {
     var rows = await db('hps_payments','GET',null,
-      'order=created_at.desc&limit=30&select=id,amount,month_covered,parent_claimed,admin_confirmed,hps_parents(hps_users(full_name))');
-    if (!rows || rows.length === 0) { tbody.innerHTML = emptyRow(5,'No payments yet.'); return; }
+      'order=created_at.desc&limit=30&select=id,amount,month_covered,parent_claimed,admin_confirmed,receipt_url,hps_parents(hps_users(full_name))');
+    if (!rows || rows.length === 0) { tbody.innerHTML = emptyRow(6,'No payments yet.'); return; }
     tbody.innerHTML = rows.map(function(p) {
       var name = p.hps_parents && p.hps_parents.hps_users ? p.hps_parents.hps_users.full_name : '—';
+      var receiptHtml = p.receipt_url
+        ? '<a href="'+p.receipt_url+'" target="_blank" style="display:inline-flex;align-items:center;gap:4px;color:var(--ydark);font-weight:600;font-size:12px;text-decoration:none;background:var(--ypale);padding:4px 10px;border-radius:6px;border:1px solid rgba(212,168,0,.3);">🧾 View</a>'
+        : '<span style="color:var(--g400);font-size:12px;">None</span>';
       var action = p.admin_confirmed
         ? badge('confirmed')
         : '<button class="btn btn-grn btn-sm" onclick="confirmPayment(\'' + p.id + '\',this)">Confirm</button>';
-      return '<tr><td>'+name+'</td><td>'+(p.month_covered||'—')+'</td><td>'+money(p.amount)+'</td><td>'+(p.parent_claimed?'Yes':'No')+'</td><td>'+action+'</td></tr>';
+      return '<tr><td>'+name+'</td><td>'+(p.month_covered||'—')+'</td><td>'+money(p.amount)+'</td><td>'+(p.parent_claimed?'Yes':'No')+'</td><td>'+receiptHtml+'</td><td>'+action+'</td></tr>';
     }).join('');
-  } catch(err) { tbody.innerHTML = emptyRow(5, err.message); }
+  } catch(err) { tbody.innerHTML = emptyRow(6, err.message); }
 }
 async function confirmPayment(payId, btn) {
   btn.textContent='…'; btn.disabled=true;
@@ -2876,7 +2889,7 @@ async function openTutorDetail(tutorId) {
 
   try {
     var tutors = await db('hps_tutors','GET',null,
-      'id=eq.'+tutorId+'&select=id,user_id,full_name,email,phone,gender,state,lga,address,degree,institution,qualifications,subjects,class_levels,hourly_rate,status,application_notes,admin_notes,linkedin_url,profile_photo_url,created_at,approved_at');
+      'id=eq.'+tutorId+'&select=id,user_id,full_name,email,phone,gender,state,lga,address,degree,institution,qualifications,subjects,class_levels,hourly_rate,status,application_notes,admin_notes,linkedin_url,profile_photo_url,id_document_url,id_document_type,created_at,approved_at');
     if (!tutors || tutors.length === 0) throw new Error('Tutor not found.');
     var t = tutors[0];
 
@@ -2956,6 +2969,21 @@ async function openTutorDetail(tutorId) {
         '<div style="font-size:10px;font-weight:700;color:var(--g400);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px;">Application Notes</div>'+
         '<div style="font-size:13px;line-height:1.7;">'+(t.application_notes||'—')+'</div>'+
       '</div>'+
+      (t.id_document_url
+        ? '<div style="background:var(--white);border:1.5px solid rgba(212,168,0,.4);border-radius:10px;padding:14px 16px;grid-column:1/-1;display:flex;align-items:center;gap:14px;flex-wrap:wrap;">'+
+            '<div style="font-size:28px;">🪪</div>'+
+            '<div style="flex:1;min-width:120px;">'+
+              '<div style="font-size:10px;font-weight:700;color:var(--g400);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px;">Identity Document</div>'+
+              '<div style="font-size:14px;font-weight:700;">'+(t.id_document_type||'Document submitted')+'</div>'+
+              '<div style="font-size:12px;color:var(--g400);margin-top:2px;">Submitted by tutor at application</div>'+
+            '</div>'+
+            '<a href="'+t.id_document_url+'" target="_blank" style="display:inline-flex;align-items:center;gap:6px;background:var(--yellow);color:var(--black);font-weight:700;font-size:13px;padding:9px 18px;border-radius:9px;text-decoration:none;white-space:nowrap;">👁 View Document</a>'+
+          '</div>'
+        : '<div style="background:#FEF2F2;border:1px solid #FECACA;border-radius:8px;padding:12px 16px;grid-column:1/-1;font-size:13px;color:#991B1B;display:flex;align-items:center;gap:8px;">'+
+            '<span style="font-size:18px;">⚠️</span>'+
+            '<span><strong>No identity document submitted.</strong> This tutor did not upload an ID during application.</span>'+
+          '</div>'
+      )+
       '<div style="background:var(--g50);border-radius:8px;padding:10px 14px;grid-column:1/-1;">'+
         '<div style="font-size:10px;font-weight:700;color:var(--g400);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px;">Admin Notes</div>'+
         '<textarea id="tdm-admin-notes" rows="3" style="width:100%;margin-top:6px;font-size:13px;">'+( t.admin_notes||'')+'</textarea>'+
