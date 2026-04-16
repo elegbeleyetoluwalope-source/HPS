@@ -310,7 +310,7 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
   .adm-sidebar-close{display:flex!important;}
   .phdr{padding:0 16px;}
   .portal.active{display:block;}
-  .pmain{min-height:100vh;}
+  .pmain{min-height:100vh;width:100%;overflow-y:auto;}
 }
 /* PREMIUM: cursor glow */
 .cursor-glow{pointer-events:none!important;position:fixed;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,rgba(245,200,0,.06) 0%,transparent 70%);transform:translate(-50%,-50%);z-index:0;transition:opacity .3s;}
@@ -488,11 +488,11 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
 
       <div id="admin-page-payments" class="ppage">
         <div class="pgt">Payment Confirmations</div>
-        <p class="pgs">Confirm parent payments before processing tutor payouts.</p>
+        <p class="pgs">Confirm parent payments and set the commission split before processing tutor payouts.</p>
         <div class="twrap">
           <table>
-            <thead><tr><th>Parent</th><th>Month</th><th>Amount</th><th>Claimed</th><th>Receipt</th><th>Action</th></tr></thead>
-            <tbody id="admin-payments-tbody"><tr><td colspan="6" style="text-align:center;color:var(--g400);padding:24px;">Loading…</td></tr></tbody>
+            <thead><tr><th>Parent</th><th>Month</th><th>Amount</th><th>Receipt</th><th>Admin Keeps (₦/%)</th><th>Tutor Gets</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody id="admin-payments-tbody"><tr><td colspan="8" style="text-align:center;color:var(--g400);padding:24px;">Loading…</td></tr></tbody>
           </table>
         </div>
       </div>
@@ -1757,34 +1757,147 @@ async function loadAdminPayments() {
   var tbody = document.getElementById('admin-payments-tbody'); if (!tbody) return;
   try {
     var rows = await db('hps_payments','GET',null,
-      'order=created_at.desc&limit=30&select=id,amount,month_covered,parent_claimed,admin_confirmed,receipt_url,hps_parents(hps_users(full_name))');
-    if (!rows || rows.length === 0) { tbody.innerHTML = emptyRow(6,'No payments yet.'); return; }
+      'order=created_at.desc&limit=50&select=id,amount,month_covered,parent_claimed,admin_confirmed,receipt_url,admin_remittance_amount,admin_commission_pct,tutor_payout_amount,status,hps_parents(hps_users(full_name))');
+    if (!rows || rows.length === 0) { tbody.innerHTML = emptyRow(8,'No payments yet.'); return; }
     tbody.innerHTML = rows.map(function(p) {
       var name = p.hps_parents && p.hps_parents.hps_users ? p.hps_parents.hps_users.full_name : '—';
       var receiptHtml = p.receipt_url
-        ? '<a href="'+p.receipt_url+'" target="_blank" style="display:inline-flex;align-items:center;gap:4px;color:var(--ydark);font-weight:600;font-size:12px;text-decoration:none;background:var(--ypale);padding:4px 10px;border-radius:6px;border:1px solid rgba(212,168,0,.3);">🧾 View</a>'
+        ? '<a href="'+p.receipt_url+'" target="_blank" style="color:var(--ydark);font-weight:600;font-size:12px;">📎 View</a>'
         : '<span style="color:var(--g400);font-size:12px;">None</span>';
-      var action = p.admin_confirmed
-        ? badge('confirmed')
-        : '<button class="btn btn-grn btn-sm" onclick="confirmPayment(\'' + p.id + '\',this)">Confirm</button>';
-      return '<tr><td>'+name+'</td><td>'+(p.month_covered||'—')+'</td><td>'+money(p.amount)+'</td><td>'+(p.parent_claimed?'Yes':'No')+'</td><td>'+receiptHtml+'</td><td>'+action+'</td></tr>';
+
+      if (p.admin_confirmed) {
+        var remAmt = p.admin_remittance_amount != null ? money(p.admin_remittance_amount) : '—';
+        var tutAmt = p.tutor_payout_amount != null ? '<span style="color:var(--green);font-weight:700;">'+money(p.tutor_payout_amount)+'</span>' : '—';
+        return '<tr>'+
+          '<td>'+name+'</td>'+
+          '<td>'+(p.month_covered||'—')+'</td>'+
+          '<td>'+money(p.amount)+'</td>'+
+          '<td>'+receiptHtml+'</td>'+
+          '<td>'+remAmt+'</td>'+
+          '<td>'+tutAmt+'</td>'+
+          '<td>'+badge('confirmed')+'</td>'+
+          '<td><span style="font-size:12px;color:var(--g400);">Done</span></td>'+
+        '</tr>';
+      }
+
+      // Pending — show inline remittance fields
+      var amt = parseFloat(p.amount)||0;
+      var defaultPct = 20;
+      var defaultRem = Math.round(amt * defaultPct / 100);
+      var defaultTut = amt - defaultRem;
+      return '<tr id="pay-row-'+p.id+'">'+
+        '<td>'+name+'</td>'+
+        '<td>'+(p.month_covered||'—')+'</td>'+
+        '<td><strong>'+money(p.amount)+'</strong></td>'+
+        '<td>'+receiptHtml+'</td>'+
+        '<td style="min-width:180px;">'+
+          '<div style="display:flex;align-items:center;gap:6px;">'+
+            '<input type="number" id="rem-pct-'+p.id+'" value="'+defaultPct+'" min="0" max="100" style="width:60px;padding:6px 8px;font-size:12px;" placeholder="%" onchange="calcRemittance(\''+p.id+'\','+amt+')" oninput="calcRemittance(\''+p.id+'\','+amt+')"/>'+
+            '<span style="font-size:11px;color:var(--g400);">%</span>'+
+            '<input type="number" id="rem-amt-'+p.id+'" value="'+defaultRem+'" min="0" style="width:80px;padding:6px 8px;font-size:12px;" placeholder="₦" onchange="calcRemittanceFromAmt(\''+p.id+'\','+amt+')" oninput="calcRemittanceFromAmt(\''+p.id+'\','+amt+')"/>'+
+          '</div>'+
+          '<div style="font-size:10px;color:var(--g400);margin-top:3px;">Admin keeps this amount</div>'+
+        '</td>'+
+        '<td style="min-width:120px;">'+
+          '<span id="tut-payout-display-'+p.id+'" style="font-size:14px;font-weight:800;color:var(--green);">'+money(defaultTut)+'</span>'+
+          '<div style="font-size:10px;color:var(--g400);margin-top:2px;">Tutor receives</div>'+
+        '</td>'+
+        '<td>'+badge(p.status||'pending')+'</td>'+
+        '<td>'+
+          '<button class="btn btn-grn btn-sm" onclick="confirmPayment(\''+p.id+'\','+amt+',this)" style="white-space:nowrap;">Confirm & Set Payout</button>'+
+        '</td>'+
+      '</tr>';
     }).join('');
-  } catch(err) { tbody.innerHTML = emptyRow(6, err.message); }
+  } catch(err) { tbody.innerHTML = emptyRow(8, err.message); }
 }
-async function confirmPayment(payId, btn) {
+
+function calcRemittance(payId, totalAmt) {
+  var pctEl = document.getElementById('rem-pct-'+payId);
+  var amtEl = document.getElementById('rem-amt-'+payId);
+  var dispEl = document.getElementById('tut-payout-display-'+payId);
+  if (!pctEl || !amtEl || !dispEl) return;
+  var pct = parseFloat(pctEl.value)||0;
+  var rem = Math.round(totalAmt * pct / 100);
+  amtEl.value = rem;
+  var tutPayout = totalAmt - rem;
+  dispEl.textContent = money(tutPayout);
+  dispEl.style.color = tutPayout > 0 ? 'var(--green)' : 'var(--red)';
+}
+
+function calcRemittanceFromAmt(payId, totalAmt) {
+  var pctEl = document.getElementById('rem-pct-'+payId);
+  var amtEl = document.getElementById('rem-amt-'+payId);
+  var dispEl = document.getElementById('tut-payout-display-'+payId);
+  if (!pctEl || !amtEl || !dispEl) return;
+  var rem = parseFloat(amtEl.value)||0;
+  var pct = totalAmt > 0 ? Math.round((rem/totalAmt)*100*10)/10 : 0;
+  pctEl.value = pct;
+  var tutPayout = totalAmt - rem;
+  dispEl.textContent = money(tutPayout);
+  dispEl.style.color = tutPayout > 0 ? 'var(--green)' : 'var(--red)';
+}
+async function confirmPayment(payId, totalAmt, btn) {
+  var pctEl = document.getElementById('rem-pct-'+payId);
+  var amtEl = document.getElementById('rem-amt-'+payId);
+  var remAmt = parseFloat(amtEl ? amtEl.value : 0)||0;
+  var remPct = parseFloat(pctEl ? pctEl.value : 0)||0;
+  var tutorPayoutAmt = totalAmt - remAmt;
+  if (tutorPayoutAmt < 0) { alert('Remittance cannot exceed the total payment amount.'); return; }
   btn.textContent='…'; btn.disabled=true;
   try {
-    var pays = await db('hps_payments','GET',null,'id=eq.'+payId+'&select=parent_id,amount,month_covered');
-    await db('hps_payments?id=eq.'+payId,'PATCH',{ admin_confirmed:true, confirmed_at:new Date().toISOString(), confirmed_by:currentUser.id, status:'confirmed' });
-    btn.closest('td').innerHTML = badge('confirmed');
-    loadAdminDashboard();
-    // Notify parent in-app + email
+    // 1. Update the payment record with remittance breakdown
+    var pays = await db('hps_payments','GET',null,'id=eq.'+payId+'&select=parent_id,amount,month_covered,engagement_id');
+    await db('hps_payments?id=eq.'+payId,'PATCH',{
+      admin_confirmed: true,
+      confirmed_at: new Date().toISOString(),
+      confirmed_by: currentUser.id,
+      status: 'confirmed',
+      admin_remittance_amount: remAmt,
+      admin_commission_pct: remPct,
+      tutor_payout_amount: tutorPayoutAmt,
+      payout_created: true
+    });
+
+    // 2. Get tutor_id from engagement
+    var tutorId = null;
+    if (pays && pays[0] && pays[0].engagement_id) {
+      var eng = await db('hps_engagements','GET',null,'id=eq.'+pays[0].engagement_id+'&select=tutor_id');
+      if (eng && eng[0]) tutorId = eng[0].tutor_id;
+    }
+
+    // 3. Create tutor payout record
+    if (tutorId) {
+      await db('hps_tutor_payouts','POST',{
+        tutor_id: tutorId,
+        payment_id: payId,
+        amount: tutorPayoutAmt,
+        month_covered: pays && pays[0] ? pays[0].month_covered : null,
+        status: 'pending'
+      });
+      // 4. Update tutor's pending_payout running total
+      var tutorRow = await db('hps_tutors','GET',null,'id=eq.'+tutorId+'&select=pending_payout');
+      if (tutorRow && tutorRow[0]) {
+        var newPending = (parseFloat(tutorRow[0].pending_payout)||0) + tutorPayoutAmt;
+        await db('hps_tutors?id=eq.'+tutorId,'PATCH',{ pending_payout: newPending });
+      }
+      // 5. Notify tutor in-app
+      var tutorUserRow = await db('hps_tutors','GET',null,'id=eq.'+tutorId+'&select=user_id,full_name');
+      if (tutorUserRow && tutorUserRow[0] && tutorUserRow[0].user_id) {
+        db('hps_notifications','POST',{
+          user_id: tutorUserRow[0].user_id,
+          title: 'Earnings Update',
+          message: 'A payment of '+money(tutorPayoutAmt)+' has been allocated to you for '+(pays&&pays[0]?pays[0].month_covered:'this month')+'. Awaiting processing.'
+        }).catch(function(){});
+      }
+    }
+
+    // 6. Notify parent in-app + email
     if (pays && pays[0]) {
       var par = await db('hps_parents','GET',null,'id=eq.'+pays[0].parent_id+'&select=user_id');
       if (par && par[0]) {
         db('hps_notifications','POST',{
           user_id: par[0].user_id, title: 'Payment Confirmed',
-          message: 'Your payment of ₦'+parseFloat(pays[0].amount||0).toLocaleString()+' for '+pays[0].month_covered+' has been confirmed by admin.'
+          message: 'Your payment of '+money(pays[0].amount)+' for '+pays[0].month_covered+' has been confirmed by admin.'
         }).catch(function(){});
         var parUser = await db('hps_users','GET',null,'id=eq.'+par[0].user_id+'&select=email,full_name');
         if (parUser && parUser[0]) {
@@ -1792,7 +1905,10 @@ async function confirmPayment(payId, btn) {
         }
       }
     }
-  } catch(err) { btn.textContent='Confirm'; btn.disabled=false; alert('Error: '+err.message); }
+
+    loadAdminPayments();
+    loadAdminDashboard();
+  } catch(err) { btn.textContent='Confirm & Set Payout'; btn.disabled=false; alert('Error: '+err.message); }
 }
 
 async function loadAdminPayouts() {
@@ -1813,7 +1929,28 @@ async function loadAdminPayouts() {
 async function processPayout(payoutId, btn) {
   btn.textContent='…'; btn.disabled=true;
   try {
+    var payout = await db('hps_tutor_payouts','GET',null,'id=eq.'+payoutId+'&select=tutor_id,amount,month_covered');
     await db('hps_tutor_payouts?id=eq.'+payoutId,'PATCH',{ status:'processed', processed_by:currentUser.id, processed_at:new Date().toISOString() });
+    // Update tutor total_earned and pending_payout so earnings card reflects correctly
+    if (payout && payout[0]) {
+      var tid = payout[0].tutor_id;
+      var payoutAmt = parseFloat(payout[0].amount)||0;
+      var tutorRow = await db('hps_tutors','GET',null,'id=eq.'+tid+'&select=total_earned,pending_payout');
+      if (tutorRow && tutorRow[0]) {
+        var newTotal = (parseFloat(tutorRow[0].total_earned)||0) + payoutAmt;
+        var newPending = Math.max(0, (parseFloat(tutorRow[0].pending_payout)||0) - payoutAmt);
+        await db('hps_tutors?id=eq.'+tid,'PATCH',{ total_earned: newTotal, pending_payout: newPending });
+      }
+      // Notify tutor
+      var tutRow = await db('hps_tutors','GET',null,'id=eq.'+tid+'&select=user_id');
+      if (tutRow && tutRow[0] && tutRow[0].user_id) {
+        db('hps_notifications','POST',{
+          user_id: tutRow[0].user_id,
+          title: 'Payout Processed',
+          message: money(payoutAmt)+' has been processed to you for '+(payout[0].month_covered||'this month')+'. Check your earnings.'
+        }).catch(function(){});
+      }
+    }
     var row = btn.closest('tr');
     row.cells[3].innerHTML = badge('processed');
     row.cells[4].innerHTML = '<span style="font-size:12px;color:var(--g400);">Done</span>';
@@ -2233,7 +2370,10 @@ function showPortal(role) {
     setText('tut-greet', greet + ', ' + name.split(' ')[0]);
     loadTutorDashboard().catch(function(e){ console.warn('Tutor dashboard load error:', e.message); });
   } else if (role === 'admin') {
-    loadAdminDashboard().catch(function(e){ console.warn('Admin dashboard load error:', e.message); });
+    var _adminLoadDelay = window.innerWidth <= 900 ? 80 : 0;
+    setTimeout(function() {
+      loadAdminDashboard().catch(function(e){ console.warn('Admin dashboard load error:', e.message); });
+    }, _adminLoadDelay);
   }
 
   // 5. Load notifications
@@ -2715,15 +2855,15 @@ function closeAdmSidebar() {
 // Auto-close sidebar on mobile nav click
 document.addEventListener('click', function(e) {
   var item = e.target.closest('#adm-sidebar .sitem');
-  if (item && window.innerWidth <= 768) closeAdmSidebar();
+  if (item && window.innerWidth <= 900) closeAdmSidebar();
 });
 // Show/hide close button based on screen size
 function updateAdmSidebarCloseBtn() {
   var btn = document.querySelector('.adm-sidebar-close');
-  if (btn) btn.style.display = window.innerWidth <= 768 ? '' : 'none';
+  if (btn) btn.style.display = window.innerWidth <= 900 ? '' : 'none';
 }
 window.addEventListener('resize', function() {
-  if (window.innerWidth > 768) closeAdmSidebar();
+  if (window.innerWidth > 900) closeAdmSidebar();
   updateAdmSidebarCloseBtn();
 });
 
