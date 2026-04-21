@@ -416,7 +416,7 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
         <p class="pgs">All incoming parent requests awaiting matching and assignment.</p>
         <div class="twrap">
           <table>
-            <thead><tr><th>Parent</th><th>Subjects</th><th>Location</th><th>Budget</th><th>Status</th><th>Action</th></tr></thead>
+            <thead><tr><th>Parent</th><th>Subjects</th><th>Learners</th><th>Location</th><th>Budget</th><th>Status</th><th>Action</th></tr></thead>
             <tbody id="admin-req-tbody"><tr><td colspan="6" style="text-align:center;color:var(--g400);padding:24px;">Loading…</td></tr></tbody>
           </table>
         </div>
@@ -443,7 +443,7 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
         <p class="pgs">All tutors in the HPS network. Click View to manage login, deactivate, or delete.</p>
         <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;">
           <input type="text" placeholder="Search name, subject, location..." style="max-width:280px;" oninput="filterTutors(this.value)"/>
-          <select style="width:auto;" onchange="filterByState(this.value)"><option value="">All States</option><option>Lagos</option><option>Oyo</option><option>Ogun</option><option>Osun</option><option>Ondo</option><option>Ekiti</option><option>Abuja (FCT)</option><option>Kano</option><option>Rivers</option><option>Anambra</option><option>Others</option></select>
+          <select style="width:auto;" onchange="filterByState(this.value)"><option value="">All Countries</option><option value="NG">🇳🇬 Nigeria</option><option value="KE">🇰🇪 Kenya</option><option value="GH">🇬🇭 Ghana</option><option value="ZA">🇿🇦 South Africa</option><option value="UG">🇺🇬 Uganda</option><option value="CA">🇨🇦 Canada</option><option value="US">🇺🇸 USA</option><option value="GB">🇬🇧 UK</option><option value="AU">🇦🇺 Australia</option></select>
           <select style="width:auto;" onchange="filterByTutorStatus(this.value)"><option value="">All Statuses</option><option value="approved">Approved</option><option value="pending">Pending</option><option value="rejected">Rejected</option></select>
         </div>
         <div class="twrap">
@@ -1350,7 +1350,7 @@ async function loadTutorClients() {
       var pname = e.hps_parents && e.hps_parents.hps_users ? e.hps_parents.hps_users.full_name : '—';
       var req = e.hps_tutor_requests || {};
       var subj = (req.subjects||[]).join(', ') || '—';
-      var loc  = (req.lga||'') + (req.state ? ', ' + req.state : '') || '—';
+      var loc  = (req.country ? '['+req.country+'] ' : '') + (req.lga||'') + (req.state ? ', '+req.state : '') || '—';
       var type = req.is_adult_learning ? 'Adult' : 'Child';
       return '<tr><td>'+pname+'</td><td>'+type+'</td><td>'+subj+'</td><td>—</td><td>'+loc+'</td><td>'+badge(e.status)+'</td></tr>';
     }).join('');
@@ -1447,7 +1447,7 @@ async function loadAdminDashboard() {
       try {
         var recentApps  = await db('hps_tutors','GET',null,'order=created_at.desc&limit=3&select=full_name,created_at,status');
         var recentPays  = await db('hps_payments','GET',null,'order=created_at.desc&limit=3&select=amount,month_covered,created_at,hps_parents(hps_users(full_name))');
-        var recentReqs  = await db('hps_tutor_requests','GET',null,'order=created_at.desc&limit=3&select=subjects,lga,state,created_at,hps_parents(hps_users(full_name))');
+        var recentReqs  = await db('hps_tutor_requests','GET',null,'order=created_at.desc&limit=3&select=subjects,lga,state,total_learners,country_code,created_at,hps_parents(hps_users(full_name))');
         var items = [];
         if (recentApps) recentApps.forEach(function(a){
           items.push({ time: a.created_at, text: 'Tutor application — ' + a.full_name + ' (' + (a.status||'pending') + ')' });
@@ -1480,16 +1480,18 @@ async function loadAdminRequests() {
   var tbody = document.getElementById('admin-req-tbody'); if (!tbody) return;
   try {
     var rows = await db('hps_tutor_requests','GET',null,
-      'order=created_at.desc&limit=30&select=id,status,subjects,lga,state,budget_range,created_at,hps_parents(hps_users(full_name))');
+      'order=created_at.desc&limit=30&select=id,status,subjects,lga,state,country,budget_range,total_learners,learner_details,created_at,hps_parents(hps_users(full_name))');
     if (!rows || rows.length === 0) { tbody.innerHTML = emptyRow(6,'No requests yet.'); return; }
     tbody.innerHTML = rows.map(function(r) {
       var name = r.hps_parents && r.hps_parents.hps_users ? r.hps_parents.hps_users.full_name : '—';
       var subj = (r.subjects||[]).join(', ') || '—';
-      var loc  = (r.lga||'') + (r.state ? ', '+r.state : '');
+      var loc  = (r.country ? '['+r.country+'] ' : '') + (r.lga||'') + (r.state ? ', '+r.state : '');
       var btn  = r.status === 'pending'
         ? '<button class="btn btn-p btn-sm" onclick="runMatchingFor(\'' + r.id + '\')">Find Match</button>'
         : '<button class="btn btn-o btn-sm">View</button>';
-      return '<tr><td>'+name+'</td><td>'+subj+'</td><td>'+loc+'</td><td>'+(r.budget_range||'—')+'</td><td>'+badge(r.status)+'</td><td>'+btn+'</td></tr>';
+      var learnerCount = r.total_learners ? r.total_learners : 1;
+var learnerBadge = learnerCount > 1 ? '<span style="display:inline-block;background:#DBEAFE;color:#1E40AF;border-radius:10px;padding:2px 8px;font-size:10px;font-weight:700;margin-left:4px;">'+learnerCount+' learners</span>' : '';
+return '<tr><td>'+name+'</td><td>'+subj+'</td><td>'+String(learnerCount)+learnerBadge+'</td><td>'+loc+'</td><td>'+(r.budget_range||'—')+'</td><td>'+badge(r.status)+'</td><td>'+btn+'</td></tr>';
     }).join('');
   } catch(err) { tbody.innerHTML = emptyRow(6, err.message); }
 }
@@ -2008,8 +2010,8 @@ async function runMatching() {
   loadEl.innerHTML = '<div class="al al-i">Scanning tutor database…</div>';
   try {
     var reqs = activeMatchReqId
-      ? await db('hps_tutor_requests','GET',null,'id=eq.'+activeMatchReqId+'&select=id,subjects,preferred_gender,state,lga,budget_range,hps_parents(hps_users(full_name))')
-      : await db('hps_tutor_requests','GET',null,'status=eq.pending&order=created_at.desc&limit=1&select=id,subjects,preferred_gender,state,lga,budget_range,hps_parents(hps_users(full_name))');
+      ? await db('hps_tutor_requests','GET',null,'id=eq.'+activeMatchReqId+'&select=id,subjects,preferred_gender,state,lga,country,budget_range,total_learners,learner_details,hps_parents(hps_users(full_name))')
+      : await db('hps_tutor_requests','GET',null,'status=eq.pending&order=created_at.desc&limit=1&select=id,subjects,preferred_gender,state,lga,country,budget_range,total_learners,learner_details,hps_parents(hps_users(full_name))');
     if (!reqs || reqs.length === 0) { loadEl.innerHTML = '<div class="al al-i">No pending requests found.</div>'; return; }
     var req = reqs[0]; activeMatchReqId = req.id;
     // Show who we are matching for
@@ -2017,10 +2019,30 @@ async function runMatching() {
     var subjList = (req.subjects||[]).join(', ') || '—';
     var loc = (req.lga||'') + (req.state ? ', '+req.state : '') || '—';
     var summaryEl = document.getElementById('match-req-summary');
+    // Load cart items (individual learners) for this request
+    var cartItems = [];
+    try {
+      cartItems = await db('hps_cart_items','GET',null,'request_id=eq.'+req.id+'&order=learner_number.asc');
+    } catch(e) { cartItems = []; }
+    if (cartItems && cartItems.length > 1) {
+      var cartHtml = '<div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--g200);">';
+      cartHtml += '<div style="font-size:11px;font-weight:700;color:var(--g600);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;">Learner Breakdown ('+cartItems.length+')</div>';
+      cartItems.forEach(function(ci,i) {
+        var disc = cartItems.length >= 3 ? ' — qualifies for −20% group discount' : cartItems.length === 2 ? ' — qualifies for −15% group discount' : '';
+        cartHtml += '<div style="background:var(--g50);border-radius:8px;padding:10px 12px;margin-bottom:6px;font-size:12px;">';
+        cartHtml += '<strong>'+(ci.learner_name||'Learner '+(i+1))+'</strong>';
+        cartHtml += ' <span style="color:var(--g400);">('+(ci.learner_type==='adult'?'Adult':ci.class_level||'Child')+(ci.age?', age '+ci.age:'')+')</span>';
+        cartHtml += '<br>Subjects: '+(ci.subjects||[]).join(', ');
+        if (ci.budget) cartHtml += '<br>Budget: <strong>'+ci.budget+'</strong>'+disc;
+        cartHtml += '</div>';
+      });
+      cartHtml += '</div>';
+      if (summaryEl) summaryEl.innerHTML += cartHtml;
+    }
     if (summaryEl) {
       summaryEl.innerHTML = '<div class="fxb"><div style="font-size:13px;line-height:2;"><strong>Matching for:</strong> ' + parentName + '<br>' +
         '<strong>Subjects:</strong> ' + subjList + '<br>' +
-        '<strong>Location:</strong> ' + loc + (req.preferred_gender ? '<br><strong>Preferred gender:</strong> ' + req.preferred_gender : '') + '</div>' +
+        '<strong>Location:</strong> ' + loc + (req.preferred_gender ? '<br><strong>Preferred gender:</strong> ' + req.preferred_gender : '') + (req.total_learners && req.total_learners > 1 ? '<br><strong>Learners:</strong> ' + req.total_learners + ' (group request)' : '') + '</div>' +
         '<button class="btn btn-p btn-sm" onclick="runMatching()">Re-run Matching</button></div>';
     }
     var qs = 'status=eq.approved&select=id,full_name,degree,subjects,state,lga,gender,hourly_rate';
@@ -2410,7 +2432,7 @@ function emailTpl(heading, bodyHtml, btnText, btnUrl) {
         : '') +
     '</div>' +
     '<div style="background:#f9f9f7;border-top:1px solid #e4e4e0;padding:20px 32px;text-align:center;font-size:12px;color:#999;">' +
-      'Home Prep School · Nigeria&#39;s Trusted Home Tutoring Network<br>' +
+      'Home Prep School · Africa &amp; International Home Tutoring Network<br>' +
       '<a href="https://homeprepschool.com" style="color:#B89500;text-decoration:none;">homeprepschool.com</a>' +
     '</div>' +
   '</div>';
