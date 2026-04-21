@@ -750,13 +750,7 @@ var cObs = new IntersectionObserver(function(entries) {
 var fc = document.querySelector('[data-count]');
 if (fc) cObs.observe(fc.closest('.stbar') || fc);
 
-// ---- Subjects + FAQ ----
-function toggleSubjects() {
-  var ex = document.getElementById('subextra');
-  var btn = document.getElementById('subjectbtn');
-  var open = ex.classList.toggle('open');
-  btn.textContent = open ? 'Show Fewer Subjects' : 'View All Subjects';
-}
+// ---- FAQ ----
 function toggleFaq(btn) {
   var ans = btn.nextElementSibling;
   var tog = btn.querySelector('.faqtog');
@@ -865,11 +859,7 @@ async function handleRegister(btn) {
   } catch(err) { showAl('auth-alert', err.message, 'e'); }
   finally { btn.textContent = 'Create Account'; btn.disabled = false; }
 }
-function toggleAdult() {
-  var t = document.getElementById('req-type').value;
-  document.getElementById('child-fields').classList.toggle('hidden', t === 'adult');
-  document.getElementById('adult-fields').classList.toggle('hidden', t === 'child');
-}
+function toggleAdult() { /* no-op in admin context */ }
 function openTutorApply() {
   document.getElementById('tutor-modal').classList.remove('hidden');
   document.getElementById('tutor-form').classList.remove('hidden');
@@ -1597,7 +1587,7 @@ async function loadAdminParents() {
 async function loadAdminApplications() {
   var container = document.getElementById('admin-apps-container'); if (!container) return;
   try {
-    var rows = await db('hps_tutors','GET',null,'status=eq.pending&order=created_at.desc&select=id,full_name,email,phone,degree,subjects,class_levels,state,lga,gender,application_notes,linkedin_url,profile_photo_url,id_document_url,id_document_type,created_at');
+    var rows = await db('hps_tutors','GET',null,'status=eq.pending&order=created_at.desc&select=id,full_name,email,phone,degree,subjects,class_levels,state,lga,gender,application_notes,linkedin_url,profile_photo_url,id_document_url,id_document_type,id_document_number,created_at');
     if (!rows || rows.length === 0) { container.innerHTML = '<div class="al al-i">No pending applications.</div>'; return; }
     container.innerHTML = '<div style="display:flex;flex-direction:column;gap:8px;">' +
       rows.map(function(a) {
@@ -1635,6 +1625,7 @@ async function loadAdminApplications() {
                   '<div style="flex:1;min-width:0;">' +
                     '<div style="font-size:10px;font-weight:700;color:var(--g400);text-transform:uppercase;letter-spacing:.5px;margin-bottom:3px;">Identity Document</div>' +
                     '<div style="font-size:13px;font-weight:600;">'+(a.id_document_type||'Document uploaded')+'</div>' +
+                    (a.id_document_number ? '<div style="font-size:11px;color:var(--g600);margin-top:2px;letter-spacing:.3px;">Ref: <strong>'+a.id_document_number+'</strong></div>' : '') +
                   '</div>' +
                   '<a href="'+a.id_document_url+'" target="_blank" style="display:inline-flex;align-items:center;gap:5px;background:var(--ypale);color:var(--ydark);font-weight:700;font-size:12px;padding:7px 14px;border-radius:8px;text-decoration:none;border:1px solid rgba(212,168,0,.3);white-space:nowrap;">👁 View ID</a>' +
                 '</div>'
@@ -3051,7 +3042,7 @@ async function openTutorDetail(tutorId) {
 
   try {
     var tutors = await db('hps_tutors','GET',null,
-      'id=eq.'+tutorId+'&select=id,user_id,full_name,email,phone,gender,state,lga,address,degree,institution,qualifications,subjects,class_levels,hourly_rate,status,application_notes,admin_notes,linkedin_url,profile_photo_url,id_document_url,id_document_type,created_at,approved_at');
+      'id=eq.'+tutorId+'&select=id,user_id,full_name,email,phone,gender,state,lga,address,degree,institution,qualifications,subjects,class_levels,hourly_rate,status,application_notes,admin_notes,linkedin_url,profile_photo_url,id_document_url,id_document_type,id_document_number,created_at,approved_at');
     if (!tutors || tutors.length === 0) throw new Error('Tutor not found.');
     var t = tutors[0];
 
@@ -3137,6 +3128,7 @@ async function openTutorDetail(tutorId) {
             '<div style="flex:1;min-width:120px;">'+
               '<div style="font-size:10px;font-weight:700;color:var(--g400);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px;">Identity Document</div>'+
               '<div style="font-size:14px;font-weight:700;">'+(t.id_document_type||'Document submitted')+'</div>'+
+              (t.id_document_number ? '<div style="font-size:12px;color:var(--g600);margin-top:3px;">Doc Ref: <strong>'+t.id_document_number+'</strong></div>' : '')+
               '<div style="font-size:12px;color:var(--g400);margin-top:2px;">Submitted by tutor at application</div>'+
             '</div>'+
             '<a href="'+t.id_document_url+'" target="_blank" style="display:inline-flex;align-items:center;gap:6px;background:var(--yellow);color:var(--black);font-weight:700;font-size:13px;padding:9px 18px;border-radius:9px;text-decoration:none;white-space:nowrap;">👁 View Document</a>'+
