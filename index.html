@@ -1689,6 +1689,11 @@ document.addEventListener('DOMContentLoaded', function() {
     localStorage.removeItem('hps_session'); localStorage.removeItem('hps_user'); return;
   }
   if (!storedUser || !storedUser.id || !storedSession) return;
+
+  // ── FIX: Hide landing immediately to prevent it showing behind portal ──
+  var landing = document.getElementById('landing');
+  if (landing) landing.classList.remove('active');
+
   // Validate against Supabase before entering portal
   var url = SUPA_URL + '/rest/v1/hps_users?id=eq.' + storedUser.id + '&is_active=eq.true&select=id,email,role,full_name,phone';
   fetch(url, { headers: { 'apikey': SUPA_KEY, 'Authorization': 'Bearer ' + SUPA_KEY } })
@@ -1700,11 +1705,14 @@ document.addEventListener('DOMContentLoaded', function() {
         localStorage.setItem('hps_user', JSON.stringify(currentUser));
         showPortal(currentUser.role);
       } else {
+        // Session invalid — restore landing
         localStorage.removeItem('hps_session'); localStorage.removeItem('hps_user');
+        if (landing) landing.classList.add('active');
       }
     })
     .catch(function() {
       localStorage.removeItem('hps_session'); localStorage.removeItem('hps_user');
+      if (landing) landing.classList.add('active');
     });
 });
 
@@ -4247,6 +4255,85 @@ function closeMobSidebar(){}
 
   var CLASS_LEVELS = ['Nursery 1','Nursery 2','Nursery 3','Primary 1','Primary 2','Primary 3','Primary 4','Primary 5','Primary 6','JSS1','JSS2','JSS3','SS1','SS2','SS3','Grade 1','Grade 2','Grade 3','Grade 4','Grade 5','Grade 6','Grade 7','Grade 8','Grade 9','Form 1','Form 2','Form 3','Form 4','Year 7','Year 8','Year 9','Year 10','Year 11','Year 12','Adult Learner','Professional'];
 
+  // ── HPS PRICING TABLE ────────────────────────────────────────────
+  // Monthly fees in ₦. Admin can update these values here at any time.
+  var HPS_PRICING = {
+    'mathematics':35000,'further mathematics':45000,'english language':30000,
+    'physics':40000,'chemistry':40000,'biology':35000,'economics':35000,
+    'government':30000,'literature in english':30000,'geography':30000,
+    'history':30000,'civic education':25000,'accounting':40000,
+    'business studies':30000,'basic science':25000,'social studies':25000,
+    'verbal reasoning':25000,'quantitative reasoning':25000,
+    'creative writing':25000,'reading comprehension':25000,
+    'phonics & early reading':25000,'handwriting':20000,
+    'montessori support':30000,'speech development':30000,
+    'agricultural science':30000,'computer studies / ict':35000,
+    'home economics':25000,'technical drawing':35000,'cre / irs':25000,
+    'environmental science':30000,'engineering basics':40000,
+    'robotics':50000,'3d printing & maker lab':50000,'stem projects':45000,
+    'waec / neco prep':45000,'jamb / utme':45000,'common entrance':35000,
+    'kcse prep':45000,'kcpe prep':35000,'cbc assessment':35000,
+    'bece / wassce prep':45000,'matric / nsc prep':45000,'ieb prep':50000,
+    'uce / uace prep':45000,'a-level / igcse':55000,
+    'ib (international baccalaureate)':60000,'sat / act':55000,
+    'gre / gmat':55000,'ielts':50000,'toefl':50000,
+    'duolingo english test':45000,'ican / acca / cpa':60000,
+    'math olympiad training':45000,
+    'python coding':45000,'javascript':45000,'scratch coding':35000,
+    'web development':50000,'app development (flutter)':55000,
+    'app development (react native)':55000,
+    'data analysis (excel / power bi)':50000,'ui/ux design (figma)':50000,
+    'cybersecurity basics':50000,'ai tools & prompt engineering':50000,
+    'cloud computing (aws/gcp)':55000,'graphic design':45000,
+    'video editing':45000,'animation (2d / motion)':50000,
+    'photography':40000,'content creation':40000,
+    'digital marketing':45000,'e-commerce':45000,
+    'piano / keyboard':40000,'guitar':40000,'vocal / music':40000,
+    'drama & performing arts':35000,'fine art / drawing':35000,
+    'public speaking':35000,
+    'french':40000,'spanish':40000,'german':40000,
+    'chinese (mandarin)':45000,'arabic':40000,
+    'yoruba':25000,'igbo':25000,'hausa':25000,'kiswahili':30000,
+    'accent & pronunciation training':40000,
+    'entrepreneurship':45000,'sales & marketing':40000,
+    'personal finance & investing':45000,'freelancing':40000,
+    'project management':45000,
+    'resume writing & interview coaching':40000,
+    'workplace skills':35000,'adult literacy':30000,'adult numeracy':30000,
+    'career switching':45000,'digital skills for adults':40000,
+    'it certification prep':50000,
+    'dyslexia reading programme':45000,'adhd coaching':45000,
+    'autism / asd support':50000,'occupational therapy support':50000,
+    'leadership training':40000,'confidence building':35000,
+    'critical thinking':35000,'time management':30000,
+    'emotional intelligence':35000,'study techniques':30000,
+    'career guidance':35000,'financial literacy for teens':35000,
+    'behavioural coaching':40000
+  };
+
+  function getSubjectPrice(subjectName) {
+    if (!subjectName) return null;
+    var key = subjectName.trim().toLowerCase();
+    if (HPS_PRICING[key] != null) return HPS_PRICING[key];
+    // Partial-match fallback
+    var keys = Object.keys(HPS_PRICING);
+    for (var i = 0; i < keys.length; i++) {
+      if (keys[i].indexOf(key) > -1 || key.indexOf(keys[i]) > -1) return HPS_PRICING[keys[i]];
+    }
+    return null;
+  }
+
+  // Sum prices for a list of subjects, applying multi-subject discount
+  function computeEstimatedFee(subjects) {
+    if (!subjects || subjects.length === 0) return null;
+    var prices = subjects.map(getSubjectPrice).filter(function(p){ return p != null; });
+    if (prices.length === 0) return null;
+    var total = prices.reduce(function(a,b){ return a+b; }, 0);
+    if (prices.length >= 2) total = Math.round(total * 0.90); // 10% multi-subject discount
+    return total;
+  }
+  // ─────────────────────────────────────────────────────────────────
+
   var ALL_SUBJECTS = [
     'Mathematics','English Language','Physics','Chemistry','Biology','Further Mathematics','Economics','Government','Literature in English','Geography','History','Civic Education','Agricultural Science','Basic Science','Social Studies','Accounting','Business Studies','Computer Studies / ICT','Home Economics','Technical Drawing','CRE / IRS','Verbal Reasoning','Quantitative Reasoning','Creative Writing','Reading Comprehension','Phonics & Early Reading','Handwriting','Montessori Support','Speech Development','Kiswahili','Environmental Science','Engineering Basics','Robotics','3D Printing & Maker Lab','STEM Projects',
     'WAEC / NECO Prep','JAMB / UTME','Common Entrance','KCSE Prep','KCPE Prep','CBC Assessment','BECE / WASSCE Prep','Matric / NSC Prep','IEB Prep','UCE / UACE Prep','A-Level / IGCSE','IB (International Baccalaureate)','SAT / ACT','GRE / GMAT','IELTS','TOEFL','Duolingo English Test','ICAN / ACCA / CPA','Math Olympiad Training',
@@ -4303,9 +4390,13 @@ function closeMobSidebar(){}
       html += '<input type="text" id="subj-input-'+l.id+'" value="'+escH(l.subjects.join(', '))+'" onchange="cartUpdate('+l.id+',\'subjectsRaw\',this.value)" placeholder="e.g. Mathematics, Physics, Coding" list="subj-list-'+l.id+'"/>';
       html += '<datalist id="subj-list-'+l.id+'">'+ALL_SUBJECTS.map(function(s){return '<option value="'+s+'">';}).join('')+'</datalist>';
       html += '</div>';
-      // Budget per learner
-      html += '<div class="fr"><label>Budget for this learner (local currency / month)</label>';
-      html += '<input type="text" value="'+escH(l.budget)+'" onchange="cartUpdate('+l.id+',\'budget\',this.value)" placeholder="e.g. ₦50,000 or $40"/>';
+      // Budget per learner — auto-filled from pricing table, editable
+      html += '<div class="fr"><label>Estimated Monthly Fee <span style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--g400);">(auto-calculated · editable)</span></label>';
+      html += '<input type="text" id="budget-'+l.id+'" value="'+escH(l.budget)+'" onchange="cartUpdate('+l.id+',\'budget\',this.value)" placeholder="Add subjects above to auto-calculate"/>';
+      var priceHint = computeEstimatedFee(l.subjects);
+      if (priceHint != null) {
+        html += '<div style="font-size:11px;color:var(--g600);margin-top:5px;background:var(--ypale);border-radius:6px;padding:5px 10px;">💡 Based on your subjects, estimated fee: <strong style="color:var(--ydark);">₦'+priceHint.toLocaleString()+'/month</strong>'+(l.subjects.length>=2?' (incl. 10% multi-subject discount)':'')+'</div>';
+      }
       html += '</div>';
       html += '</div>';
     });
@@ -4334,6 +4425,14 @@ function closeMobSidebar(){}
     if (field === 'subjectsRaw') {
       learner.subjectsRaw = value;
       learner.subjects = value.split(',').map(function(s){ return s.trim(); }).filter(Boolean);
+      // ── Smart pricing: auto-fill budget from pricing table ──
+      var estFee = computeEstimatedFee(learner.subjects);
+      if (estFee != null) {
+        learner.budget = '\u20a6' + estFee.toLocaleString() + '/month';
+        // Also update the budget input in the DOM immediately
+        var budgetEl = document.querySelector('#clc-'+id+' input[onchange*="budget"]');
+        if (budgetEl) budgetEl.value = learner.budget;
+      }
     } else if (field === 'isAdult') {
       learner.isAdult = value;
       if (value) learner.classLevel = 'Adult Learner';
