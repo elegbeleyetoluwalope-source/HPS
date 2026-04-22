@@ -2073,26 +2073,57 @@ async function runMatching() {
       }
     } catch(e) { console.warn('Match save error (non-critical):', e.message); }
     var cards = document.getElementById('match-cards');
+    // Lightweight subject→price map for admin fee estimation
+    var _PRICE = {'mathematics':35000,'further mathematics':45000,'english language':30000,'physics':40000,'chemistry':40000,'biology':35000,'economics':35000,'accounting':40000,'basic science':25000,'verbal reasoning':25000,'quantitative reasoning':25000,'phonics & early reading':25000,'waec / neco prep':45000,'jamb / utme':45000,'common entrance':35000,'kcse prep':45000,'ielts':50000,'toefl':50000,'sat / act':55000,'a-level / igcse':55000,'ib (international baccalaureate)':60000,'python coding':45000,'javascript':45000,'web development':50000,'french':40000,'spanish':40000,'german':40000,'arabic':40000,'chinese (mandarin)':45000,'yoruba':25000,'igbo':25000,'hausa':25000,'dyslexia reading programme':45000,'adhd coaching':45000,'robotics':50000,'graphic design':45000,'digital marketing':45000};
+    function _estFee(subjects) {
+      if (!subjects || !subjects.length) return '';
+      var prices = subjects.map(function(s){ var k=s.trim().toLowerCase(); return _PRICE[k]||null; }).filter(Boolean);
+      if (!prices.length) return '';
+      var total = prices.reduce(function(a,b){return a+b;},0);
+      if (prices.length >= 2) total = Math.round(total * 0.90);
+      return total;
+    }
     cards.innerHTML = top3.map(function(t,i) {
       var subj  = (t.subjects||[]).join(', ') || '—';
       var loc   = (t.lga||'') + (t.state?', '+t.state:'');
       var bst   = i===0 ? '<div class="bdg bdg-y" style="margin-bottom:12px;font-size:10px;">Best Match</div>' : '';
       var bdr   = i===0 ? 'border:2px solid var(--ymid);' : '';
+      var estFee = _estFee(req.subjects||[]);
       return '<div class="card" style="'+bdr+'">'+bst+
         '<div style="font-size:15px;font-weight:700;margin-bottom:4px;">'+t.full_name+'</div>'+
         '<div class="tmut" style="margin-bottom:12px;">'+subj+'</div>'+
         '<div style="font-size:12px;color:var(--g600);line-height:2.1;">'+
           '<div>'+loc+'</div><div>'+(t.degree||'—')+'</div><div>'+(t.gender||'—')+'</div></div>'+
         '<div style="margin-top:14px;"><span style="font-family:var(--fd);font-size:1.5rem;font-weight:800;color:var(--ydark);">'+t.score+'%</span> <span class="tmut">match</span></div>'+
-        '<button class="btn btn-p btn-sm" style="width:100%;margin-top:12px;" onclick="assignTutor(\'' + t.id + '\',\'' + t.full_name.replace(/'/g,'') + '\')">Assign This Tutor</button>'+
+        '<div style="margin-top:14px;border-top:1px solid var(--g100);padding-top:14px;">'+
+          '<label style="display:block;font-size:10px;font-weight:700;color:var(--g600);text-transform:uppercase;letter-spacing:.4px;margin-bottom:6px;">Monthly Fee (₦) <span style="font-weight:400;color:var(--g400);text-transform:none;letter-spacing:0;">required before assigning</span></label>'+
+          '<input type="number" id="fee-'+t.id+'" value="'+estFee+'" min="0" step="500" placeholder="e.g. 35000" style="width:100%;padding:9px 12px;border:1.5px solid var(--g200);border-radius:8px;font-size:13px;font-family:var(--fb);outline:none;transition:border-color .2s;" onfocus="this.style.borderColor=\'var(--ymid)\'" onblur="this.style.borderColor=\'var(--g200)\'"/>'+
+          (estFee ? '<div style="font-size:11px;color:var(--g600);margin-top:4px;">💡 Auto-estimated from subjects — edit if needed</div>' : '')+
+        '</div>'+
+        '<button class="btn btn-p btn-sm" style="width:100%;margin-top:12px;" onclick="assignTutor(\'' + t.id + '\',\'' + t.full_name.replace(/'/g,'') + '\',\'fee-'+t.id+'\')">Assign This Tutor</button>'+
       '</div>';
     }).join('');
     loadEl.classList.add('hidden'); resEl.classList.remove('hidden');
   } catch(err) { loadEl.innerHTML = '<div class="al al-e">Matching error: '+err.message+'</div>'; }
 }
 
-async function assignTutor(tutorId, tutorName) {
+async function assignTutor(tutorId, tutorName, feeInputId) {
   if (!activeMatchReqId) { alert('No active request selected.'); return; }
+
+  // ── Validate monthly fee ──
+  var feeEl = feeInputId ? document.getElementById(feeInputId) : null;
+  var monthlyFee = feeEl ? parseFloat(feeEl.value) : NaN;
+  if (!feeEl || !feeEl.value.trim() || isNaN(monthlyFee) || monthlyFee <= 0) {
+    if (feeEl) {
+      feeEl.style.borderColor = 'var(--red)';
+      feeEl.focus();
+      feeEl.scrollIntoView({ behavior:'smooth', block:'center' });
+      feeEl.placeholder = 'Required — enter monthly fee before assigning';
+    }
+    return;
+  }
+  if (feeEl) feeEl.style.borderColor = 'var(--g200)';
+
   try {
     // Mark match assigned
     await db('hps_tutor_matches?request_id=eq.'+activeMatchReqId+'&tutor_id=eq.'+tutorId,'PATCH',
@@ -2100,12 +2131,13 @@ async function assignTutor(tutorId, tutorName) {
     // Get request's parent
     var reqs = await db('hps_tutor_requests','GET',null,'id=eq.'+activeMatchReqId+'&select=parent_id');
     if (!reqs || reqs.length === 0) throw new Error('Request not found.');
-    // Create engagement — ensure all IDs are strings to avoid "invalid input syntax" errors
+    // Create engagement with monthly_fee
     var engPayload = {
-      parent_id: String(reqs[0].parent_id),
-      tutor_id: String(tutorId),
-      status: 'active',
-      parent_confirmed: false
+      parent_id:        String(reqs[0].parent_id),
+      tutor_id:         String(tutorId),
+      status:           'active',
+      parent_confirmed: false,
+      monthly_fee:      monthlyFee
     };
     if (activeMatchReqId) engPayload.request_id = String(activeMatchReqId);
     await db('hps_engagements','POST', engPayload);
@@ -2113,10 +2145,11 @@ async function assignTutor(tutorId, tutorName) {
     await db('hps_tutor_requests?id=eq.'+activeMatchReqId,'PATCH',{ status:'assigned' });
     // Notify parent (in-app + email)
     var parents = await db('hps_parents','GET',null,'id=eq.'+reqs[0].parent_id+'&select=user_id');
+    var parUser = null;
     if (parents && parents.length>0) {
-      await db('hps_notifications','POST',{ user_id:parents[0].user_id, title:'Tutor Assigned', message:tutorName+' has been assigned to your request. Please log in to confirm.' });
-      // Get parent email for real email
-      var parUser = await db('hps_users','GET',null,'id=eq.'+parents[0].user_id+'&select=email,full_name,phone');
+      var feeStr = '₦' + monthlyFee.toLocaleString();
+      await db('hps_notifications','POST',{ user_id:parents[0].user_id, title:'Tutor Assigned', message:tutorName+' has been assigned to your request at '+feeStr+'/month. Please log in to confirm.' });
+      parUser = await db('hps_users','GET',null,'id=eq.'+parents[0].user_id+'&select=email,full_name,phone');
       if (parUser && parUser[0]) {
         emailTutorAssigned(parUser[0].email, parUser[0].full_name, tutorName).catch(function(){});
       }
@@ -2126,7 +2159,7 @@ async function assignTutor(tutorId, tutorName) {
     var tutorPhone = '';
     if (tutorFull && tutorFull.length>0) {
       if (tutorFull[0].user_id) {
-        await db('hps_notifications','POST',{ user_id:tutorFull[0].user_id, title:'New Client Assigned', message:'You have been assigned to a new client. Log in to view details.' });
+        await db('hps_notifications','POST',{ user_id:tutorFull[0].user_id, title:'New Client Assigned', message:'You have been assigned to a new client at ₦'+monthlyFee.toLocaleString()+'/month. Log in to view details.' });
       }
       tutorPhone = (tutorFull[0].phone||'').replace(/[^0-9]/g,'');
       if (tutorPhone.startsWith('0')) tutorPhone = '234' + tutorPhone.slice(1);
@@ -2140,6 +2173,7 @@ async function assignTutor(tutorId, tutorName) {
         label + '</a>';
     }
 
+    var feeStr = '₦' + monthlyFee.toLocaleString();
     // Parent WhatsApp message
     var parentFirstName = (parUser && parUser[0]) ? parUser[0].full_name.split(' ')[0] : 'Parent';
     var parentPhone = '';
@@ -2150,7 +2184,8 @@ async function assignTutor(tutorId, tutorName) {
     var parentMsg =
       'Hello ' + parentFirstName + '! 👋\n\n' +
       'Great news! We have assigned a tutor to your request on *Home Prep School*.\n\n' +
-      '👨‍🏫 *Tutor:* ' + tutorName + '\n\n' +
+      '👨‍🏫 *Tutor:* ' + tutorName + '\n' +
+      '💰 *Monthly Fee:* ' + feeStr + '/month\n\n' +
       'Please log in to your parent portal to confirm your tutor and get started.\n\n' +
       '🌐 Portal: https://homeprepschool.com\n\n' +
       'If you have any questions, feel free to reach out. 😊';
@@ -2160,6 +2195,7 @@ async function assignTutor(tutorId, tutorName) {
     var tutorMsg =
       'Hello ' + tutorFirstName + '! 👋\n\n' +
       'You have been assigned to a new client on *Home Prep School*. 🎉\n\n' +
+      '💰 *Your monthly fee:* ' + feeStr + '/month\n\n' +
       'Please log in to your tutor portal to view the client details and prepare for your first session.\n\n' +
       '🌐 Portal: https://homeprepschool.com\n\n' +
       'Welcome to your new engagement!';
@@ -2170,7 +2206,10 @@ async function assignTutor(tutorId, tutorName) {
     modal.innerHTML =
       '<div style="background:#fff;border-radius:16px;padding:28px;max-width:420px;width:100%;box-shadow:0 8px 40px rgba(0,0,0,.2);">' +
         '<div style="font-size:18px;font-weight:900;margin-bottom:6px;">✅ Tutor Assigned!</div>' +
-        '<div style="font-size:13px;color:var(--g500,#666);margin-bottom:20px;">' + tutorName + ' has been assigned. Tap to notify them on WhatsApp:</div>' +
+        '<div style="background:var(--ypale);border:1px solid rgba(212,168,0,.3);border-radius:8px;padding:10px 14px;margin-bottom:16px;font-size:13px;">'+
+          '<strong>'+tutorName+'</strong> assigned at <strong style="color:var(--ydark);">'+feeStr+'/month</strong>'+
+        '</div>'+
+        '<div style="font-size:12px;color:#666;margin-bottom:16px;">Tap below to notify them via WhatsApp:</div>'+
         '<div style="margin-bottom:8px;font-size:12px;font-weight:700;color:#444;">NOTIFY PARENT</div>' +
         (parentPhone ? _waLink(parentPhone, parentMsg, '📱 WhatsApp Parent') : '<div style="font-size:12px;color:#999;margin-bottom:12px;">Parent phone not on file</div>') +
         '<div style="margin:16px 0 8px;font-size:12px;font-weight:700;color:#444;">NOTIFY TUTOR</div>' +
