@@ -370,6 +370,7 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
       <div class="ssec">Finance</div>
       <div class="sitem" onclick="showPP('admin','payments',this)">Payments</div>
       <div class="sitem" onclick="showPP('admin','payouts',this)">Tutor Payouts</div>
+      <div class="sitem" onclick="showPP('admin','pricing',this)">Subject Pricing</div>
       <div class="ssec">Other</div>
       <div class="sitem" onclick="showPP('admin','reports',this)">Reports</div>
       <div class="sitem" onclick="showPP('admin','zoom',this)">Zoom Links</div>
@@ -504,6 +505,45 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
           <table>
             <thead><tr><th>Tutor</th><th>Month</th><th>Amount Owed</th><th>Status</th><th>Action</th></tr></thead>
             <tbody id="admin-payouts-tbody"><tr><td colspan="5" style="text-align:center;color:var(--g400);padding:24px;">Loading…</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- SUBJECT PRICING PAGE -->
+      <div id="admin-page-pricing" class="ppage">
+        <div class="pgt">Subject Pricing</div>
+        <p class="pgs">View, edit, add or delete the monthly fee for every subject. Changes apply immediately to new tutor request estimates.</p>
+
+        <!-- Add new subject -->
+        <div class="card" style="max-width:560px;margin-bottom:28px;">
+          <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--g600);margin-bottom:16px;">Add New Subject</div>
+          <div id="pricing-add-alert"></div>
+          <div class="fg">
+            <div class="fr"><label>Subject Name</label><input type="text" id="new-subj-name" placeholder="e.g. Data Science"/></div>
+            <div class="fr"><label>Monthly Fee (&#8358;)</label><input type="number" id="new-subj-price" placeholder="e.g. 45000" min="0" step="500"/></div>
+          </div>
+          <button class="btn btn-p btn-sm" onclick="adminAddSubjectPrice()">+ Add Subject</button>
+        </div>
+
+        <!-- Search -->
+        <div style="display:flex;gap:12px;margin-bottom:16px;align-items:center;flex-wrap:wrap;">
+          <input type="text" placeholder="Search subjects…" style="max-width:300px;" oninput="filterPricingTable(this.value)" id="pricing-search"/>
+          <span id="pricing-count" style="font-size:12px;color:var(--g400);"></span>
+        </div>
+
+        <!-- Table -->
+        <div class="twrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:52%;">Subject</th>
+                <th>Monthly Fee (&#8358;)</th>
+                <th style="width:130px;">Action</th>
+              </tr>
+            </thead>
+            <tbody id="pricing-tbody">
+              <tr><td colspan="3" style="text-align:center;color:var(--g400);padding:24px;">Loading…</td></tr>
+            </tbody>
           </table>
         </div>
       </div>
@@ -2872,8 +2912,9 @@ async function loadParentZoom(engId) {
 // ================================================================
 // PAGE_TITLES — add new pages
 // ================================================================
-PAGE_TITLES['admins'] = 'Admin Accounts';
-PAGE_TITLES['zoom']   = 'Zoom Links';
+PAGE_TITLES['admins']  = 'Admin Accounts';
+PAGE_TITLES['zoom']    = 'Zoom Links';
+PAGE_TITLES['pricing'] = 'Subject Pricing';
 
 // ================================================================
 // Hook showPP admin to load new pages
@@ -2882,8 +2923,9 @@ var _origShowPP = showPP;
 showPP = function(portal, page, el) {
   _origShowPP(portal, page, el);
   if (portal === 'admin') {
-    if (page === 'admins') loadAdminAdmins();
-    if (page === 'zoom')   loadAdminZoom();
+    if (page === 'admins')  loadAdminAdmins();
+    if (page === 'zoom')    loadAdminZoom();
+    if (page === 'pricing') loadAdminPricing();
   }
   if (portal === 'parent' && page === 'schedule') {
     getParentId().then(function(pid) {
@@ -2893,6 +2935,163 @@ showPP = function(portal, page, el) {
     }).catch(function(){});
   }
 };
+
+// ================================================================
+// SUBJECT PRICING CRUD (Admin)
+// Uses same HPS_PRICING object — kept in sync in-memory this session.
+// ================================================================
+
+// Embedded pricing table (mirrors index.html HPS_PRICING)
+var HPS_PRICING = {
+  'mathematics':35000,'further mathematics':45000,'english language':30000,
+  'physics':40000,'chemistry':40000,'biology':35000,'economics':35000,
+  'government':30000,'literature in english':30000,'geography':30000,
+  'history':30000,'civic education':25000,'accounting':40000,
+  'business studies':30000,'basic science':25000,'social studies':25000,
+  'verbal reasoning':25000,'quantitative reasoning':25000,
+  'creative writing':25000,'reading comprehension':25000,
+  'phonics & early reading':25000,'handwriting':20000,
+  'montessori support':30000,'speech development':30000,
+  'agricultural science':30000,'computer studies / ict':35000,
+  'home economics':25000,'technical drawing':35000,'cre / irs':25000,
+  'environmental science':30000,'engineering basics':40000,
+  'robotics':50000,'3d printing & maker lab':50000,'stem projects':45000,
+  'waec / neco prep':45000,'jamb / utme':45000,'common entrance':35000,
+  'kcse prep':45000,'kcpe prep':35000,'cbc assessment':35000,
+  'bece / wassce prep':45000,'matric / nsc prep':45000,'ieb prep':50000,
+  'uce / uace prep':45000,'a-level / igcse':55000,
+  'ib (international baccalaureate)':60000,'sat / act':55000,
+  'gre / gmat':55000,'ielts':50000,'toefl':50000,
+  'duolingo english test':45000,'ican / acca / cpa':60000,
+  'math olympiad training':45000,
+  'python coding':45000,'javascript':45000,'scratch coding':35000,
+  'web development':50000,'app development (flutter)':55000,
+  'app development (react native)':55000,
+  'data analysis (excel / power bi)':50000,'ui/ux design (figma)':50000,
+  'cybersecurity basics':50000,'ai tools & prompt engineering':50000,
+  'cloud computing (aws/gcp)':55000,'graphic design':45000,
+  'video editing':45000,'animation (2d / motion)':50000,
+  'photography':40000,'content creation':40000,
+  'digital marketing':45000,'e-commerce':45000,
+  'piano / keyboard':40000,'guitar':40000,'vocal / music':40000,
+  'drama & performing arts':35000,'fine art / drawing':35000,
+  'public speaking':35000,
+  'french':40000,'spanish':40000,'german':40000,
+  'chinese (mandarin)':45000,'arabic':40000,
+  'yoruba':25000,'igbo':25000,'hausa':25000,'kiswahili':30000,
+  'accent & pronunciation training':40000,
+  'entrepreneurship':45000,'sales & marketing':40000,
+  'personal finance & investing':45000,'freelancing':40000,
+  'project management':45000,
+  'resume writing & interview coaching':40000,
+  'workplace skills':35000,'adult literacy':30000,'adult numeracy':30000,
+  'career switching':45000,'digital skills for adults':40000,
+  'it certification prep':50000,
+  'dyslexia reading programme':45000,'adhd coaching':45000,
+  'autism / asd support':50000,'occupational therapy support':50000,
+  'leadership training':40000,'confidence building':35000,
+  'critical thinking':35000,'time management':30000,
+  'emotional intelligence':35000,'study techniques':30000,
+  'career guidance':35000,'financial literacy for teens':35000,
+  'behavioural coaching':40000
+};
+
+function _prSafeId(k) {
+  return k.replace(/[^a-z0-9]/gi, '-');
+}
+
+function loadAdminPricing() {
+  var tbody   = document.getElementById('pricing-tbody');
+  var countEl = document.getElementById('pricing-count');
+  if (!tbody) return;
+
+  var entries = Object.keys(HPS_PRICING).sort().map(function(k) {
+    return { key: k, price: HPS_PRICING[k] };
+  });
+
+  if (countEl) countEl.textContent = entries.length + ' subjects';
+
+  tbody.innerHTML = entries.map(function(e) {
+    var sid = _prSafeId(e.key);
+    var display = e.key.replace(/\b\w/g, function(c){ return c.toUpperCase(); });
+    return '<tr id="pr-row-' + sid + '">' +
+      '<td style="font-weight:600;">' + display + '</td>' +
+      '<td><div style="display:flex;align-items:center;gap:8px;">' +
+        '<span style="font-size:13px;color:var(--g600);">&#8358;</span>' +
+        '<input type="number" id="pr-inp-' + sid + '" value="' + e.price + '" min="0" step="500" ' +
+          'style="width:110px;padding:8px 10px;font-size:13px;border:1.5px solid var(--g200);border-radius:8px;font-family:var(--fb);" ' +
+          'onfocus="this.style.borderColor=\'var(--ymid)\'" onblur="this.style.borderColor=\'var(--g200)\'"/>' +
+        '<button class="btn btn-p btn-sm" onclick="adminSaveSubjectPrice(\'' + sid + '\',\'' + e.key.replace(/'/g, "\\'") + '\')">Save</button>' +
+      '</div></td>' +
+      '<td><button class="btn btn-red btn-sm" onclick="adminDeleteSubjectPrice(\'' + sid + '\',\'' + e.key.replace(/'/g, "\\'") + '\')">Delete</button></td>' +
+    '</tr>';
+  }).join('');
+}
+
+function adminSaveSubjectPrice(safeId, originalKey) {
+  var inp = document.getElementById('pr-inp-' + safeId);
+  if (!inp) return;
+  var newPrice = parseFloat(inp.value);
+  if (isNaN(newPrice) || newPrice < 0) {
+    inp.style.borderColor = 'var(--red)';
+    inp.focus();
+    return;
+  }
+  inp.style.borderColor = 'var(--g200)';
+  HPS_PRICING[originalKey] = newPrice;
+  var btn = inp.nextElementSibling;
+  if (btn) {
+    var orig = btn.textContent;
+    btn.textContent = 'Saved \u2713'; btn.style.background = 'var(--green)'; btn.style.color = '#fff';
+    setTimeout(function(){ btn.textContent = orig; btn.style.background = ''; btn.style.color = ''; }, 1800);
+  }
+}
+
+function adminDeleteSubjectPrice(safeId, originalKey) {
+  if (!confirm('Delete pricing for "' + originalKey + '"?\n\nThis removes it from the auto-estimate table. Existing engagements are unaffected.')) return;
+  delete HPS_PRICING[originalKey];
+  var row = document.getElementById('pr-row-' + safeId);
+  if (row) row.remove();
+  var countEl = document.getElementById('pricing-count');
+  if (countEl) countEl.textContent = Object.keys(HPS_PRICING).length + ' subjects';
+}
+
+function adminAddSubjectPrice() {
+  var nameEl  = document.getElementById('new-subj-name');
+  var priceEl = document.getElementById('new-subj-price');
+  var name  = nameEl  ? nameEl.value.trim()  : '';
+  var price = priceEl ? parseFloat(priceEl.value) : NaN;
+
+  if (!name)                    { showAl('pricing-add-alert', 'Please enter a subject name.', 'e'); return; }
+  if (isNaN(price) || price <= 0) { showAl('pricing-add-alert', 'Please enter a valid monthly fee greater than zero.', 'e'); return; }
+
+  var lc = name.toLowerCase();
+  if (HPS_PRICING[lc] != null) {
+    showAl('pricing-add-alert', '"' + name + '" already exists — edit its price in the table below.', 'i');
+    return;
+  }
+  HPS_PRICING[lc] = price;
+  if (nameEl)  nameEl.value  = '';
+  if (priceEl) priceEl.value = '';
+  showAl('pricing-add-alert', '\u2713 "' + name + '" added at \u20a6' + price.toLocaleString() + '/month.', 's');
+  loadAdminPricing();
+  // Clear search so new entry is visible
+  var search = document.getElementById('pricing-search');
+  if (search) { search.value = ''; filterPricingTable(''); }
+}
+
+function filterPricingTable(val) {
+  var rows = document.querySelectorAll('#pricing-tbody tr');
+  var v = val.toLowerCase();
+  var shown = 0;
+  rows.forEach(function(r) {
+    var show = r.textContent.toLowerCase().indexOf(v) > -1;
+    r.style.display = show ? '' : 'none';
+    if (show) shown++;
+  });
+  var c = document.getElementById('pricing-count');
+  if (c) c.textContent = (val ? shown + ' matching of ' : '') + Object.keys(HPS_PRICING).length + ' subjects';
+}
 
 // ================================================================
 // MOBILE SIDEBAR TOGGLE (Admin)
