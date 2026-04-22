@@ -1207,7 +1207,20 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
         <div class="card" style="max-width:520px;margin-bottom:24px;">
           <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:16px;color:var(--g600);">Record New Payment</div>
           <div id="pay-alert"></div>
-          <div class="fr"><label>Month Covered</label><select id="pay-month"><option>April 2026</option><option>March 2026</option></select></div>
+          <div class="fr"><label>Month Covered</label><select id="pay-month"></select></div>
+          <script>
+          (function(){
+            var sel = document.getElementById('pay-month');
+            var months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+            var d = new Date(); var html = '';
+            for (var i = 0; i < 6; i++) {
+              var label = months[d.getMonth()] + ' ' + d.getFullYear();
+              html += '<option'+(i===0?' selected':'')+'>'+label+'</option>';
+              d.setMonth(d.getMonth() - 1);
+            }
+            sel.innerHTML = html;
+          })();
+          </script>
           <div class="fr"><label>Amount Paid (&#8358;)</label><input type="number" id="pay-amount" placeholder="35000"/></div>
           <div class="fr"><label>Payment Reference or Proof</label><input type="text" id="pay-ref" placeholder="Bank teller ref or transfer ID"/></div>
           <div class="fr">
@@ -3542,28 +3555,53 @@ async function runMatching() {
       var loc   = (t.lga||'') + (t.state?', '+t.state:'');
       var bst   = i===0 ? '<div class="bdg bdg-y" style="margin-bottom:12px;font-size:10px;">Best Match</div>' : '';
       var bdr   = i===0 ? 'border:2px solid var(--ymid);' : '';
+      // Estimate fee from request subjects using pricing table
+      var reqSubjList = (req.subjects||[]);
+      var estFee = typeof computeEstimatedFee === 'function' ? (computeEstimatedFee(reqSubjList) || '') : '';
       return '<div class="card" style="'+bdr+'">'+bst+
         '<div style="font-size:15px;font-weight:700;margin-bottom:4px;">'+t.full_name+'</div>'+
         '<div class="tmut" style="margin-bottom:12px;">'+subj+'</div>'+
         '<div style="font-size:12px;color:var(--g600);line-height:2.1;">'+
           '<div>'+loc+'</div><div>'+(t.degree||'—')+'</div><div>'+(t.gender||'—')+'</div></div>'+
         '<div style="margin-top:14px;"><span style="font-family:var(--fd);font-size:1.5rem;font-weight:800;color:var(--ydark);">'+t.score+'%</span> <span class="tmut">match</span></div>'+
-        '<button class="btn btn-p btn-sm" style="width:100%;margin-top:12px;" onclick="assignTutor(\'' + t.id + '\',\'' + t.full_name.replace(/'/g,'') + '\')">Assign This Tutor</button>'+
+        '<div style="margin-top:14px;border-top:1px solid var(--g100);padding-top:14px;">'+
+          '<label style="display:block;font-size:10px;font-weight:700;color:var(--g600);text-transform:uppercase;letter-spacing:.4px;margin-bottom:6px;">Monthly Fee (₦) <span style="font-weight:400;color:var(--g400);text-transform:none;letter-spacing:0;">set before assigning</span></label>'+
+          '<input type="number" id="fee-'+t.id+'" value="'+estFee+'" min="0" step="500" placeholder="e.g. 35000" style="width:100%;padding:9px 12px;border:1.5px solid var(--g200);border-radius:8px;font-size:13px;font-family:var(--fb);outline:none;transition:border-color .2s;" onfocus="this.style.borderColor=\'var(--ymid)\'" onblur="this.style.borderColor=\'var(--g200)\'"/>'+
+          (estFee ? '<div style="font-size:11px;color:var(--g600);margin-top:4px;">💡 Auto-estimated from subject pricing — edit if needed</div>' : '')+
+        '</div>'+
+        '<button class="btn btn-p btn-sm" style="width:100%;margin-top:12px;" onclick="assignTutor(\'' + t.id + '\',\'' + t.full_name.replace(/'/g,'') + '\',\'fee-'+t.id+'\')">Assign This Tutor</button>'+
       '</div>';
     }).join('');
     loadEl.classList.add('hidden'); resEl.classList.remove('hidden');
   } catch(err) { loadEl.innerHTML = '<div class="al al-e">Matching error: '+err.message+'</div>'; }
 }
 
-async function assignTutor(tutorId, tutorName) {
+async function assignTutor(tutorId, tutorName, feeInputId) {
   if (!activeMatchReqId) { alert('No active request selected.'); return; }
+
+  // ── Validate monthly fee ──
+  var feeEl = feeInputId ? document.getElementById(feeInputId) : null;
+  var monthlyFee = feeEl ? parseFloat(feeEl.value) : NaN;
+  if (!feeEl || !feeEl.value.trim() || isNaN(monthlyFee) || monthlyFee <= 0) {
+    // Highlight the fee field red and scroll to it
+    if (feeEl) {
+      feeEl.style.borderColor = 'var(--red)';
+      feeEl.focus();
+      feeEl.scrollIntoView({ behavior:'smooth', block:'center' });
+      feeEl.placeholder = 'Required — enter monthly fee before assigning';
+    }
+    return;
+  }
+  // Reset border colour
+  if (feeEl) feeEl.style.borderColor = 'var(--g200)';
+
   try {
     // Get request details
-    var reqs = await db('hps_tutor_requests','GET',null,'id=eq.'+activeMatchReqId+'&select=parent_id,status');
+    var reqs = await db('hps_tutor_requests','GET',null,'id=eq.'+activeMatchReqId+'&select=parent_id,status,subjects');
     if (!reqs || reqs.length === 0) throw new Error('Request not found.');
     var req = reqs[0];
 
-    // Fix 12: Guard — check no active engagement already exists for this request
+    // Guard — check no active engagement already exists for this request
     var existing = await db('hps_engagements','GET',null,'request_id=eq.'+activeMatchReqId+'&select=id&limit=1');
     if (existing && existing.length > 0) {
       alert('This request already has an engagement assigned. Refresh the Requests page to see the current state.');
@@ -3576,24 +3614,25 @@ async function assignTutor(tutorId, tutorName) {
     await db('hps_tutor_matches?request_id=eq.'+activeMatchReqId+'&tutor_id=eq.'+tutorId,'PATCH',
       { is_assigned:true, assigned_at:new Date().toISOString() });
 
-    // Create engagement — ensure IDs are passed as strings to avoid "invalid input syntax" errors
+    // Create engagement with monthly_fee set
     var engPayload = {
-      parent_id: String(req.parent_id),
-      tutor_id: String(tutorId),
-      status: 'active',
-      parent_confirmed: false
+      parent_id:       String(req.parent_id),
+      tutor_id:        String(tutorId),
+      status:          'active',
+      parent_confirmed: false,
+      monthly_fee:     monthlyFee
     };
-    // Only add request_id if it's a valid non-empty value
     if (activeMatchReqId) engPayload.request_id = String(activeMatchReqId);
     await db('hps_engagements','POST', engPayload);
 
-    // Update request status to assigned
+    // Update request status
     await db('hps_tutor_requests?id=eq.'+activeMatchReqId,'PATCH',{ status:'assigned' });
 
     // Notify parent in-app + email
     var parents = await db('hps_parents','GET',null,'id=eq.'+req.parent_id+'&select=user_id');
     if (parents && parents.length > 0) {
-      await db('hps_notifications','POST',{ user_id:parents[0].user_id, title:'Tutor Assigned', message:tutorName+' has been assigned to your request. Please log in to confirm.' });
+      var feeStr = '₦' + monthlyFee.toLocaleString();
+      await db('hps_notifications','POST',{ user_id:parents[0].user_id, title:'Tutor Assigned', message:tutorName+' has been assigned to your request at '+feeStr+'/month. Please log in to confirm.' });
       var parUser = await db('hps_users','GET',null,'id=eq.'+parents[0].user_id+'&select=email,full_name');
       if (parUser && parUser[0]) {
         emailTutorAssigned(parUser[0].email, parUser[0].full_name, tutorName).catch(function(){});
@@ -3603,10 +3642,10 @@ async function assignTutor(tutorId, tutorName) {
     // Notify tutor in-app
     var tutorRow = await db('hps_tutors','GET',null,'id=eq.'+tutorId+'&select=user_id');
     if (tutorRow && tutorRow.length > 0 && tutorRow[0].user_id) {
-      await db('hps_notifications','POST',{ user_id:tutorRow[0].user_id, title:'New Client Assigned', message:'You have been assigned a new client. Log in to view their details.' });
+      await db('hps_notifications','POST',{ user_id:tutorRow[0].user_id, title:'New Client Assigned', message:'You have been assigned a new client at ₦'+monthlyFee.toLocaleString()+'/month. Log in to view their details.' });
     }
 
-    alert(tutorName+' has been assigned successfully.\n\nBoth the parent and tutor have been notified.');
+    alert(tutorName+' has been assigned successfully at ₦'+monthlyFee.toLocaleString()+'/month.\n\nBoth the parent and tutor have been notified.');
     loadAdminDashboard();
     loadAdminRequests();
     activeMatchReqId = null;
