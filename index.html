@@ -3892,10 +3892,10 @@ async function doPasswordReset(btn) {
 // showPortal — single authoritative version
 // ================================================================
 function showPortal(role) {
-  // 1. Hide landing page + lock body scroll
+  // 1. Hide landing page + scroll to top
   var landing = document.getElementById('landing');
   if (landing) landing.classList.remove('active');
-
+  window.scrollTo(0, 0);
 
   // 2. Hide all portals
   document.querySelectorAll('.portal').forEach(function(p) { p.classList.remove('active'); });
