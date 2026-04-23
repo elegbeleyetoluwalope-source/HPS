@@ -249,8 +249,6 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
 .tabsw{display:flex;background:var(--g100);border-radius:10px;padding:4px;margin-bottom:28px;}
 .tabbtn{flex:1;padding:9px;border:none;background:none;border-radius:8px;font-family:var(--fb);font-size:13px;font-weight:600;cursor:pointer;transition:all .2s;color:var(--g600);}
 .tabbtn.active{background:var(--white);box-shadow:0 1px 6px rgba(0,0,0,.09);color:var(--black);}
-body.portal-active{overflow:hidden;}
-body.portal-active #landing{display:none!important;}
 .portal{display:none;background:var(--g50);}
 .portal.active{display:flex;min-height:100vh;}
 .sidebar{width:248px;background:var(--black);height:100vh;height:-webkit-fill-available;position:sticky;top:0;display:flex;flex-direction:column;flex-shrink:0;overflow-y:auto;-webkit-overflow-scrolling:touch;}
@@ -1809,7 +1807,7 @@ document.addEventListener('DOMContentLoaded', function() {
   // Hide landing immediately + lock body scroll to prevent flash
   var landing = document.getElementById('landing');
   if (landing) landing.classList.remove('active');
-  document.body.classList.add('portal-active');
+
 
   // Validate against Supabase before entering portal
   var url = SUPA_URL + '/rest/v1/hps_users?id=eq.' + storedUser.id + '&is_active=eq.true&select=id,email,role,full_name,phone';
@@ -1824,13 +1822,13 @@ document.addEventListener('DOMContentLoaded', function() {
       } else {
         // Session invalid — restore landing
         localStorage.removeItem('hps_session'); localStorage.removeItem('hps_user');
-        document.body.classList.remove('portal-active');
+      
         if (landing) landing.classList.add('active');
       }
     })
     .catch(function() {
       localStorage.removeItem('hps_session'); localStorage.removeItem('hps_user');
-      document.body.classList.remove('portal-active');
+      document.body.style.overflow = '';
       if (landing) landing.classList.add('active');
     });
 });
@@ -2040,10 +2038,11 @@ function closeSidebar(prefix){
   var sb=document.getElementById(prefix+'-sidebar');
   var ov=document.getElementById(prefix+'-sidebar-overlay');
   var btn=sb&&sb.querySelector('.sidebar-close-btn');
+  var wasOpen = sb && sb.classList.contains('open');
   if(sb)sb.classList.remove('open');
   if(ov)ov.classList.remove('open');
   if(btn)btn.style.display='none';
-  document.body.style.overflow='';
+  if(wasOpen) document.body.style.overflow='';
 }
 function openAuth(tab) {
   var modal = document.getElementById('auth-modal');
@@ -2213,7 +2212,7 @@ function openAdminLogin() {
   currentUser = null; currentSession = null;
   localStorage.removeItem('hps_session'); localStorage.removeItem('hps_user');
   document.querySelectorAll('.portal').forEach(function(p){ p.classList.remove('active'); });
-  document.body.classList.remove('portal-active');
+
   var landing = document.getElementById('landing');
   if (landing) landing.classList.add('active');
   document.getElementById('admin-email').value = '';
@@ -2302,7 +2301,7 @@ function logout() {
   currentUser = null; currentSession = null;
   localStorage.removeItem('hps_session'); localStorage.removeItem('hps_user');
   document.querySelectorAll('.portal').forEach(function(p) { p.classList.remove('active'); });
-  document.body.classList.remove('portal-active');
+  document.body.style.overflow = '';
   var landing = document.getElementById('landing');
   if (landing) { landing.classList.add('active'); window.scrollTo(0,0); }
 }
@@ -3896,7 +3895,7 @@ function showPortal(role) {
   // 1. Hide landing page + lock body scroll
   var landing = document.getElementById('landing');
   if (landing) landing.classList.remove('active');
-  document.body.classList.add('portal-active');
+
 
   // 2. Hide all portals
   document.querySelectorAll('.portal').forEach(function(p) { p.classList.remove('active'); });
