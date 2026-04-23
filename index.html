@@ -22,6 +22,8 @@ body{font-family:var(--fb);color:var(--black);background:var(--white);overflow-x
 .page{display:none;min-height:100vh;}
 .page.active{display:block;}
 body.in-portal #landing{display:none!important;visibility:hidden!important;height:0!important;overflow:hidden!important;}
+body.in-portal .mobcta{display:none!important;}
+body.in-portal{overflow:hidden!important;}
 input,select,textarea{font-family:var(--fb);font-size:14px;width:100%;padding:12px 16px;border:1.5px solid var(--g200);border-radius:10px;outline:none;transition:border-color .2s,box-shadow .2s;background:var(--white);color:var(--black);-webkit-appearance:none;}
 input:focus,select:focus,textarea:focus{border-color:var(--ymid);box-shadow:0 0 0 3px rgba(212,168,0,.12);}
 label{display:block;font-size:11px;font-weight:700;color:var(--g600);margin-bottom:7px;letter-spacing:.4px;text-transform:uppercase;}
@@ -251,7 +253,7 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
 .tabbtn{flex:1;padding:9px;border:none;background:none;border-radius:8px;font-family:var(--fb);font-size:13px;font-weight:600;cursor:pointer;transition:all .2s;color:var(--g600);}
 .tabbtn.active{background:var(--white);box-shadow:0 1px 6px rgba(0,0,0,.09);color:var(--black);}
 .portal{display:none;background:var(--g50);}
-.portal.active{display:flex;min-height:100vh;position:fixed;inset:0;z-index:500;overflow:hidden;}
+.portal.active{display:flex;min-height:100vh;position:fixed;inset:0;z-index:1500;overflow:hidden;}
 .sidebar{width:248px;background:var(--black);height:100vh;height:-webkit-fill-available;position:sticky;top:0;display:flex;flex-direction:column;flex-shrink:0;overflow-y:auto;-webkit-overflow-scrolling:touch;}
 .slw{padding:22px 20px;border-bottom:1px solid rgba(255,255,255,.06);}
 .snav{flex:1;padding:12px 0;overflow-y:auto;-webkit-overflow-scrolling:touch;}
@@ -294,7 +296,7 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
   .sidebar{position:fixed;left:-260px;top:0;height:100%;height:-webkit-fill-available;z-index:2000;transition:left .3s var(--ease);}
   .sidebar.open{left:0;}
   .sidebar-close-btn{display:flex!important;}
-  .portal.active{display:block;min-height:100vh;position:fixed;inset:0;z-index:500;overflow-y:auto;}
+  .portal.active{display:block;min-height:100vh;position:fixed;inset:0;z-index:1500;overflow-y:auto;}
   .pmain{min-height:100vh;overflow-y:auto;}
 }
 /* PWD RESET MODAL */
