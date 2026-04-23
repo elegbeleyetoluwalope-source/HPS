@@ -347,7 +347,7 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
 <div class="cursor-glow" id="cglow"></div>
 
 <!-- LANDING -->
-<div id="landing" class="page active">
+<div id="landing" class="page">
 
 <!-- NAV -->
 <nav id="mainnav">
@@ -1795,19 +1795,26 @@ var currentSession = null;
 
 // Always start on landing page — validate stored session async after DOM ready
 document.addEventListener('DOMContentLoaded', function() {
+  var landing = document.getElementById('landing');
   var rawS = localStorage.getItem('hps_session');
   var rawU = localStorage.getItem('hps_user');
-  if (!rawS || !rawU) return; // No stored session — stay on landing
+  if (!rawS || !rawU) {
+    // No stored session — show landing
+    if (landing) landing.classList.add('active');
+    return;
+  }
   var storedSession, storedUser;
   try { storedSession = JSON.parse(rawS); storedUser = JSON.parse(rawU); } catch(e) {
-    localStorage.removeItem('hps_session'); localStorage.removeItem('hps_user'); return;
+    localStorage.removeItem('hps_session'); localStorage.removeItem('hps_user');
+    if (landing) landing.classList.add('active');
+    return;
   }
-  if (!storedUser || !storedUser.id || !storedSession) return;
+  if (!storedUser || !storedUser.id || !storedSession) {
+    if (landing) landing.classList.add('active');
+    return;
+  }
 
-  // Hide landing immediately + lock body scroll to prevent flash
-  var landing = document.getElementById('landing');
-  if (landing) landing.classList.remove('active');
-
+  // Has session — keep landing hidden, validate and enter portal
 
   // Validate against Supabase before entering portal
   var url = SUPA_URL + '/rest/v1/hps_users?id=eq.' + storedUser.id + '&is_active=eq.true&select=id,email,role,full_name,phone';
@@ -1822,7 +1829,6 @@ document.addEventListener('DOMContentLoaded', function() {
       } else {
         // Session invalid — restore landing
         localStorage.removeItem('hps_session'); localStorage.removeItem('hps_user');
-      
         if (landing) landing.classList.add('active');
       }
     })
