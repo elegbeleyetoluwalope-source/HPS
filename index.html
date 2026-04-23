@@ -249,9 +249,10 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
 .tabsw{display:flex;background:var(--g100);border-radius:10px;padding:4px;margin-bottom:28px;}
 .tabbtn{flex:1;padding:9px;border:none;background:none;border-radius:8px;font-family:var(--fb);font-size:13px;font-weight:600;cursor:pointer;transition:all .2s;color:var(--g600);}
 .tabbtn.active{background:var(--white);box-shadow:0 1px 6px rgba(0,0,0,.09);color:var(--black);}
-/* PORTAL */
+body.portal-active{overflow:hidden;}
+body.portal-active #landing{display:none!important;}
 .portal{display:none;background:var(--g50);}
-.portal.active{display:flex;height:100vh;overflow:hidden;position:fixed;inset:0;z-index:100;}
+.portal.active{display:flex;min-height:100vh;}
 .sidebar{width:248px;background:var(--black);height:100vh;height:-webkit-fill-available;position:sticky;top:0;display:flex;flex-direction:column;flex-shrink:0;overflow-y:auto;-webkit-overflow-scrolling:touch;}
 .slw{padding:22px 20px;border-bottom:1px solid rgba(255,255,255,.06);}
 .snav{flex:1;padding:12px 0;overflow-y:auto;-webkit-overflow-scrolling:touch;}
@@ -263,7 +264,7 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
 .susr{display:flex;align-items:center;gap:10px;margin-bottom:12px;}
 .sav{width:32px;height:32px;border-radius:50%;background:rgba(245,200,0,.12);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:var(--yellow);}
 .snm{font-size:12px;font-weight:500;color:rgba(255,255,255,.5);}
-.pmain{flex:1;overflow-y:auto;min-width:0;height:100vh;}
+.pmain{flex:1;overflow-y:auto;min-width:0;}
 .phdr{background:var(--white);border-bottom:1px solid var(--g200);padding:0 20px;height:64px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;}
 .phtit{font-size:15px;font-weight:700;}
 /* NOTIFICATION BELL */
@@ -294,8 +295,8 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
   .sidebar{position:fixed;left:-260px;top:0;height:100%;height:-webkit-fill-available;z-index:2000;transition:left .3s var(--ease);}
   .sidebar.open{left:0;}
   .sidebar-close-btn{display:flex!important;}
-  .portal.active{display:block;height:100vh;overflow:hidden;position:fixed;inset:0;z-index:100;}
-  .pmain{height:100vh;overflow-y:auto;}
+  .portal.active{display:block;min-height:100vh;}
+  .pmain{min-height:100vh;overflow-y:auto;}
 }
 /* PWD RESET MODAL */
 .pwr-modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;z-index:2000;display:none;}
@@ -1805,9 +1806,10 @@ document.addEventListener('DOMContentLoaded', function() {
   }
   if (!storedUser || !storedUser.id || !storedSession) return;
 
-  // ── FIX: Hide landing immediately to prevent it showing behind portal ──
+  // Hide landing immediately + lock body scroll to prevent flash
   var landing = document.getElementById('landing');
   if (landing) landing.classList.remove('active');
+  document.body.classList.add('portal-active');
 
   // Validate against Supabase before entering portal
   var url = SUPA_URL + '/rest/v1/hps_users?id=eq.' + storedUser.id + '&is_active=eq.true&select=id,email,role,full_name,phone';
@@ -1822,11 +1824,13 @@ document.addEventListener('DOMContentLoaded', function() {
       } else {
         // Session invalid — restore landing
         localStorage.removeItem('hps_session'); localStorage.removeItem('hps_user');
+        document.body.classList.remove('portal-active');
         if (landing) landing.classList.add('active');
       }
     })
     .catch(function() {
       localStorage.removeItem('hps_session'); localStorage.removeItem('hps_user');
+      document.body.classList.remove('portal-active');
       if (landing) landing.classList.add('active');
     });
 });
@@ -2209,6 +2213,7 @@ function openAdminLogin() {
   currentUser = null; currentSession = null;
   localStorage.removeItem('hps_session'); localStorage.removeItem('hps_user');
   document.querySelectorAll('.portal').forEach(function(p){ p.classList.remove('active'); });
+  document.body.classList.remove('portal-active');
   var landing = document.getElementById('landing');
   if (landing) landing.classList.add('active');
   document.getElementById('admin-email').value = '';
@@ -2297,6 +2302,7 @@ function logout() {
   currentUser = null; currentSession = null;
   localStorage.removeItem('hps_session'); localStorage.removeItem('hps_user');
   document.querySelectorAll('.portal').forEach(function(p) { p.classList.remove('active'); });
+  document.body.classList.remove('portal-active');
   var landing = document.getElementById('landing');
   if (landing) { landing.classList.add('active'); window.scrollTo(0,0); }
 }
@@ -3887,9 +3893,10 @@ async function doPasswordReset(btn) {
 // showPortal — single authoritative version
 // ================================================================
 function showPortal(role) {
-  // 1. Hide landing page
+  // 1. Hide landing page + lock body scroll
   var landing = document.getElementById('landing');
   if (landing) landing.classList.remove('active');
+  document.body.classList.add('portal-active');
 
   // 2. Hide all portals
   document.querySelectorAll('.portal').forEach(function(p) { p.classList.remove('active'); });
