@@ -2085,8 +2085,8 @@ async function handleLogin(btn) {
   try {
     var user = await loginUser(email, pass);
     if (user.role === 'admin') throw new Error('Incorrect email or password.');
-    closeAuth();
     showPortal(user.role);
+    closeAuth();
   } catch(err) { showAl('auth-alert', err.message, 'e'); }
   finally { btn.textContent = 'Sign In'; btn.disabled = false; }
 }
@@ -3892,9 +3892,12 @@ async function doPasswordReset(btn) {
 // showPortal — single authoritative version
 // ================================================================
 function showPortal(role) {
-  // 1. Hide landing page + scroll to top
+  // 1. Hide landing page, auth modal, and scroll to top
   var landing = document.getElementById('landing');
   if (landing) landing.classList.remove('active');
+  var authModal = document.getElementById('auth-modal');
+  if (authModal) authModal.classList.add('hidden');
+  document.body.style.overflow = '';
   window.scrollTo(0, 0);
 
   // 2. Hide all portals
