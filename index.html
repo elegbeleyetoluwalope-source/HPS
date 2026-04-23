@@ -250,9 +250,8 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
 .tabbtn{flex:1;padding:9px;border:none;background:none;border-radius:8px;font-family:var(--fb);font-size:13px;font-weight:600;cursor:pointer;transition:all .2s;color:var(--g600);}
 .tabbtn.active{background:var(--white);box-shadow:0 1px 6px rgba(0,0,0,.09);color:var(--black);}
 /* PORTAL */
-.portal{display:none;min-height:100vh;background:var(--g50);}
-.portal.active{display:flex;position:fixed;inset:0;z-index:500;overflow:hidden;}
-.portal.active .pmain{overflow-y:auto;-webkit-overflow-scrolling:touch;}
+.portal{display:none;background:var(--g50);}
+.portal.active{display:flex;height:100vh;overflow:hidden;position:fixed;inset:0;z-index:100;}
 .sidebar{width:248px;background:var(--black);height:100vh;height:-webkit-fill-available;position:sticky;top:0;display:flex;flex-direction:column;flex-shrink:0;overflow-y:auto;-webkit-overflow-scrolling:touch;}
 .slw{padding:22px 20px;border-bottom:1px solid rgba(255,255,255,.06);}
 .snav{flex:1;padding:12px 0;overflow-y:auto;-webkit-overflow-scrolling:touch;}
@@ -264,7 +263,7 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
 .susr{display:flex;align-items:center;gap:10px;margin-bottom:12px;}
 .sav{width:32px;height:32px;border-radius:50%;background:rgba(245,200,0,.12);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:var(--yellow);}
 .snm{font-size:12px;font-weight:500;color:rgba(255,255,255,.5);}
-.pmain{flex:1;overflow-y:auto;min-width:0;}
+.pmain{flex:1;overflow-y:auto;min-width:0;height:100vh;}
 .phdr{background:var(--white);border-bottom:1px solid var(--g200);padding:0 20px;height:64px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;}
 .phtit{font-size:15px;font-weight:700;}
 /* NOTIFICATION BELL */
@@ -295,8 +294,8 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
   .sidebar{position:fixed;left:-260px;top:0;height:100%;height:-webkit-fill-available;z-index:2000;transition:left .3s var(--ease);}
   .sidebar.open{left:0;}
   .sidebar-close-btn{display:flex!important;}
-  .portal.active{display:flex;flex-direction:column;}
-  .pmain{min-height:0;flex:1;overflow-y:auto;}
+  .portal.active{display:block;height:100vh;overflow:hidden;position:fixed;inset:0;z-index:100;}
+  .pmain{height:100vh;overflow-y:auto;}
 }
 /* PWD RESET MODAL */
 .pwr-modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;z-index:2000;display:none;}
@@ -3903,12 +3902,7 @@ function showPortal(role) {
   }
   portalEl.classList.add('active');
 
-  // 4. Scroll to top so portal is not hidden below landing content
-  window.scrollTo(0, 0);
-  document.documentElement.scrollTop = 0;
-  document.body.scrollTop = 0;
-
-  // 5. Populate user info (all with null-checks so nothing crashes)
+  // 4. Populate user info (all with null-checks so nothing crashes)
   if (!currentUser) return;
   var name = currentUser.full_name || currentUser.email || 'User';
   var init = name.split(' ').map(function(w){ return w[0] || ''; }).join('').substring(0,2).toUpperCase();
@@ -3933,7 +3927,7 @@ function showPortal(role) {
     loadAdminDashboard().catch(function(e){ console.warn('Admin dashboard load error:', e.message); });
   }
 
-  // 6. Load notifications
+  // 5. Load notifications
   setTimeout(function(){ try { loadNotifications(role); } catch(e){} }, 400);
 }
 
