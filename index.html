@@ -1880,7 +1880,7 @@ async function registerParent(d) {
     phone: d.phone, password_hash: hash, is_active: true
   });
   var user = users[0];
-  await db('hps_parents', 'POST', { user_id: user.id, state: d.state, country_code: d.country || 'NG' });
+  await db('hps_parents', 'POST', { user_id: user.id, state: d.state, country_code: d.country || 'NG', zip: d.zip || null });
   currentUser = user;
   currentSession = { token: SUPA_KEY, userId: user.id, role: 'parent' };
   localStorage.setItem('hps_session', JSON.stringify(currentSession));
@@ -1938,7 +1938,7 @@ async function submitTutorApplication(d) {
   await db('hps_tutors', 'POST', {
     full_name: d.fname + ' ' + d.lname, email: d.email, phone: d.phone,
     gender: d.gender ? d.gender.toLowerCase() : null,
-    state: d.state, lga: d.lga, degree: d.degree,
+    country_code: d.country || 'NG', state: d.state, lga: d.lga, zip: d.zip || null, degree: d.degree,
     subjects: d.subjects ? d.subjects.split(',').map(s=>s.trim()).filter(Boolean) : [],
     class_levels: d.levels ? d.levels.split(',').map(s=>s.trim()).filter(Boolean) : [],
     application_notes: d.notes || null, linkedin_url: d.linkedin || null,
@@ -2135,18 +2135,22 @@ async function handleRegister(btn) {
   var lname = document.getElementById('reg-lname').value.trim();
   var email = document.getElementById('reg-email').value.trim();
   var phone = document.getElementById('reg-phone').value.trim();
+  var country = document.getElementById('reg-country').value;
   var state = document.getElementById('reg-state').value;
+  var zip   = (document.getElementById('reg-zip') ? document.getElementById('reg-zip').value.trim() : '') || null;
   var pass  = document.getElementById('reg-password').value.trim();
   var conf  = document.getElementById('reg-confirm').value.trim();
   var captchaAns = document.getElementById('reg-captcha').value.trim();
-  if (!fname||!lname||!email||!phone||!state||!pass||!conf) { showAl('auth-alert','Please complete all fields.','e'); return; }
+  if (!fname||!lname||!email||!phone||!pass||!conf) { showAl('auth-alert','Please complete all fields.','e'); return; }
+  if (!country) { showAl('auth-alert','Please select your country.','e'); return; }
+  if (!state) { showAl('auth-alert','Please select your state / region.','e'); return; }
   if (pass.length < 8) { showAl('auth-alert','Password must be at least 8 characters.','e'); return; }
   if (pass !== conf) { showAl('auth-alert','Passwords do not match. Please re-enter.','e'); return; }
   if (parseInt(captchaAns) !== window._hpsCaptchaAnswer) { showAl('auth-alert','Incorrect answer to the security check.','e'); return; }
   if (!btn) btn = document.querySelector('#form-register .btn-p');
   btn.textContent = 'Creating…'; btn.disabled = true;
   try {
-    var user = await registerParent({ fname,lname,email,phone,state,country,password:pass });
+    var user = await registerParent({ fname,lname,email,phone,state,country,zip,password:pass });
     // Clear all register fields
     ['reg-fname','reg-lname','reg-email','reg-phone','reg-password','reg-confirm','reg-captcha'].forEach(function(id){
       var el = document.getElementById(id); if(el) el.value = '';
@@ -2813,10 +2817,12 @@ async function saveParentProfile() {
     var phone = document.getElementById('par-profile-phone').value.trim();
     var state = document.getElementById('par-profile-state').value;
     var lga = document.getElementById('par-profile-lga').value.trim();
+    var zip = (document.getElementById('par-profile-zip') ? document.getElementById('par-profile-zip').value.trim() : '') || null;
     if (!name) { showAl('par-profile-alert','Please enter your name.','e'); return; }
     await db('hps_users?id=eq.'+currentUser.id,'PATCH',{ full_name:name, phone:phone||null });
     var pid = await getParentId();
-    await db('hps_parents?id=eq.'+pid,'PATCH',{ state:state||null, lga:lga||null });
+    var country_code = document.getElementById('par-profile-country') ? document.getElementById('par-profile-country').value || null : null;
+    await db('hps_parents?id=eq.'+pid,'PATCH',{ country_code:country_code, state:state||null, lga:lga||null, zip:zip });
     currentUser.full_name = name;
     localStorage.setItem('hps_user', JSON.stringify(currentUser));
     showAl('par-profile-alert','✅ Profile updated successfully!','s');
@@ -3076,8 +3082,10 @@ async function saveProfile() {
     await db('hps_tutors?id=eq.'+t.id,'PATCH',{
       phone: document.getElementById('tp-phone').value.trim(),
       address: document.getElementById('tp-address').value.trim(),
+      country_code: (document.getElementById('tp-country') ? document.getElementById('tp-country').value : null) || null,
       state: document.getElementById('tp-state').value,
       lga: document.getElementById('tp-lga').value.trim(),
+      zip: (document.getElementById('tp-zip') ? document.getElementById('tp-zip').value.trim() : '') || null,
       degree: document.getElementById('tp-degree').value.trim(),
       subjects: document.getElementById('tp-subjects').value.split(',').map(function(s){return s.trim();}).filter(Boolean),
       class_levels: document.getElementById('tp-levels').value.split(',').map(function(s){return s.trim();}).filter(Boolean)
@@ -3616,8 +3624,8 @@ async function runMatching() {
   loadEl.innerHTML = '<div class="al al-i">Scanning tutor database…</div>';
   try {
     var reqs = activeMatchReqId
-      ? await db('hps_tutor_requests','GET',null,'id=eq.'+activeMatchReqId+'&select=id,subjects,preferred_gender,state,lga,budget_range,hps_parents(hps_users(full_name))')
-      : await db('hps_tutor_requests','GET',null,'status=eq.pending&order=created_at.desc&limit=1&select=id,subjects,preferred_gender,state,lga,budget_range,hps_parents(hps_users(full_name))');
+      ? await db('hps_tutor_requests','GET',null,'id=eq.'+activeMatchReqId+'&select=id,subjects,preferred_gender,state,lga,country_code,budget_range,hps_parents(hps_users(full_name))')
+      : await db('hps_tutor_requests','GET',null,'status=eq.pending&order=created_at.desc&limit=1&select=id,subjects,preferred_gender,state,lga,country_code,budget_range,hps_parents(hps_users(full_name))');
     if (!reqs || reqs.length === 0) { loadEl.innerHTML = '<div class="al al-i">No pending requests found.</div>'; return; }
     var req = reqs[0]; activeMatchReqId = req.id;
     // Show who we are matching for
@@ -3631,23 +3639,32 @@ async function runMatching() {
         '<strong>Location:</strong> ' + loc + (req.preferred_gender ? '<br><strong>Preferred gender:</strong> ' + req.preferred_gender : '') + '</div>' +
         '<button class="btn btn-p btn-sm" onclick="runMatching()">Re-run Matching</button></div>';
     }
-    var qs = 'status=eq.approved&select=id,full_name,degree,subjects,state,lga,gender,hourly_rate';
+    var qs = 'status=eq.approved&select=id,full_name,degree,subjects,state,lga,country_code,gender,hourly_rate';
     if (req.state) qs += '&state=eq.' + encodeURIComponent(req.state);
     if (req.preferred_gender) qs += '&gender=eq.' + req.preferred_gender.toLowerCase();
     qs += '&limit=20';
     var tutors = await db('hps_tutors','GET',null,qs);
     if (!tutors || tutors.length === 0) {
       // Broaden — remove location filter
-      tutors = await db('hps_tutors','GET',null,'status=eq.approved&select=id,full_name,degree,subjects,state,lga,gender,hourly_rate&limit=20');
+      tutors = await db('hps_tutors','GET',null,'status=eq.approved&select=id,full_name,degree,subjects,state,lga,country_code,gender,hourly_rate&limit=20');
     }
     if (!tutors || tutors.length === 0) { loadEl.innerHTML = '<div class="al al-i">No approved tutors in the database yet.</div>'; return; }
     var reqSubjects = (req.subjects||[]).map(function(s){return s.toLowerCase();});
     var scored = tutors.map(function(t) {
-      var score = 50;
+      var score = 0;
       var ts = (t.subjects||[]).map(function(s){return s.toLowerCase();});
-      score += reqSubjects.filter(function(s){return ts.includes(s);}).length * 15;
-      if (t.lga && req.lga && t.lga.toLowerCase() === req.lga.toLowerCase()) score += 10;
-      if (t.state && req.state && t.state.toLowerCase() === req.state.toLowerCase()) score += 5;
+      // Subject match: up to 45 pts (3 subjects × 15)
+      var subjectMatches = reqSubjects.filter(function(s){return ts.includes(s);}).length;
+      score += Math.min(subjectMatches, 3) * 15;
+      // Location scoring: most important for in-person matching
+      var sameCountry = req.country_code && t.country_code && req.country_code === t.country_code;
+      var sameState   = req.state && t.state && req.state.toLowerCase() === t.state.toLowerCase();
+      var sameLga     = req.lga && t.lga && req.lga.toLowerCase() === t.lga.toLowerCase();
+      if (sameLga)     score += 30; // exact area match — best possible
+      else if (sameState) score += 20; // same state — very good
+      else if (sameCountry) score += 5; // same country — still relevant
+      // Degree adds small bonus
+      if (t.degree) score += 5;
       return Object.assign({},t,{score:Math.min(score,99)});
     });
     scored.sort(function(a,b){return b.score-a.score;});
@@ -3662,12 +3679,23 @@ async function runMatching() {
       var loc   = (t.lga||'') + (t.state?', '+t.state:'');
       var bst   = i===0 ? '<div class="bdg bdg-y" style="margin-bottom:12px;font-size:10px;">Best Match</div>' : '';
       var bdr   = i===0 ? 'border:2px solid var(--ymid);' : '';
+      // Location badge
+      var sameL = req.lga && t.lga && req.lga.toLowerCase()===t.lga.toLowerCase();
+      var sameS = req.state && t.state && req.state.toLowerCase()===t.state.toLowerCase();
+      var locBadge = sameL ? '<span class="bdg bdg-g" style="font-size:10px;margin-left:6px;">Same area</span>'
+                   : sameS ? '<span class="bdg bdg-y" style="font-size:10px;margin-left:6px;">Same state</span>'
+                   : '<span class="bdg" style="font-size:10px;margin-left:6px;background:var(--g100);color:var(--g600);">Diff. state</span>';
+      // Subject overlap count
+      var ts = (t.subjects||[]).map(function(s){return s.toLowerCase();});
+      var subjHits = reqSubjects.filter(function(s){return ts.includes(s);}).length;
+      var subjBadge = '<span style="font-size:11px;color:var(--g600);">'+subjHits+' of '+(reqSubjects.length||0)+' subject'+(reqSubjects.length!==1?'s':'')+' matched</span>';
       // Estimate fee from request subjects using pricing table
       var reqSubjList = (req.subjects||[]);
       var estFee = typeof computeEstimatedFee === 'function' ? (computeEstimatedFee(reqSubjList) || '') : '';
       return '<div class="card" style="'+bdr+'">'+bst+
-        '<div style="font-size:15px;font-weight:700;margin-bottom:4px;">'+t.full_name+'</div>'+
-        '<div class="tmut" style="margin-bottom:12px;">'+subj+'</div>'+
+        '<div style="font-size:15px;font-weight:700;margin-bottom:4px;">'+t.full_name+locBadge+'</div>'+
+        '<div class="tmut" style="margin-bottom:6px;">'+subj+'</div>'+
+        '<div style="margin-bottom:10px;">'+subjBadge+'</div>'+
         '<div style="font-size:12px;color:var(--g600);line-height:2.1;">'+
           '<div>'+loc+'</div><div>'+(t.degree||'—')+'</div><div>'+(t.gender||'—')+'</div></div>'+
         '<div style="margin-top:14px;"><span style="font-family:var(--fd);font-size:1.5rem;font-weight:800;color:var(--ydark);">'+t.score+'%</span> <span class="tmut">match</span></div>'+
@@ -4972,6 +5000,7 @@ function closeMobSidebar(){}
     var country = document.getElementById('req-country') ? document.getElementById('req-country').value : 'NG';
     var state   = document.getElementById('req-state')   ? document.getElementById('req-state').value   : '';
     var lga     = document.getElementById('req-lga')     ? document.getElementById('req-lga').value.trim() : '';
+    var zip     = document.getElementById('req-zip')     ? document.getElementById('req-zip').value.trim() || null : null;
     var gender  = document.getElementById('req-gender')  ? document.getElementById('req-gender').value  : '';
     var days    = document.getElementById('req-days')    ? document.getElementById('req-days').value.trim() : '';
     var time    = document.getElementById('req-time')    ? document.getElementById('req-time').value.trim() : '';
@@ -5020,6 +5049,7 @@ function closeMobSidebar(){}
         state: state || null,
         country_code: country || 'NG',
         lga: lga || null,
+        zip: zip || null,
         preferred_days: days ? days.split(',').map(function(s){return s.trim();}).filter(Boolean) : [],
         preferred_time: time || null,
         is_adult_learning: hpsCart.every(function(l){ return l.isAdult; }),
