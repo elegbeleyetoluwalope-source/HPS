@@ -929,8 +929,9 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
       </div>
       <div class="fr"><label>Email Address</label><input type="email" id="reg-email" placeholder="you@email.com" oninput="document.getElementById('auth-alert').innerHTML=''"/></div>
       <div class="fr"><label>Phone Number</label><input type="tel" id="reg-phone" placeholder="08012345678" oninput="document.getElementById('auth-alert').innerHTML=''"/></div>
-      <div class="fr"><label>Country</label><select id="reg-country" onchange="updateRegState()"><option value="NG"> Nigeria</option><option value="KE"> Kenya</option><option value="GH"> Ghana</option><option value="ZA"> South Africa</option><option value="UG"> Uganda</option><option value="CA"> Canada</option><option value="US"> United States</option><option value="GB"> United Kingdom</option><option value="AU"> Australia</option></select></div>
-      <div class="fr"><label>State / Region</label><select id="reg-state"><option value="">Select your state / region</option><option>Lagos</option><option>Adamawa</option><option>Akwa Ibom</option><option>Anambra</option><option>Bauchi</option><option>Bayelsa</option><option>Benue</option><option>Borno</option><option>Cross River</option><option>Delta</option><option>Ebonyi</option><option>Edo</option><option>Ekiti</option><option>Enugu</option><option>Abuja (FCT)</option><option>Gombe</option><option>Imo</option><option>Jigawa</option><option>Kaduna</option><option>Kano</option><option>Katsina</option><option>Kebbi</option><option>Kogi</option><option>Kwara</option><option>Lagos</option><option>Nasarawa</option><option>Niger</option><option>Ogun</option><option>Ondo</option><option>Osun</option><option>Oyo</option><option>Plateau</option><option>Rivers</option><option>Sokoto</option><option>Taraba</option><option>Yobe</option><option>Zamfara</option></select></div>
+      <div class="fr"><label>Country</label><select id="reg-country" onchange="populateRegions('reg-country','reg-state','reg-zip-wrap')"><option value="">Select country</option><option value="NG">Nigeria</option><option value="KE">Kenya</option><option value="GH">Ghana</option><option value="ZA">South Africa</option><option value="UG">Uganda</option><option value="CA">Canada</option><option value="US">United States</option><option value="GB">United Kingdom</option><option value="AU">Australia</option></select></div>
+      <div class="fr"><label>State / Region</label><select id="reg-state"><option value="">Select country first</option></select></div>
+      <div class="fr hidden" id="reg-zip-wrap"><label>Zip / Postal Code <span style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--g400);">(optional)</span></label><input type="text" id="reg-zip" placeholder="e.g. 100001"/></div>
       <div class="fr"><label>Password</label><input type="password" id="reg-password" placeholder="Minimum 8 characters" oninput="document.getElementById('auth-alert').innerHTML=''"/></div>
       <div class="fr"><label>Confirm Password</label><input type="password" id="reg-confirm" placeholder="Re-enter your password" oninput="document.getElementById('auth-alert').innerHTML=''"/></div>
       <div class="fr" id="reg-captcha-wrap">
@@ -964,9 +965,10 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
       <div class="fr"><label>Phone</label><input type="tel" id="t-phone" placeholder="08099887766"/></div>
       <div class="fg">
         <div class="fr"><label>Gender</label><select id="t-gender"><option value="">Select</option><option>Male</option><option>Female</option></select></div>
-        <div class="fr"><label>Country</label><select id="t-country"><option value="NG"> Nigeria</option><option value="KE"> Kenya</option><option value="GH"> Ghana</option><option value="ZA"> South Africa</option><option value="UG"> Uganda</option><option value="CA"> Canada</option><option value="US"> United States</option><option value="GB"> United Kingdom</option><option value="AU"> Australia</option></select></div>
-        <div class="fr"><label>State / Region / City</label><select id="t-state"><option value="">Select</option><option>--- Nigeria ---</option><option>Lagos</option><option>Abuja (FCT)</option><option>Port Harcourt</option><option>Ibadan</option><option>Kano</option><option>Enugu</option><option>Abia</option><option>Adamawa</option><option>Akwa Ibom</option><option>Anambra</option><option>Bauchi</option><option>Bayelsa</option><option>Benue</option><option>Borno</option><option>Cross River</option><option>Delta</option><option>Ebonyi</option><option>Edo</option><option>Ekiti</option><option>Enugu</option><option>Abuja (FCT)</option><option>Gombe</option><option>Imo</option><option>Jigawa</option><option>Kaduna</option><option>Kano</option><option>Katsina</option><option>Kebbi</option><option>Kogi</option><option>Kwara</option><option>Lagos</option><option>Nasarawa</option><option>Niger</option><option>Ogun</option><option>Ondo</option><option>Osun</option><option>Oyo</option><option>Plateau</option><option>Rivers</option><option>Sokoto</option><option>Taraba</option><option>Yobe</option><option>Zamfara</option></select></div>
+        <div class="fr"><label>Country</label><select id="t-country" onchange="populateRegions('t-country','t-state','t-zip-wrap')"><option value="">Select country</option><option value="NG">Nigeria</option><option value="KE">Kenya</option><option value="GH">Ghana</option><option value="ZA">South Africa</option><option value="UG">Uganda</option><option value="CA">Canada</option><option value="US">United States</option><option value="GB">United Kingdom</option><option value="AU">Australia</option></select></div>
+        <div class="fr"><label>State / Region / City</label><select id="t-state"><option value="">Select country first</option></select></div>
       </div>
+      <div class="fr hidden" id="t-zip-wrap"><label>Zip / Postal Code <span style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--g400);">(optional)</span></label><input type="text" id="t-zip" placeholder="e.g. 100001"/></div>
       <div class="fr"><label>LGA / Area</label><input type="text" id="t-lga" placeholder="e.g. Ikeja, Surulere"/></div>
       <div class="fr"><label>Degree / Qualification</label><input type="text" id="t-degree" placeholder="e.g. B.Sc Mathematics"/></div>
       <div class="fr"><label>University / Institution Attended</label><input type="text" id="t-institution" placeholder="e.g. University of Lagos, OAU, UNILORIN"/></div>
@@ -1132,13 +1134,14 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
 
           <!-- Shared location & schedule -->
           <div class="fg">
-            <div class="fr"><label>Country</label><select id="req-country"><option value="NG"> Nigeria</option><option value="KE"> Kenya</option><option value="GH"> Ghana</option><option value="ZA"> South Africa</option><option value="UG"> Uganda</option><option value="CA"> Canada (Online)</option><option value="US"> United States (Online)</option><option value="GB"> United Kingdom (Online)</option><option value="AU"> Australia (Online)</option></select></div>
-            <div class="fr"><label>State / Region / City</label><select id="req-state"><option value="">Select location</option><option>--- Nigeria ---</option><option>Lagos</option><option>Abuja (FCT)</option><option>Port Harcourt</option><option>Ibadan</option><option>Kano</option><option>Enugu</option><option>Ogun</option><option>Oyo</option><option>Rivers</option><option>Delta</option><option>Anambra</option><option>Edo</option><option>Imo</option><option>Abia</option><option>Ekiti</option><option>Ondo</option><option>Osun</option><option>Kwara</option><option>Kaduna</option><option>Katsina</option><option>Sokoto</option><option>Bauchi</option><option>Borno</option><option>Adamawa</option><option>Bayelsa</option><option>Cross River</option><option>Akwa Ibom</option><option>--- Kenya ---</option><option>Nairobi</option><option>Mombasa</option><option>Kisumu</option><option>Nakuru</option><option>Eldoret</option><option>--- Ghana ---</option><option>Accra</option><option>Kumasi</option><option>Takoradi</option><option>Tamale</option><option>--- South Africa ---</option><option>Johannesburg</option><option>Cape Town</option><option>Durban</option><option>Pretoria</option><option>--- Uganda ---</option><option>Kampala</option><option>Entebbe</option><option>Jinja</option><option>Mbarara</option><option>--- Canada ---</option><option>Toronto</option><option>Vancouver</option><option>Calgary</option><option>Ottawa</option><option>--- USA ---</option><option>New York</option><option>Houston</option><option>Atlanta</option><option>Chicago</option><option>Los Angeles</option><option>--- UK ---</option><option>London</option><option>Manchester</option><option>Birmingham</option><option>Leeds</option><option>--- Australia ---</option><option>Sydney</option><option>Melbourne</option><option>Brisbane</option><option>Perth</option></select></div>
+            <div class="fr"><label>Country</label><select id="req-country" onchange="populateRegions('req-country','req-state','req-zip-wrap')"><option value="">Select country</option><option value="NG">Nigeria</option><option value="KE">Kenya</option><option value="GH">Ghana</option><option value="ZA">South Africa</option><option value="UG">Uganda</option><option value="CA">Canada (Online)</option><option value="US">United States (Online)</option><option value="GB">United Kingdom (Online)</option><option value="AU">Australia (Online)</option></select></div>
+            <div class="fr"><label>State / Region / City</label><select id="req-state"><option value="">Select country first</option></select></div>
           </div>
           <div class="fg">
             <div class="fr"><label>Area / LGA / Zone <span style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--g400);">(optional for online)</span></label><input type="text" id="req-lga" placeholder="e.g. Ikeja, Westlands, East Legon"/></div>
-            <div class="fr"><label>Preferred Tutor Gender</label><select id="req-gender"><option value="">No preference</option><option>Male</option><option>Female</option></select></div>
+            <div class="fr hidden" id="req-zip-wrap"><label>Zip / Postal Code <span style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--g400);">(optional)</span></label><input type="text" id="req-zip" placeholder="e.g. 100001"/></div>
           </div>
+          <div class="fr"><label>Preferred Tutor Gender</label><select id="req-gender"><option value="">No preference</option><option>Male</option><option>Female</option></select></div>
           <div class="fg">
             <div class="fr"><label>Preferred Days</label><input type="text" id="req-days" placeholder="e.g. Mon, Wed, Sat"/></div>
             <div class="fr"><label>Preferred Time</label><input type="text" id="req-time" placeholder="e.g. 4:00 PM – 6:00 PM"/></div>
@@ -1337,10 +1340,12 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
             <div class="fr"><label>Full Name</label><input type="text" id="par-profile-name" placeholder="Your full name"/></div>
             <div class="fr"><label>Phone</label><input type="tel" id="par-profile-phone" placeholder="08012345678"/></div>
           </div>
-          <div class="fr"><label>State</label>
-            <select id="par-profile-state"><option value="">Select state</option><option>Abia</option><option>Adamawa</option><option>Akwa Ibom</option><option>Anambra</option><option>Bauchi</option><option>Bayelsa</option><option>Benue</option><option>Borno</option><option>Cross River</option><option>Delta</option><option>Ebonyi</option><option>Edo</option><option>Ekiti</option><option>Enugu</option><option>Abuja (FCT)</option><option>Gombe</option><option>Imo</option><option>Jigawa</option><option>Kaduna</option><option>Kano</option><option>Katsina</option><option>Kebbi</option><option>Kogi</option><option>Kwara</option><option>Lagos</option><option>Nasarawa</option><option>Niger</option><option>Ogun</option><option>Ondo</option><option>Osun</option><option>Oyo</option><option>Plateau</option><option>Rivers</option><option>Sokoto</option><option>Taraba</option><option>Yobe</option><option>Zamfara</option></select>
+          <div class="fr"><label>Country</label><select id="par-profile-country" onchange="populateRegions('par-profile-country','par-profile-state','par-profile-zip-wrap')"><option value="">Select country</option><option value="NG">Nigeria</option><option value="KE">Kenya</option><option value="GH">Ghana</option><option value="ZA">South Africa</option><option value="UG">Uganda</option><option value="CA">Canada</option><option value="US">United States</option><option value="GB">United Kingdom</option><option value="AU">Australia</option></select></div>
+          <div class="fr"><label>State / Region</label>
+            <select id="par-profile-state"><option value="">Select country first</option></select>
           </div>
           <div class="fr"><label>LGA / Area</label><input type="text" id="par-profile-lga" placeholder="e.g. Gbagada, Ikeja"/></div>
+          <div class="fr hidden" id="par-profile-zip-wrap"><label>Zip / Postal Code <span style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--g400);">(optional)</span></label><input type="text" id="par-profile-zip" placeholder="e.g. 100001"/></div>
           <button class="btn btn-p btn-sm" onclick="saveParentProfile()">Save Changes</button>
         </div>
         <div class="card" style="max-width:540px;margin-top:24px;">
@@ -1422,9 +1427,11 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
           </div>
           <div class="fr"><label>Address</label><input type="text" id="tp-address" placeholder="Street address"/></div>
           <div class="fg">
-            <div class="fr"><label>State</label><select id="tp-state"><option value="">Select state</option><option>Abia</option><option>Adamawa</option><option>Akwa Ibom</option><option>Anambra</option><option>Bauchi</option><option>Bayelsa</option><option>Benue</option><option>Borno</option><option>Cross River</option><option>Delta</option><option>Ebonyi</option><option>Edo</option><option>Ekiti</option><option>Enugu</option><option>Abuja (FCT)</option><option>Gombe</option><option>Imo</option><option>Jigawa</option><option>Kaduna</option><option>Kano</option><option>Katsina</option><option>Kebbi</option><option>Kogi</option><option>Kwara</option><option>Lagos</option><option>Nasarawa</option><option>Niger</option><option>Ogun</option><option>Ondo</option><option>Osun</option><option>Oyo</option><option>Plateau</option><option>Rivers</option><option>Sokoto</option><option>Taraba</option><option>Yobe</option><option>Zamfara</option></select></div>
+            <div class="fr"><label>State / Region</label><select id="tp-state"><option value="">Select country first</option></select></div>
             <div class="fr"><label>LGA</label><input type="text" id="tp-lga" placeholder="Your LGA"/></div>
           </div>
+          <div class="fr"><label>Country</label><select id="tp-country" onchange="populateRegions('tp-country','tp-state','tp-zip-wrap')"><option value="">Select country</option><option value="NG">Nigeria</option><option value="KE">Kenya</option><option value="GH">Ghana</option><option value="ZA">South Africa</option><option value="UG">Uganda</option><option value="CA">Canada</option><option value="US">United States</option><option value="GB">United Kingdom</option><option value="AU">Australia</option></select></div>
+          <div class="fr hidden" id="tp-zip-wrap"><label>Zip / Postal Code <span style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--g400);">(optional)</span></label><input type="text" id="tp-zip" placeholder="e.g. 100001"/></div>
           <div class="fr"><label>Degree / Qualification</label><input type="text" id="tp-degree" placeholder="e.g. B.Sc Mathematics, UNILAG"/></div>
           <div class="fr"><label>Subjects (comma-separated)</label><input type="text" id="tp-subjects" placeholder="e.g. Mathematics, Physics"/></div>
           <div class="fr"><label>Class Levels</label><input type="text" id="tp-levels" placeholder="e.g. JSS1 – SS3"/></div>
@@ -2166,6 +2173,9 @@ function openTutorApply() {
 function closeTutorApply() { document.getElementById('tutor-modal').classList.add('hidden'); }
 function closeTutorOv(e) { if (e.target === e.currentTarget) closeTutorApply(); }
 async function handleTutorApply(btn) {
+  // Validate country first so state can be populated
+  var countryEl = document.getElementById('t-country');
+  if (!countryEl || !countryEl.value) { showAl('tutor-alert','Please select your country.','e'); return; }
   var ids = ['t-fname','t-lname','t-email','t-phone','t-gender','t-state','t-lga','t-degree','t-subjects','t-levels'];
   for (var i = 0; i < ids.length; i++) {
     if (!document.getElementById(ids[i]).value.trim()) { showAl('tutor-alert','Please fill all required fields.','e'); return; }
@@ -2199,8 +2209,10 @@ async function handleTutorApply(btn) {
       email: document.getElementById('t-email').value.trim(),
       phone: document.getElementById('t-phone').value.trim(),
       gender: document.getElementById('t-gender').value,
+      country: document.getElementById('t-country').value,
       state: document.getElementById('t-state').value,
       lga: document.getElementById('t-lga').value.trim(),
+      zip: (document.getElementById('t-zip') ? document.getElementById('t-zip').value.trim() : '') || null,
       degree: document.getElementById('t-degree').value.trim(),
       institution: document.getElementById('t-institution').value.trim(),
       subjects: document.getElementById('t-subjects').value.trim(),
@@ -2767,9 +2779,17 @@ async function loadParentProfile() {
     var nf = document.getElementById('par-profile-name'); if(nf) nf.value = u.full_name || '';
     var ph = document.getElementById('par-profile-phone'); if(ph) ph.value = u.phone || '';
     var lg = document.getElementById('par-profile-lga'); if(lg) lg.value = p.lga || '';
-    // Set state
+    // Set state — detect country from saved state value, populate regions first
     var st = document.getElementById('par-profile-state');
-    if(st && p.state) { for(var i=0;i<st.options.length;i++){if(st.options[i].value===p.state||st.options[i].text===p.state){st.selectedIndex=i;break;}} }
+    var pc = document.getElementById('par-profile-country');
+    if (p.state) {
+      // Detect which country owns this state
+      var detectedCountry = 'NG';
+      Object.keys(HPS_REGIONS).forEach(function(cc){ if(HPS_REGIONS[cc].indexOf(p.state)!==-1) detectedCountry=cc; });
+      if (pc) pc.value = detectedCountry;
+      populateRegions('par-profile-country','par-profile-state','par-profile-zip-wrap');
+      if(st){ for(var i=0;i<st.options.length;i++){if(st.options[i].value===p.state||st.options[i].text===p.state){st.selectedIndex=i;break;}} }
+    }
     // Set photo
     var photoUrl = p.profile_photo_url || u.profile_photo_url || null;
     var wrap = document.getElementById('par-photo-display');
@@ -2847,7 +2867,13 @@ async function loadTutorDashboard() {
     setVal('tp-degree', t.degree);
     setVal('tp-subjects', (t.subjects||[]).join(', '));
     setVal('tp-levels', (t.class_levels||[]).join(', '));
-    if (t.state) { var sel=document.getElementById('tp-state'); if(sel){ for(var i=0;i<sel.options.length;i++){if(sel.options[i].value===t.state||sel.options[i].text===t.state){sel.selectedIndex=i;break;}} } }
+    if (t.state) {
+      var detectedCC = 'NG';
+      Object.keys(HPS_REGIONS).forEach(function(cc){ if(HPS_REGIONS[cc].indexOf(t.state)!==-1) detectedCC=cc; });
+      var tpc = document.getElementById('tp-country'); if(tpc) tpc.value = detectedCC;
+      populateRegions('tp-country','tp-state','tp-zip-wrap');
+      var sel=document.getElementById('tp-state'); if(sel){ for(var i=0;i<sel.options.length;i++){if(sel.options[i].value===t.state||sel.options[i].text===t.state){sel.selectedIndex=i;break;}} }
+    }
     // Load profile photo in profile page
     (async function(){
       try {
@@ -4892,8 +4918,47 @@ function closeMobSidebar(){}
     if (tab) { tab.style.background='var(--black)'; tab.style.color='var(--white)'; tab.style.border='none'; }
   }
 
-  function updateRegState() {}
-  function updateReqLocation() {}
+  // ═══════════════════════════════════════════════════════
+  // REGIONS DATA + populateRegions()
+  // ═══════════════════════════════════════════════════════
+  var HPS_REGIONS = {
+    NG: ['Abia','Adamawa','Akwa Ibom','Anambra','Bauchi','Bayelsa','Benue','Borno','Cross River','Delta','Ebonyi','Edo','Ekiti','Enugu','Abuja (FCT)','Gombe','Imo','Jigawa','Kaduna','Kano','Katsina','Kebbi','Kogi','Kwara','Lagos','Nasarawa','Niger','Ogun','Ondo','Osun','Oyo','Plateau','Rivers','Sokoto','Taraba','Yobe','Zamfara'],
+    KE: ['Nairobi','Mombasa','Kisumu','Nakuru','Eldoret','Thika','Malindi','Kitale','Garissa','Nyeri','Meru','Kakamega','Machakos','Embu','Lamu'],
+    GH: ['Accra','Kumasi','Takoradi','Tamale','Cape Coast','Sunyani','Wa','Ho','Koforidua','Techiman','Bolgatanga','Tema'],
+    ZA: ['Gauteng','Western Cape','KwaZulu-Natal','Eastern Cape','Limpopo','Mpumalanga','Free State','North West','Northern Cape'],
+    UG: ['Kampala','Wakiso','Mukono','Jinja','Mbarara','Gulu','Lira','Masaka','Entebbe','Fort Portal','Soroti','Mbale'],
+    CA: ['Ontario','British Columbia','Quebec','Alberta','Manitoba','Saskatchewan','Nova Scotia','New Brunswick','Newfoundland and Labrador','Prince Edward Island','Northwest Territories','Yukon','Nunavut'],
+    US: ['Alabama','Alaska','Arizona','Arkansas','California','Colorado','Connecticut','Delaware','Florida','Georgia','Hawaii','Idaho','Illinois','Indiana','Iowa','Kansas','Kentucky','Louisiana','Maine','Maryland','Massachusetts','Michigan','Minnesota','Mississippi','Missouri','Montana','Nebraska','Nevada','New Hampshire','New Jersey','New Mexico','New York','North Carolina','North Dakota','Ohio','Oklahoma','Oregon','Pennsylvania','Rhode Island','South Carolina','South Dakota','Tennessee','Texas','Utah','Vermont','Virginia','Washington','West Virginia','Wisconsin','Wyoming','Washington DC'],
+    GB: ['England','Scotland','Wales','Northern Ireland'],
+    AU: ['New South Wales','Victoria','Queensland','Western Australia','South Australia','Tasmania','Australian Capital Territory','Northern Territory']
+  };
+  // Countries where zip/postal code is common
+  var HPS_ZIP_COUNTRIES = ['CA','US','GB','AU','ZA'];
+
+  function populateRegions(countrySelectId, stateSelectId, zipWrapId) {
+    var countryEl = document.getElementById(countrySelectId);
+    var stateEl   = document.getElementById(stateSelectId);
+    var zipWrap   = zipWrapId ? document.getElementById(zipWrapId) : null;
+    if (!countryEl || !stateEl) return;
+    var code = countryEl.value;
+    var regions = HPS_REGIONS[code] || [];
+    stateEl.innerHTML = '<option value="">' + (regions.length ? 'Select state / region' : 'Select country first') + '</option>';
+    regions.forEach(function(r) {
+      var o = document.createElement('option');
+      o.value = r; o.textContent = r;
+      stateEl.appendChild(o);
+    });
+    if (zipWrap) {
+      if (HPS_ZIP_COUNTRIES.indexOf(code) !== -1) {
+        zipWrap.classList.remove('hidden');
+      } else {
+        zipWrap.classList.add('hidden');
+      }
+    }
+  }
+
+  function updateRegState() { populateRegions('reg-country','reg-state','reg-zip-wrap'); }
+  function updateReqLocation() { populateRegions('req-country','req-state','req-zip-wrap'); }
 
   // Initialize cart with one empty learner
   function initCart() {
