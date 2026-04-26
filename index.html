@@ -146,11 +146,22 @@ nav.scrolled{background:rgba(255,255,255,.94);backdrop-filter:blur(16px);border-
 .stit{font-family:var(--fd);font-size:clamp(1.8rem,3vw,2.5rem);font-weight:800;color:var(--black);margin-bottom:12px;letter-spacing:-.025em;}
 .ssub{font-size:15px;color:var(--g600);max-width:500px;margin:0 auto;line-height:1.75;}
 /* STATBAR */
-.stbar{background:var(--ypale);border:1px solid rgba(212,168,0,.25);border-radius:18px;padding:28px 40px;}
-.stgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;text-align:center;}
-@media(max-width:768px){.stgrid{grid-template-columns:repeat(2,1fr);}}
-.sbn{font-family:var(--fd);font-size:2.2rem;font-weight:900;color:var(--black);}
-.sbl{font-size:12px;color:var(--g600);margin-top:4px;}
+.stbar{background:var(--ypale);border:1px solid rgba(212,168,0,.28);border-radius:20px;padding:32px 40px;position:relative;overflow:hidden;}
+.stbar::before{content:'';position:absolute;top:-60px;right:-60px;width:200px;height:200px;border-radius:50%;background:rgba(245,200,0,.07);pointer-events:none;}
+.stgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:0;}
+@media(max-width:768px){.stgrid{grid-template-columns:repeat(2,1fr);gap:28px;}}
+.stcell{padding:0 28px;position:relative;text-align:left;}
+.stcell:first-child{padding-left:0;}
+.stcell:last-child{padding-right:0;}
+.stcell+.stcell::before{content:'';position:absolute;left:0;top:50%;transform:translateY(-50%);height:60%;width:1px;background:rgba(212,168,0,.3);}
+@media(max-width:768px){.stcell{padding:0!important;}.stcell+.stcell::before{display:none;}}
+.sticon{width:30px;height:30px;border-radius:8px;background:rgba(245,200,0,.18);border:1px solid rgba(212,168,0,.22);display:flex;align-items:center;justify-content:center;margin-bottom:12px;flex-shrink:0;}
+.sticon svg{width:13px;height:13px;stroke:var(--ydark);fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;}
+.sbn{font-family:var(--fd);font-size:2.2rem;font-weight:900;color:var(--black);line-height:1;letter-spacing:-0.03em;margin-bottom:5px;}
+.sbn sup{font-size:1.3rem;color:var(--ydark);font-family:var(--fd);}
+.sbl{font-size:11px;font-weight:700;color:var(--g600);margin-top:4px;letter-spacing:.4px;text-transform:uppercase;}
+.stbadge{display:inline-flex;align-items:center;gap:3px;margin-top:8px;background:rgba(22,101,52,.1);color:#166534;font-size:10px;font-weight:700;padding:3px 8px;border-radius:20px;letter-spacing:.2px;}
+.stbadge svg{width:9px;height:9px;stroke:#166534;fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;}
 /* STEPS */
 .sgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;}
 @media(max-width:768px){.sgrid{grid-template-columns:1fr;}}
@@ -410,10 +421,38 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
   <div class="si">
     <div class="stbar">
       <div class="stgrid">
-        <div><div class="sbn" data-count="600" data-suffix="+">600+</div><div class="sbl">Verified Tutors</div></div>
-        <div><div class="sbn" data-count="1200" data-suffix="+">1,200+</div><div class="sbl">Families Served</div></div>
-        <div><div class="sbn" data-count="9">9</div><div class="sbl">Countries Served</div></div>
-        <div><div class="sbn" data-count="98" data-suffix="%">98%</div><div class="sbl">Parent Satisfaction</div></div>
+        <div class="stcell">
+          <div class="sticon">
+            <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          </div>
+          <div class="sbn" data-count="600" data-suffix="+">600<sup>+</sup></div>
+          <div class="sbl">Verified Tutors</div>
+          <div class="stbadge"><svg viewBox="0 0 12 12"><polyline points="1,9 4,5 7,7 11,2"/></svg>Growing</div>
+        </div>
+        <div class="stcell">
+          <div class="sticon">
+            <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9,22 9,12 15,12 15,22"/></svg>
+          </div>
+          <div class="sbn" data-count="1200" data-suffix="+">1K<sup>+</sup></div>
+          <div class="sbl">Families Served</div>
+          <div class="stbadge"><svg viewBox="0 0 12 12"><polyline points="1,9 4,5 7,7 11,2"/></svg>&amp; counting</div>
+        </div>
+        <div class="stcell">
+          <div class="sticon">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+          </div>
+          <div class="sbn" data-count="9">9</div>
+          <div class="sbl">Countries Served</div>
+          <div class="stbadge"><svg viewBox="0 0 12 12"><polyline points="1,9 4,5 7,7 11,2"/></svg>Worldwide</div>
+        </div>
+        <div class="stcell">
+          <div class="sticon">
+            <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          </div>
+          <div class="sbn" data-count="98" data-suffix="%">98<sup>%</sup></div>
+          <div class="sbl">Parent Satisfaction</div>
+          <div class="stbadge"><svg viewBox="0 0 12 12"><polyline points="1,9 4,5 7,7 11,2"/></svg>Top rated</div>
+        </div>
       </div>
     </div>
   </div>
