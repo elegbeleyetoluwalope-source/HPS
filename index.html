@@ -379,9 +379,13 @@ nav.scrolled .nav-signin:hover{background:rgba(212,168,0,.1);color:var(--yellow)
 /* STEPS */
 .sgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;}
 @media(max-width:768px){
-  .sgrid{grid-template-columns:1fr!important;gap:16px;}
-  .sc{padding:24px 20px;}
-  .snum{font-size:2.4rem;margin-bottom:12px;}
+  .sgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+  .sc{padding:16px 12px;}
+  .snum{font-size:2rem;margin-bottom:10px;}
+  .stitle{font-size:13px;}
+  .sdesc{font-size:12px;line-height:1.6;}
+  .sc-icon{width:36px;height:36px;border-radius:10px;margin-bottom:12px;}
+  .sc-icon svg{width:16px;height:16px;}
 }
 .sc{padding:34px 26px;border:1px solid var(--g200);border-radius:18px;background:var(--white);position:relative;overflow:hidden;transition:all .3s var(--ease);}
 .sc:hover{transform:translateY(-4px);box-shadow:var(--sh2);border-color:rgba(212,168,0,.5);}
