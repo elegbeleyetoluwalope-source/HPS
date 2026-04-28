@@ -122,23 +122,26 @@ nav.scrolled .nav-signin:hover{background:rgba(212,168,0,.1);color:var(--yellow)
 @media(max-width:900px){
   .hero-s .hero-bg-img{
     position:absolute;
-    top:0;
+    top:50%;
     right:0;
-    bottom:0;
-    width:52%;
-    height:100%;
-    object-fit:cover;
-    object-position:center center;
+    bottom:auto;
+    transform:translateY(-50%);
+    width:55%;
+    height:auto;
+    max-height:90%;
+    object-fit:contain;
+    object-position:right center;
     opacity:1;
-    -webkit-mask-image: linear-gradient(to right, rgba(0,0,0,0) 0%, rgba(0,0,0,0.35) 14%, #000 38%, #000 100%);
-            mask-image: linear-gradient(to right, rgba(0,0,0,0) 0%, rgba(0,0,0,0.35) 14%, #000 38%, #000 100%);
+    -webkit-mask-image: linear-gradient(to right, rgba(0,0,0,0) 0%, rgba(0,0,0,0.35) 12%, #000 32%, #000 100%);
+            mask-image: linear-gradient(to right, rgba(0,0,0,0) 0%, rgba(0,0,0,0.35) 12%, #000 32%, #000 100%);
   }
 }
 @media(max-width:480px){
   .hero-s .hero-bg-img{
-    width:42%;
-    -webkit-mask-image: linear-gradient(to right, rgba(0,0,0,0) 0%, rgba(0,0,0,0.4) 18%, #000 45%, #000 100%);
-            mask-image: linear-gradient(to right, rgba(0,0,0,0) 0%, rgba(0,0,0,0.4) 18%, #000 45%, #000 100%);
+    width:50%;
+    max-height:75%;
+    -webkit-mask-image: linear-gradient(to right, rgba(0,0,0,0) 0%, rgba(0,0,0,0.4) 14%, #000 35%, #000 100%);
+            mask-image: linear-gradient(to right, rgba(0,0,0,0) 0%, rgba(0,0,0,0.4) 14%, #000 35%, #000 100%);
   }
 }
 /* subtle cream wash on the left so text contrast stays readable; image fades in via its own mask */
