@@ -481,14 +481,23 @@ nav.scrolled .nav-signin:hover{background:rgba(212,168,0,.1);color:var(--yellow)
 .section-orn::after{background:linear-gradient(90deg,var(--ymid),transparent);}
 .section-orn-dot{width:5px;height:5px;background:var(--ydark);transform:rotate(45deg);}
 /* ── Promise to Every Parent — responsive ── */
+.promise-collages{display:contents;}
 @media(max-width:780px){
   .promise-row{flex-direction:column!important;gap:24px!important;min-height:0!important;}
-  .promise-img{width:100%!important;max-width:520px!important;margin:0 auto!important;}
   .promise-text{padding-left:0!important;width:100%!important;text-align:left;}
   .promise-grid{grid-template-columns:1fr 1fr!important;gap:14px!important;}
+  /* Image collages → horizontal swipe carousel */
+  .promise-collages{display:flex!important;flex-direction:row!important;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;gap:12px;padding:4px 16px 12px;margin:0 -16px;width:calc(100% + 32px);scrollbar-width:none;-ms-overflow-style:none;scroll-padding:0 16px;}
+  .promise-collages::-webkit-scrollbar{display:none;height:0;width:0;}
+  .promise-collages > div{flex:0 0 86%!important;width:86%!important;max-width:86%!important;margin-top:0!important;scroll-snap-align:center;scroll-snap-stop:always;}
+  .promise-collages > div img{border-radius:18px!important;}
+  /* Tiny swipe-hint pill above the carousel */
+  .promise-collages::before{content:"\2190 swipe \2192";position:absolute;top:-26px;left:50%;transform:translateX(-50%);font-family:'DM Sans',sans-serif;font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--ymid);font-weight:600;opacity:.75;pointer-events:none;}
+  .promise-row{padding-top:24px;}
 }
 @media(max-width:480px){
   .promise-grid{grid-template-columns:1fr!important;}
+  .promise-collages > div{flex-basis:88%!important;width:88%!important;max-width:88%!important;}
 }
 
 .rwrap{overflow:hidden;position:relative;margin:0 -40px;}
@@ -983,6 +992,8 @@ footer::before{content:'';position:absolute;top:0;left:50%;transform:translateX(
     </div>
   <!-- Floating empowering image under Who We Serve grid -->
   <div class="promise-row" style="position:relative;margin-top:40px;display:flex;flex-wrap:wrap;align-items:flex-start;gap:0;min-height:280px;">
+    <!-- Image collages: side-by-side on desktop, horizontal swipe carousel on mobile -->
+    <div class="promise-collages">
     <!-- Left: Floating image -->
     <div class="promise-img" style="flex:0 0 auto;width:clamp(260px,42%,400px);position:relative;">
       <img
@@ -1020,6 +1031,7 @@ footer::before{content:'';position:absolute;top:0;left:50%;transform:translateX(
         decoding="async"
       />
     </div>
+    </div><!-- /.promise-collages -->
     <!-- Right: Trust text panel -->
     <div class="promise-text" style="flex:1;display:flex;flex-direction:column;justify-content:center;padding-left:clamp(24px,4%,48px);">
       <div style="display:flex;align-items:center;gap:8px;margin-bottom:16px;">
