@@ -166,47 +166,48 @@ nav.scrolled .nav-signin:hover{background:rgba(212,168,0,.1);color:var(--yellow)
 .hero-wrap{
   min-height:560px;
   display:grid;
-  grid-template-columns:360px 1fr;
-  max-width:100%;
-  margin:0;
-  padding:80px 0 80px 32px;
-  gap:0;
+  grid-template-columns:minmax(420px,1fr) minmax(0,1.05fr);
+  max-width:1240px;
+  margin:0 auto;
+  padding:80px clamp(20px,4vw,56px) 80px clamp(28px,5vw,72px);
+  gap:clamp(24px,4vw,56px);
   align-items:center;
   position:relative;
   z-index:2;
 }
 .hleft{
-  max-width:340px;
+  max-width:520px;
 }
 @media(max-width:900px){
   .hero-s{height:auto;min-height:0;max-height:none;display:block;overflow:hidden;}
-  .hero-wrap{width:100%;grid-template-columns:1fr 1fr;padding:10px 12px 10px 14px;gap:0;min-height:260px;align-items:center;}
+  .hero-wrap{width:100%;grid-template-columns:1.25fr 1fr;padding:36px 18px 32px 20px;gap:14px;min-height:0;align-items:center;}
   .hero-wrap .hleft{max-width:100%;}
-  .hero-wrap .hdesc{max-width:100%;font-size:11px;line-height:1.35;margin-bottom:8px;}
-  .hero-s h1{font-size:clamp(.95rem,3.2vw,1.35rem);margin-bottom:6px;line-height:1.1;}
-  .hero-wrap .hacts{gap:5px;}
-  .hero-wrap .hacts .btn{font-size:10px;padding:6px 9px;}
-  .hero-wrap .hacts .hbtn-icon svg{width:11px;height:11px;}
-  .hero-wrap .htrust{margin-top:7px;padding-top:6px;gap:6px;}
-  .hero-wrap .htrust .htxt{font-size:9.5px;line-height:1.25;}
-  .hero-wrap .htrust .hav{width:18px;height:18px;}
-  .hero-wrap .htrust .havs{margin-right:0;}
+  .heyebrow{font-size:9.5px;padding:5px 11px;margin-bottom:14px;letter-spacing:.5px;}
+  .hero-s h1{font-size:clamp(1.55rem,5.8vw,2.4rem);margin-bottom:14px;line-height:1.05;letter-spacing:-.03em;}
+  .hero-wrap .hdesc{max-width:100%;font-size:13px;line-height:1.55;margin-bottom:20px;color:#3a3530;}
+  .hero-wrap .hacts{gap:10px;flex-wrap:wrap;}
+  .hero-wrap .hacts .btn{font-size:12.5px;padding:11px 16px;border-radius:10px;}
+  .hero-wrap .hacts .hbtn-icon svg{width:13px;height:13px;}
+  .hero-wrap .htrust{margin-top:18px;padding-top:14px;gap:10px;}
+  .hero-wrap .htrust .htxt{font-size:11px;line-height:1.35;}
+  .hero-wrap .htrust .hav{width:24px;height:24px;}
+  .hero-wrap .htrust .havs{margin-right:4px;}
 }
-@media(max-width:480px){
-  .hero-wrap{grid-template-columns:1fr 1fr;padding:8px 10px 8px 12px;gap:0;min-height:230px;}
-  .hero-s h1{font-size:clamp(.85rem,3.4vw,1.1rem);margin-bottom:5px;}
-  .hero-s .hdesc{font-size:10px;line-height:1.3;margin-bottom:7px;}
-  .hero-wrap .hacts{flex-wrap:wrap;gap:4px;}
-  .hero-wrap .hacts .btn{font-size:9.5px;padding:5px 8px;}
-  .hero-wrap .hacts .hbtn-icon{display:none;}
-  .hero-wrap .htrust{margin-top:5px;padding-top:5px;gap:4px;}
-  .hero-wrap .htrust .htxt{font-size:9px;}
-  .hero-wrap .htrust .hav{width:16px;height:16px;}
+@media(max-width:600px){
+  /* Stack: text on top, photo below, full width — no more squeeze */
+  .hero-wrap{grid-template-columns:1fr;padding:32px 18px 28px;gap:24px;}
+  .hero-wrap .hleft{max-width:100%;}
+  .hero-s h1{font-size:clamp(1.7rem,7.5vw,2.3rem);}
+  .hero-wrap .hdesc{font-size:13.5px;line-height:1.55;}
+  .hero-wrap .hacts .btn{font-size:13px;padding:12px 18px;flex:1 1 auto;justify-content:center;min-width:140px;}
+  .hright{justify-content:center;width:100%;padding-bottom:0;}
+  .hero-photo-frame{width:min(380px,92%);}
 }
 @media(max-width:380px){
-  .hero-wrap{padding:7px 8px;min-height:200px;}
-  .hero-s h1{font-size:.9rem;}
-  .hero-s .hdesc{font-size:9.5px;-webkit-line-clamp:2;display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden;}
+  .hero-wrap{padding:26px 14px 24px;gap:20px;}
+  .hero-s h1{font-size:1.65rem;line-height:1.08;}
+  .hero-wrap .hdesc{font-size:12.5px;}
+  .hero-wrap .hacts .btn{font-size:12px;padding:10px 14px;}
 }
 /* left text column */
 .hleft{}
@@ -814,7 +815,7 @@ footer::before{content:'';position:absolute;top:0;left:50%;transform:translateX(
     <!-- LEFT: Text Content -->    <!-- LEFT: Text Content -->
     <div class="hleft">
       <h1>Expert Tutors,<br><em>Right at Your Door</em></h1>
-      <p class="hdesc">We match your child or adult learner with a vetted, professional tutor — in-home across Africa or online worldwide. Fast matching, flexible scheduling.</p>
+      <p class="hdesc">Home Prep School connects your child or adult learner with a vetted, professional tutor — in-home across Africa or online worldwide.</p>
       <div class="hacts">
         <button class="btn hero-btn-primary" onclick="openAuth('register')">
           <span class="hbtn-icon">
