@@ -124,16 +124,14 @@ nav.scrolled .nav-signin:hover{background:rgba(212,168,0,.1);color:var(--yellow)
     top:0;
     right:0;
     bottom:0;
-    width:50%;
+    width:58%;
     height:100%;
     object-fit:cover;
     object-position:center center;
     opacity:1;
-    -webkit-mask-image:none;
-            mask-image:none;
+    -webkit-mask-image: linear-gradient(to right, rgba(0,0,0,0) 0%, rgba(0,0,0,0.15) 8%, rgba(0,0,0,0.55) 18%, rgba(0,0,0,0.9) 32%, #000 45%, #000 100%);
+            mask-image: linear-gradient(to right, rgba(0,0,0,0) 0%, rgba(0,0,0,0.15) 8%, rgba(0,0,0,0.55) 18%, rgba(0,0,0,0.9) 32%, #000 45%, #000 100%);
   }
-  /* hide the desktop cream wash on mobile so the image edge meets text cleanly */
-  .hero-s::before{display:none;}
 }
 /* subtle cream wash on the left so text contrast stays readable; image fades in via its own mask */
 .hero-s::before{
