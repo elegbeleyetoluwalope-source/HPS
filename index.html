@@ -115,7 +115,9 @@ nav.scrolled .nav-signin:hover{background:rgba(212,168,0,.1);color:var(--yellow)
   object-fit:cover;
   object-position:center center;
   z-index:0;
-  filter: brightness(1.04) contrast(1.06) saturate(1.10);
+  filter: brightness(1.03) contrast(1.22) saturate(1.28) drop-shadow(0 0 .35px rgba(0,0,0,.45));
+  image-rendering: -webkit-optimize-contrast;
+  image-rendering: crisp-edges;
   -webkit-mask-image: linear-gradient(to right, rgba(0,0,0,0) 0%, rgba(0,0,0,0.15) 8%, rgba(0,0,0,0.55) 18%, rgba(0,0,0,0.9) 32%, #000 45%, #000 100%);
           mask-image: linear-gradient(to right, rgba(0,0,0,0) 0%, rgba(0,0,0,0.15) 8%, rgba(0,0,0,0.55) 18%, rgba(0,0,0,0.9) 32%, #000 45%, #000 100%);
 }
