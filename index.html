@@ -122,16 +122,23 @@ nav.scrolled .nav-signin:hover{background:rgba(212,168,0,.1);color:var(--yellow)
 @media(max-width:900px){
   .hero-s .hero-bg-img{
     position:absolute;
-    width:85%;
-    height:auto;
-    top:auto;
-    bottom:0;
+    top:0;
     right:0;
-    object-fit:contain;
-    object-position:right bottom;
-    opacity:.55;
-    -webkit-mask-image: linear-gradient(to right, rgba(0,0,0,0) 0%, rgba(0,0,0,0.4) 18%, #000 38%, #000 100%);
-            mask-image: linear-gradient(to right, rgba(0,0,0,0) 0%, rgba(0,0,0,0.4) 18%, #000 38%, #000 100%);
+    bottom:0;
+    width:52%;
+    height:100%;
+    object-fit:cover;
+    object-position:center center;
+    opacity:1;
+    -webkit-mask-image: linear-gradient(to right, rgba(0,0,0,0) 0%, rgba(0,0,0,0.35) 14%, #000 38%, #000 100%);
+            mask-image: linear-gradient(to right, rgba(0,0,0,0) 0%, rgba(0,0,0,0.35) 14%, #000 38%, #000 100%);
+  }
+}
+@media(max-width:480px){
+  .hero-s .hero-bg-img{
+    width:42%;
+    -webkit-mask-image: linear-gradient(to right, rgba(0,0,0,0) 0%, rgba(0,0,0,0.4) 18%, #000 45%, #000 100%);
+            mask-image: linear-gradient(to right, rgba(0,0,0,0) 0%, rgba(0,0,0,0.4) 18%, #000 45%, #000 100%);
   }
 }
 /* subtle cream wash on the left so text contrast stays readable; image fades in via its own mask */
@@ -180,10 +187,16 @@ nav.scrolled .nav-signin:hover{background:rgba(212,168,0,.1);color:var(--yellow)
   max-width:340px;
 }
 @media(max-width:900px){
-  .hero-wrap{grid-template-columns:1fr;padding:52px 24px 48px;text-align:center;gap:36px;}
-  .hero-wrap .htrust{justify-content:center;}
-  .hero-wrap .hacts{justify-content:center;}
+  .hero-wrap{grid-template-columns:1.1fr 1fr;padding:48px 20px 44px;gap:16px;min-height:460px;}
+  .hero-wrap .hleft{max-width:100%;}
   .hero-wrap .hdesc{max-width:100%;}
+}
+@media(max-width:480px){
+  .hero-wrap{grid-template-columns:1.25fr 1fr;padding:36px 16px 32px;gap:12px;min-height:380px;}
+  .hero-s h1{font-size:clamp(1.5rem,7vw,2rem);margin-bottom:14px;}
+  .hero-s .hdesc{font-size:13px;margin-bottom:16px;}
+  .hero-wrap .hacts{flex-wrap:wrap;gap:8px;}
+  .hero-wrap .hacts .btn{font-size:12px;padding:9px 14px;}
 }
 /* left text column */
 .hleft{}
