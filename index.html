@@ -193,12 +193,12 @@ nav.scrolled .nav-signin:hover{background:rgba(212,168,0,.1);color:var(--yellow)
   .hero-wrap .htrust .hav{width:24px;height:24px;}
   .hero-wrap .htrust .havs{margin-right:4px;}
 }
-@media(max-width:600px){
+@media(max-width:780px){
   /* Stack: text on top, photo below, full width — no more squeeze */
-  .hero-wrap{grid-template-columns:1fr;padding:32px 18px 28px;gap:24px;}
-  .hero-wrap .hleft{max-width:100%;}
+  .hero-wrap{grid-template-columns:1fr!important;padding:32px 20px 28px;gap:24px;}
+  .hero-wrap .hleft{max-width:100%;padding-right:0;}
   .hero-s h1{font-size:clamp(1.7rem,7.5vw,2.3rem);}
-  .hero-wrap .hdesc{font-size:13.5px;line-height:1.55;}
+  .hero-wrap .hdesc{font-size:13.5px;line-height:1.55;max-width:100%;}
   .hero-wrap .hacts .btn{font-size:13px;padding:12px 18px;flex:1 1 auto;justify-content:center;min-width:140px;}
   .hright{justify-content:center;width:100%;padding-bottom:0;}
   .hero-photo-frame{width:min(380px,92%);}
@@ -815,7 +815,7 @@ footer::before{content:'';position:absolute;top:0;left:50%;transform:translateX(
     <!-- LEFT: Text Content -->    <!-- LEFT: Text Content -->
     <div class="hleft">
       <h1>Expert Tutors,<br><em>Right at Your Door</em></h1>
-      <p class="hdesc">Home Prep School connects your child or adult learner with a vetted, professional tutor — in-home across Africa or online worldwide.</p>
+      <p class="hdesc">Home Prep School connects your child or adult learner with a vetted, professional tutor in-home across Africa or online worldwide.</p>
       <div class="hacts">
         <button class="btn hero-btn-primary" onclick="openAuth('register')">
           <span class="hbtn-icon">
