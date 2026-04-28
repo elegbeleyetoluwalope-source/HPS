@@ -5792,5 +5792,42 @@ function togglePromiseColl(hdr){
   }
 }
 </script>
+
+<style>
+/* ── University row: wrap naturally so last 2 sit centred below ── */
+@media(max-width:768px){
+  .placedat{padding:20px 12px;}
+  .placedat-row{
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:center;
+    align-items:center;
+    gap:10px 18px;
+  }
+  .pinst{
+    font-size:11px;
+    white-space:nowrap;
+  }
+}
+/* ── Exam logos: single scrollable row on mobile ── */
+@media(max-width:768px){
+  .exam-boards-wrap{padding:18px 0 18px 16px;}
+  .exam-boards-grid{
+    flex-wrap:nowrap;
+    overflow-x:auto;
+    justify-content:flex-start;
+    padding-right:16px;
+    gap:8px;
+    -webkit-overflow-scrolling:touch;
+    scrollbar-width:none;
+  }
+  .exam-boards-grid::-webkit-scrollbar{display:none;}
+  .eb-card{
+    flex-shrink:0;
+    min-width:auto;
+    padding:10px 14px;
+  }
+}
+</style>
 </body>
 </html>
