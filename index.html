@@ -107,13 +107,28 @@ nav.scrolled .nav-signin:hover{background:rgba(212,168,0,.1);color:var(--yellow)
 /* ── HERO BACKGROUND IMAGE ── */
 .hero-s .hero-bg-img{
   position:absolute;
-  inset:0;
-  width:100%;
+  top:0;
+  right:0;
+  bottom:0;
+  width:50%;
   height:100%;
-  object-fit:cover;
-  object-position:center top;
+  object-fit:contain;
+  object-position:right center;
   z-index:0;
   filter: brightness(1.08) contrast(1.12) saturate(1.22);
+}
+@media(max-width:900px){
+  .hero-s .hero-bg-img{
+    position:absolute;
+    width:70%;
+    height:auto;
+    top:auto;
+    bottom:0;
+    right:0;
+    object-fit:contain;
+    object-position:right bottom;
+    opacity:.55;
+  }
 }
 /* left-side fade: cream only covers leftmost strip — image dominates */
 .hero-s::before{
