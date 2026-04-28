@@ -451,6 +451,19 @@ nav.scrolled .nav-signin:hover{background:rgba(212,168,0,.1);color:var(--yellow)
 .ac-l .aline{background:var(--g200);}
 .ac-l .atit{color:var(--black);}
 .ac-l .adesc{color:var(--g600);}
+/* ── Who We Serve — collapsible cards ── */
+.ac{cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .25s ease,box-shadow .25s ease;}
+.ac:hover{transform:translateY(-2px);}
+.ac .ac-toggle{position:absolute;top:18px;right:20px;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--fd);font-size:20px;line-height:1;font-weight:300;z-index:2;transition:transform .35s ease,background .25s ease;pointer-events:none;}
+.ac-d .ac-toggle{background:rgba(212,168,0,.12);border:1px solid rgba(212,168,0,.25);color:var(--yellow);}
+.ac-y .ac-toggle{background:rgba(0,0,0,.08);border:1px solid rgba(0,0,0,.15);color:var(--black);}
+.ac-l .ac-toggle{background:rgba(212,168,0,.08);border:1px solid rgba(212,168,0,.2);color:var(--ydark);}
+.ac.open .ac-toggle{transform:rotate(45deg);}
+.ac .aline{transition:opacity .25s ease,transform .25s ease,margin .3s ease,width .3s ease;}
+.ac .adesc{max-height:0;overflow:hidden;opacity:0;margin:0;transition:max-height .4s cubic-bezier(.4,0,.2,1),opacity .25s ease,margin-top .3s ease;will-change:max-height,opacity;}
+.ac.open .adesc{max-height:400px;opacity:1;margin-top:6px;}
+.ac:not(.open) .aline{opacity:0;width:0;margin-bottom:0;}
+.ac.open{box-shadow:0 8px 24px rgba(0,0,0,.06),0 2px 8px rgba(212,168,0,.08);}
 /* SUBJECTS */
 .subwrap{display:flex;flex-wrap:wrap;gap:9px;justify-content:center;}
 .stag{background:var(--white);border:1px solid var(--g200);padding:8px 16px;border-radius:30px;font-size:13px;font-weight:500;color:var(--g800);transition:all .2s;cursor:default;}
@@ -5688,5 +5701,6 @@ function closeMobSidebar(){}
   }
 
 </script>
+<script>(function(){var cards=document.querySelectorAll('.agrid .ac');if(!cards.length)return;cards.forEach(function(c){var t=document.createElement('span');t.className='ac-toggle';t.setAttribute('aria-hidden','true');t.textContent='+';c.appendChild(t);c.setAttribute('role','button');c.setAttribute('tabindex','0');c.setAttribute('aria-expanded','false');c.addEventListener('click',function(){var wasOpen=c.classList.contains('open');cards.forEach(function(x){x.classList.remove('open');x.setAttribute('aria-expanded','false');});if(!wasOpen){c.classList.add('open');c.setAttribute('aria-expanded','true');}});c.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();c.click();}});});})();</script>
 </body>
 </html>
