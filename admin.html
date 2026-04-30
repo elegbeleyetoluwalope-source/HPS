@@ -3882,10 +3882,15 @@ document.addEventListener('keydown', function(e) {
 
 <script>
 // ═══ HPS ADMIN BOT ═══════════════════════════════════════════════════════════
-// Set this to the deployed Replit api-server URL, e.g.
-// 'https://your-repl-name.your-user.replit.app'
-// Leave blank ('') to use only the local keyword matcher (no AI).
-var BOT_AI_URL = '';
+// AI endpoint URL. The bot talks to a dedicated Replit api-server that has
+// the Gemini key + Supabase access. CORS is wide open on that server so this
+// HTML works no matter where you open it from (file://, your own website,
+// any hosting provider, etc.).
+//
+// The default below is the live Replit api-server. If you ever move the
+// api-server elsewhere, just change this one line.
+// Set to '' to disable AI entirely (uses local keyword matcher only).
+var BOT_AI_URL = 'https://f9f50be7-9189-47b9-8005-8cec1abaa4df-00-9j3xrkjmed7t.riker.replit.dev';
 var BOT_QB = {
   revenue: {
     label:'Revenue & Finance', emoji:'💰',
@@ -4219,20 +4224,160 @@ async function botQueryExamDates() {
   return '<strong>Major upcoming exam dates (2025):</strong><br><div style="font-size:12px;color:var(--g600);line-height:2;"><div>📅 <strong>WAEC (May/June)</strong> — typically runs May–July</div><div>📅 <strong>JAMB UTME</strong> — typically February–March</div><div>📅 <strong>KCSE (Kenya)</strong> — typically October–November</div><div>📅 <strong>IGCSE</strong> — May/June & Oct/Nov sessions</div></div><div style="margin-top:8px;font-size:12px;color:var(--g400);">Check official exam body websites for exact 2025 dates.</div>';
 }
 
-// ── BOT MATCHING ENGINE ───────────────────────────────────────────────────────
+// ── BOT MATCHING ENGINE (smart local NLP, fully offline, no API) ──────────────
+// Concept synonyms: maps everyday words → canonical concept tokens.
+// Add new rows here whenever you discover phrasings the bot misses.
+var BOT_SYN = {
+  // money / revenue
+  'revenue':'money','income':'money','earnings':'money','earn':'money','earned':'money',
+  'sales':'money','profit':'money','profits':'money','cash':'money','money':'money',
+  'made':'money','make':'money','making':'money','generated':'money','generate':'money',
+  'gross':'money','net':'money','payment':'money','payments':'money','paid':'money',
+  'pay':'money','paying':'money','payout':'money','payouts':'money','salary':'money',
+  'wage':'money','wages':'money','fee':'money','fees':'money','price':'money','pricing':'money',
+  'dollar':'money','dollars':'money','usd':'money','rupees':'money','rupee':'money',
+  'finance':'money','financial':'money','financials':'money','bill':'money','billing':'money',
+  // tutors / teachers
+  'tutor':'tutor','tutors':'tutor','tutoring':'tutor','teacher':'tutor','teachers':'tutor',
+  'teach':'tutor','teaching':'tutor','instructor':'tutor','instructors':'tutor',
+  'mentor':'tutor','mentors':'tutor','educator':'tutor','educators':'tutor',
+  'staff':'tutor','staffs':'tutor','employee':'tutor','employees':'tutor','faculty':'tutor',
+  // students / learners
+  'student':'student','students':'student','learner':'student','learners':'student',
+  'pupil':'student','pupils':'student','child':'student','children':'student',
+  'kid':'student','kids':'student','enrolment':'student','enrollment':'student',
+  'enrolled':'student','enrol':'student','enroll':'student','enrollee':'student',
+  // parents
+  'parent':'parent','parents':'parent','guardian':'parent','guardians':'parent',
+  'family':'parent','families':'parent',
+  // engagement state
+  'active':'active','current':'active','currently':'active','ongoing':'active',
+  'existing':'active','live':'active','running':'active','enrolled':'active',
+  'new':'new','newly':'new','recent':'new','recently':'new','latest':'new',
+  'signup':'new','signups':'new','signed':'new','joined':'new','onboarded':'new',
+  // sessions / classes
+  'session':'session','sessions':'session','class':'session','classes':'session',
+  'lesson':'session','lessons':'session','meeting':'session','meetings':'session',
+  'appointment':'session','appointments':'session','schedule':'session','scheduled':'session',
+  // requests / matching
+  'request':'request','requests':'request','application':'request','applications':'request',
+  'inquiry':'request','inquiries':'request','lead':'request','leads':'request',
+  'pending':'pending','waiting':'pending','unmatched':'pending','queue':'pending',
+  'matched':'matched','matching':'matched','match':'matched',
+  // cancellations / dropouts
+  'cancel':'cancel','cancelled':'cancel','canceled':'cancel','cancellation':'cancel','cancellations':'cancel',
+  'dropped':'dropout','dropout':'dropout','dropouts':'dropout','dropping':'dropout',
+  'leave':'dropout','left':'dropout','leaving':'dropout','quit':'dropout','quitting':'dropout',
+  'churn':'dropout','churned':'dropout','attrition':'dropout',
+  'noshow':'noshow','missed':'noshow','absent':'noshow','skipped':'noshow',
+  // time
+  'today':'today','now':'today',
+  'yesterday':'yesterday',
+  'week':'week','weekly':'week','weeks':'week',
+  'month':'month','monthly':'month','months':'month',
+  'quarter':'quarter','quarterly':'quarter',
+  'year':'year','yearly':'year','annual':'year','annually':'year',
+  'last':'last','previous':'last','prior':'last','past':'last',
+  'upcoming':'upcoming','next':'upcoming','future':'upcoming','coming':'upcoming',
+  // intents
+  'how':'count','many':'count','count':'count','total':'count','number':'count','amount':'count',
+  'list':'list','show':'list','display':'list','view':'list','see':'list','give':'list','tell':'list',
+  'who':'list','find':'list','search':'list',
+  // performance
+  'best':'best','top':'best','highest':'best','leading':'best','star':'best',
+  'worst':'worst','lowest':'worst','poor':'worst','bad':'worst',
+  'risk':'risk','risky':'risk','danger':'risk','concerning':'risk','concern':'risk',
+  // tier
+  'premium':'premium','vip':'premium','paid':'premium',
+  'basic':'basic','standard':'basic','free':'basic',
+  // misc subjects
+  'maths':'math','math':'math','mathematics':'math',
+  'english':'english','language':'english',
+  'science':'science','physics':'science','chemistry':'science','biology':'science',
+  // notes
+  'note':'note','notes':'note','feedback':'note','comment':'note','comments':'note',
+  'review':'note','reviews':'note','rating':'note','ratings':'note'
+};
+var BOT_STOP = {'the':1,'a':1,'an':1,'is':1,'are':1,'was':1,'were':1,'be':1,'been':1,'being':1,
+  'of':1,'for':1,'to':1,'in':1,'on':1,'at':1,'by':1,'with':1,'and':1,'or':1,'but':1,
+  'we':1,'our':1,'us':1,'my':1,'me':1,'i':1,'you':1,'your':1,'they':1,'their':1,'them':1,
+  'have':1,'has':1,'had':1,'having':1,'do':1,'does':1,'did':1,'doing':1,
+  'can':1,'could':1,'would':1,'should':1,'will':1,'shall':1,
+  'what':1,'which':1,'that':1,'this':1,'these':1,'those':1,'it':1,'its':1,
+  'as':1,'from':1,'about':1,'into':1,'over':1,'than':1,'so':1,'just':1,
+  'much':1,'more':1,'most':1,'less':1,'least':1,'out':1,'up':1,'down':1,
+  'please':1,'kindly':1,'hey':1,'hi':1,'hello':1};
+function _botStem(w) {
+  if (w.length < 4) return w;
+  var suf = ['iness','ingly','ation','ations','ments','ment','edly','ings','ing','tion','sion','ies','ied','ers','est','ful','ous','ive','ity','ize','ise','ly','es','ed','er','en','al','s'];
+  for (var i = 0; i < suf.length; i++) {
+    if (w.length > suf[i].length + 2 && w.slice(-suf[i].length) === suf[i]) {
+      return w.slice(0, -suf[i].length);
+    }
+  }
+  return w;
+}
+function _botLev(a, b) {
+  if (a === b) return 0;
+  if (!a.length) return b.length;
+  if (!b.length) return a.length;
+  var prev = []; for (var i = 0; i <= b.length; i++) prev[i] = i;
+  for (var i = 1; i <= a.length; i++) {
+    var curr = [i];
+    for (var j = 1; j <= b.length; j++) {
+      var cost = a.charAt(i-1) === b.charAt(j-1) ? 0 : 1;
+      curr[j] = Math.min(curr[j-1]+1, prev[j]+1, prev[j-1]+cost);
+    }
+    prev = curr;
+  }
+  return prev[b.length];
+}
+function _botNormalize(text) {
+  var tokens = String(text||'').toLowerCase().replace(/[^a-z0-9$ \-]/g,' ').split(/[\s\-]+/).filter(Boolean);
+  var concepts = [];
+  tokens.forEach(function(t) {
+    if (BOT_STOP[t]) return;
+    if (BOT_SYN[t]) { concepts.push(BOT_SYN[t]); return; }
+    var s = _botStem(t);
+    if (BOT_SYN[s]) { concepts.push(BOT_SYN[s]); return; }
+    // fuzzy: typo tolerance against synonym keys
+    if (t.length >= 4) {
+      var maxD = t.length >= 7 ? 2 : 1;
+      var best = null, bestD = 99;
+      for (var k in BOT_SYN) {
+        if (Math.abs(k.length - t.length) > maxD) continue;
+        var d = _botLev(t, k);
+        if (d <= maxD && d < bestD) { bestD = d; best = BOT_SYN[k]; if (d === 0) break; }
+      }
+      if (best) { concepts.push(best); return; }
+    }
+    concepts.push(s);
+  });
+  return concepts;
+}
 function botMatch(input) {
-  var q = input.toLowerCase().trim();
+  var qConcepts = _botNormalize(input);
+  if (!qConcepts.length) return null;
+  var qSet = {}; qConcepts.forEach(function(c){ qSet[c] = true; });
   var best = null, bestScore = 0;
   Object.values(BOT_QB).forEach(function(cat) {
+    var catConcepts = _botNormalize(cat.label);
     cat.questions.forEach(function(item) {
-      var score = item.tags.reduce(function(s, tag) {
-        return s + (q.includes(tag) ? tag.split(' ').length * 2 : 0);
-      }, 0);
-      if (q.includes(cat.label.toLowerCase())) score += 3;
+      var pool = {};
+      item.tags.forEach(function(tag) {
+        _botNormalize(tag).forEach(function(c){ pool[c] = (pool[c]||0) + 2; });
+      });
+      _botNormalize(item.q).forEach(function(c){ pool[c] = (pool[c]||0) + 1; });
+      catConcepts.forEach(function(c){ pool[c] = (pool[c]||0) + 1; });
+      var score = 0, hits = 0;
+      for (var c in pool) { if (qSet[c]) { score += pool[c]; hits++; } }
+      // Boost when multiple distinct concepts overlap
+      if (hits >= 2) score += hits;
       if (score > bestScore) { bestScore = score; best = item; }
     });
   });
-  return bestScore > 0 ? best : null;
+  // Require a meaningful match (avoids random one-word triggers)
+  return bestScore >= 3 ? best : null;
 }
 
 // ================================================================
