@@ -371,13 +371,14 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
       <div class="sitem" onclick="showPP('admin','payments',this)">Payments</div>
       <div class="sitem" onclick="showPP('admin','payouts',this)">Tutor Payouts</div>
       <div class="sitem" onclick="showPP('admin','pricing',this)">Subject Pricing</div>
+      <div class="ssec">Sessions</div>
+      <div class="sitem" onclick="showPP('admin','sessions',this)">All Sessions</div>
       <div class="ssec">Other</div>
       <div class="sitem" onclick="showPP('admin','reports',this)">Reports</div>
       <div class="sitem" onclick="showPP('admin','zoom',this)">Zoom Links</div>
     </div>
-    <!-- AI Assistant button -->
-    <div style="padding:12px 16px;border-top:1px solid rgba(212,168,0,.1);">
-      <button onclick="openAdminBot()" style="width:100%;display:flex;align-items:center;gap:10px;background:linear-gradient(135deg,rgba(212,168,0,.18),rgba(212,168,0,.08));border:1px solid rgba(212,168,0,.3);border-radius:12px;padding:10px 14px;cursor:pointer;transition:all .2s;" onmouseover="this.style.background='linear-gradient(135deg,rgba(212,168,0,.28),rgba(212,168,0,.14))'" onmouseout="this.style.background='linear-gradient(135deg,rgba(212,168,0,.18),rgba(212,168,0,.08))'">
+    <div class="sbot">
+      <button onclick="openAdminBot()" style="width:100%;display:flex;align-items:center;gap:10px;background:linear-gradient(135deg,rgba(212,168,0,.18),rgba(212,168,0,.08));border:1px solid rgba(212,168,0,.3);border-radius:12px;padding:10px 14px;cursor:pointer;transition:all .2s;margin-bottom:12px;" onmouseover="this.style.background='linear-gradient(135deg,rgba(212,168,0,.28),rgba(212,168,0,.14))'" onmouseout="this.style.background='linear-gradient(135deg,rgba(212,168,0,.18),rgba(212,168,0,.08))'">
         <div style="width:28px;height:28px;border-radius:8px;background:var(--yellow);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#080808" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
         </div>
@@ -387,8 +388,6 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
         </div>
         <div style="width:6px;height:6px;border-radius:50%;background:#4ade80;flex-shrink:0;"></div>
       </button>
-    </div>
-    <div class="sbot">
       <div class="susr"><div class="sav" style="background:rgba(245,200,0,.15);color:var(--yellow);">AD</div><div class="snm" id="adm-nav-name">Administrator</div></div>
       <div class="sitem" style="padding:10px 0;border-left:none;color:rgba(255,255,255,.3);" onclick="logout()">Sign Out</div>
     </div>
@@ -578,6 +577,42 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
         <p class="pgs">Assign or update Zoom meeting links for active engagements. Parents and tutors will see these links in their portals.</p>
         <div id="admin-zoom-container">
           <div style="text-align:center;color:var(--g400);padding:24px;">Loading engagements…</div>
+        </div>
+      </div>
+
+      <div id="admin-page-sessions" class="ppage">
+        <div class="pgt">All Sessions</div>
+        <p class="pgs">Live session register — view every logged session with tier, confirmation status, and full breakdown.</p>
+        <!-- Stat cards -->
+        <div class="srow" id="sess-stat-row">
+          <div class="scard"><div class="slbl">Total Sessions</div><div class="sval" id="sess-stat-total">—</div></div>
+          <div class="scard"><div class="slbl">This Month</div><div class="sval" id="sess-stat-month">—</div></div>
+          <div class="scard"><div class="slbl">Basic Tier</div><div class="sval" id="sess-stat-basic" style="color:var(--g600);">—</div></div>
+          <div class="scard" style="border-top:3px solid var(--yellow);"><div class="slbl">Premium Tier</div><div class="sval" id="sess-stat-premium" style="color:var(--ydark);">—</div></div>
+          <div class="scard"><div class="slbl">Parent Confirmed</div><div class="sval" id="sess-stat-confirmed" style="color:#16a34a;">—</div></div>
+        </div>
+        <!-- Filter row -->
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px;align-items:center;">
+          <select id="sess-filter-tier" onchange="renderSessionsTable()" style="font-size:13px;padding:8px 12px;border-radius:8px;border:1px solid var(--g200);background:var(--white);">
+            <option value="">All Tiers</option>
+            <option value="premium">Premium</option>
+            <option value="basic">Basic</option>
+          </select>
+          <select id="sess-filter-status" onchange="renderSessionsTable()" style="font-size:13px;padding:8px 12px;border-radius:8px;border:1px solid var(--g200);background:var(--white);">
+            <option value="">All Statuses</option>
+            <option value="completed">Completed</option>
+            <option value="scheduled">Scheduled</option>
+            <option value="cancelled">Cancelled</option>
+          </select>
+          <select id="sess-filter-confirmed" onchange="renderSessionsTable()" style="font-size:13px;padding:8px 12px;border-radius:8px;border:1px solid var(--g200);background:var(--white);">
+            <option value="">All Confirmations</option>
+            <option value="yes">Parent Confirmed</option>
+            <option value="no">Awaiting Confirmation</option>
+          </select>
+          <button class="btn btn-p btn-sm" onclick="loadAdminSessions()">&#8635; Refresh</button>
+        </div>
+        <div id="admin-sessions-container">
+          <div style="text-align:center;color:var(--g400);padding:40px;">Loading sessions…</div>
         </div>
       </div>
 
@@ -3123,9 +3158,10 @@ async function loadParentZoom(engId) {
 // ================================================================
 // PAGE_TITLES — add new pages
 // ================================================================
-PAGE_TITLES['admins']  = 'Admin Accounts';
-PAGE_TITLES['zoom']    = 'Zoom Links';
-PAGE_TITLES['pricing'] = 'Subject Pricing';
+PAGE_TITLES['admins']   = 'Admin Accounts';
+PAGE_TITLES['zoom']     = 'Zoom Links';
+PAGE_TITLES['pricing']  = 'Subject Pricing';
+PAGE_TITLES['sessions'] = 'All Sessions';
 
 // ================================================================
 // Hook showPP admin to load new pages
@@ -3134,9 +3170,10 @@ var _origShowPP = showPP;
 showPP = function(portal, page, el) {
   _origShowPP(portal, page, el);
   if (portal === 'admin') {
-    if (page === 'admins')  loadAdminAdmins();
-    if (page === 'zoom')    loadAdminZoom();
-    if (page === 'pricing') loadAdminPricing();
+    if (page === 'admins')   loadAdminAdmins();
+    if (page === 'zoom')     loadAdminZoom();
+    if (page === 'pricing')  loadAdminPricing();
+    if (page === 'sessions') loadAdminSessions();
   }
   if (portal === 'parent' && page === 'schedule') {
     getParentId().then(function(pid) {
@@ -4194,6 +4231,86 @@ function botMatch(input) {
   return bestScore > 0 ? best : null;
 }
 
+// ================================================================
+// ADMIN SESSIONS PAGE
+// ================================================================
+var _allSessionsData = [];
+
+async function loadAdminSessions() {
+  var container = document.getElementById('admin-sessions-container');
+  if (!container) return;
+  container.innerHTML = '<div style="text-align:center;padding:40px;color:var(--g400);">Loading sessions…</div>';
+  try {
+    var rows = await db('hps_sessions','GET',null,
+      'order=session_date.desc&limit=200&select=id,session_date,session_time,subject,duration_minutes,status,parent_confirmed,notes,tutor_notes,hps_engagements(monthly_fee,hps_tutors(full_name),hps_parents(hps_users(full_name)),hps_tutor_requests(learner_details,subjects))');
+    if (!rows) rows = [];
+    // Compute tier for each session
+    var now = new Date();
+    var monthStr = now.getFullYear()+'-'+(String(now.getMonth()+1).padStart(2,'0'));
+    var totalSess = rows.length;
+    var monthSess = 0, basicSess = 0, premiumSess = 0, confirmedSess = 0;
+    rows.forEach(function(s) {
+      var req = s.hps_engagements && s.hps_engagements.hps_tutor_requests;
+      var ld = (req && req.learner_details) ? req.learner_details : [];
+      var hasPremium = Array.isArray(ld) && ld.some(function(l){ return (l.tier||'').toLowerCase()==='premium'; });
+      var fee = parseFloat((s.hps_engagements && s.hps_engagements.monthly_fee) || 0);
+      s._tier = hasPremium || fee >= 60000 ? 'premium' : 'basic';
+      if ((s.session_date||'').startsWith(monthStr)) monthSess++;
+      if (s._tier === 'premium') premiumSess++; else basicSess++;
+      if (s.parent_confirmed) confirmedSess++;
+    });
+    _allSessionsData = rows;
+    // Update stat cards
+    var set = function(id,v){ var e=document.getElementById(id); if(e) e.textContent=v; };
+    set('sess-stat-total', totalSess);
+    set('sess-stat-month', monthSess);
+    set('sess-stat-basic', basicSess);
+    set('sess-stat-premium', premiumSess);
+    set('sess-stat-confirmed', confirmedSess);
+    renderSessionsTable();
+  } catch(err) {
+    container.innerHTML = '<div class="al al-e">'+err.message+'</div>';
+  }
+}
+
+function renderSessionsTable() {
+  var container = document.getElementById('admin-sessions-container');
+  if (!container || !_allSessionsData) return;
+  var tierF = (document.getElementById('sess-filter-tier')||{}).value || '';
+  var statusF = (document.getElementById('sess-filter-status')||{}).value || '';
+  var confF = (document.getElementById('sess-filter-confirmed')||{}).value || '';
+  var rows = _allSessionsData.filter(function(s) {
+    if (tierF && s._tier !== tierF) return false;
+    if (statusF && s.status !== statusF) return false;
+    if (confF === 'yes' && !s.parent_confirmed) return false;
+    if (confF === 'no' && s.parent_confirmed) return false;
+    return true;
+  });
+  if (rows.length === 0) {
+    container.innerHTML = '<div class="al al-i">No sessions match the selected filters.</div>';
+    return;
+  }
+  var html = '<div class="twrap"><table><thead><tr><th>Date</th><th>Time</th><th>Subject</th><th>Duration</th><th>Parent</th><th>Tutor</th><th>Tier</th><th>Status</th><th>Confirmed</th><th>Notes</th></tr></thead><tbody>';
+  html += rows.map(function(s) {
+    var eng = s.hps_engagements || {};
+    var parent = eng.hps_parents && eng.hps_parents.hps_users ? eng.hps_parents.hps_users.full_name : '—';
+    var tutor  = eng.hps_tutors ? eng.hps_tutors.full_name : '—';
+    var subj   = s.subject || (eng.hps_tutor_requests && (eng.hps_tutor_requests.subjects||[]).join(', ')) || '—';
+    var tierBdg = s._tier === 'premium'
+      ? '<span style="display:inline-flex;align-items:center;gap:4px;background:#FFF5C0;color:#B89500;font-size:10px;font-weight:700;padding:2px 8px;border-radius:30px;border:1px solid rgba(184,149,0,.25);">&#9733; Premium</span>'
+      : '<span style="display:inline-flex;align-items:center;gap:4px;background:var(--g100);color:var(--g600);font-size:10px;font-weight:700;padding:2px 8px;border-radius:30px;border:1px solid var(--g200);">Basic</span>';
+    var confBdg = s.parent_confirmed
+      ? '<span class="bdg bdg-g" style="font-size:10px;">&#10003; Yes</span>'
+      : '<span class="bdg bdg-y" style="font-size:10px;">Pending</span>';
+    var notesTxt = (s.tutor_notes || s.notes || '').replace(/Subject:[^\n]*/,'').trim();
+    var notesCell = notesTxt ? '<span title="'+notesTxt.replace(/"/g,"'")+'" style="cursor:help;color:var(--ydark);">&#128203;</span>' : '—';
+    return '<tr><td>'+dt(s.session_date)+'</td><td>'+(s.session_time||'—')+'</td><td>'+subj+'</td><td>'+(s.duration_minutes ? s.duration_minutes+'m' : '—')+'</td><td>'+parent+'</td><td>'+tutor+'</td><td>'+tierBdg+'</td><td>'+badge(s.status)+'</td><td>'+confBdg+'</td><td>'+notesCell+'</td></tr>';
+  }).join('');
+  html += '</tbody></table></div>';
+  html += '<div style="font-size:12px;color:var(--g400);margin-top:12px;text-align:right;">Showing '+rows.length+' of '+_allSessionsData.length+' sessions</div>';
+  container.innerHTML = html;
+}
+
 // ── BOT UI ────────────────────────────────────────────────────────────────────
 function openAdminBot() {
   document.getElementById('hps-bot-overlay').style.display = 'block';
@@ -4210,7 +4327,7 @@ function closeAdminBot() {
   document.getElementById('hps-bot-drawer').style.transform='translateX(100%)';
 }
 function botWelcome() {
-  botMsg('bot','<strong>Hello! I'm your HPS Business Assistant.</strong><br>I can pull live data from your platform to answer questions about revenue, students, tutors, operations, and more.<br><br>Try asking something like:<br>• <em>"How many active students do we have?"</em><br>• <em>"What is our revenue this month?"</em><br>• <em>"Show me pending tutor requests"</em><br><br>Or click a category below to explore.');
+  botMsg('bot','<strong>Hello! I\'m your HPS Business Assistant.</strong><br>I can pull live data from your platform to answer questions about revenue, students, tutors, operations, and more.<br><br>Try asking something like:<br>• <em>"How many active students do we have?"</em><br>• <em>"What is our revenue this month?"</em><br>• <em>"Show me pending tutor requests"</em><br><br>Or click a category below to explore.');
   // Build chips
   var chips = document.getElementById('bot-category-chips');
   chips.innerHTML = '';
