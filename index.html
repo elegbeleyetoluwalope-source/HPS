@@ -651,14 +651,34 @@ footer::before{content:'';position:absolute;top:0;left:50%;transform:translateX(
 .pwr-modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;z-index:2000;display:none;}
 .pwr-modal.show{display:flex;}
 
-.pbody{padding:32px;}
+.pbody{padding:32px;background:linear-gradient(160deg,#fafaf8 0%,#fffef8 100%);}
 @media(max-width:768px){.pbody{padding:20px;}}
+.pgt{font-family:var(--fd);font-size:1.6rem;font-weight:800;margin-bottom:6px;letter-spacing:-.025em;background:linear-gradient(120deg,var(--black) 30%,#3a2c00);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.pgs{font-size:13px;color:var(--g600);margin-bottom:28px;line-height:1.65;}
+/* Premium portal header */
+.phdr{background:rgba(255,255,255,.96);backdrop-filter:blur(12px);border-bottom:1px solid rgba(0,0,0,.05);box-shadow:0 1px 12px rgba(0,0,0,.04);}
+/* Premium sidebar */
+.sidebar{background:linear-gradient(180deg,#0d0b06 0%,#080602 100%);border-right:1px solid rgba(212,168,0,.1);}
+.sitem{border-left:3px solid transparent;font-size:13px;font-weight:500;letter-spacing:.1px;}
+.sitem.active{background:linear-gradient(90deg,rgba(212,168,0,.12),rgba(212,168,0,.04));border-left-color:var(--yellow);}
+/* Premium card */
+.card{background:var(--white);border:1px solid rgba(0,0,0,.06);border-radius:16px;padding:24px;box-shadow:0 1px 4px rgba(0,0,0,.04),0 4px 16px rgba(0,0,0,.05);}
+/* Dashboard welcome banner */
+.dash-banner{background:linear-gradient(115deg,#0d0b06 0%,#1a1505 60%,#24190a 100%);border-radius:18px;padding:24px 28px;margin-bottom:28px;position:relative;overflow:hidden;}
+.dash-banner::after{content:'';position:absolute;right:-40px;top:-40px;width:180px;height:180px;background:radial-gradient(circle,rgba(212,168,0,.18) 0%,transparent 70%);pointer-events:none;}
+.dash-banner .db-greet{font-family:var(--fd);font-size:1.4rem;font-weight:800;color:var(--white);margin-bottom:4px;}
+.dash-banner .db-sub{font-size:13px;color:rgba(255,255,255,.5);line-height:1.6;}
+.dash-banner .db-badge{display:inline-flex;align-items:center;gap:5px;background:rgba(212,168,0,.15);border:1px solid rgba(212,168,0,.3);border-radius:20px;padding:4px 12px;font-size:11px;font-weight:700;color:var(--yellow);margin-top:12px;}
 .ppage{display:none;}
 .ppage.active{display:block;}
 .srow{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:14px;margin-bottom:28px;}
 @media(max-width:480px){.srow{grid-template-columns:1fr 1fr;}}
-.scard{background:var(--white);border:1px solid var(--g200);border-radius:14px;padding:20px;}
-.slbl{font-size:11px;color:var(--g400);text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px;font-weight:700;}
+.scard{background:var(--white);border:none;border-radius:18px;padding:22px 20px 18px;box-shadow:0 1px 3px rgba(0,0,0,.04),0 6px 24px rgba(0,0,0,.06);position:relative;overflow:hidden;transition:transform .25s var(--ease),box-shadow .25s var(--ease);}
+.scard::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--yellow),var(--ydark));border-radius:18px 18px 0 0;}
+.scard:hover{transform:translateY(-3px);box-shadow:0 8px 32px rgba(0,0,0,.1);}
+.scard .sc-ico{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,rgba(212,168,0,.14),rgba(212,168,0,.05));border:1px solid rgba(212,168,0,.2);display:flex;align-items:center;justify-content:center;margin-bottom:14px;}
+.scard .sc-ico svg{width:16px;height:16px;stroke:var(--ydark);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+.slbl{font-size:10.5px;color:var(--g400);text-transform:uppercase;letter-spacing:.6px;margin-bottom:8px;font-weight:700;}
 .sval{font-family:var(--fd);font-size:1.9rem;font-weight:800;letter-spacing:-.03em;}
 .pgt{font-family:var(--fd);font-size:1.55rem;font-weight:800;margin-bottom:4px;letter-spacing:-.02em;}
 .pgs{font-size:13px;color:var(--g600);margin-bottom:28px;line-height:1.6;}
@@ -2007,13 +2027,29 @@ footer::before{content:'';position:absolute;top:0;left:50%;transform:translateX(
     <div class="pbody">
 
       <div id="parent-page-dashboard" class="ppage active">
-        <div class="pgt" id="par-greet">Good morning</div>
-        <p class="pgs">Here is an overview of your active engagement.</p>
+        <!-- Premium welcome banner -->
+        <div class="dash-banner">
+          <div class="db-greet" id="par-greet">Good morning</div>
+          <div class="db-sub">Here is a live overview of your tutoring engagement with Home Prep School.</div>
+          <div class="db-badge"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg> Parent Portal</div>
+        </div>
         <div class="srow">
-          <div class="scard"><div class="slbl">Active Tutors</div><div class="sval par-tutor-count">—</div></div>
-          <div class="scard"><div class="slbl">Sessions This Month</div><div class="sval par-sess-count">—</div></div>
-          <div class="scard"><div class="slbl">Payment Status</div><div class="sval par-pay-status" style="font-size:1rem;padding-top:6px;">—</div></div>
-          <div class="scard"><div class="slbl">Open Reports</div><div class="sval par-open-reports">—</div></div>
+          <div class="scard">
+            <div class="sc-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M5.5 21a8.38 8.38 0 0 1 13 0"/></svg></div>
+            <div class="slbl">Active Tutors</div><div class="sval par-tutor-count">—</div>
+          </div>
+          <div class="scard">
+            <div class="sc-ico"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div>
+            <div class="slbl">Sessions This Month</div><div class="sval par-sess-count">—</div>
+          </div>
+          <div class="scard">
+            <div class="sc-ico"><svg viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg></div>
+            <div class="slbl">Payment Status</div><div class="sval par-pay-status" style="font-size:1rem;padding-top:4px;">—</div>
+          </div>
+          <div class="scard">
+            <div class="sc-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></div>
+            <div class="slbl">Open Reports</div><div class="sval par-open-reports">—</div>
+          </div>
         </div>
         <div class="card" id="par-engagement-card">
           <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--g400);margin-bottom:16px;">Current Engagement</div>
@@ -2357,13 +2393,28 @@ footer::before{content:'';position:absolute;top:0;left:50%;transform:translateX(
     <div class="pbody">
 
       <div id="tutor-page-dashboard" class="ppage active">
-        <div class="pgt" id="tut-greet">Good morning</div>
-        <p class="pgs">All your clients, sessions, and earnings at a glance.</p>
+        <div class="dash-banner">
+          <div class="db-greet" id="tut-greet">Good morning</div>
+          <div class="db-sub">All your clients, sessions, and earnings at a glance.</div>
+          <div class="db-badge"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg> Tutor Dashboard</div>
+        </div>
         <div class="srow">
-          <div class="scard"><div class="slbl">Active Clients</div><div class="sval tut-clients">—</div></div>
-          <div class="scard"><div class="slbl">Sessions This Month</div><div class="sval tut-sessions">—</div></div>
-          <div class="scard"><div class="slbl">Total Earned</div><div class="sval tut-earned" style="font-size:1.3rem;">—</div></div>
-          <div class="scard"><div class="slbl">Pending Payout</div><div class="sval tut-pending" style="font-size:1.3rem;color:var(--ydark);">—</div></div>
+          <div class="scard">
+            <div class="sc-ico"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
+            <div class="slbl">Active Clients</div><div class="sval tut-clients">—</div>
+          </div>
+          <div class="scard">
+            <div class="sc-ico"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div>
+            <div class="slbl">Sessions This Month</div><div class="sval tut-sessions">—</div>
+          </div>
+          <div class="scard">
+            <div class="sc-ico"><svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
+            <div class="slbl">Total Earned</div><div class="sval tut-earned" style="font-size:1.3rem;">—</div>
+          </div>
+          <div class="scard">
+            <div class="sc-ico"><svg viewBox="0 0 24 24"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg></div>
+            <div class="slbl">Pending Payout</div><div class="sval tut-pending" style="font-size:1.3rem;color:var(--ydark);">—</div>
+          </div>
         </div>
         <div id="tut-next-session-wrap" class="al al-i hidden"></div>
       </div>
@@ -2524,10 +2575,22 @@ footer::before{content:'';position:absolute;top:0;left:50%;transform:translateX(
         <div class="pgt">Platform Overview</div>
         <p class="pgs">Live status of all engagements, requests, and finances.</p>
         <div class="srow">
-          <div class="scard"><div class="slbl">Active Engagements</div><div class="sval adm-engs">—</div></div>
-          <div class="scard"><div class="slbl">Pending Requests</div><div class="sval adm-reqs" style="color:var(--ydark);">—</div></div>
-          <div class="scard"><div class="slbl">Total Tutors</div><div class="sval adm-tuts">—</div></div>
-          <div class="scard"><div class="slbl">Revenue This Month</div><div class="sval adm-rev" style="font-size:1.2rem;">—</div></div>
+          <div class="scard">
+            <div class="sc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="var(--ydark)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
+            <div class="slbl">Active Engagements</div><div class="sval adm-engs">—</div>
+          </div>
+          <div class="scard">
+            <div class="sc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="var(--ydark)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+            <div class="slbl">Pending Requests</div><div class="sval adm-reqs" style="color:var(--ydark);">—</div>
+          </div>
+          <div class="scard">
+            <div class="sc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="var(--ydark)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg></div>
+            <div class="slbl">Total Tutors</div><div class="sval adm-tuts">—</div>
+          </div>
+          <div class="scard">
+            <div class="sc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="var(--ydark)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
+            <div class="slbl">Revenue This Month</div><div class="sval adm-rev" style="font-size:1.2rem;">—</div>
+          </div>
         </div>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px;">
           <div class="card">
