@@ -415,10 +415,16 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
       <div id="admin-page-requests" class="ppage">
         <div class="pgt">Tutor Requests</div>
         <p class="pgs">All incoming parent requests awaiting matching and assignment.</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;">
+          <button class="btn btn-o btn-sm" data-tier-filter="" onclick="filterAdminReqByTier('')" style="background:var(--black);color:var(--white);border-color:var(--black);">All Plans</button>
+          <button class="btn btn-o btn-sm" data-tier-filter="basic"   onclick="filterAdminReqByTier('basic')">Basic only</button>
+          <button class="btn btn-o btn-sm" data-tier-filter="premium" onclick="filterAdminReqByTier('premium')">Premium ⭐ only</button>
+          <button class="btn btn-o btn-sm" data-tier-filter="mixed"   onclick="filterAdminReqByTier('mixed')">Mixed</button>
+        </div>
         <div class="twrap">
           <table>
-            <thead><tr><th>Parent</th><th>Subjects</th><th>Learners</th><th>Location</th><th>Budget</th><th>Status</th><th>Action</th></tr></thead>
-            <tbody id="admin-req-tbody"><tr><td colspan="6" style="text-align:center;color:var(--g400);padding:24px;">Loading…</td></tr></tbody>
+            <thead><tr><th>Parent</th><th>Plan</th><th>Subjects</th><th>Learners</th><th>Location</th><th>Est. / month</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody id="admin-req-tbody"><tr><td colspan="8" style="text-align:center;color:var(--g400);padding:24px;">Loading…</td></tr></tbody>
           </table>
         </div>
       </div>
@@ -461,8 +467,8 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
         <div id="admin-parents-summary" style="display:flex;gap:12px;margin-bottom:16px;flex-wrap:wrap;"></div>
         <div class="twrap">
           <table>
-            <thead><tr><th style="width:48px;"></th><th>Name</th><th>Email</th><th>Location</th><th>Joined</th><th>Status</th></tr></thead>
-            <tbody id="admin-parents-tbody"><tr><td colspan="6" style="text-align:center;color:var(--g400);padding:24px;">Loading…</td></tr></tbody>
+            <thead><tr><th style="width:48px;"></th><th>Name</th><th>Email</th><th>Location</th><th>Joined</th><th>Status</th><th>Active Plan</th><th>Actions</th></tr></thead>
+            <tbody id="admin-parents-tbody"><tr><td colspan="8" style="text-align:center;color:var(--g400);padding:24px;">Loading…</td></tr></tbody>
           </table>
         </div>
       </div>
@@ -1026,6 +1032,82 @@ function emptyRow(cols, msg) {
   return '<tr><td colspan="' + cols + '" style="text-align:center;padding:24px;color:var(--g400);">' + msg + '</td></tr>';
 }
 
+// ════════════════════════════════════════════════════════════════
+// SERVICE-TIER HELPERS (Basic vs Premium)
+// Premium = full HPS_PRICING value; Basic = Premium × 0.7 → rounded to nearest ₦500
+// ════════════════════════════════════════════════════════════════
+var BASIC_DISCOUNT_PCT = 0.30;
+var HPS_TIER_PRICE = {
+  'mathematics':35000,'further mathematics':45000,'english language':30000,'physics':40000,'chemistry':40000,
+  'biology':35000,'economics':35000,'accounting':40000,'basic science':25000,'verbal reasoning':25000,
+  'quantitative reasoning':25000,'phonics & early reading':25000,'waec / neco prep':45000,'jamb / utme':45000,
+  'common entrance':35000,'kcse prep':45000,'ielts':50000,'toefl':50000,'sat / act':55000,
+  'a-level / igcse':55000,'ib (international baccalaureate)':60000,'python coding':45000,'javascript':45000,
+  'web development':50000,'french':40000,'spanish':40000,'german':40000,'arabic':40000,
+  'chinese (mandarin)':45000,'yoruba':25000,'igbo':25000,'hausa':25000,'dyslexia reading programme':45000,
+  'adhd coaching':45000,'robotics':50000,'graphic design':45000,'digital marketing':45000
+};
+function _adminRoundFee(n) { return Math.round(n / 500) * 500; }
+function adminGetSubjectPrice(name, tier) {
+  if (!name) return null;
+  var base = HPS_TIER_PRICE[String(name).trim().toLowerCase()];
+  if (base == null) return null;
+  return tier === 'basic' ? _adminRoundFee(base * (1 - BASIC_DISCOUNT_PCT)) : base;
+}
+function adminEstFee(subjects, tier) {
+  if (!subjects || !subjects.length) return null;
+  var prices = subjects.map(function(s){ return adminGetSubjectPrice(s, tier||'basic'); }).filter(function(x){ return x != null; });
+  if (!prices.length) return null;
+  var total = prices.reduce(function(a,b){ return a+b; }, 0);
+  if (prices.length >= 2) total = Math.round(total * 0.90);  // multi-subject −10%
+  return _adminRoundFee(total);
+}
+
+// Derive plan tier from a request row's special_notes / learner_details
+function deriveEngagementTier(req) {
+  if (!req) return { tier:'basic', label:'Basic', sla:48 };
+  var notes = (req.special_notes || '').toUpperCase();
+  var tier = 'basic';
+  if      (notes.indexOf('[PLAN: PREMIUM') !== -1) tier = 'premium';
+  else if (notes.indexOf('[PLAN: MIXED')   !== -1) tier = 'mixed';
+  else if (notes.indexOf('[PLAN: BASIC')   !== -1) tier = 'basic';
+  else {
+    try {
+      var ld = typeof req.learner_details === 'string' ? JSON.parse(req.learner_details) : req.learner_details;
+      if (Array.isArray(ld) && ld.length) {
+        var hasP = ld.some(function(x){ return x && x.tier === 'premium'; });
+        var hasB = ld.some(function(x){ return x && x.tier === 'basic'; });
+        tier = (hasP && hasB) ? 'mixed' : (hasP ? 'premium' : 'basic');
+      }
+    } catch(e) {}
+  }
+  return { tier:tier, label: tier==='premium'?'Premium ⭐':(tier==='mixed'?'Mixed':'Basic'), sla: tier==='basic'?48:24 };
+}
+
+function tierBadgeHTML(tier, size) {
+  size = size || 'md';
+  var fs = size === 'sm' ? '9px' : '10px';
+  var py = size === 'sm' ? '2px' : '3px';
+  var px = size === 'sm' ? '7px' : '9px';
+  if (tier === 'premium') {
+    return '<span style="display:inline-block;background:#100e08;color:#FFD700;font-size:'+fs+';font-weight:800;padding:'+py+' '+px+';border-radius:10px;letter-spacing:.4px;vertical-align:middle;">PREMIUM ⭐</span>';
+  }
+  if (tier === 'mixed') {
+    return '<span style="display:inline-block;background:linear-gradient(90deg,var(--g100) 0%,#100e08 100%);color:var(--white);font-size:'+fs+';font-weight:800;padding:'+py+' '+px+';border-radius:10px;letter-spacing:.4px;vertical-align:middle;">MIXED</span>';
+  }
+  return '<span style="display:inline-block;background:var(--g100);color:var(--g800);font-size:'+fs+';font-weight:800;padding:'+py+' '+px+';border-radius:10px;letter-spacing:.4px;vertical-align:middle;">BASIC</span>';
+}
+
+// Safely parse learner_details JSON (string or object)
+function parseLearnerDetails(ld) {
+  try {
+    if (!ld) return [];
+    if (typeof ld === 'string') return JSON.parse(ld) || [];
+    if (Array.isArray(ld))      return ld;
+    return [];
+  } catch(e) { return []; }
+}
+
 // ================================================================
 // PARENT PORTAL
 // ================================================================
@@ -1519,20 +1601,65 @@ async function loadAdminRequests() {
   var tbody = document.getElementById('admin-req-tbody'); if (!tbody) return;
   try {
     var rows = await db('hps_tutor_requests','GET',null,
-      'order=created_at.desc&limit=30&select=id,status,subjects,lga,state,country,budget_range,total_learners,learner_details,created_at,hps_parents(hps_users(full_name))');
-    if (!rows || rows.length === 0) { tbody.innerHTML = emptyRow(6,'No requests yet.'); return; }
+      'order=created_at.desc&limit=30&select=id,status,subjects,lga,state,country,budget_range,total_learners,learner_details,special_notes,created_at,hps_parents(hps_users(full_name))');
+    if (!rows || rows.length === 0) { tbody.innerHTML = emptyRow(8,'No requests yet.'); return; }
     tbody.innerHTML = rows.map(function(r) {
       var name = r.hps_parents && r.hps_parents.hps_users ? r.hps_parents.hps_users.full_name : '—';
       var subj = (r.subjects||[]).join(', ') || '—';
       var loc  = (r.country ? '['+r.country+'] ' : '') + (r.lga||'') + (r.state ? ', '+r.state : '');
       var btn  = r.status === 'pending'
         ? '<button class="btn btn-p btn-sm" onclick="runMatchingFor(\'' + r.id + '\')">Find Match</button>'
-        : '<button class="btn btn-o btn-sm">View</button>';
+        : '<button class="btn btn-o btn-sm" onclick="runMatchingFor(\'' + r.id + '\')">View</button>';
       var learnerCount = r.total_learners ? r.total_learners : 1;
-var learnerBadge = learnerCount > 1 ? '<span style="display:inline-block;background:#DBEAFE;color:#1E40AF;border-radius:10px;padding:2px 8px;font-size:10px;font-weight:700;margin-left:4px;">'+learnerCount+' learners</span>' : '';
-return '<tr><td>'+name+'</td><td>'+subj+'</td><td>'+String(learnerCount)+learnerBadge+'</td><td>'+loc+'</td><td>'+(r.budget_range||'—')+'</td><td>'+badge(r.status)+'</td><td>'+btn+'</td></tr>';
+      var learnerBadge = learnerCount > 1 ? '<span style="display:inline-block;background:#DBEAFE;color:#1E40AF;border-radius:10px;padding:2px 8px;font-size:10px;font-weight:700;margin-left:4px;">'+learnerCount+' learners</span>' : '';
+
+      // ── Derive tier + estimated total ──
+      var ti = deriveEngagementTier(r);
+      var lds = parseLearnerDetails(r.learner_details);
+      var totalMonthly = 0;
+      if (lds.length) {
+        lds.forEach(function(l){
+          if (l && typeof l.monthly_fee === 'number') totalMonthly += l.monthly_fee;
+          else { var f = adminEstFee(l && l.subjects, l && l.tier); if (f) totalMonthly += f; }
+        });
+      } else {
+        var f2 = adminEstFee(r.subjects, ti.tier === 'mixed' ? 'premium' : ti.tier);
+        if (f2) totalMonthly = f2;
+      }
+      var feeTxt = totalMonthly > 0 ? '₦'+totalMonthly.toLocaleString() : (r.budget_range || '—');
+      var slaTxt = '<span style="font-size:10px;color:var(--g400);display:block;margin-top:2px;">Match SLA: '+ti.sla+'hr</span>';
+
+      return '<tr data-tier="'+ti.tier+'">'+
+        '<td>'+name+'</td>'+
+        '<td>'+tierBadgeHTML(ti.tier,'sm')+slaTxt+'</td>'+
+        '<td>'+subj+'</td>'+
+        '<td>'+String(learnerCount)+learnerBadge+'</td>'+
+        '<td>'+loc+'</td>'+
+        '<td style="font-weight:700;color:var(--ydark);">'+feeTxt+'</td>'+
+        '<td>'+badge(r.status)+'</td>'+
+        '<td>'+btn+'</td>'+
+      '</tr>';
     }).join('');
-  } catch(err) { tbody.innerHTML = emptyRow(6, err.message); }
+    // re-apply current tier filter, if any
+    if (typeof _adminReqTierFilter === 'string' && _adminReqTierFilter !== '') filterAdminReqByTier(_adminReqTierFilter);
+  } catch(err) { tbody.innerHTML = emptyRow(8, err.message); }
+}
+
+// Tier filter for the admin Requests table
+var _adminReqTierFilter = '';
+function filterAdminReqByTier(tier) {
+  _adminReqTierFilter = tier || '';
+  var rows = document.querySelectorAll('#admin-req-tbody tr');
+  rows.forEach(function(r){
+    if (!r.dataset || r.dataset.tier === undefined) return;
+    r.style.display = (!_adminReqTierFilter || r.dataset.tier === _adminReqTierFilter) ? '' : 'none';
+  });
+  // Update button styles
+  document.querySelectorAll('button[data-tier-filter]').forEach(function(b){
+    var sel = (b.getAttribute('data-tier-filter') || '') === _adminReqTierFilter;
+    if (sel) { b.style.background='var(--black)'; b.style.color='var(--white)'; b.style.borderColor='var(--black)'; }
+    else     { b.style.background='transparent'; b.style.color='var(--black)'; b.style.borderColor='rgba(0,0,0,.18)'; }
+  });
 }
 
 async function loadAdminTutors(filterState, filterStatus) {
@@ -2050,8 +2177,8 @@ async function runMatching() {
   loadEl.innerHTML = '<div class="al al-i">Scanning tutor database…</div>';
   try {
     var reqs = activeMatchReqId
-      ? await db('hps_tutor_requests','GET',null,'id=eq.'+activeMatchReqId+'&select=id,subjects,preferred_gender,state,lga,country,budget_range,total_learners,learner_details,hps_parents(hps_users(full_name))')
-      : await db('hps_tutor_requests','GET',null,'status=eq.pending&order=created_at.desc&limit=1&select=id,subjects,preferred_gender,state,lga,country,budget_range,total_learners,learner_details,hps_parents(hps_users(full_name))');
+      ? await db('hps_tutor_requests','GET',null,'id=eq.'+activeMatchReqId+'&select=id,subjects,preferred_gender,state,lga,country,budget_range,total_learners,learner_details,special_notes,hps_parents(hps_users(full_name))')
+      : await db('hps_tutor_requests','GET',null,'status=eq.pending&order=created_at.desc&limit=1&select=id,subjects,preferred_gender,state,lga,country,budget_range,total_learners,learner_details,special_notes,hps_parents(hps_users(full_name))');
     if (!reqs || reqs.length === 0) { loadEl.innerHTML = '<div class="al al-i">No pending requests found.</div>'; return; }
     var req = reqs[0]; activeMatchReqId = req.id;
     // Show who we are matching for
@@ -2059,31 +2186,78 @@ async function runMatching() {
     var subjList = (req.subjects||[]).join(', ') || '—';
     var loc = (req.lga||'') + (req.state ? ', '+req.state : '') || '—';
     var summaryEl = document.getElementById('match-req-summary');
+    // ── Derive plan tier for this request ──
+    var reqTier = deriveEngagementTier(req);
+    var lds     = parseLearnerDetails(req.learner_details);
     // Load cart items (individual learners) for this request
     var cartItems = [];
     try {
       cartItems = await db('hps_cart_items','GET',null,'request_id=eq.'+req.id+'&order=learner_number.asc');
     } catch(e) { cartItems = []; }
-    if (cartItems && cartItems.length > 1) {
-      var cartHtml = '<div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--g200);">';
-      cartHtml += '<div style="font-size:11px;font-weight:700;color:var(--g600);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;">Learner Breakdown ('+cartItems.length+')</div>';
-      cartItems.forEach(function(ci,i) {
-        var disc = cartItems.length >= 3 ? ' — qualifies for −20% group discount' : cartItems.length === 2 ? ' — qualifies for −15% group discount' : '';
-        cartHtml += '<div style="background:var(--g50);border-radius:8px;padding:10px 12px;margin-bottom:6px;font-size:12px;">';
-        cartHtml += '<strong>'+(ci.learner_name||'Learner '+(i+1))+'</strong>';
-        cartHtml += ' <span style="color:var(--g400);">('+(ci.learner_type==='adult'?'Adult':ci.class_level||'Child')+(ci.age?', age '+ci.age:'')+')</span>';
-        cartHtml += '<br>Subjects: '+(ci.subjects||[]).join(', ');
-        if (ci.budget) cartHtml += '<br>Budget: <strong>'+ci.budget+'</strong>'+disc;
-        cartHtml += '</div>';
-      });
-      cartHtml += '</div>';
-      if (summaryEl) summaryEl.innerHTML += cartHtml;
-    }
+
     if (summaryEl) {
-      summaryEl.innerHTML = '<div class="fxb"><div style="font-size:13px;line-height:2;"><strong>Matching for:</strong> ' + parentName + '<br>' +
-        '<strong>Subjects:</strong> ' + subjList + '<br>' +
-        '<strong>Location:</strong> ' + loc + (req.preferred_gender ? '<br><strong>Preferred gender:</strong> ' + req.preferred_gender : '') + (req.total_learners && req.total_learners > 1 ? '<br><strong>Learners:</strong> ' + req.total_learners + ' (group request)' : '') + '</div>' +
+      summaryEl.innerHTML = '<div class="fxb"><div style="font-size:13px;line-height:2;">'+
+          '<strong>Matching for:</strong> ' + parentName + ' &nbsp;' + tierBadgeHTML(reqTier.tier) +
+          ' <span style="font-size:11px;color:var(--g400);">(SLA: '+reqTier.sla+'h)</span><br>' +
+          '<strong>Subjects:</strong> ' + subjList + '<br>' +
+          '<strong>Location:</strong> ' + loc +
+          (req.preferred_gender ? '<br><strong>Preferred gender:</strong> ' + req.preferred_gender : '') +
+          (req.total_learners && req.total_learners > 1 ? '<br><strong>Learners:</strong> ' + req.total_learners + ' (group request)' : '') +
+        '</div>' +
         '<button class="btn btn-p btn-sm" onclick="runMatching()">Re-run Matching</button></div>';
+    }
+
+    // ── Per-learner breakdown (cart_items first, fall back to learner_details JSON) ──
+    var breakdownItems = (cartItems && cartItems.length) ? cartItems.map(function(ci,i){
+      var ldMatch = lds[i] || {};
+      return {
+        name: ci.learner_name || ldMatch.name || ('Learner '+(i+1)),
+        type: ci.learner_type === 'adult' ? 'Adult' : (ci.class_level || ldMatch.class_level || 'Child'),
+        age:  ci.age || ldMatch.age || '',
+        subjects: ci.subjects || ldMatch.subjects || [],
+        budget:   ci.budget,
+        tier:     (ldMatch.tier === 'premium' || ldMatch.tier === 'basic') ? ldMatch.tier : (reqTier.tier === 'premium' ? 'premium' : 'basic'),
+        monthly_fee: ldMatch.monthly_fee
+      };
+    }) : (lds.length ? lds.map(function(l,i){
+      return {
+        name: l.name || ('Learner '+(i+1)),
+        type: l.type === 'adult' ? 'Adult' : (l.class_level || 'Child'),
+        age:  l.age || '',
+        subjects: l.subjects || [],
+        budget:   '',
+        tier:     l.tier === 'premium' ? 'premium' : 'basic',
+        monthly_fee: l.monthly_fee
+      };
+    }) : []);
+
+    if (summaryEl && breakdownItems.length >= 1) {
+      var groupDisc = breakdownItems.length >= 3 ? ' — qualifies for −20% group discount' : breakdownItems.length === 2 ? ' — qualifies for −15% group discount' : '';
+      var cartHtml = '<div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--g200);">';
+      cartHtml += '<div style="font-size:11px;font-weight:700;color:var(--g600);text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px;">Learner Breakdown ('+breakdownItems.length+')'+groupDisc+'</div>';
+      var grand = 0;
+      breakdownItems.forEach(function(ci) {
+        var fee = (typeof ci.monthly_fee === 'number') ? ci.monthly_fee : adminEstFee(ci.subjects, ci.tier);
+        if (fee) grand += fee;
+        cartHtml += '<div style="background:var(--g50);border-radius:8px;padding:10px 12px;margin-bottom:6px;font-size:12px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">';
+        cartHtml += '<div style="flex:1;min-width:200px;">';
+        cartHtml += '<strong>'+ci.name+'</strong> '+tierBadgeHTML(ci.tier,'sm');
+        cartHtml += ' <span style="color:var(--g400);">('+ci.type+(ci.age?', age '+ci.age:'')+')</span>';
+        cartHtml += '<br><span style="color:var(--g600);">Subjects: '+(ci.subjects||[]).join(', ')+'</span>';
+        if (ci.budget) cartHtml += '<br><span style="color:var(--g400);font-size:11px;">Parent budget: '+ci.budget+'</span>';
+        cartHtml += '</div>';
+        cartHtml += '<div style="text-align:right;font-family:var(--fd);font-weight:700;color:var(--ydark);font-size:14px;">';
+        cartHtml += fee ? '₦'+fee.toLocaleString()+'<br><span style="font-size:9px;color:var(--g400);font-weight:600;">/month auto-est ('+(ci.tier==='premium'?'PREMIUM':'BASIC')+')</span>' : '<span style="color:var(--g400);font-size:11px;">no auto-fee</span>';
+        cartHtml += '</div></div>';
+      });
+      if (grand > 0) {
+        cartHtml += '<div style="margin-top:10px;padding-top:10px;border-top:1px dashed var(--g200);display:flex;justify-content:space-between;align-items:center;">';
+        cartHtml += '<span style="font-size:12px;font-weight:700;color:var(--g600);text-transform:uppercase;letter-spacing:.4px;">Estimated Total / month</span>';
+        cartHtml += '<span style="font-family:var(--fd);font-size:18px;font-weight:800;color:var(--ydark);">₦'+grand.toLocaleString()+'</span>';
+        cartHtml += '</div>';
+      }
+      cartHtml += '</div>';
+      summaryEl.innerHTML += cartHtml;
     }
     var qs = 'status=eq.approved&select=id,full_name,degree,subjects,state,lga,gender,hourly_rate';
     if (req.state) qs += '&state=eq.' + encodeURIComponent(req.state);
@@ -2113,24 +2287,30 @@ async function runMatching() {
       }
     } catch(e) { console.warn('Match save error (non-critical):', e.message); }
     var cards = document.getElementById('match-cards');
-    // Lightweight subject→price map for admin fee estimation
-    var _PRICE = {'mathematics':35000,'further mathematics':45000,'english language':30000,'physics':40000,'chemistry':40000,'biology':35000,'economics':35000,'accounting':40000,'basic science':25000,'verbal reasoning':25000,'quantitative reasoning':25000,'phonics & early reading':25000,'waec / neco prep':45000,'jamb / utme':45000,'common entrance':35000,'kcse prep':45000,'ielts':50000,'toefl':50000,'sat / act':55000,'a-level / igcse':55000,'ib (international baccalaureate)':60000,'python coding':45000,'javascript':45000,'web development':50000,'french':40000,'spanish':40000,'german':40000,'arabic':40000,'chinese (mandarin)':45000,'yoruba':25000,'igbo':25000,'hausa':25000,'dyslexia reading programme':45000,'adhd coaching':45000,'robotics':50000,'graphic design':45000,'digital marketing':45000};
-    function _estFee(subjects) {
-      if (!subjects || !subjects.length) return '';
-      var prices = subjects.map(function(s){ var k=s.trim().toLowerCase(); return _PRICE[k]||null; }).filter(Boolean);
-      if (!prices.length) return '';
-      var total = prices.reduce(function(a,b){return a+b;},0);
-      if (prices.length >= 2) total = Math.round(total * 0.90);
-      return total;
-    }
+    // Tier-aware auto-estimate of the engagement's monthly fee (sums across all learners)
+    // - Mixed plans: each learner priced at its own tier
+    // - Otherwise: all subjects priced at the request tier
+    var _autoFeeForReq = (function(){
+      if (breakdownItems.length) {
+        var sum = 0;
+        breakdownItems.forEach(function(ci){
+          var f = (typeof ci.monthly_fee === 'number') ? ci.monthly_fee : adminEstFee(ci.subjects, ci.tier);
+          if (f) sum += f;
+        });
+        return sum || '';
+      }
+      var f = adminEstFee(req.subjects||[], reqTier.tier === 'mixed' ? 'premium' : reqTier.tier);
+      return f || '';
+    })();
     cards.innerHTML = top3.map(function(t,i) {
       var subj  = (t.subjects||[]).join(', ') || '—';
       var loc   = (t.lga||'') + (t.state?', '+t.state:'');
       var bst   = i===0 ? '<div class="bdg bdg-y" style="margin-bottom:12px;font-size:10px;">Best Match</div>' : '';
       var bdr   = i===0 ? 'border:2px solid var(--ymid);' : '';
-      var estFee = _estFee(req.subjects||[]);
+      var estFee = _autoFeeForReq;
+      var tierTag = tierBadgeHTML(reqTier.tier,'sm');
       return '<div class="card" style="'+bdr+'">'+bst+
-        '<div style="font-size:15px;font-weight:700;margin-bottom:4px;">'+t.full_name+'</div>'+
+        '<div style="font-size:15px;font-weight:700;margin-bottom:4px;">'+t.full_name+' &nbsp;'+tierTag+'</div>'+
         '<div class="tmut" style="margin-bottom:12px;">'+subj+'</div>'+
         '<div style="font-size:12px;color:var(--g600);line-height:2.1;">'+
           '<div>'+loc+'</div><div>'+(t.degree||'—')+'</div><div>'+(t.gender||'—')+'</div></div>'+
@@ -2138,7 +2318,7 @@ async function runMatching() {
         '<div style="margin-top:14px;border-top:1px solid var(--g100);padding-top:14px;">'+
           '<label style="display:block;font-size:10px;font-weight:700;color:var(--g600);text-transform:uppercase;letter-spacing:.4px;margin-bottom:6px;">Monthly Fee (₦) <span style="font-weight:400;color:var(--g400);text-transform:none;letter-spacing:0;">required before assigning</span></label>'+
           '<input type="number" id="fee-'+t.id+'" value="'+estFee+'" min="0" step="500" placeholder="e.g. 35000" style="width:100%;padding:9px 12px;border:1.5px solid var(--g200);border-radius:8px;font-size:13px;font-family:var(--fb);outline:none;transition:border-color .2s;" onfocus="this.style.borderColor=\'var(--ymid)\'" onblur="this.style.borderColor=\'var(--g200)\'"/>'+
-          (estFee ? '<div style="font-size:11px;color:var(--g600);margin-top:4px;">💡 Auto-estimated from subjects — edit if needed</div>' : '')+
+          (estFee ? '<div style="font-size:11px;color:var(--g600);margin-top:4px;">💡 Auto-estimated using <strong>'+(reqTier.tier==='premium'?'Premium':(reqTier.tier==='mixed'?'Mixed':'Basic'))+'</strong> pricing — edit if needed</div>' : '')+
         '</div>'+
         '<button class="btn btn-p btn-sm" style="width:100%;margin-top:12px;" onclick="assignTutor(\'' + t.id + '\',\'' + t.full_name.replace(/'/g,'') + '\',\'fee-'+t.id+'\')">Assign This Tutor</button>'+
       '</div>';
@@ -2640,7 +2820,8 @@ function goToLoginAfterReg() {
 async function loadAdminParents() {
   var tbody = document.getElementById('admin-parents-tbody'); if (!tbody) return;
   try {
-    var rows = await db('hps_parents','GET',null,'order=created_at.desc&limit=200&select=id,state,created_at,user_id,hps_users(id,full_name,email,is_active)');
+    var rows = await db('hps_parents','GET',null,
+      'order=created_at.desc&limit=200&select=id,state,created_at,user_id,hps_users(id,full_name,email,is_active),hps_engagements(id,status,monthly_fee,hps_tutor_requests(id,subjects,total_learners,learner_details,special_notes))');
     var summary = document.getElementById('admin-parents-summary');
     if (summary) {
       var total   = rows ? rows.length : 0;
@@ -2660,10 +2841,26 @@ async function loadAdminParents() {
           '<span style="font-size:12px;color:#991B1B;font-weight:600;">Inactive</span>' +
         '</div>';
     }
-    if (!rows || rows.length === 0) { tbody.innerHTML = emptyRow(7,'No parents registered yet.'); return; }
+    if (!rows || rows.length === 0) { tbody.innerHTML = emptyRow(8,'No parents registered yet.'); return; }
     tbody.innerHTML = rows.map(function(p, i) {
       var u = p.hps_users || {};
       var uid = u.id || p.user_id || '';
+
+      // ── Derive active-plan badge from this parent's most-recent active engagement ──
+      var planCell = '<span style="color:var(--g400);font-size:11px;">No active plan</span>';
+      var engs = Array.isArray(p.hps_engagements) ? p.hps_engagements : [];
+      var activeEng = null;
+      for (var k=0;k<engs.length;k++){ if (engs[k] && engs[k].status === 'active') { activeEng = engs[k]; break; } }
+      if (!activeEng && engs.length) activeEng = engs[0];
+      if (activeEng) {
+        var req = activeEng.hps_tutor_requests || null;
+        var ti  = deriveEngagementTier(req || {});
+        var feeStr = (typeof activeEng.monthly_fee === 'number' && activeEng.monthly_fee > 0)
+          ? '<div style="font-family:var(--fd);font-weight:700;color:var(--ydark);font-size:12px;margin-top:3px;">₦'+activeEng.monthly_fee.toLocaleString()+'<span style="color:var(--g400);font-weight:600;font-size:9px;"> /mo</span></div>'
+          : '';
+        planCell = tierBadgeHTML(ti.tier,'sm') + feeStr;
+      }
+
       return '<tr>' +
         '<td style="color:var(--g400);font-weight:700;font-size:12px;">'+(i+1)+'</td>' +
         '<td>'+(u.full_name||'—')+'</td>' +
@@ -2671,13 +2868,14 @@ async function loadAdminParents() {
         '<td>'+(p.state||'—')+'</td>' +
         '<td>'+dt(p.created_at)+'</td>' +
         '<td>'+badge(u.is_active?'active':'inactive')+'</td>' +
+        '<td>'+planCell+'</td>' +
         '<td><div style="display:flex;gap:6px;">' +
           '<button class="btn btn-o btn-sm" onclick="editParent(\''+uid+'\',\''+p.id+'\',this)">Edit</button>' +
           '<button class="btn btn-red btn-sm" onclick="deleteParent(\''+uid+'\',\''+p.id+'\',this)">Delete</button>' +
         '</div></td>' +
       '</tr>';
     }).join('');
-  } catch(err) { tbody.innerHTML = emptyRow(7, err.message); }
+  } catch(err) { tbody.innerHTML = emptyRow(8, err.message); }
 }
 
 async function deleteParent(userId, parentId, btn) {
@@ -3429,17 +3627,19 @@ async function loadTdmClients(tutorId) {
     if (!tutors || tutors.length === 0) { el.innerHTML = '<div style="color:var(--g400);padding:16px;">Tutor not found.</div>'; return; }
 
     var engs = await db('hps_engagements','GET',null,
-      'tutor_id=eq.'+tutorId+'&select=id,status,monthly_fee,start_date,zoom_link,parent_confirmed,hps_parents(hps_users(full_name,email,phone))');
+      'tutor_id=eq.'+tutorId+'&select=id,status,monthly_fee,start_date,zoom_link,parent_confirmed,hps_parents(hps_users(full_name,email,phone)),hps_tutor_requests(id,subjects,total_learners,learner_details,special_notes)');
     if (!engs || engs.length === 0) { el.innerHTML = '<div class="al al-i">No clients assigned yet.</div>'; return; }
 
     el.innerHTML = engs.map(function(e) {
-      var p = (e.hps_parents && e.hps_parents.hps_users) || {};
+      var p  = (e.hps_parents && e.hps_parents.hps_users) || {};
+      var ti = deriveEngagementTier(e.hps_tutor_requests || {});
       return '<div class="card" style="margin-bottom:16px;">' +
         '<div class="fxb" style="margin-bottom:10px;">' +
-          '<div style="font-weight:700;font-size:14px;">'+(p.full_name||'Unknown Parent')+'</div>' +
+          '<div style="font-weight:700;font-size:14px;">'+(p.full_name||'Unknown Parent')+' &nbsp;'+tierBadgeHTML(ti.tier,'sm')+'</div>' +
           badge(e.status) +
         '</div>' +
         '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;">' +
+          tdmInfoBox('Plan', '<strong>'+ti.label+'</strong> <span style="color:var(--g400);font-size:11px;">('+ti.sla+'h SLA)</span>') +
           tdmInfoBox('Parent Email', p.email) +
           tdmInfoBox('Parent Phone', p.phone) +
           tdmInfoBox('Monthly Fee', e.monthly_fee ? '₦'+parseFloat(e.monthly_fee).toLocaleString() : null) +
