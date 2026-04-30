@@ -42,6 +42,8 @@ label{display:block;font-size:11px;font-weight:700;color:var(--g600);margin-bott
 }
 .btn{display:inline-flex;align-items:center;justify-content:center;padding:13px 28px;border-radius:10px;font-family:var(--fb);font-size:14px;font-weight:600;cursor:pointer;border:none;transition:all .2s var(--ease);text-decoration:none;letter-spacing:.2px;white-space:nowrap;}
 .btn-p{background:var(--yellow);color:var(--black);}
+.btn-o{background:transparent;color:var(--g600);border:1.5px solid var(--g300);}
+.btn-o:hover{background:var(--g100);color:var(--black);}
 .btn-p:hover{background:var(--ymid);transform:translateY(-1px);box-shadow:0 4px 14px rgba(212,168,0,.4);}
 .btn-d{background:var(--black);color:var(--white);}
 .btn-d:hover{background:#222;transform:translateY(-1px);}
@@ -1580,6 +1582,23 @@ footer::before{content:'';position:absolute;top:0;left:50%;transform:translateX(
       <div class="sey">Questions</div>
       <div class="stit">Frequently Asked Questions</div>
     </div>
+    <!-- FAQ Search + Bot -->
+    <div style="max-width:700px;margin:0 auto 28px;">
+      <div style="position:relative;margin-bottom:16px;">
+        <svg style="position:absolute;left:14px;top:50%;transform:translateY(-50%);width:16px;height:16px;stroke:var(--g400);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" oninput="faqSearch(this.value)" placeholder="Search questions…" style="padding-left:42px;border-radius:30px;font-size:13px;"/>
+      </div>
+      <!-- AI-style bot -->
+      <div style="background:linear-gradient(135deg,#141005,#1c1608);border:1px solid rgba(212,168,0,.25);border-radius:16px;padding:16px 18px;">
+        <div style="font-size:11px;font-weight:800;letter-spacing:.5px;color:var(--yellow);text-transform:uppercase;margin-bottom:10px;">Ask a Question</div>
+        <div style="display:flex;gap:8px;">
+          <input type="text" id="faq-bot-input" placeholder="e.g. How do I pay? What is Premium?" style="flex:1;background:rgba(255,255,255,.07);border-color:rgba(212,168,0,.25);color:rgba(255,255,255,.85);border-radius:30px;font-size:13px;"/>
+          <button onclick="faqBotAsk(document.getElementById('faq-bot-input').value)" style="background:var(--yellow);border:none;color:var(--black);font-weight:800;font-size:13px;padding:0 18px;border-radius:30px;cursor:pointer;white-space:nowrap;font-family:var(--fb);">Ask</button>
+        </div>
+        <div id="faq-bot-answer" style="margin-top:12px;padding-top:12px;border-top:1px solid rgba(212,168,0,.15);min-height:0;"></div>
+      </div>
+      <div id="faq-no-results" style="display:none;text-align:center;padding:20px;color:var(--g400);font-size:13px;">No results match your search.</div>
+    </div>
     <div class="faqlist">
       <div class="faqitem"><button class="faqq" onclick="toggleFaq(this)"><span>How do I get a tutor assigned?</span><span class="faqtog">+</span></button><div class="faqa">Create a parent account, log in to your portal, and submit a tutor request with your preferences. Our system suggests the top matches and admin assigns the best fit. You are notified immediately by email and inside your portal.</div></div>
 
@@ -2006,66 +2025,102 @@ footer::before{content:'';position:absolute;top:0;left:50%;transform:translateX(
 
       <div id="parent-page-request" class="ppage">
         <div class="pgt">Request a Tutor</div>
-        <p class="pgs">Fill in your requirements and we will match the best available tutors.</p>
+        <p class="pgs">Answer three quick steps and we will match the best available tutor for you.</p>
+        <!-- Step progress bar -->
+        <div style="max-width:620px;margin-bottom:22px;">
+          <div style="display:flex;align-items:center;gap:0;">
+            <div class="req-step-pill active" id="req-pill-1" onclick="reqGoStep(1)"><span>1</span> Location</div>
+            <div style="flex:1;height:2px;background:var(--g200);margin:0 4px;" id="req-line-1"></div>
+            <div class="req-step-pill" id="req-pill-2" onclick="reqGoStep(2)"><span>2</span> Learners</div>
+            <div style="flex:1;height:2px;background:var(--g200);margin:0 4px;" id="req-line-2"></div>
+            <div class="req-step-pill" id="req-pill-3" onclick="reqGoStep(3)"><span>3</span> Review</div>
+          </div>
+        </div>
+        <style>
+        .req-step-pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--g400);cursor:pointer;white-space:nowrap;padding:6px 14px;border-radius:30px;border:1.5px solid var(--g200);background:var(--white);transition:all .2s;}
+        .req-step-pill span{width:20px;height:20px;border-radius:50%;background:var(--g200);color:var(--g600);font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+        .req-step-pill.active{color:var(--ydark);border-color:var(--ydark);background:var(--ypale);}
+        .req-step-pill.active span{background:var(--ydark);color:var(--black);}
+        .req-step-pill.done{color:var(--green);border-color:rgba(22,101,52,.3);background:#D1FAE5;}
+        .req-step-pill.done span{background:var(--green);color:#fff;}
+        .req-step-pane{display:none;}
+        .req-step-pane.active{display:block;}
+        </style>
+        <div id="req-alert"></div>
         <div class="card" style="max-width:620px;">
-          <div id="req-alert"></div>
-          <p style="font-size:13px;color:var(--g600);margin-bottom:14px;line-height:1.7;">Add one or more learners below. Each learner can have their own subjects, class level <strong>and service plan (Basic or Premium)</strong>. All will be grouped into one request so admin can match you with the right tutors.</p>
 
-          <!-- ── Plan comparison strip ── -->
-          <div style="background:linear-gradient(135deg,#fffbe8 0%,#fff5c0 100%);border:1.5px solid rgba(212,168,0,.4);border-radius:12px;padding:12px 14px;margin-bottom:16px;">
-            <div style="font-size:10px;font-weight:800;letter-spacing:.5px;color:var(--ydark);text-transform:uppercase;margin-bottom:8px;">Choose your plan per learner</div>
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-              <div style="background:var(--white);border-radius:8px;padding:9px 11px;border:1px solid var(--g200);">
-                <div style="font-size:11px;font-weight:800;color:var(--black);margin-bottom:3px;">Basic</div>
-                <div style="font-size:10px;color:var(--g600);line-height:1.55;">Match in <strong>48hr</strong> · 2 sessions/week · Verified tutor · Monthly progress note · WhatsApp group support</div>
-              </div>
-              <div style="background:#100e08;border-radius:8px;padding:9px 11px;border:1px solid var(--ydark);color:var(--white);">
-                <div style="font-size:11px;font-weight:800;color:var(--yellow);margin-bottom:3px;">Premium ⭐</div>
-                <div style="font-size:10px;color:rgba(255,251,234,.85);line-height:1.55;">Match in <strong>24hr</strong> · 3 sessions/week · Top-rated tutor (≥4.5★) · Detailed report + 15-min parent call · Mock exam pack · Free swap once/term · 15% off holiday intensives · Priority direct admin line</div>
-              </div>
+          <!-- STEP 1: Location & Schedule -->
+          <div class="req-step-pane active" id="req-pane-1">
+            <div style="font-size:13px;color:var(--g600);margin-bottom:18px;line-height:1.7;">Tell us where you are and when you'd like sessions.</div>
+            <div class="fg">
+              <div class="fr"><label>Country</label><select id="req-country" onchange="populateRegions('req-country','req-state','req-zip-wrap')"><option value="">Select country</option><option value="NG">Nigeria</option><option value="KE">Kenya</option><option value="GH">Ghana</option><option value="ZA">South Africa</option><option value="UG">Uganda</option><option value="CA">Canada (Online)</option><option value="US">United States (Online)</option><option value="GB">United Kingdom (Online)</option><option value="AU">Australia (Online)</option></select></div>
+              <div class="fr"><label>State / Region / City</label><select id="req-state"><option value="">Select country first</option></select></div>
             </div>
-            <div style="font-size:10px;color:var(--g600);margin-top:8px;line-height:1.5;">💡 Premium plan is <strong>30% more</strong> than Basic for the same subject. Your monthly fee is auto-calculated and shown live as you choose.</div>
-          </div>
-
-          <!-- Shared location & schedule -->
-          <div class="fg">
-            <div class="fr"><label>Country</label><select id="req-country" onchange="populateRegions('req-country','req-state','req-zip-wrap')"><option value="">Select country</option><option value="NG">Nigeria</option><option value="KE">Kenya</option><option value="GH">Ghana</option><option value="ZA">South Africa</option><option value="UG">Uganda</option><option value="CA">Canada (Online)</option><option value="US">United States (Online)</option><option value="GB">United Kingdom (Online)</option><option value="AU">Australia (Online)</option></select></div>
-            <div class="fr"><label>State / Region / City</label><select id="req-state"><option value="">Select country first</option></select></div>
-          </div>
-          <div class="fg">
-            <div class="fr"><label>Area / LGA / Zone <span style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--g400);">(optional for online)</span></label><input type="text" id="req-lga" placeholder="e.g. Ikeja, Westlands, East Legon"/></div>
-            <div class="fr hidden" id="req-zip-wrap"><label>Zip / Postal Code <span style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--g400);">(optional)</span></label><input type="text" id="req-zip" placeholder="e.g. 100001"/></div>
-          </div>
-          <div class="fr"><label>Preferred Tutor Gender</label><select id="req-gender"><option value="">No preference</option><option>Male</option><option>Female</option></select></div>
-          <div class="fg">
-            <div class="fr"><label>Preferred Days</label><input type="text" id="req-days" placeholder="e.g. Mon, Wed, Sat"/></div>
-            <div class="fr"><label>Preferred Time</label><input type="text" id="req-time" placeholder="e.g. 4:00 PM – 6:00 PM"/></div>
-          </div>
-
-          <!-- Learner cart -->
-          <div style="border-top:1px solid var(--g200);margin:18px 0 14px;padding-top:16px;">
-            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
-              <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--g600);">Learners in this Request</div>
-              <button onclick="cartAddLearner()" style="background:var(--ypale);border:1.5px solid rgba(212,168,0,.4);color:var(--ydark);font-size:12px;font-weight:700;padding:6px 14px;border-radius:20px;cursor:pointer;font-family:var(--fb);">+ Add Learner</button>
+            <div class="fg">
+              <div class="fr"><label>Area / LGA / Zone <span style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--g400);">(optional for online)</span></label><input type="text" id="req-lga" placeholder="e.g. Ikeja, Westlands, East Legon"/></div>
+              <div class="fr hidden" id="req-zip-wrap"><label>Zip / Postal Code <span style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--g400);">(optional)</span></label><input type="text" id="req-zip" placeholder="e.g. 100001"/></div>
             </div>
-            <div id="cart-learner-list"></div>
+            <div class="fr"><label>Preferred Tutor Gender</label><select id="req-gender"><option value="">No preference</option><option>Male</option><option>Female</option></select></div>
+            <div class="fg">
+              <div class="fr"><label>Preferred Days</label><input type="text" id="req-days" placeholder="e.g. Mon, Wed, Sat"/></div>
+              <div class="fr"><label>Preferred Time</label><input type="text" id="req-time" placeholder="e.g. 4:00 PM – 6:00 PM"/></div>
+            </div>
+            <button class="btn btn-p" style="width:100%;margin-top:8px;" onclick="reqGoStep(2)">Next: Add Learners →</button>
           </div>
 
-          <!-- Summary box -->
-          <div id="cart-summary-box" style="background:var(--ypale);border:1.5px solid rgba(212,168,0,.35);border-radius:12px;padding:14px 16px;margin-bottom:16px;display:none;">
-            <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--ydark);margin-bottom:10px;">📋 Order Summary</div>
-            <div id="cart-summary-rows"></div>
-            <div style="border-top:1px solid rgba(212,168,0,.3);margin-top:10px;padding-top:10px;">
-              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
-                <span style="font-size:13px;font-weight:700;color:var(--black);">Total Learners</span>
-                <span id="cart-total-learners" style="font-size:16px;font-weight:900;color:var(--ydark);"></span>
+          <!-- STEP 2: Learners -->
+          <div class="req-step-pane" id="req-pane-2">
+            <div style="font-size:13px;color:var(--g600);margin-bottom:14px;line-height:1.7;">Add one or more learners. Each learner can have their own subjects, class level and service plan.</div>
+            <!-- Plan comparison strip -->
+            <div style="background:linear-gradient(135deg,#fffbe8 0%,#fff5c0 100%);border:1.5px solid rgba(212,168,0,.4);border-radius:12px;padding:12px 14px;margin-bottom:16px;">
+              <div style="font-size:10px;font-weight:800;letter-spacing:.5px;color:var(--ydark);text-transform:uppercase;margin-bottom:8px;">Choose your plan per learner</div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                <div style="background:var(--white);border-radius:8px;padding:9px 11px;border:1px solid var(--g200);">
+                  <div style="font-size:11px;font-weight:800;color:var(--black);margin-bottom:3px;">Basic</div>
+                  <div style="font-size:10px;color:var(--g600);line-height:1.55;">Match in <strong>48hr</strong> · 2 sessions/week · Verified tutor · Monthly progress note · WhatsApp group support</div>
+                </div>
+                <div style="background:#100e08;border-radius:8px;padding:9px 11px;border:1px solid var(--ydark);color:var(--white);">
+                  <div style="font-size:11px;font-weight:800;color:var(--yellow);margin-bottom:3px;">Premium ⭐</div>
+                  <div style="font-size:10px;color:rgba(255,251,234,.85);line-height:1.55;">Match in <strong>24hr</strong> · 3 sessions/week · Top-rated tutor (≥4.5★) · Detailed report + 15-min parent call · Priority admin line</div>
+                </div>
               </div>
-              <div id="cart-discount-note" style="font-size:11px;color:var(--g600);"></div>
+              <div style="font-size:10px;color:var(--g600);margin-top:8px;line-height:1.5;">Premium is <strong>30% more</strong> than Basic. Monthly fee is auto-calculated as you select.</div>
+            </div>
+            <!-- Learner cart -->
+            <div style="margin-bottom:16px;">
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+                <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--g600);">Learners in this Request</div>
+                <button onclick="cartAddLearner()" style="background:var(--ypale);border:1.5px solid rgba(212,168,0,.4);color:var(--ydark);font-size:12px;font-weight:700;padding:6px 14px;border-radius:20px;cursor:pointer;font-family:var(--fb);">+ Add Learner</button>
+              </div>
+              <div id="cart-learner-list"></div>
+            </div>
+            <div style="display:flex;gap:10px;margin-top:8px;">
+              <button class="btn btn-o" style="flex:1;" onclick="reqGoStep(1)">← Back</button>
+              <button class="btn btn-p" style="flex:2;" onclick="reqGoStep(3)">Next: Review →</button>
             </div>
           </div>
 
-          <div class="fr"><label>Additional Notes <span style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--g400);">(optional)</span></label><textarea id="req-notes" rows="2" placeholder="Any special requirements, health notes, preferred tutor style..."></textarea></div>
-          <button class="btn btn-p" style="width:100%;" onclick="submitRequest()">Submit Request</button>
+          <!-- STEP 3: Review & Submit -->
+          <div class="req-step-pane" id="req-pane-3">
+            <div style="font-size:13px;color:var(--g600);margin-bottom:16px;line-height:1.7;">Review your request and add any final notes before submitting.</div>
+            <!-- Summary box -->
+            <div id="cart-summary-box" style="background:var(--ypale);border:1.5px solid rgba(212,168,0,.35);border-radius:12px;padding:14px 16px;margin-bottom:16px;display:none;">
+              <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--ydark);margin-bottom:10px;">Order Summary</div>
+              <div id="cart-summary-rows"></div>
+              <div style="border-top:1px solid rgba(212,168,0,.3);margin-top:10px;padding-top:10px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+                  <span style="font-size:13px;font-weight:700;color:var(--black);">Total Learners</span>
+                  <span id="cart-total-learners" style="font-size:16px;font-weight:900;color:var(--ydark);"></span>
+                </div>
+                <div id="cart-discount-note" style="font-size:11px;color:var(--g600);"></div>
+              </div>
+            </div>
+            <div class="fr"><label>Additional Notes <span style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--g400);">(optional)</span></label><textarea id="req-notes" rows="3" placeholder="Any special requirements, health notes, preferred tutor style..."></textarea></div>
+            <div style="display:flex;gap:10px;margin-top:8px;">
+              <button class="btn btn-o" style="flex:1;" onclick="reqGoStep(2)">← Back</button>
+              <button class="btn btn-p" style="flex:2;" onclick="submitRequest()">Submit Request</button>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -2914,12 +2969,74 @@ var cObs = new IntersectionObserver(function(entries) {
 var fc = document.querySelector('[data-count]');
 if (fc) cObs.observe(fc.closest('.stbar') || fc);
 
-// ---- FAQ ----
+// ---- FAQ accordion (one open at a time + search) ----
 function toggleFaq(btn) {
   var ans = btn.nextElementSibling;
   var tog = btn.querySelector('.faqtog');
-  var open = ans.classList.toggle('open');
-  tog.classList.toggle('open', open);
+  var isOpen = ans.classList.contains('open');
+  document.querySelectorAll('.faqlist .faqa').forEach(function(a){a.classList.remove('open');});
+  document.querySelectorAll('.faqlist .faqtog').forEach(function(t){t.classList.remove('open');});
+  if (!isOpen) { ans.classList.add('open'); tog.classList.add('open'); }
+}
+function faqSearch(val) {
+  var q = val.toLowerCase().trim();
+  var matched = 0;
+  document.querySelectorAll('.faqitem').forEach(function(item) {
+    var qTxt = (item.querySelector('.faqq span')||{textContent:''}).textContent;
+    var aTxt = (item.querySelector('.faqa')||{textContent:''}).textContent;
+    var show = !q || qTxt.toLowerCase().includes(q) || aTxt.toLowerCase().includes(q);
+    item.style.display = show ? '' : 'none';
+    if (show) matched++;
+  });
+  var nf = document.getElementById('faq-no-results');
+  if (nf) nf.style.display = (matched===0 && q) ? '' : 'none';
+}
+function faqBotAsk(val) {
+  var q = val ? val.toLowerCase().trim() : '';
+  if (!q) return;
+  var best = null; var bestScore = 0;
+  document.querySelectorAll('.faqitem').forEach(function(item) {
+    var qTxt = (item.querySelector('.faqq span')||{textContent:''}).textContent.toLowerCase();
+    var aTxt = (item.querySelector('.faqa')||{textContent:''}).textContent.toLowerCase();
+    var words = q.split(/\s+/);
+    var score = words.reduce(function(s,w){return s+(qTxt.includes(w)?2:0)+(aTxt.includes(w)?1:0);},0);
+    if (score > bestScore) { bestScore = score; best = item; }
+  });
+  var out = document.getElementById('faq-bot-answer');
+  if (best && bestScore > 0) {
+    var qText = best.querySelector('.faqq span').textContent;
+    var aEl = best.querySelector('.faqa');
+    out.innerHTML = '<div style="font-size:11px;font-weight:700;color:var(--ydark);margin-bottom:6px;">Q: '+qText+'</div><div style="font-size:13px;color:var(--g800);line-height:1.75;">'+aEl.innerHTML+'</div>';
+    // Scroll and open that item
+    document.querySelectorAll('.faqlist .faqa').forEach(function(a){a.classList.remove('open');});
+    document.querySelectorAll('.faqlist .faqtog').forEach(function(t){t.classList.remove('open');});
+    aEl.classList.add('open'); best.querySelector('.faqtog').classList.add('open');
+    best.scrollIntoView({behavior:'smooth',block:'center'});
+  } else {
+    out.innerHTML = '<div style="font-size:13px;color:var(--g600);">No matching answer found. Try different keywords or <a href=\"mailto:info@homeprepschool.com\" style=\"color:var(--ydark);\">email us</a>.</div>';
+  }
+}
+document.addEventListener('DOMContentLoaded', function() {
+  var firstBtn = document.querySelector('.faqlist .faqq');
+  if (firstBtn) { firstBtn.nextElementSibling.classList.add('open'); firstBtn.querySelector('.faqtog').classList.add('open'); }
+});
+
+// ---- Multi-step tutor request ----
+function reqGoStep(n) {
+  [1,2,3].forEach(function(i) {
+    var pane = document.getElementById('req-pane-'+i);
+    var pill = document.getElementById('req-pill-'+i);
+    var line = document.getElementById('req-line-'+i);
+    if (!pane) return;
+    pane.classList.toggle('active', i===n);
+    if (pill) { pill.classList.toggle('active', i===n); pill.classList.toggle('done', i<n); }
+    if (line && i<3) { line.style.background = i<n ? 'var(--ydark)' : 'var(--g200)'; }
+  });
+  // Refresh summary when arriving at step 3
+  if (n===3) { setTimeout(cartRenderSummary, 50); }
+  // Scroll to top of form
+  var page = document.getElementById('parent-page-request');
+  if (page) page.scrollIntoView({behavior:'smooth',block:'start'});
 }
 function updateIdPlaceholder() {
   var sel = document.getElementById('t-id-type');
