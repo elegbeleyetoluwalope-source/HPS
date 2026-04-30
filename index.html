@@ -1989,7 +1989,23 @@ footer::before{content:'';position:absolute;top:0;left:50%;transform:translateX(
         <p class="pgs">Fill in your requirements and we will match the best available tutors.</p>
         <div class="card" style="max-width:620px;">
           <div id="req-alert"></div>
-          <p style="font-size:13px;color:var(--g600);margin-bottom:16px;line-height:1.7;">Add one or more learners below. Each learner can have their own subjects and class level. All will be grouped into one request so the admin can see the full picture and calculate your total.</p>
+          <p style="font-size:13px;color:var(--g600);margin-bottom:14px;line-height:1.7;">Add one or more learners below. Each learner can have their own subjects, class level <strong>and service plan (Basic or Premium)</strong>. All will be grouped into one request so admin can match you with the right tutors.</p>
+
+          <!-- ── Plan comparison strip ── -->
+          <div style="background:linear-gradient(135deg,#fffbe8 0%,#fff5c0 100%);border:1.5px solid rgba(212,168,0,.4);border-radius:12px;padding:12px 14px;margin-bottom:16px;">
+            <div style="font-size:10px;font-weight:800;letter-spacing:.5px;color:var(--ydark);text-transform:uppercase;margin-bottom:8px;">Choose your plan per learner</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+              <div style="background:var(--white);border-radius:8px;padding:9px 11px;border:1px solid var(--g200);">
+                <div style="font-size:11px;font-weight:800;color:var(--black);margin-bottom:3px;">Basic</div>
+                <div style="font-size:10px;color:var(--g600);line-height:1.55;">Match in <strong>48hr</strong> · 2 sessions/week · Verified tutor · Monthly progress note · WhatsApp group support</div>
+              </div>
+              <div style="background:#100e08;border-radius:8px;padding:9px 11px;border:1px solid var(--ydark);color:var(--white);">
+                <div style="font-size:11px;font-weight:800;color:var(--yellow);margin-bottom:3px;">Premium ⭐</div>
+                <div style="font-size:10px;color:rgba(255,251,234,.85);line-height:1.55;">Match in <strong>24hr</strong> · 3 sessions/week · Top-rated tutor (≥4.5★) · Detailed report + 15-min parent call · Mock exam pack · Free swap once/term · 15% off holiday intensives · Priority direct admin line</div>
+              </div>
+            </div>
+            <div style="font-size:10px;color:var(--g600);margin-top:8px;line-height:1.5;">💡 Premium plan is <strong>30% more</strong> than Basic for the same subject. Your monthly fee is auto-calculated and shown live as you choose.</div>
+          </div>
 
           <!-- Shared location & schedule -->
           <div class="fg">
@@ -2068,6 +2084,25 @@ footer::before{content:'';position:absolute;top:0;left:50%;transform:translateX(
       <div id="parent-page-payments" class="ppage">
         <div class="pgt">Payments</div>
         <p class="pgs">Pay securely online or record a bank transfer.</p>
+
+        <!-- ── Auto-calculated amount due (filled from active engagement) ── -->
+        <div id="pay-due-panel" style="display:none;max-width:520px;margin-bottom:18px;background:linear-gradient(135deg,#fffbe8 0%,#fff5c0 100%);border:2px solid var(--ydark);border-radius:14px;padding:16px 18px;">
+          <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+            <div style="flex:1;min-width:160px;">
+              <div style="font-size:10px;font-weight:800;letter-spacing:.5px;color:var(--ydark);text-transform:uppercase;margin-bottom:4px;">Amount Due This Month <span id="pay-due-tier-bdg"></span></div>
+              <div style="display:flex;align-items:baseline;gap:6px;">
+                <span style="font-size:11px;color:var(--g600);font-weight:700;">&#8358;</span>
+                <span id="pay-due-amount" style="font-size:30px;font-weight:900;color:var(--ydark);letter-spacing:-.02em;line-height:1;">—</span>
+              </div>
+              <div id="pay-due-month" style="font-size:11px;color:var(--g600);margin-top:6px;">For <strong style="color:var(--black);">—</strong></div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:6px;align-items:stretch;">
+              <button class="btn btn-p btn-sm" style="white-space:nowrap;" onclick="payAutofillAndPay()">&#9889; Pay this exact amount</button>
+              <button class="btn btn-d btn-sm" style="white-space:nowrap;font-size:11px;" onclick="payAutofillBank()">Record bank transfer</button>
+            </div>
+          </div>
+          <div id="pay-due-status" style="margin-top:12px;padding-top:12px;border-top:1px dashed rgba(212,168,0,.45);font-size:11px;color:var(--g600);line-height:1.55;"></div>
+        </div>
 
         <!-- Paystack online payment -->
         <div class="card" style="max-width:520px;margin-bottom:20px;border:1.5px solid rgba(212,168,0,.4);">
@@ -3224,9 +3259,49 @@ async function getParentId() {
   }
   return rows[0].id;
 }
+// Derive plan tier from a request row's special_notes / learner_details
+function deriveEngagementTier(req) {
+  if (!req) return { tier: 'basic', label: 'Basic', sla: 48 };
+  var notes = (req.special_notes || '').toUpperCase();
+  var tier = 'basic';
+  if (notes.indexOf('[PLAN: PREMIUM') !== -1) tier = 'premium';
+  else if (notes.indexOf('[PLAN: MIXED') !== -1) tier = 'mixed';
+  else if (notes.indexOf('[PLAN: BASIC') !== -1) tier = 'basic';
+  else {
+    // Fallback: parse learner_details JSON
+    try {
+      var ld = typeof req.learner_details === 'string' ? JSON.parse(req.learner_details) : req.learner_details;
+      if (Array.isArray(ld) && ld.length) {
+        var hasP = ld.some(function(x){ return x && x.tier === 'premium'; });
+        var hasB = ld.some(function(x){ return x && x.tier === 'basic'; });
+        tier = (hasP && hasB) ? 'mixed' : (hasP ? 'premium' : 'basic');
+      }
+    } catch(e) {}
+  }
+  return {
+    tier:  tier,
+    label: tier === 'premium' ? 'Premium ⭐' : (tier === 'mixed' ? 'Mixed' : 'Basic'),
+    sla:   tier === 'basic' ? 48 : 24
+  };
+}
+
+function tierBadgeHTML(tier, size) {
+  size = size || 'md';
+  var fs = size === 'sm' ? '9px' : '10px';
+  var py = size === 'sm' ? '2px' : '3px';
+  var px = size === 'sm' ? '7px' : '9px';
+  if (tier === 'premium') {
+    return '<span style="display:inline-block;background:#100e08;color:#FFD700;font-size:'+fs+';font-weight:800;padding:'+py+' '+px+';border-radius:10px;letter-spacing:.4px;vertical-align:middle;">PREMIUM ⭐</span>';
+  }
+  if (tier === 'mixed') {
+    return '<span style="display:inline-block;background:linear-gradient(90deg,var(--g100) 0%,#100e08 100%);color:var(--white);font-size:'+fs+';font-weight:800;padding:'+py+' '+px+';border-radius:10px;letter-spacing:.4px;vertical-align:middle;">MIXED</span>';
+  }
+  return '<span style="display:inline-block;background:var(--g100);color:var(--g800);font-size:'+fs+';font-weight:800;padding:'+py+' '+px+';border-radius:10px;letter-spacing:.4px;vertical-align:middle;">BASIC</span>';
+}
+
 async function getActiveEngagement(parentId) {
   var rows = await db('hps_engagements','GET',null,
-    'parent_id=eq.'+parentId+'&status=eq.active&select=id,monthly_fee,tutor_id,parent_id,parent_confirmed,hps_tutors(full_name,subjects,degree,state,lga,gender,class_levels,profile_photo_url)&limit=1');
+    'parent_id=eq.'+parentId+'&status=eq.active&select=id,monthly_fee,tutor_id,parent_id,parent_confirmed,request_id,hps_tutors(full_name,subjects,degree,state,lga,gender,class_levels,profile_photo_url),hps_tutor_requests(special_notes,learner_details)&limit=1');
   return (rows && rows.length > 0) ? rows[0] : null;
 }
 
@@ -3272,6 +3347,7 @@ async function loadParentDashboard() {
         var t = eng.hps_tutors || {};
         var subj = (t.subjects||[]).join(', ') || '—';
         var avatarHtml = photoImg(t.profile_photo_url, 56, 'flex-shrink:0;', t.full_name);
+        var ti = deriveEngagementTier(eng.hps_tutor_requests);
         body.innerHTML =
           // Jaclyn-style card: photo top + details
           '<div style="display:flex;align-items:flex-start;gap:16px;">' +
@@ -3280,7 +3356,7 @@ async function loadParentDashboard() {
               '<span class="bdg bdg-g" style="font-size:10px;white-space:nowrap;">&#9679; Active</span>' +
             '</div>' +
             '<div style="flex:1;min-width:0;">' +
-              '<div style="font-size:15px;font-weight:800;margin-bottom:2px;">' + (t.full_name||'—') + '</div>' +
+              '<div style="font-size:15px;font-weight:800;margin-bottom:2px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">' + (t.full_name||'—') + tierBadgeHTML(ti.tier,'sm') + '</div>' +
               '<div class="tmut" style="font-size:12px;margin-bottom:8px;">' + subj + '</div>' +
               '<div style="display:flex;gap:14px;font-size:12px;color:var(--g600);flex-wrap:wrap;">' +
                 '<span>&#127891; ' + (t.degree||'—') + '</span>' +
@@ -3290,7 +3366,7 @@ async function loadParentDashboard() {
             '</div>' +
             '<div style="text-align:right;flex-shrink:0;">' +
               '<div style="font-size:18px;font-weight:900;color:var(--ydark);">&#8358;'+parseFloat(eng.monthly_fee||0).toLocaleString()+'</div>' +
-              '<div style="font-size:10px;color:var(--g400);margin-top:2px;">per month</div>' +
+              '<div style="font-size:10px;color:var(--g400);margin-top:2px;">per month · '+ti.label+'</div>' +
             '</div>' +
           '</div>' +
           (eng.parent_confirmed ? '' : '<div style="font-size:11px;color:var(--g400);margin-top:10px;padding-top:10px;border-top:1px solid var(--g100);">Has the skills you need</div>');
@@ -3319,6 +3395,7 @@ async function loadMyTutor() {
         '<button class="btn btn-p btn-sm" onclick="confirmTutor(this)">&#10003; Confirm My Tutor</button>'
       : '';
     var photoHtml = photoImg(t.profile_photo_url, 100, 'flex-shrink:0;', t.full_name);
+    var ti2 = deriveEngagementTier(eng.hps_tutor_requests);
     el.innerHTML =
       '<div class="card" style="max-width:560px;">' +
         // Jaclyn-style card header: photo + name + status chip
@@ -3327,7 +3404,7 @@ async function loadMyTutor() {
             photoHtml +
           '</div>' +
           '<div style="flex:1;min-width:0;">' +
-            '<div style="font-size:19px;font-weight:900;letter-spacing:-.02em;margin-bottom:4px;">' + (t.full_name||'—') + '</div>' +
+            '<div style="font-size:19px;font-weight:900;letter-spacing:-.02em;margin-bottom:4px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">' + (t.full_name||'—') + tierBadgeHTML(ti2.tier) + '</div>' +
             '<div style="display:flex;align-items:center;gap:6px;margin-bottom:10px;">' +
               '<span style="display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;color:#15803D;">' +
                 '<span style="width:7px;height:7px;border-radius:50%;background:#22C55E;display:inline-block;"></span>' +
@@ -3346,7 +3423,7 @@ async function loadMyTutor() {
           '</div>' +
           '<div style="text-align:right;flex-shrink:0;">' +
             '<div style="font-size:20px;font-weight:900;color:var(--ydark);">&#8358;'+parseFloat(eng.monthly_fee||0).toLocaleString()+'</div>' +
-            '<div style="font-size:10px;color:var(--g400);">/ month</div>' +
+            '<div style="font-size:10px;color:var(--g400);">/ month · '+ti2.label+'</div>' +
           '</div>' +
         '</div>' +
         // Show skills tag only before parent confirms
@@ -5328,17 +5405,101 @@ showPP = function(portal, page, el) {
     }).catch(function(){});
   }
   if (portal === 'parent' && page === 'payments') {
-    // Pre-fill fee hint from active engagement
-    getParentId().then(function(pid){ return getActiveEngagement(pid); }).then(function(eng){
-      if (eng && eng.monthly_fee) {
-        var note = document.getElementById('pay-eng-fee-note');
-        var inp  = document.getElementById('pay-amount-ps');
-        if (note) note.innerHTML = '&#128161; Your monthly fee is <strong style="color:var(--ydark);">&#8358;'+parseFloat(eng.monthly_fee).toLocaleString()+'</strong>';
-        if (inp && !inp.value) inp.value = eng.monthly_fee;
-      }
-    }).catch(function(){});
+    loadPayDuePanel();
   }
 };
+
+// ── Auto-deduction: load and populate the "Amount Due" panel ──
+async function loadPayDuePanel() {
+  var panel = document.getElementById('pay-due-panel');
+  var amtEl = document.getElementById('pay-due-amount');
+  var bdgEl = document.getElementById('pay-due-tier-bdg');
+  var monEl = document.getElementById('pay-due-month');
+  var stEl  = document.getElementById('pay-due-status');
+  var noteEl= document.getElementById('pay-eng-fee-note');
+  if (!panel) return;
+  try {
+    var pid = await getParentId();
+    var eng = await getActiveEngagement(pid);
+    if (!eng || !eng.monthly_fee) { panel.style.display = 'none'; return; }
+
+    var fee = parseFloat(eng.monthly_fee);
+    var ti  = deriveEngagementTier(eng.hps_tutor_requests);
+
+    // Determine current month label
+    var months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+    var d = new Date();
+    var monthLabel = months[d.getMonth()] + ' ' + d.getFullYear();
+
+    // Has the parent already paid for this month?
+    var pays = await db('hps_payments','GET',null,
+      'parent_id=eq.'+pid+'&month_covered=eq.'+encodeURIComponent(monthLabel)+'&select=amount,admin_confirmed,method&order=created_at.desc');
+
+    panel.style.display = 'block';
+    if (amtEl) amtEl.textContent = fee.toLocaleString();
+    if (bdgEl) bdgEl.innerHTML = ' ' + tierBadgeHTML(ti.tier, 'sm');
+    if (monEl) monEl.innerHTML = 'For <strong style="color:var(--black);">'+monthLabel+'</strong> · '+ti.label+' plan';
+
+    if (stEl) {
+      if (pays && pays.length > 0) {
+        var p = pays[0];
+        if (p.admin_confirmed) {
+          stEl.innerHTML = '<span style="color:#15803D;font-weight:700;">&#10003; Paid &amp; confirmed for '+monthLabel+'</span> &mdash; you are all set. Next payment due next month.';
+          panel.style.borderColor = '#22C55E';
+          panel.style.background = 'linear-gradient(135deg,#ecfdf5 0%,#d1fae5 100%)';
+        } else {
+          stEl.innerHTML = '<span style="color:#a16207;font-weight:700;">&#9201; Payment of &#8358;'+parseFloat(p.amount||0).toLocaleString()+' submitted</span> &mdash; awaiting admin confirmation.';
+        }
+      } else {
+        stEl.innerHTML = 'No payment recorded yet for '+monthLabel+'. The amount above is auto-deduced from your '+ti.label+' plan and is the exact amount due.';
+      }
+    }
+
+    // Pre-fill both forms
+    var psInp   = document.getElementById('pay-amount-ps');
+    var bankInp = document.getElementById('pay-amount');
+    if (psInp   && !psInp.value)   psInp.value = fee;
+    if (bankInp && !bankInp.value) bankInp.value = fee;
+    if (noteEl) noteEl.innerHTML = '&#128161; Auto-filled from your '+ti.label+' plan: <strong style="color:var(--ydark);">&#8358;'+fee.toLocaleString()+'</strong>';
+  } catch(err) {
+    console.warn('loadPayDuePanel:', err.message);
+    if (panel) panel.style.display = 'none';
+  }
+}
+
+// Pay-this-exact-amount → fill Paystack form, set month, scroll & trigger
+function payAutofillAndPay() {
+  var amt = document.getElementById('pay-due-amount');
+  var psInp = document.getElementById('pay-amount-ps');
+  var psMon = document.getElementById('pay-month-ps');
+  if (amt && psInp) {
+    var n = parseInt((amt.textContent||'0').replace(/[^\d]/g,''),10);
+    if (n) psInp.value = n;
+  }
+  // sync month select to current
+  if (psMon && psMon.options && psMon.options.length) psMon.selectedIndex = 0;
+  var card = psInp ? psInp.closest('.card') : null;
+  if (card) card.scrollIntoView({ behavior:'smooth', block:'center' });
+  setTimeout(function(){ try { initiatePaystackPayment(); } catch(e){} }, 350);
+}
+
+// Record-bank-transfer → fill bank form & scroll
+function payAutofillBank() {
+  var amt = document.getElementById('pay-due-amount');
+  var bInp = document.getElementById('pay-amount');
+  var bMon = document.getElementById('pay-month');
+  if (amt && bInp) {
+    var n = parseInt((amt.textContent||'0').replace(/[^\d]/g,''),10);
+    if (n) bInp.value = n;
+  }
+  if (bMon && bMon.options && bMon.options.length) bMon.selectedIndex = 0;
+  var card = bInp ? bInp.closest('.card') : null;
+  if (card) {
+    card.scrollIntoView({ behavior:'smooth', block:'center' });
+    var ref = document.getElementById('pay-ref');
+    if (ref) setTimeout(function(){ ref.focus(); }, 400);
+  }
+}
 
 // ================================================================
 // PAYSTACK PAYMENT INTEGRATION
@@ -5562,7 +5723,10 @@ function closeMobSidebar(){}
   var CLASS_LEVELS = ['Nursery 1','Nursery 2','Nursery 3','Primary 1','Primary 2','Primary 3','Primary 4','Primary 5','Primary 6','JSS1','JSS2','JSS3','SS1','SS2','SS3','Grade 1','Grade 2','Grade 3','Grade 4','Grade 5','Grade 6','Grade 7','Grade 8','Grade 9','Form 1','Form 2','Form 3','Form 4','Year 7','Year 8','Year 9','Year 10','Year 11','Year 12','Adult Learner','Professional'];
 
   // ── HPS PRICING TABLE ────────────────────────────────────────────
-  // Monthly fees in ₦. Admin can update these values here at any time.
+  // Monthly fees in ₦ — these values are PREMIUM prices.
+  // Basic prices are auto-derived: Basic = Premium × (1 − BASIC_DISCOUNT_PCT),
+  // rounded to the nearest ₦500 for clean display.
+  var BASIC_DISCOUNT_PCT = 0.30; // 30% off Premium → Basic = 70% of Premium
   var HPS_PRICING = {
     'mathematics':35000,'further mathematics':45000,'english language':30000,
     'physics':40000,'chemistry':40000,'biology':35000,'economics':35000,
@@ -5617,26 +5781,34 @@ function closeMobSidebar(){}
     'behavioural coaching':40000
   };
 
-  function getSubjectPrice(subjectName) {
+  // Round to the nearest ₦500 for clean parent-facing prices
+  function _roundFee(n) { return Math.round(n / 500) * 500; }
+
+  // Tier-aware single subject lookup. tier = 'basic' | 'premium' (default premium)
+  function getSubjectPrice(subjectName, tier) {
     if (!subjectName) return null;
     var key = subjectName.trim().toLowerCase();
-    if (HPS_PRICING[key] != null) return HPS_PRICING[key];
-    // Partial-match fallback
-    var keys = Object.keys(HPS_PRICING);
-    for (var i = 0; i < keys.length; i++) {
-      if (keys[i].indexOf(key) > -1 || key.indexOf(keys[i]) > -1) return HPS_PRICING[keys[i]];
+    var premium = null;
+    if (HPS_PRICING[key] != null) premium = HPS_PRICING[key];
+    else {
+      var keys = Object.keys(HPS_PRICING);
+      for (var i = 0; i < keys.length; i++) {
+        if (keys[i].indexOf(key) > -1 || key.indexOf(keys[i]) > -1) { premium = HPS_PRICING[keys[i]]; break; }
+      }
     }
-    return null;
+    if (premium == null) return null;
+    if (tier === 'basic') return _roundFee(premium * (1 - BASIC_DISCOUNT_PCT));
+    return premium;
   }
 
-  // Sum prices for a list of subjects, applying multi-subject discount
-  function computeEstimatedFee(subjects) {
+  // Sum prices for a list of subjects, applying multi-subject discount, tier-aware
+  function computeEstimatedFee(subjects, tier) {
     if (!subjects || subjects.length === 0) return null;
-    var prices = subjects.map(getSubjectPrice).filter(function(p){ return p != null; });
+    var prices = subjects.map(function(s){ return getSubjectPrice(s, tier); }).filter(function(p){ return p != null; });
     if (prices.length === 0) return null;
     var total = prices.reduce(function(a,b){ return a+b; }, 0);
     if (prices.length >= 2) total = Math.round(total * 0.90); // 10% multi-subject discount
-    return total;
+    return _roundFee(total);
   }
   // ─────────────────────────────────────────────────────────────────
 
@@ -5696,12 +5868,50 @@ function closeMobSidebar(){}
       html += '<input type="text" id="subj-input-'+l.id+'" value="'+escH(l.subjects.join(', '))+'" onchange="cartUpdate('+l.id+',\'subjectsRaw\',this.value)" placeholder="e.g. Mathematics, Physics, Coding" list="subj-list-'+l.id+'"/>';
       html += '<datalist id="subj-list-'+l.id+'">'+ALL_SUBJECTS.map(function(s){return '<option value="'+s+'">';}).join('')+'</datalist>';
       html += '</div>';
-      // Budget per learner — auto-filled from pricing table, editable
-      html += '<div class="fr"><label>Estimated Monthly Fee <span style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--g400);">(auto-calculated · editable)</span></label>';
-      html += '<input type="text" id="budget-'+l.id+'" value="'+escH(l.budget)+'" onchange="cartUpdate('+l.id+',\'budget\',this.value)" placeholder="Add subjects above to auto-calculate"/>';
-      var priceHint = computeEstimatedFee(l.subjects);
+
+      // ── TIER PICKER (Basic vs Premium) ──
+      var tier      = l.tier || 'basic';
+      var basicFee  = computeEstimatedFee(l.subjects, 'basic');
+      var premFee   = computeEstimatedFee(l.subjects, 'premium');
+      var basicTxt  = basicFee != null ? '₦'+basicFee.toLocaleString()+'/mo' : '— add subjects';
+      var premTxt   = premFee  != null ? '₦'+premFee.toLocaleString() +'/mo' : '— add subjects';
+      var basicSel  = tier === 'basic';
+      var premSel   = tier === 'premium';
+      html += '<div class="fr" style="margin-bottom:10px;">';
+      html += '<label>Service Plan</label>';
+      html += '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">';
+      // Basic card
+      html += '<div onclick="cartUpdate('+l.id+',\'tier\',\'basic\')" style="cursor:pointer;border:2px solid '+(basicSel?'var(--ymid)':'var(--g200)')+';background:'+(basicSel?'var(--ypale)':'var(--white)')+';border-radius:10px;padding:11px 12px;transition:all .15s;">';
+      html += '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;">';
+      html += '<span style="font-size:12px;font-weight:800;color:var(--black);">Basic</span>';
+      html += (basicSel?'<span style="width:16px;height:16px;border-radius:50%;background:var(--ydark);color:#fff;font-size:10px;display:inline-flex;align-items:center;justify-content:center;font-weight:700;">✓</span>':'<span style="width:16px;height:16px;border-radius:50%;border:1.5px solid var(--g200);display:inline-block;"></span>');
+      html += '</div>';
+      html += '<div style="font-size:13px;font-weight:900;color:var(--ydark);line-height:1.2;">'+basicTxt+'</div>';
+      html += '<div style="font-size:10px;color:var(--g600);margin-top:4px;line-height:1.4;">Match in 48hr · 2 sessions/wk · WhatsApp support</div>';
+      html += '</div>';
+      // Premium card
+      html += '<div onclick="cartUpdate('+l.id+',\'tier\',\'premium\')" style="cursor:pointer;position:relative;border:2px solid '+(premSel?'var(--ymid)':'var(--g200)')+';background:'+(premSel?'var(--ypale)':'var(--white)')+';border-radius:10px;padding:11px 12px;transition:all .15s;">';
+      html += '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;">';
+      html += '<span style="font-size:12px;font-weight:800;color:var(--black);">Premium ⭐</span>';
+      html += (premSel?'<span style="width:16px;height:16px;border-radius:50%;background:var(--ydark);color:#fff;font-size:10px;display:inline-flex;align-items:center;justify-content:center;font-weight:700;">✓</span>':'<span style="width:16px;height:16px;border-radius:50%;border:1.5px solid var(--g200);display:inline-block;"></span>');
+      html += '</div>';
+      html += '<div style="font-size:13px;font-weight:900;color:var(--ydark);line-height:1.2;">'+premTxt+'</div>';
+      html += '<div style="font-size:10px;color:var(--g600);margin-top:4px;line-height:1.4;">Match in 24hr · 3 sessions/wk · Top tutor · Mock pack · Free swap once/term</div>';
+      html += '</div>';
+      html += '</div>'; // grid
+      html += '</div>'; // fr
+
+      // Estimated fee display (read-only, derived from tier × subjects)
+      var priceHint = computeEstimatedFee(l.subjects, tier);
+      var planLabel = tier === 'premium' ? 'Premium' : 'Basic';
+      html += '<div class="fr" style="margin-bottom:8px;"><label>Monthly Fee <span style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--g400);">(auto-calculated from plan + subjects)</span></label>';
       if (priceHint != null) {
-        html += '<div style="font-size:11px;color:var(--g600);margin-top:5px;background:var(--ypale);border-radius:6px;padding:5px 10px;">💡 Based on your subjects, estimated fee: <strong style="color:var(--ydark);">₦'+priceHint.toLocaleString()+'/month</strong>'+(l.subjects.length>=2?' (incl. 10% multi-subject discount)':'')+'</div>';
+        html += '<div style="background:var(--ypale);border:1.5px solid rgba(212,168,0,.4);border-radius:10px;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">';
+        html += '<div><div style="font-size:18px;font-weight:900;color:var(--ydark);">₦'+priceHint.toLocaleString()+'<span style="font-size:11px;font-weight:600;color:var(--g600);"> / month</span></div>';
+        html += '<div style="font-size:10px;color:var(--g600);margin-top:2px;">'+planLabel+' plan · '+l.subjects.length+' subject'+(l.subjects.length===1?'':'s')+(l.subjects.length>=2?' · 10% multi-subject discount applied':'')+'</div></div>';
+        html += '</div>';
+      } else {
+        html += '<div style="background:var(--g50);border:1.5px dashed var(--g200);border-radius:10px;padding:10px 14px;font-size:12px;color:var(--g400);text-align:center;">Add subjects above to see your monthly fee</div>';
       }
       html += '</div>';
       html += '</div>';
@@ -5713,7 +5923,7 @@ function closeMobSidebar(){}
   function escH(s) { return (s||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
 
   function cartAddLearner() {
-    hpsCart.push({ id: cartNextId++, isAdult: false, name: '', classLevel: 'Primary 1', age: '', subjects: [], subjectsRaw: '', budget: '' });
+    hpsCart.push({ id: cartNextId++, isAdult: false, name: '', classLevel: 'Primary 1', age: '', subjects: [], subjectsRaw: '', budget: '', tier: 'basic' });
     cartRender();
     // scroll to new card
     var list = document.getElementById('cart-learner-list');
@@ -5728,24 +5938,29 @@ function closeMobSidebar(){}
   function cartUpdate(id, field, value) {
     var learner = hpsCart.find(function(l){ return l.id === id; });
     if (!learner) return;
+    var needsRerender = false;
     if (field === 'subjectsRaw') {
       learner.subjectsRaw = value;
       learner.subjects = value.split(',').map(function(s){ return s.trim(); }).filter(Boolean);
-      // ── Smart pricing: auto-fill budget from pricing table ──
-      var estFee = computeEstimatedFee(learner.subjects);
-      if (estFee != null) {
-        learner.budget = '\u20a6' + estFee.toLocaleString() + '/month';
-        // Also update the budget input in the DOM immediately
-        var budgetEl = document.querySelector('#clc-'+id+' input[onchange*="budget"]');
-        if (budgetEl) budgetEl.value = learner.budget;
-      }
+      needsRerender = true;
     } else if (field === 'isAdult') {
       learner.isAdult = value;
       if (value) learner.classLevel = 'Adult Learner';
+    } else if (field === 'tier') {
+      learner.tier = (value === 'premium') ? 'premium' : 'basic';
+      needsRerender = true;
     } else {
       learner[field] = value;
     }
-    cartUpdateSummary();
+
+    // ── Smart auto-deduction: recompute monthly fee from tier × subjects ──
+    var estFee = computeEstimatedFee(learner.subjects, learner.tier || 'basic');
+    if (estFee != null) {
+      var planLabel = (learner.tier === 'premium') ? 'Premium' : 'Basic';
+      learner.budget = '\u20a6' + estFee.toLocaleString() + '/mo (' + planLabel + ')';
+    }
+
+    if (needsRerender) cartRender(); else cartUpdateSummary();
   }
 
   function cartUpdateSummary() {
@@ -5758,17 +5973,32 @@ function closeMobSidebar(){}
     if (n === 0) { box.style.display='none'; return; }
     box.style.display = 'block';
     var html = '';
+    var grandTotal = 0;
+    var anyMissing = false;
     hpsCart.forEach(function(l, i) {
       var subj = l.subjects.length > 0 ? l.subjects.join(', ') : '(subjects not set)';
       var level = l.isAdult ? 'Adult' : (l.classLevel || '—');
-      var budget = l.budget || 'Budget not set';
       var name = l.name || 'Learner '+(i+1);
+      var tier = l.tier || 'basic';
+      var fee  = computeEstimatedFee(l.subjects, tier);
+      if (fee != null) grandTotal += fee; else anyMissing = true;
+      var tierBdg = tier === 'premium'
+        ? '<span style="display:inline-block;background:#1a1508;color:var(--yellow);font-size:9px;font-weight:800;padding:2px 7px;border-radius:10px;margin-left:6px;letter-spacing:.3px;">PREMIUM ⭐</span>'
+        : '<span style="display:inline-block;background:var(--g100);color:var(--g800);font-size:9px;font-weight:800;padding:2px 7px;border-radius:10px;margin-left:6px;letter-spacing:.3px;">BASIC</span>';
+      var feeTxt = fee != null ? '₦'+fee.toLocaleString()+'/mo' : '—';
       html += '<div style="display:flex;justify-content:space-between;align-items:flex-start;padding:7px 0;border-bottom:1px solid rgba(212,168,0,.2);">';
-      html += '<div><div style="font-size:13px;font-weight:700;color:var(--black);">'+escH(name)+'</div>';
+      html += '<div><div style="font-size:13px;font-weight:700;color:var(--black);">'+escH(name)+tierBdg+'</div>';
       html += '<div style="font-size:11px;color:var(--g600);margin-top:2px;">'+escH(level)+' &bull; '+escH(subj)+'</div></div>';
-      html += '<div style="font-size:12px;font-weight:700;color:var(--ydark);white-space:nowrap;margin-left:12px;">'+escH(budget)+'</div>';
+      html += '<div style="font-size:12px;font-weight:800;color:var(--ydark);white-space:nowrap;margin-left:12px;">'+feeTxt+'</div>';
       html += '</div>';
     });
+    // Grand total row
+    if (grandTotal > 0) {
+      html += '<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0 4px;margin-top:4px;border-top:2px solid rgba(212,168,0,.4);">';
+      html += '<div style="font-size:13px;font-weight:800;color:var(--black);">Total Monthly Outlay'+(anyMissing?' <span style="font-size:10px;font-weight:600;color:var(--g600);">(some learners pending)</span>':'')+'</div>';
+      html += '<div style="font-size:16px;font-weight:900;color:var(--ydark);">₦'+grandTotal.toLocaleString()+'</div>';
+      html += '</div>';
+    }
     rows.innerHTML = html;
     total.textContent = n + (n === 1 ? ' learner' : ' learners');
     // Discount note
@@ -5889,6 +6119,8 @@ function closeMobSidebar(){}
       var learnerSummary = hpsCart.map(function(l, i) {
         var subj = l.subjects;
         subj.forEach(function(s){ if (allSubjects.indexOf(s)<0) allSubjects.push(s); });
+        var lt   = (l.tier === 'premium') ? 'premium' : 'basic';
+        var lFee = computeEstimatedFee(subj, lt);
         return {
           learner_number: i+1,
           name: l.name || ('Learner '+(i+1)),
@@ -5896,9 +6128,23 @@ function closeMobSidebar(){}
           class_level: l.classLevel,
           age: l.age ? parseInt(l.age) : null,
           subjects: subj,
-          budget: l.budget || null
+          tier: lt,
+          monthly_fee: lFee,
+          match_sla_hours: lt === 'premium' ? 24 : 48,
+          budget: l.budget || (lFee != null ? '\u20a6'+lFee.toLocaleString()+'/mo ('+(lt==='premium'?'Premium':'Basic')+')' : null)
         };
       });
+
+      // Determine overall request tier — 'premium' if any learner is premium, 'basic' if all basic, 'mixed' if both
+      var hasPrem = learnerSummary.some(function(x){ return x.tier === 'premium'; });
+      var hasBasic= learnerSummary.some(function(x){ return x.tier === 'basic'; });
+      var reqTier = (hasPrem && hasBasic) ? 'mixed' : (hasPrem ? 'premium' : 'basic');
+      var reqMatchHours = hasPrem ? 24 : 48;
+      var totalMonthly = learnerSummary.reduce(function(a,b){ return a + (b.monthly_fee || 0); }, 0);
+
+      var planNote = '\nPLAN SELECTION:\n' + learnerSummary.map(function(l){
+        return '  • '+l.name+': '+(l.tier==='premium'?'PREMIUM ⭐':'BASIC')+' — '+(l.monthly_fee!=null?'\u20a6'+l.monthly_fee.toLocaleString()+'/month':'fee TBC')+' — match within '+l.match_sla_hours+'hr';
+      }).join('\n') + '\n\nESTIMATED TOTAL: \u20a6'+totalMonthly.toLocaleString()+'/month\n';
 
       var reqPayload = {
         parent_id: parentId,
@@ -5917,9 +6163,13 @@ function closeMobSidebar(){}
         child_age: hpsCart.find(function(l){return !l.isAdult && l.age;}) ? parseInt(hpsCart.find(function(l){return !l.isAdult && l.age;}).age) : null,
         total_learners: totalLearners,
         learner_details: JSON.stringify(learnerSummary),
-        special_notes: (notes ? notes + '\n\n' : '') + (groupNote ? groupNote + '\n\n' : '') + 'LEARNER BREAKDOWN:\n' + learnerSummary.map(function(l,i){
-          return (i+1)+'. '+l.name+' ('+l.type+(l.class_level?', '+l.class_level:'')+(l.age?', age '+l.age:'')+') — Subjects: '+l.subjects.join(', ')+(l.budget?' — Budget: '+l.budget:'');
-        }).join('\n'),
+        special_notes: '[PLAN: '+reqTier.toUpperCase()+(reqTier!=='mixed'?'':' (per learner)')+' · Match SLA: '+reqMatchHours+'hr]\n\n'
+          + (notes ? notes + '\n\n' : '')
+          + (groupNote ? groupNote + '\n\n' : '')
+          + 'LEARNER BREAKDOWN:\n' + learnerSummary.map(function(l,i){
+              return (i+1)+'. '+l.name+' ('+l.type+(l.class_level?', '+l.class_level:'')+(l.age?', age '+l.age:'')+') — Subjects: '+l.subjects.join(', ')+(l.budget?' — Budget: '+l.budget:'');
+            }).join('\n')
+          + planNote,
         status: 'pending'
       };
 
@@ -5949,14 +6199,16 @@ function closeMobSidebar(){}
       var adminUsers = await db('hps_users','GET',null,'role=eq.admin&select=id&limit=1');
       if (adminUsers && adminUsers[0]) {
         var plural = totalLearners > 1 ? totalLearners+' learners' : '1 learner';
+        var planTag = reqTier === 'mixed' ? 'Mixed plans' : (reqTier === 'premium' ? 'Premium ⭐' : 'Basic');
         await db('hps_notifications','POST',{
           user_id: adminUsers[0].id,
-          title: 'New Tutor Request — '+plural,
-          message: 'A parent has submitted a request for '+plural+'. Subjects: '+allSubjects.slice(0,3).join(', ')+(allSubjects.length>3?' and more':'')+'. Open Smart Matching to assign.'
+          title: 'New Tutor Request — '+plural+' ('+planTag+')',
+          message: 'A parent has submitted a '+planTag+' request for '+plural+'. Subjects: '+allSubjects.slice(0,3).join(', ')+(allSubjects.length>3?' and more':'')+'. Estimated total: ₦'+totalMonthly.toLocaleString()+'/month. Match SLA: '+reqMatchHours+'hr.'
         });
       }
 
-      showAl('req-alert','✅ Request submitted for '+totalLearners+' learner'+(totalLearners>1?'s':'')+'. Our team will review and match within 24–48 hours.','s');
+      var slaTxt = reqTier === 'mixed' ? '24–48 hours (per plan)' : (reqTier === 'premium' ? '24 hours' : '48 hours');
+      showAl('req-alert','✅ Request submitted for '+totalLearners+' learner'+(totalLearners>1?'s':'')+' ('+(reqTier==='mixed'?'mixed plans':reqTier+' plan')+'). Estimated total: ₦'+totalMonthly.toLocaleString()+'/month. We will match you within '+slaTxt+'.','s');
 
       // Reset cart
       hpsCart = []; cartNextId = 1;
