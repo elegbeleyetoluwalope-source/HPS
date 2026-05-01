@@ -371,14 +371,13 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
       <div class="sitem" onclick="showPP('admin','payments',this)">Payments</div>
       <div class="sitem" onclick="showPP('admin','payouts',this)">Tutor Payouts</div>
       <div class="sitem" onclick="showPP('admin','pricing',this)">Subject Pricing</div>
-      <div class="ssec">Sessions</div>
-      <div class="sitem" onclick="showPP('admin','sessions',this)">All Sessions</div>
       <div class="ssec">Other</div>
       <div class="sitem" onclick="showPP('admin','reports',this)">Reports</div>
       <div class="sitem" onclick="showPP('admin','zoom',this)">Zoom Links</div>
     </div>
-    <div class="sbot">
-      <button onclick="openAdminBot()" style="width:100%;display:flex;align-items:center;gap:10px;background:linear-gradient(135deg,rgba(212,168,0,.18),rgba(212,168,0,.08));border:1px solid rgba(212,168,0,.3);border-radius:12px;padding:10px 14px;cursor:pointer;transition:all .2s;margin-bottom:12px;" onmouseover="this.style.background='linear-gradient(135deg,rgba(212,168,0,.28),rgba(212,168,0,.14))'" onmouseout="this.style.background='linear-gradient(135deg,rgba(212,168,0,.18),rgba(212,168,0,.08))'">
+    <!-- AI Assistant button -->
+    <div style="padding:12px 16px;border-top:1px solid rgba(212,168,0,.1);">
+      <button onclick="openAdminBot()" style="width:100%;display:flex;align-items:center;gap:10px;background:linear-gradient(135deg,rgba(212,168,0,.18),rgba(212,168,0,.08));border:1px solid rgba(212,168,0,.3);border-radius:12px;padding:10px 14px;cursor:pointer;transition:all .2s;" onmouseover="this.style.background='linear-gradient(135deg,rgba(212,168,0,.28),rgba(212,168,0,.14))'" onmouseout="this.style.background='linear-gradient(135deg,rgba(212,168,0,.18),rgba(212,168,0,.08))'">
         <div style="width:28px;height:28px;border-radius:8px;background:var(--yellow);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#080808" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
         </div>
@@ -388,6 +387,8 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
         </div>
         <div style="width:6px;height:6px;border-radius:50%;background:#4ade80;flex-shrink:0;"></div>
       </button>
+    </div>
+    <div class="sbot">
       <div class="susr"><div class="sav" style="background:rgba(245,200,0,.15);color:var(--yellow);">AD</div><div class="snm" id="adm-nav-name">Administrator</div></div>
       <div class="sitem" style="padding:10px 0;border-left:none;color:rgba(255,255,255,.3);" onclick="logout()">Sign Out</div>
     </div>
@@ -577,42 +578,6 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
         <p class="pgs">Assign or update Zoom meeting links for active engagements. Parents and tutors will see these links in their portals.</p>
         <div id="admin-zoom-container">
           <div style="text-align:center;color:var(--g400);padding:24px;">Loading engagements…</div>
-        </div>
-      </div>
-
-      <div id="admin-page-sessions" class="ppage">
-        <div class="pgt">All Sessions</div>
-        <p class="pgs">Live session register — view every logged session with tier, confirmation status, and full breakdown.</p>
-        <!-- Stat cards -->
-        <div class="srow" id="sess-stat-row">
-          <div class="scard"><div class="slbl">Total Sessions</div><div class="sval" id="sess-stat-total">—</div></div>
-          <div class="scard"><div class="slbl">This Month</div><div class="sval" id="sess-stat-month">—</div></div>
-          <div class="scard"><div class="slbl">Basic Tier</div><div class="sval" id="sess-stat-basic" style="color:var(--g600);">—</div></div>
-          <div class="scard" style="border-top:3px solid var(--yellow);"><div class="slbl">Premium Tier</div><div class="sval" id="sess-stat-premium" style="color:var(--ydark);">—</div></div>
-          <div class="scard"><div class="slbl">Parent Confirmed</div><div class="sval" id="sess-stat-confirmed" style="color:#16a34a;">—</div></div>
-        </div>
-        <!-- Filter row -->
-        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px;align-items:center;">
-          <select id="sess-filter-tier" onchange="renderSessionsTable()" style="font-size:13px;padding:8px 12px;border-radius:8px;border:1px solid var(--g200);background:var(--white);">
-            <option value="">All Tiers</option>
-            <option value="premium">Premium</option>
-            <option value="basic">Basic</option>
-          </select>
-          <select id="sess-filter-status" onchange="renderSessionsTable()" style="font-size:13px;padding:8px 12px;border-radius:8px;border:1px solid var(--g200);background:var(--white);">
-            <option value="">All Statuses</option>
-            <option value="completed">Completed</option>
-            <option value="scheduled">Scheduled</option>
-            <option value="cancelled">Cancelled</option>
-          </select>
-          <select id="sess-filter-confirmed" onchange="renderSessionsTable()" style="font-size:13px;padding:8px 12px;border-radius:8px;border:1px solid var(--g200);background:var(--white);">
-            <option value="">All Confirmations</option>
-            <option value="yes">Parent Confirmed</option>
-            <option value="no">Awaiting Confirmation</option>
-          </select>
-          <button class="btn btn-p btn-sm" onclick="loadAdminSessions()">&#8635; Refresh</button>
-        </div>
-        <div id="admin-sessions-container">
-          <div style="text-align:center;color:var(--g400);padding:40px;">Loading sessions…</div>
         </div>
       </div>
 
@@ -3158,10 +3123,9 @@ async function loadParentZoom(engId) {
 // ================================================================
 // PAGE_TITLES — add new pages
 // ================================================================
-PAGE_TITLES['admins']   = 'Admin Accounts';
-PAGE_TITLES['zoom']     = 'Zoom Links';
-PAGE_TITLES['pricing']  = 'Subject Pricing';
-PAGE_TITLES['sessions'] = 'All Sessions';
+PAGE_TITLES['admins']  = 'Admin Accounts';
+PAGE_TITLES['zoom']    = 'Zoom Links';
+PAGE_TITLES['pricing'] = 'Subject Pricing';
 
 // ================================================================
 // Hook showPP admin to load new pages
@@ -3170,10 +3134,9 @@ var _origShowPP = showPP;
 showPP = function(portal, page, el) {
   _origShowPP(portal, page, el);
   if (portal === 'admin') {
-    if (page === 'admins')   loadAdminAdmins();
-    if (page === 'zoom')     loadAdminZoom();
-    if (page === 'pricing')  loadAdminPricing();
-    if (page === 'sessions') loadAdminSessions();
+    if (page === 'admins')  loadAdminAdmins();
+    if (page === 'zoom')    loadAdminZoom();
+    if (page === 'pricing') loadAdminPricing();
   }
   if (portal === 'parent' && page === 'schedule') {
     getParentId().then(function(pid) {
@@ -3882,88 +3845,79 @@ document.addEventListener('keydown', function(e) {
 
 <script>
 // ═══ HPS ADMIN BOT ═══════════════════════════════════════════════════════════
-// AI endpoint URL. The bot talks to a dedicated Replit api-server that has
-// the Gemini key + Supabase access. CORS is wide open on that server so this
-// HTML works no matter where you open it from (file://, your own website,
-// any hosting provider, etc.).
-//
-// The default below is the live Replit api-server. If you ever move the
-// api-server elsewhere, just change this one line.
-// Set to '' to disable AI entirely (uses local keyword matcher only).
-var BOT_AI_URL = 'https://f9f50be7-9189-47b9-8005-8cec1abaa4df-00-9j3xrkjmed7t.riker.replit.dev';
 var BOT_QB = {
   revenue: {
     label:'Revenue & Finance', emoji:'💰',
     color:'#92400E', bg:'#FEF3C7',
     questions:[
-      {q:'Total revenue this month',tags:['revenue','total','month','generated','income','earnings','sales','made','money','monthly','turnover','this month','how much','collected','received','take','take home'],fn:botQueryRevenue},
-      {q:'Revenue by programme category',tags:['programme','program','category','categories','academic','exam','stem','language','breakdown','by program','by category','by subject','type','split','what subjects','which subject'],fn:botQueryRevCat},
-      {q:'Month-on-month revenue growth',tags:['growth','grow','growing','trend','trends','6 months','last 6','history','over time','momom','mom','increase','decrease','rising','falling','compared','last month vs'],fn:botQueryRevGrowth},
-      {q:'Unpaid or outstanding invoices',tags:['unpaid','outstanding','invoice','invoices','cash','owe','owing','owes','debt','arrears','due','owed','receivable','not paid','still owe','to collect'],fn:botQueryUnpaid},
-      {q:'Revenue lost to cancellations or refunds',tags:['lost','loss','cancel','cancelled','cancellations','refund','refunded','refunds','returned','reimburse','revenue lost','money lost','cancellation cost'],fn:botQueryRefunds},
-      {q:'Compare revenue target vs actual',tags:['target','targets','actual','track','goal','goals','projection','projected','vs target','vs goal','hitting','on track','off track','behind target','ahead'],fn:botQueryRevTarget},
+      {q:'Total revenue this month',tags:['revenue','total','month','generated'],fn:botQueryRevenue},
+      {q:'Revenue by programme category',tags:['programme','category','academic','exam','stem','language'],fn:botQueryRevCat},
+      {q:'Month-on-month revenue growth',tags:['growth','trend','month','6 months'],fn:botQueryRevGrowth},
+      {q:'Unpaid or outstanding invoices',tags:['unpaid','outstanding','invoice','cash'],fn:botQueryUnpaid},
+      {q:'Revenue lost to cancellations or refunds',tags:['lost','cancel','refund'],fn:botQueryRefunds},
+      {q:'Compare revenue target vs actual',tags:['target','actual','track'],fn:botQueryRevTarget},
     ]
   },
   students: {
     label:'Student Enrolment', emoji:'🎓',
     color:'#1E40AF', bg:'#DBEAFE',
     questions:[
-      {q:'Active students enrolled',tags:['active','enrolled','student','students','enrolment','enrollment','learners','learner','kids','pupils','currently','how many students','total students','active students','count of students','student count'],fn:botQueryActiveStudents},
-      {q:'New students enrolled this week',tags:['new','week','this week','enrolled','signed up','joined','recent students','recently','this week','newcomers','fresh students','just joined','recent enrolments','recent enrollments','onboarded student'],fn:botQueryNewStudents},
-      {q:'Student churn rate this quarter',tags:['churn','drop','dropping','dropout','drop out','drop-out','renew','renewal','quarter','leaving','left','lost students','losing','retention','attrition','quit','quitting','stopped','discontinued'],fn:botQueryChurn},
-      {q:'Students on waitlist or pending tutor',tags:['waitlist','wait list','wait-list','pending','unmatched','awaiting','no tutor yet','queued','queue','waiting students','still waiting','no match yet'],fn:botQueryWaitlist},
-      {q:'Students enrolled in multiple programmes',tags:['multiple','cross','several','programme','program','more than one','multi-subject','multi','combo','combined','two subjects','many subjects','several subjects','more than 1'],fn:botQueryMultiEnrol},
-      {q:'Student satisfaction score',tags:['satisfaction','score','rating','ratings','feedback','happy','csat','nps','review','reviews','sentiment','how happy','liked','student feedback','parent feedback'],fn:botQuerySatisfaction},
+      {q:'Active students enrolled',tags:['active','enrolled','student','enrolment'],fn:botQueryActiveStudents},
+      {q:'New students enrolled this week',tags:['new','week','enrolled'],fn:botQueryNewStudents},
+      {q:'Student churn rate this quarter',tags:['churn','drop','renew','quarter'],fn:botQueryChurn},
+      {q:'Students on waitlist or pending tutor',tags:['waitlist','pending','unmatched'],fn:botQueryWaitlist},
+      {q:'Students enrolled in multiple programmes',tags:['multiple','cross','several','programme'],fn:botQueryMultiEnrol},
+      {q:'Student satisfaction score',tags:['satisfaction','score','rating','feedback'],fn:botQuerySatisfaction},
     ]
   },
   tutors: {
     label:'Tutor Management', emoji:'📚',
     color:'#065F46', bg:'#D1FAE5',
     questions:[
-      {q:'Active tutors across all countries',tags:['tutor','tutors','active','headcount','working','teachers','teacher','instructors','instructor','staff','total tutors','how many tutors','count of tutors','active tutors','tutor count','active teachers'],fn:botQueryActiveTutors},
-      {q:'Tutors at full capacity vs available',tags:['capacity','available','availability','full','slot','slots','free','busy','openings','bandwidth','room','spare','utilisation','utilization','fully booked','overloaded'],fn:botQueryCapacity},
-      {q:'Tutors onboarded in last 30 days',tags:['onboard','onboarded','new tutor','new tutors','30 days','last 30','recently joined','hired','recent hires','signed up','recruited','onboarding','this month tutors','newest tutors'],fn:botQueryNewTutors},
-      {q:'Average students per tutor',tags:['average','load','per tutor','assigned','ratio','students per','workload','per teacher','student to tutor','student-to-tutor','spread','typical load'],fn:botQueryTutorLoad},
-      {q:'Tutors with most cancellations',tags:['cancel','cancels','cancelled','no-show','no show','noshow','reliability','reliable','miss','missed','skipped','unreliable','worst tutor','dropped','flaky','absent','absentee'],fn:botQueryCancels},
-      {q:'Top rated tutors this month',tags:['top','rating','rated','highest','star','stars','best','favourite','favorite','popular','best tutors','top tutors','highest rated','best teachers','top teachers'],fn:botQueryTopTutors},
-      {q:'Average tutor payout this month',tags:['payout','payouts','pay','earnings','salary','salaries','wage','wages','paying','compensation','paid','tutor pay','teacher pay','tutor income','tutor earnings','how much paid','remuneration'],fn:botQueryPayouts},
+      {q:'Active tutors across all countries',tags:['tutor','active','headcount','working'],fn:botQueryActiveTutors},
+      {q:'Tutors at full capacity vs available',tags:['capacity','available','full','slot'],fn:botQueryCapacity},
+      {q:'Tutors onboarded in last 30 days',tags:['onboard','new tutor','30 days'],fn:botQueryNewTutors},
+      {q:'Average students per tutor',tags:['average','load','per tutor','assigned'],fn:botQueryTutorLoad},
+      {q:'Tutors with most cancellations',tags:['cancel','no-show','reliability','miss'],fn:botQueryCancels},
+      {q:'Top rated tutors this month',tags:['top','rating','rated','highest','star'],fn:botQueryTopTutors},
+      {q:'Average tutor payout this month',tags:['payout','pay','earnings','salary'],fn:botQueryPayouts},
     ]
   },
   operations: {
     label:'Operations & Quality', emoji:'⚙️',
     color:'#5b21b6', bg:'#EDE9FE',
     questions:[
-      {q:'Sessions scheduled this week',tags:['session','sessions','schedule','scheduled','week','upcoming','classes','class','lessons','lesson','this week','calendar','planned','booked','bookings','meetings','appointments','agenda'],fn:botQueryScheduled},
-      {q:'Session completion rate',tags:['completion','complete','completed','took place','delivered','finished','attendance','attended','show up','show-up','show up rate','done','% complete','session rate'],fn:botQueryCompletion},
-      {q:'Unmatched students (enrolled, no tutor)',tags:['unmatched','no tutor','no teacher','gap','unassigned','pairing','match','matched','awaiting tutor','without tutor','need tutor','still need','no match'],fn:botQueryUnmatched},
-      {q:'Open complaints or escalations',tags:['complaint','complaints','escalation','escalations','escalated','open','issue','issues','report','reports','problem','problems','concern','concerns','grievance','ticket','tickets','unresolved'],fn:botQueryOpenReports},
-      {q:'Students at risk (no session in 7 days)',tags:['risk','at risk','at-risk','7 days','seven days','inactive','drop','no class','no session','missing','ghost','silent','abandoned','quiet','dormant','stalled','idle'],fn:botQueryAtRisk},
-      {q:'Payments pending confirmation',tags:['confirm','confirmation','payment','payments','pending','bank','awaiting','unconfirmed','transfer','transfers','deposit','deposits','verify','verification','paystack','to confirm','review payment'],fn:botQueryPendingPays},
+      {q:'Sessions scheduled this week',tags:['session','schedule','week','upcoming'],fn:botQueryScheduled},
+      {q:'Session completion rate',tags:['completion','complete','took place','delivered'],fn:botQueryCompletion},
+      {q:'Unmatched students (enrolled, no tutor)',tags:['unmatched','no tutor','gap','assigned'],fn:botQueryUnmatched},
+      {q:'Open complaints or escalations',tags:['complaint','escalation','open','issue','report'],fn:botQueryOpenReports},
+      {q:'Students at risk (no session in 7 days)',tags:['risk','7 days','inactive','drop'],fn:botQueryAtRisk},
+      {q:'Payments pending confirmation',tags:['confirm','payment','pending','bank'],fn:botQueryPendingPays},
     ]
   },
   marketing: {
     label:'Leads & Marketing', emoji:'📣',
     color:'#9D174D', bg:'#FCE7F3',
     questions:[
-      {q:'New tutor requests this week',tags:['request','requests','new','week','this week','leads','lead','signup','signups','application','applications','inquiry','enquiry','prospects','new request','recent leads','recent requests','tutor request'],fn:botQueryNewRequests},
-      {q:'Lead-to-enrolment conversion rate',tags:['conversion','convert','converted','lead','leads','enrol','enroll','enrolment','enrollment','funnel','signed up','became student','became a student','conversion rate','close rate','win rate'],fn:botQueryConversion},
-      {q:'Total requests by country',tags:['country','countries','region','nigeria','kenya','where','location','breakdown by country','requests by country','leads by country','geographic leads'],fn:botQueryByCountry},
+      {q:'New tutor requests this week',tags:['request','new','week','leads'],fn:botQueryNewRequests},
+      {q:'Lead-to-enrolment conversion rate',tags:['conversion','convert','lead','enrol'],fn:botQueryConversion},
+      {q:'Total requests by country',tags:['country','region','nigeria','kenya'],fn:botQueryByCountry},
     ]
   },
   geographic: {
     label:'Geographic Performance', emoji:'🌍',
     color:'#0369A1', bg:'#E0F2FE',
     questions:[
-      {q:'Active enrolments by country',tags:['country','countries','city','cities','nigeria','kenya','ghana','market','markets','where','location','locations','by country','by city','geo','geographic','geographical','region','regions'],fn:botQueryByCountry},
-      {q:'Tutor coverage by region',tags:['coverage','zone','zones','region','regions','area','areas','neighbourhood','neighborhood','where tutors','tutor location','location of tutors','geo coverage','footprint','presence'],fn:botQueryCoverage},
+      {q:'Active enrolments by country',tags:['country','city','nigeria','kenya','ghana','market'],fn:botQueryByCountry},
+      {q:'Tutor coverage by region',tags:['coverage','zone','region','area','neighbourhood'],fn:botQueryCoverage},
     ]
   },
   exams: {
     label:'Exam Preparation', emoji:'📝',
     color:'#6B21A8', bg:'#F3E8FF',
     questions:[
-      {q:'Students in exam prep programmes',tags:['exam','exams','waec','jamb','kcse','igcse','prep','preparation','test','tests','testing','examination','sat','ielts','toefl','gcse','a level','a-level','o level','exam students','prep students'],fn:botQueryExamStudents},
-      {q:'Upcoming exam dates & student count',tags:['upcoming','sitting','date','dates','next exam','scheduled exam','exam date','when','exam schedule','coming up','exam calendar','upcoming exams','exam timetable'],fn:botQueryExamDates},
+      {q:'Students in exam prep programmes',tags:['exam','waec','jamb','kcse','igcse','prep'],fn:botQueryExamStudents},
+      {q:'Upcoming exam dates & student count',tags:['upcoming','sitting','date','next exam'],fn:botQueryExamDates},
     ]
   }
 };
@@ -4224,240 +4178,20 @@ async function botQueryExamDates() {
   return '<strong>Major upcoming exam dates (2025):</strong><br><div style="font-size:12px;color:var(--g600);line-height:2;"><div>📅 <strong>WAEC (May/June)</strong> — typically runs May–July</div><div>📅 <strong>JAMB UTME</strong> — typically February–March</div><div>📅 <strong>KCSE (Kenya)</strong> — typically October–November</div><div>📅 <strong>IGCSE</strong> — May/June & Oct/Nov sessions</div></div><div style="margin-top:8px;font-size:12px;color:var(--g400);">Check official exam body websites for exact 2025 dates.</div>';
 }
 
-// ── BOT MATCHING ENGINE (smart local NLP, fully offline, no API) ──────────────
-// Concept synonyms: maps everyday words → canonical concept tokens.
-// Add new rows here whenever you discover phrasings the bot misses.
-var BOT_SYN = {
-  // money / revenue
-  'revenue':'money','income':'money','earnings':'money','earn':'money','earned':'money',
-  'sales':'money','profit':'money','profits':'money','cash':'money','money':'money',
-  'made':'money','make':'money','making':'money','generated':'money','generate':'money',
-  'gross':'money','net':'money','payment':'money','payments':'money','paid':'money',
-  'pay':'money','paying':'money','payout':'money','payouts':'money','salary':'money',
-  'wage':'money','wages':'money','fee':'money','fees':'money','price':'money','pricing':'money',
-  'dollar':'money','dollars':'money','usd':'money','rupees':'money','rupee':'money',
-  'finance':'money','financial':'money','financials':'money','bill':'money','billing':'money',
-  // tutors / teachers
-  'tutor':'tutor','tutors':'tutor','tutoring':'tutor','teacher':'tutor','teachers':'tutor',
-  'teach':'tutor','teaching':'tutor','instructor':'tutor','instructors':'tutor',
-  'mentor':'tutor','mentors':'tutor','educator':'tutor','educators':'tutor',
-  'staff':'tutor','staffs':'tutor','employee':'tutor','employees':'tutor','faculty':'tutor',
-  // students / learners
-  'student':'student','students':'student','learner':'student','learners':'student',
-  'pupil':'student','pupils':'student','child':'student','children':'student',
-  'kid':'student','kids':'student','enrolment':'student','enrollment':'student',
-  'enrolled':'student','enrol':'student','enroll':'student','enrollee':'student',
-  // parents
-  'parent':'parent','parents':'parent','guardian':'parent','guardians':'parent',
-  'family':'parent','families':'parent',
-  // engagement state
-  'active':'active','current':'active','currently':'active','ongoing':'active',
-  'existing':'active','live':'active','running':'active','enrolled':'active',
-  'new':'new','newly':'new','recent':'new','recently':'new','latest':'new',
-  'signup':'new','signups':'new','signed':'new','joined':'new','onboarded':'new',
-  // sessions / classes
-  'session':'session','sessions':'session','class':'session','classes':'session',
-  'lesson':'session','lessons':'session','meeting':'session','meetings':'session',
-  'appointment':'session','appointments':'session','schedule':'session','scheduled':'session',
-  // requests / matching
-  'request':'request','requests':'request','application':'request','applications':'request',
-  'inquiry':'request','inquiries':'request','lead':'request','leads':'request',
-  'pending':'pending','waiting':'pending','unmatched':'pending','queue':'pending',
-  'matched':'matched','matching':'matched','match':'matched',
-  // cancellations / dropouts
-  'cancel':'cancel','cancelled':'cancel','canceled':'cancel','cancellation':'cancel','cancellations':'cancel',
-  'dropped':'dropout','dropout':'dropout','dropouts':'dropout','dropping':'dropout',
-  'leave':'dropout','left':'dropout','leaving':'dropout','quit':'dropout','quitting':'dropout',
-  'churn':'dropout','churned':'dropout','attrition':'dropout',
-  'noshow':'noshow','missed':'noshow','absent':'noshow','skipped':'noshow',
-  // time
-  'today':'today','now':'today',
-  'yesterday':'yesterday',
-  'week':'week','weekly':'week','weeks':'week',
-  'month':'month','monthly':'month','months':'month',
-  'quarter':'quarter','quarterly':'quarter',
-  'year':'year','yearly':'year','annual':'year','annually':'year',
-  'last':'last','previous':'last','prior':'last','past':'last',
-  'upcoming':'upcoming','next':'upcoming','future':'upcoming','coming':'upcoming',
-  // intents
-  'how':'count','many':'count','count':'count','total':'count','number':'count','amount':'count',
-  'list':'list','show':'list','display':'list','view':'list','see':'list','give':'list','tell':'list',
-  'who':'list','find':'list','search':'list',
-  // performance
-  'best':'best','top':'best','highest':'best','leading':'best','star':'best',
-  'worst':'worst','lowest':'worst','poor':'worst','bad':'worst',
-  'risk':'risk','risky':'risk','danger':'risk','concerning':'risk','concern':'risk',
-  // tier
-  'premium':'premium','vip':'premium','paid':'premium',
-  'basic':'basic','standard':'basic','free':'basic',
-  // misc subjects
-  'maths':'math','math':'math','mathematics':'math',
-  'english':'english','language':'english',
-  'science':'science','physics':'science','chemistry':'science','biology':'science',
-  // notes
-  'note':'note','notes':'note','feedback':'note','comment':'note','comments':'note',
-  'review':'note','reviews':'note','rating':'note','ratings':'note'
-};
-var BOT_STOP = {'the':1,'a':1,'an':1,'is':1,'are':1,'was':1,'were':1,'be':1,'been':1,'being':1,
-  'of':1,'for':1,'to':1,'in':1,'on':1,'at':1,'by':1,'with':1,'and':1,'or':1,'but':1,
-  'we':1,'our':1,'us':1,'my':1,'me':1,'i':1,'you':1,'your':1,'they':1,'their':1,'them':1,
-  'have':1,'has':1,'had':1,'having':1,'do':1,'does':1,'did':1,'doing':1,
-  'can':1,'could':1,'would':1,'should':1,'will':1,'shall':1,
-  'what':1,'which':1,'that':1,'this':1,'these':1,'those':1,'it':1,'its':1,
-  'as':1,'from':1,'about':1,'into':1,'over':1,'than':1,'so':1,'just':1,
-  'much':1,'more':1,'most':1,'less':1,'least':1,'out':1,'up':1,'down':1,
-  'please':1,'kindly':1,'hey':1,'hi':1,'hello':1};
-function _botStem(w) {
-  if (w.length < 4) return w;
-  var suf = ['iness','ingly','ation','ations','ments','ment','edly','ings','ing','tion','sion','ies','ied','ers','est','ful','ous','ive','ity','ize','ise','ly','es','ed','er','en','al','s'];
-  for (var i = 0; i < suf.length; i++) {
-    if (w.length > suf[i].length + 2 && w.slice(-suf[i].length) === suf[i]) {
-      return w.slice(0, -suf[i].length);
-    }
-  }
-  return w;
-}
-function _botLev(a, b) {
-  if (a === b) return 0;
-  if (!a.length) return b.length;
-  if (!b.length) return a.length;
-  var prev = []; for (var i = 0; i <= b.length; i++) prev[i] = i;
-  for (var i = 1; i <= a.length; i++) {
-    var curr = [i];
-    for (var j = 1; j <= b.length; j++) {
-      var cost = a.charAt(i-1) === b.charAt(j-1) ? 0 : 1;
-      curr[j] = Math.min(curr[j-1]+1, prev[j]+1, prev[j-1]+cost);
-    }
-    prev = curr;
-  }
-  return prev[b.length];
-}
-function _botNormalize(text) {
-  var tokens = String(text||'').toLowerCase().replace(/[^a-z0-9$ \-]/g,' ').split(/[\s\-]+/).filter(Boolean);
-  var concepts = [];
-  tokens.forEach(function(t) {
-    if (BOT_STOP[t]) return;
-    if (BOT_SYN[t]) { concepts.push(BOT_SYN[t]); return; }
-    var s = _botStem(t);
-    if (BOT_SYN[s]) { concepts.push(BOT_SYN[s]); return; }
-    // fuzzy: typo tolerance against synonym keys
-    if (t.length >= 4) {
-      var maxD = t.length >= 7 ? 2 : 1;
-      var best = null, bestD = 99;
-      for (var k in BOT_SYN) {
-        if (Math.abs(k.length - t.length) > maxD) continue;
-        var d = _botLev(t, k);
-        if (d <= maxD && d < bestD) { bestD = d; best = BOT_SYN[k]; if (d === 0) break; }
-      }
-      if (best) { concepts.push(best); return; }
-    }
-    concepts.push(s);
-  });
-  return concepts;
-}
+// ── BOT MATCHING ENGINE ───────────────────────────────────────────────────────
 function botMatch(input) {
-  var qConcepts = _botNormalize(input);
-  if (!qConcepts.length) return null;
-  var qSet = {}; qConcepts.forEach(function(c){ qSet[c] = true; });
+  var q = input.toLowerCase().trim();
   var best = null, bestScore = 0;
   Object.values(BOT_QB).forEach(function(cat) {
-    var catConcepts = _botNormalize(cat.label);
     cat.questions.forEach(function(item) {
-      var pool = {};
-      item.tags.forEach(function(tag) {
-        _botNormalize(tag).forEach(function(c){ pool[c] = (pool[c]||0) + 2; });
-      });
-      _botNormalize(item.q).forEach(function(c){ pool[c] = (pool[c]||0) + 1; });
-      catConcepts.forEach(function(c){ pool[c] = (pool[c]||0) + 1; });
-      var score = 0, hits = 0;
-      for (var c in pool) { if (qSet[c]) { score += pool[c]; hits++; } }
-      // Boost when multiple distinct concepts overlap
-      if (hits >= 2) score += hits;
+      var score = item.tags.reduce(function(s, tag) {
+        return s + (q.includes(tag) ? tag.split(' ').length * 2 : 0);
+      }, 0);
+      if (q.includes(cat.label.toLowerCase())) score += 3;
       if (score > bestScore) { bestScore = score; best = item; }
     });
   });
-  // Require a meaningful match (avoids random one-word triggers)
-  return bestScore >= 3 ? best : null;
-}
-
-// ================================================================
-// ADMIN SESSIONS PAGE
-// ================================================================
-var _allSessionsData = [];
-
-async function loadAdminSessions() {
-  var container = document.getElementById('admin-sessions-container');
-  if (!container) return;
-  container.innerHTML = '<div style="text-align:center;padding:40px;color:var(--g400);">Loading sessions…</div>';
-  try {
-    var rows = await db('hps_sessions','GET',null,
-      'order=session_date.desc&limit=200&select=id,session_date,session_time,subject,duration_minutes,status,parent_confirmed,notes,tutor_notes,hps_engagements(monthly_fee,hps_tutors(full_name),hps_parents(hps_users(full_name)),hps_tutor_requests(learner_details,subjects))');
-    if (!rows) rows = [];
-    // Compute tier for each session
-    var now = new Date();
-    var monthStr = now.getFullYear()+'-'+(String(now.getMonth()+1).padStart(2,'0'));
-    var totalSess = rows.length;
-    var monthSess = 0, basicSess = 0, premiumSess = 0, confirmedSess = 0;
-    rows.forEach(function(s) {
-      var req = s.hps_engagements && s.hps_engagements.hps_tutor_requests;
-      var ld = (req && req.learner_details) ? req.learner_details : [];
-      var hasPremium = Array.isArray(ld) && ld.some(function(l){ return (l.tier||'').toLowerCase()==='premium'; });
-      var fee = parseFloat((s.hps_engagements && s.hps_engagements.monthly_fee) || 0);
-      s._tier = hasPremium || fee >= 60000 ? 'premium' : 'basic';
-      if ((s.session_date||'').startsWith(monthStr)) monthSess++;
-      if (s._tier === 'premium') premiumSess++; else basicSess++;
-      if (s.parent_confirmed) confirmedSess++;
-    });
-    _allSessionsData = rows;
-    // Update stat cards
-    var set = function(id,v){ var e=document.getElementById(id); if(e) e.textContent=v; };
-    set('sess-stat-total', totalSess);
-    set('sess-stat-month', monthSess);
-    set('sess-stat-basic', basicSess);
-    set('sess-stat-premium', premiumSess);
-    set('sess-stat-confirmed', confirmedSess);
-    renderSessionsTable();
-  } catch(err) {
-    container.innerHTML = '<div class="al al-e">'+err.message+'</div>';
-  }
-}
-
-function renderSessionsTable() {
-  var container = document.getElementById('admin-sessions-container');
-  if (!container || !_allSessionsData) return;
-  var tierF = (document.getElementById('sess-filter-tier')||{}).value || '';
-  var statusF = (document.getElementById('sess-filter-status')||{}).value || '';
-  var confF = (document.getElementById('sess-filter-confirmed')||{}).value || '';
-  var rows = _allSessionsData.filter(function(s) {
-    if (tierF && s._tier !== tierF) return false;
-    if (statusF && s.status !== statusF) return false;
-    if (confF === 'yes' && !s.parent_confirmed) return false;
-    if (confF === 'no' && s.parent_confirmed) return false;
-    return true;
-  });
-  if (rows.length === 0) {
-    container.innerHTML = '<div class="al al-i">No sessions match the selected filters.</div>';
-    return;
-  }
-  var html = '<div class="twrap"><table><thead><tr><th>Date</th><th>Time</th><th>Subject</th><th>Duration</th><th>Parent</th><th>Tutor</th><th>Tier</th><th>Status</th><th>Confirmed</th><th>Notes</th></tr></thead><tbody>';
-  html += rows.map(function(s) {
-    var eng = s.hps_engagements || {};
-    var parent = eng.hps_parents && eng.hps_parents.hps_users ? eng.hps_parents.hps_users.full_name : '—';
-    var tutor  = eng.hps_tutors ? eng.hps_tutors.full_name : '—';
-    var subj   = s.subject || (eng.hps_tutor_requests && (eng.hps_tutor_requests.subjects||[]).join(', ')) || '—';
-    var tierBdg = s._tier === 'premium'
-      ? '<span style="display:inline-flex;align-items:center;gap:4px;background:#FFF5C0;color:#B89500;font-size:10px;font-weight:700;padding:2px 8px;border-radius:30px;border:1px solid rgba(184,149,0,.25);">&#9733; Premium</span>'
-      : '<span style="display:inline-flex;align-items:center;gap:4px;background:var(--g100);color:var(--g600);font-size:10px;font-weight:700;padding:2px 8px;border-radius:30px;border:1px solid var(--g200);">Basic</span>';
-    var confBdg = s.parent_confirmed
-      ? '<span class="bdg bdg-g" style="font-size:10px;">&#10003; Yes</span>'
-      : '<span class="bdg bdg-y" style="font-size:10px;">Pending</span>';
-    var notesTxt = (s.tutor_notes || s.notes || '').replace(/Subject:[^\n]*/,'').trim();
-    var notesCell = notesTxt ? '<span title="'+notesTxt.replace(/"/g,"'")+'" style="cursor:help;color:var(--ydark);">&#128203;</span>' : '—';
-    return '<tr><td>'+dt(s.session_date)+'</td><td>'+(s.session_time||'—')+'</td><td>'+subj+'</td><td>'+(s.duration_minutes ? s.duration_minutes+'m' : '—')+'</td><td>'+parent+'</td><td>'+tutor+'</td><td>'+tierBdg+'</td><td>'+badge(s.status)+'</td><td>'+confBdg+'</td><td>'+notesCell+'</td></tr>';
-  }).join('');
-  html += '</tbody></table></div>';
-  html += '<div style="font-size:12px;color:var(--g400);margin-top:12px;text-align:right;">Showing '+rows.length+' of '+_allSessionsData.length+' sessions</div>';
-  container.innerHTML = html;
+  return bestScore > 0 ? best : null;
 }
 
 // ── BOT UI ────────────────────────────────────────────────────────────────────
@@ -4476,7 +4210,7 @@ function closeAdminBot() {
   document.getElementById('hps-bot-drawer').style.transform='translateX(100%)';
 }
 function botWelcome() {
-  botMsg('bot','<strong>Hello! I\'m your HPS Business Assistant.</strong><br>I can pull live data from your platform to answer questions about revenue, students, tutors, operations, and more.<br><br>Try asking something like:<br>• <em>"How many active students do we have?"</em><br>• <em>"What is our revenue this month?"</em><br>• <em>"Show me pending tutor requests"</em><br><br>Or click a category below to explore.');
+  botMsg('bot','<strong>Hello! I'm your HPS Business Assistant.</strong><br>I can pull live data from your platform to answer questions about revenue, students, tutors, operations, and more.<br><br>Try asking something like:<br>• <em>"How many active students do we have?"</em><br>• <em>"What is our revenue this month?"</em><br>• <em>"Show me pending tutor requests"</em><br><br>Or click a category below to explore.');
   // Build chips
   var chips = document.getElementById('bot-category-chips');
   chips.innerHTML = '';
@@ -4494,8 +4228,7 @@ function botCategoryMenu(catKey) {
   botMsg('user', cat.emoji + ' ' + cat.label);
   var out = '<strong>'+cat.emoji+' '+cat.label+'</strong> — pick a question:<br><div style="display:flex;flex-direction:column;gap:6px;margin-top:8px;">';
   cat.questions.forEach(function(item) {
-    var safeQ = item.q.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-    out += '<button onclick="botRunQuestion(&quot;'+safeQ+'&quot;)" style="background:none;border:1px solid var(--g200);border-radius:8px;padding:7px 12px;text-align:left;font-size:12px;cursor:pointer;color:var(--g800);font-family:var(--fb);transition:all .15s;" onmouseover="this.style.borderColor=\'var(--ydark)\';this.style.background=\'var(--ypale)\'" onmouseout="this.style.borderColor=\'var(--g200)\';this.style.background=\'none\'">'+item.q+'</button>';
+    out += '<button onclick="botRunQuestion(''+item.q.replace(/'/g,"\'")+'')" style="background:none;border:1px solid var(--g200);border-radius:8px;padding:7px 12px;text-align:left;font-size:12px;cursor:pointer;color:var(--g800);font-family:var(--fb);transition:all .15s;" onmouseover="this.style.borderColor='var(--ydark)';this.style.background='var(--ypale)'" onmouseout="this.style.borderColor='var(--g200)';this.style.background='none'">'+item.q+'</button>';
   });
   out += '</div>';
   botMsg('bot', out);
@@ -4515,31 +4248,6 @@ async function botRunQuestion(label) {
     thinking.innerHTML = '<span style="color:var(--red);">Could not fetch data: ' + (e.message||e) + '</span>';
   }
 }
-function botFindByLabel(label) {
-  var found = null;
-  Object.values(BOT_QB).forEach(function(cat) {
-    cat.questions.forEach(function(item) { if (item.q === label) found = item; });
-  });
-  return found;
-}
-
-async function botAskAI(question) {
-  if (!BOT_AI_URL) return null;
-  var labels = [];
-  Object.values(BOT_QB).forEach(function(cat) {
-    cat.questions.forEach(function(item) { labels.push(item.q); });
-  });
-  try {
-    var r = await fetch(BOT_AI_URL.replace(/\/$/, '') + '/api/bot/ask', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ question: question, builtinQuestions: labels })
-    });
-    if (!r.ok) return null;
-    return await r.json();
-  } catch (e) { return null; }
-}
-
 async function botSend() {
   var input = document.getElementById('bot-input');
   var val = input.value.trim();
@@ -4547,21 +4255,7 @@ async function botSend() {
   input.value = '';
   botMsg('user', val);
   var thinking = botThinking();
-
-  // 1) Fast local keyword matcher first
   var match = botMatch(val);
-
-  // 2) If no local match, try AI router (if configured)
-  if (!match) {
-    var ai = await botAskAI(val);
-    if (ai && ai.matchedLabel) {
-      match = botFindByLabel(ai.matchedLabel);
-    } else if (ai && ai.reply) {
-      thinking.innerHTML = ai.reply;
-      return;
-    }
-  }
-
   if (match) {
     try {
       var ans = await match.fn();
@@ -4570,7 +4264,7 @@ async function botSend() {
       thinking.innerHTML = '<span style="color:var(--red);">Could not fetch data: '+(e.message||e)+'</span>';
     }
   } else {
-    thinking.innerHTML = "I'm not sure how to answer that yet. Try asking about:<br><em>revenue, students, tutors, payments, sessions, requests, reports, ratings, or payouts.</em>";
+    thinking.innerHTML = 'I'm not sure how to answer that yet. Try asking about:<br><em>revenue, students, tutors, payments, sessions, requests, reports, ratings, or payouts.</em>';
   }
 }
 </script>
