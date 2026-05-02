@@ -1624,7 +1624,7 @@ footer::before{content:'';position:absolute;top:0;left:50%;transform:translateX(
 
       <div class="faqitem"><button class="faqq" onclick="toggleFaq(this)"><span>What is the difference between the Basic and Premium plans?</span><span class="faqtog">+</span></button><div class="faqa"><strong>Basic</strong> is our standard service — the same vetted, qualified tutors and the same curriculum, simply at a more affordable rate. Match SLA is up to <strong>48 hours</strong>.<br><br><strong>Premium ⭐</strong> is our priority service — your request is fast-tracked to the top of the matching queue with a <strong>24-hour</strong> match SLA, and you receive priority support from the HPS team. Both plans cover in-home (Africa) or online (worldwide) tutoring.</div></div>
 
-      <div class="faqitem"><button class="faqq" onclick="toggleFaq(this)"><span>How much do Basic and Premium cost?</span><span class="faqtog">+</span></button><div class="faqa">Pricing depends on the subject and class level. <strong>Premium</strong> is our standard list price (e.g. Mathematics ₦35,000/month, IELTS ₦50,000/month). <strong>Basic</strong> is automatically <strong>30% lower</strong> than Premium for every subject (e.g. Mathematics ₦24,500/month, IELTS ₦35,000/month), rounded to the nearest ₦500. Multi-subject (−10%) and multi-learner group discounts (−15% for 2 learners, −20% for 3+) apply on top of either plan. The exact monthly fee is shown in your cart before you confirm.</div></div>
+      <div class="faqitem"><button class="faqq" onclick="toggleFaq(this)"><span>How much do Basic and Premium cost?</span><span class="faqtog">+</span></button><div class="faqa">Pricing depends on the subject — <strong>Basic is 30% less than Premium</strong> for every subject. For example, Mathematics is <strong>₦24,500/month</strong> on Basic and <strong>₦35,000/month</strong> on Premium. Your exact monthly fee is calculated automatically in the cart as you choose your subjects and plan.</div></div>
 
       <div class="faqitem"><button class="faqq" onclick="toggleFaq(this)"><span>Can I pick a different plan for each of my children?</span><span class="faqtog">+</span></button><div class="faqa">Yes. The cart lets you choose <strong>Basic or Premium per learner</strong> on a single request. For example, you can put your JAMB-prep child on Premium for the 24-hour match and your younger child on Basic. The cart shows each learner's monthly fee and the grand total before you submit.</div></div>
 
@@ -2072,6 +2072,39 @@ footer::before{content:'';position:absolute;top:0;left:50%;transform:translateX(
         </div>
       </div>
 
+      <!-- Basic vs Premium plan comparison card on dashboard -->
+      <div class="card" style="margin-top:18px;max-width:680px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:8px;">
+          <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--g400);">Plan Comparison</div>
+          <button class="btn btn-p btn-sm" onclick="showPP('parent','request',document.querySelector('#parent-portal .sitem:nth-child(2)'));setTimeout(function(){if(hpsCart.length===0)cartAddLearner();},100);">Request a Tutor &rarr;</button>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+          <div style="background:var(--g50);border:1.5px solid var(--g200);border-radius:12px;padding:14px 16px;">
+            <div style="font-size:13px;font-weight:800;color:var(--black);margin-bottom:8px;">Basic</div>
+            <ul style="font-size:12px;color:var(--g600);line-height:2;margin:0;padding-left:16px;">
+              <li>Matched within <strong>48 hours</strong></li>
+              <li>2 sessions per week</li>
+              <li>Verified, vetted tutor</li>
+              <li>Monthly progress note</li>
+              <li>WhatsApp group support</li>
+              <li style="color:var(--green);font-weight:700;"><strong>30% more affordable</strong></li>
+            </ul>
+          </div>
+          <div style="background:#100e08;border:1.5px solid var(--ydark);border-radius:12px;padding:14px 16px;">
+            <div style="font-size:13px;font-weight:800;color:var(--yellow);margin-bottom:8px;">Premium &#9733;</div>
+            <ul style="font-size:12px;color:rgba(255,251,234,.85);line-height:2;margin:0;padding-left:16px;">
+              <li>Matched within <strong>24 hours</strong></li>
+              <li>3 sessions per week</li>
+              <li>Top-rated tutor (&ge; 4.5 &#9733;)</li>
+              <li>Detailed report + parent call</li>
+              <li>Priority admin support</li>
+              <li style="color:var(--yellow);">Free swap once per term</li>
+            </ul>
+          </div>
+        </div>
+        <div style="font-size:11px;color:var(--g600);margin-top:10px;text-align:center;">Choose a different plan per learner when submitting a request.</div>
+      </div>
+
       <div id="parent-page-request" class="ppage">
         <div class="pgt">Request a Tutor</div>
         <p class="pgs">Answer three quick steps and we will match the best available tutor for you.</p>
@@ -2395,6 +2428,7 @@ footer::before{content:'';position:absolute;top:0;left:50%;transform:translateX(
       <div class="sitem" onclick="showPP('tutor','availability',this);closeSidebar('tut')">Availability</div>
       <div class="sitem" onclick="showPP('tutor','session-log',this);loadSessionEngDropdown();closeSidebar('tut')">Log Session</div>
       <div class="sitem" onclick="showPP('tutor','earnings',this);closeSidebar('tut')">Earnings</div>
+      <div class="sitem" onclick="showPP('tutor','how-paid',this);closeSidebar('tut')">How I Get Paid</div>
     </div>
     <div class="sbot">
       <div class="susr"><div class="sav" id="tut-av">FA</div><div class="snm" id="tut-nm">Tutor</div></div>
@@ -2552,6 +2586,64 @@ footer::before{content:'';position:absolute;top:0;left:50%;transform:translateX(
             <thead><tr><th>Month</th><th>Parent Paid</th><th>HPS Commission</th><th>Your Amount</th><th>Status</th></tr></thead>
             <tbody id="earnings-tbody"><tr><td colspan="5" style="text-align:center;color:var(--g400);padding:24px;">Loading earnings…</td></tr></tbody>
           </table>
+        </div>
+      </div>
+
+      <div id="tutor-page-how-paid" class="ppage">
+        <div class="pgt">How I Get Paid</div>
+        <p class="pgs">Understand how HPS calculates your monthly payout from each parent payment.</p>
+        <div class="card" style="max-width:580px;margin-bottom:20px;">
+          <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--g400);margin-bottom:16px;">Payment Calculation Example</div>
+          <div style="background:var(--ypale);border:1.5px solid rgba(212,168,0,.35);border-radius:12px;padding:16px 18px;margin-bottom:20px;">
+            <div style="font-size:13px;font-weight:700;color:var(--black);margin-bottom:12px;">How your earnings are calculated:</div>
+            <div style="display:flex;flex-direction:column;gap:10px;font-size:13px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:8px;border-bottom:1px solid rgba(212,168,0,.3);">
+                <span style="color:var(--g600);">Parent pays (e.g. Mathematics &mdash; Premium)</span>
+                <span style="font-weight:800;color:var(--black);">&#8358;35,000</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:8px;border-bottom:1px solid rgba(212,168,0,.3);">
+                <span style="color:var(--g600);">HPS admin commission (e.g. 20%)</span>
+                <span style="font-weight:700;color:#dc2626;">&minus; &#8358;7,000</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;padding-top:4px;">
+                <span style="font-weight:700;color:var(--black);">Your net payout</span>
+                <span style="font-size:18px;font-weight:900;color:var(--green);">&#8358;28,000</span>
+              </div>
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:20px;">
+            <div style="background:var(--g50);border:1px solid var(--g200);border-radius:10px;padding:14px 16px;">
+              <div style="font-size:10px;font-weight:700;color:var(--g400);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;">Admin commission</div>
+              <div style="font-size:22px;font-weight:900;color:var(--ydark);">~20%</div>
+              <div style="font-size:11px;color:var(--g600);margin-top:4px;line-height:1.5;">Set per payment. Exact % shown in your Earnings table.</div>
+            </div>
+            <div style="background:var(--g50);border:1px solid var(--g200);border-radius:10px;padding:14px 16px;">
+              <div style="font-size:10px;font-weight:700;color:var(--g400);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;">Your share</div>
+              <div style="font-size:22px;font-weight:900;color:var(--green);">~80%</div>
+              <div style="font-size:11px;color:var(--g600);margin-top:4px;line-height:1.5;">The balance after commission is your payout.</div>
+            </div>
+            <div style="background:var(--g50);border:1px solid var(--g200);border-radius:10px;padding:14px 16px;">
+              <div style="font-size:10px;font-weight:700;color:var(--g400);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;">Payout timing</div>
+              <div style="font-size:22px;font-weight:900;color:var(--black);">Monthly</div>
+              <div style="font-size:11px;color:var(--g600);margin-top:4px;line-height:1.5;">Processed after admin confirms parent payment.</div>
+            </div>
+          </div>
+          <div style="font-size:12px;color:var(--g600);line-height:1.8;background:var(--g50);border-radius:10px;padding:14px 16px;">
+            <strong style="color:var(--black);">Step by step:</strong><br>
+            1. Parent pays their monthly fee (Paystack or bank transfer).<br>
+            2. Admin confirms and sets the commission percentage.<br>
+            3. Your net payout is recorded in Earnings automatically.<br>
+            4. Admin processes the payout to your bank account.<br>
+            5. You receive a notification when your payout is processed.
+          </div>
+        </div>
+        <div class="card" style="max-width:580px;">
+          <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--g400);margin-bottom:12px;">Your Earnings Snapshot</div>
+          <div class="srow" style="margin:0 0 14px;">
+            <div class="scard"><div class="slbl">Total Earned</div><div class="sval tut-earned" style="font-size:1.2rem;">&#8212;</div></div>
+            <div class="scard"><div class="slbl">Awaiting Payout</div><div class="sval tut-pending" style="font-size:1.2rem;color:var(--ydark);">&#8212;</div></div>
+          </div>
+          <button class="btn btn-p btn-sm" onclick="showPP('tutor','earnings',document.querySelector('#tutor-portal .sitem:nth-child(6)'))">View Full Earnings History &#8594;</button>
         </div>
       </div>
 
@@ -5028,6 +5120,15 @@ async function confirmTutor(btn) {
     // Reload My Tutor page to reflect confirmed status
     loadMyTutor();
     loadParentDashboard().catch(function(){});
+    // For Premium engagements: redirect to payments after confirmation
+    if (eng.hps_tutor_requests) {
+      var _ti = deriveEngagementTier(eng.hps_tutor_requests);
+      if (_ti.tier === 'premium') {
+        setTimeout(function(){
+          showPP('parent','payments',document.querySelector('#parent-portal .sitem:nth-child(5)'));
+        }, 900);
+      }
+    }
   } catch(err) { btn.textContent='Confirm My Tutor'; btn.disabled=false; alert('Error: '+err.message); }
 }
 
@@ -6184,9 +6285,24 @@ function closeMobSidebar(){}
         html += '<div class="fr"><label>Age</label><input type="number" value="'+(l.age||'')+'" min="3" max="18" onchange="cartUpdate('+l.id+',\'age\',this.value)" placeholder="e.g. 10"/></div>';
         html += '</div>';
       }
-      // Subjects (multi-select styled as tags)
-      html += '<div class="fr" style="margin-bottom:10px;"><label>Subjects Needed <span style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--g400);">(type or pick)</span></label>';
-      html += '<input type="text" id="subj-input-'+l.id+'" value="'+escH(l.subjects.join(', '))+'" onchange="cartUpdate('+l.id+',\'subjectsRaw\',this.value)" placeholder="e.g. Mathematics, Physics, Coding" list="subj-list-'+l.id+'"/>';
+      // Subjects — tag-based multi-select
+      var selSubjs = l.subjects || [];
+      html += '<div class="fr" style="margin-bottom:10px;"><label>Subjects Needed <span style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--g400);">(select one or more)</span></label>';
+      // Render selected tags
+      html += '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;" id="subj-tags-'+l.id+'">';
+      selSubjs.forEach(function(s){
+        html += '<span style="display:inline-flex;align-items:center;gap:4px;background:var(--ypale);border:1px solid rgba(212,168,0,.4);color:var(--ydark);font-size:11px;font-weight:700;padding:3px 9px;border-radius:20px;">' +
+          escH(s) + '<button onclick="cartSubjRemove('+l.id+',\''+escH(s)+'\')" style="background:none;border:none;cursor:pointer;color:var(--ydark);font-size:13px;line-height:1;padding:0 0 0 2px;" title="Remove">&times;</button></span>';
+      });
+      if (selSubjs.length === 0) {
+        html += '<span style="font-size:12px;color:var(--g400);padding:4px 2px;">No subjects selected yet.</span>';
+      }
+      html += '</div>';
+      // Search + dropdown add
+      html += '<div style="display:flex;gap:6px;">';
+      html += '<input type="text" id="subj-input-'+l.id+'" placeholder="Search and add a subject…" list="subj-list-'+l.id+'" style="flex:1;" oninput="cartSubjSearch('+l.id+',this.value)" onchange="cartSubjAdd('+l.id+',this.value)"/>';
+      html += '<button onclick="cartSubjAdd('+l.id+',document.getElementById(\'subj-input-'+l.id+'\').value)" style="background:var(--ydark);color:var(--black);border:none;border-radius:8px;padding:0 14px;font-size:12px;font-weight:700;cursor:pointer;height:40px;font-family:var(--fb);">Add</button>';
+      html += '</div>';
       html += '<datalist id="subj-list-'+l.id+'">'+ALL_SUBJECTS.map(function(s){return '<option value="'+s+'">';}).join('')+'</datalist>';
       html += '</div>';
 
@@ -6283,6 +6399,48 @@ function closeMobSidebar(){}
 
     if (needsRerender) cartRender(); else cartUpdateSummary();
   }
+
+  // ── Subject tag helpers ──────────────────────────────────────
+  function cartSubjAdd(id, val) {
+    var s = (val || '').trim();
+    if (!s) return;
+    var learner = hpsCart.find(function(l){ return l.id === id; });
+    if (!learner) return;
+    // Normalise: match against ALL_SUBJECTS case-insensitively
+    var match = ALL_SUBJECTS.find(function(a){ return a.toLowerCase() === s.toLowerCase(); }) || s;
+    if (learner.subjects.indexOf(match) === -1) {
+      learner.subjects.push(match);
+      learner.subjectsRaw = learner.subjects.join(', ');
+      var estFee = computeEstimatedFee(learner.subjects, learner.tier || 'basic');
+      if (estFee != null) {
+        var planLabel = (learner.tier === 'premium') ? 'Premium' : 'Basic';
+        learner.budget = '\u20a6' + estFee.toLocaleString() + '/mo (' + planLabel + ')';
+      }
+    }
+    var input = document.getElementById('subj-input-' + id);
+    if (input) input.value = '';
+    cartRender();
+  }
+
+  function cartSubjRemove(id, subj) {
+    var learner = hpsCart.find(function(l){ return l.id === id; });
+    if (!learner) return;
+    learner.subjects = learner.subjects.filter(function(s){ return s !== subj; });
+    learner.subjectsRaw = learner.subjects.join(', ');
+    var estFee = computeEstimatedFee(learner.subjects, learner.tier || 'basic');
+    if (estFee != null) {
+      var planLabel = (learner.tier === 'premium') ? 'Premium' : 'Basic';
+      learner.budget = '\u20a6' + estFee.toLocaleString() + '/mo (' + planLabel + ')';
+    } else {
+      learner.budget = '';
+    }
+    cartRender();
+  }
+
+  function cartSubjSearch(id, val) {
+    // Handled via datalist — no additional logic needed; kept for future filtering
+  }
+  // ─────────────────────────────────────────────────────────────
 
   function cartUpdateSummary() {
     var box = document.getElementById('cart-summary-box');
@@ -6407,6 +6565,7 @@ function closeMobSidebar(){}
   // UPDATED submitRequest — cart-aware, multi-learner
   // ═══════════════════════════════════════════════════════
   async function submitRequest() {
+    if (!currentUser) { showAl('req-alert','Please log in to submit a request.','e'); return; }
     var country = document.getElementById('req-country') ? document.getElementById('req-country').value : 'NG';
     var state   = document.getElementById('req-state')   ? document.getElementById('req-state').value   : '';
     var lga     = document.getElementById('req-lga')     ? document.getElementById('req-lga').value.trim() : '';
@@ -6430,6 +6589,7 @@ function closeMobSidebar(){}
         var created = await db('hps_parents','POST',{ user_id: currentUser.id, state: state||'' });
         parentId = created && created[0] ? created[0].id : null;
       }
+      if (!parentId) { showAl('req-alert','Unable to locate your parent profile. Please refresh and try again.','e'); return; }
 
       var totalLearners = hpsCart.length;
       var groupNote = totalLearners >= 3 ? '3+ learners — group discount (−20%) may apply per matching subject.'
@@ -6528,9 +6688,6 @@ function closeMobSidebar(){}
         });
       }
 
-      var slaTxt = reqTier === 'mixed' ? '24–48 hours (per plan)' : (reqTier === 'premium' ? '24 hours' : '48 hours');
-      showAl('req-alert','✅ Request submitted for '+totalLearners+' learner'+(totalLearners>1?'s':'')+' ('+(reqTier==='mixed'?'mixed plans':reqTier+' plan')+'). Estimated total: ₦'+totalMonthly.toLocaleString()+'/month. We will match you within '+slaTxt+'.','s');
-
       // Reset cart
       hpsCart = []; cartNextId = 1;
       document.getElementById('req-lga').value='';
@@ -6539,10 +6696,20 @@ function closeMobSidebar(){}
       document.getElementById('req-notes').value='';
       cartRender();
 
-      setTimeout(function(){
-        var ra = document.getElementById('req-alert');
-        if (ra) { ra.textContent=''; ra.className=''; }
-      }, 8000);
+      if (reqTier === 'basic' || reqTier === 'mixed') {
+        // Basic/Mixed: go straight to payment
+        showAl('req-alert','✅ Request submitted! Redirecting you to payment…','s');
+        setTimeout(function(){
+          showPP('parent','payments',document.querySelector('#parent-portal .sitem:nth-child(5)'));
+        }, 1200);
+      } else {
+        // Premium: admin handles the match — user can close page
+        showAl('req-alert',
+          '✅ <strong>Premium request received!</strong> Your request has been sent to the HPS team. ' +
+          'We will match you with a top-rated tutor within <strong>24 hours</strong>. ' +
+          'You can close this page — we will notify you by email and in-app when your tutor is assigned.',
+          's');
+      }
 
     } catch(err) { showAl('req-alert', err.message||'An error occurred. Please try again.', 'e'); }
   }
