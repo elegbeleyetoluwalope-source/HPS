@@ -343,6 +343,8 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
   opacity:0;
   transition:opacity .2s;
   overflow-y:auto;
+  overflow-x:hidden;
+  -webkit-overflow-scrolling:touch;
 }
 #fin-detail-content {
   background:var(--white,#fff);
@@ -350,13 +352,23 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
   padding:32px 28px;
   width:100%;
   max-width:900px;
+  box-sizing:border-box;
   box-shadow:0 16px 60px rgba(0,0,0,.22);
   transform:translateY(24px);
   transition:transform .22s;
   margin:auto;
+  overflow:hidden;
+}
+#fin-detail-content .twrap {
+  max-width:100%;
+  overflow-x:auto;
+  -webkit-overflow-scrolling:touch;
 }
 @media(max-width:600px){
-  #fin-detail-content{padding:20px 14px;}
+  #fin-detail-overlay{padding:12px 10px;}
+  #fin-detail-content{padding:16px 12px;border-radius:12px;}
+  #fin-detail-content table th,
+  #fin-detail-content table td{padding:8px 10px;font-size:11px;}
 }
 </style>
 </head>
@@ -727,7 +739,11 @@ async function db(path, method, body, qs) {
   if (body) opts.body = JSON.stringify(body);
   var res = await fetch(url, opts);
   var txt = await res.text();
-  if (!res.ok) throw new Error(txt || ('HTTP ' + res.status));
+  if (!res.ok) {
+    var errObj; try { errObj = JSON.parse(txt); } catch(e) {}
+    if (errObj && errObj.message) throw new Error(errObj.message + (errObj.details ? ' — ' + errObj.details : ''));
+    throw new Error(txt || ('HTTP ' + res.status));
+  }
   return txt ? JSON.parse(txt) : null;
 }
 
@@ -1758,7 +1774,7 @@ async function loadAdminRequests() {
     }).join('');
     // re-apply current tier filter, if any
     if (typeof _adminReqTierFilter === 'string' && _adminReqTierFilter !== '') filterAdminReqByTier(_adminReqTierFilter);
-  } catch(err) { tbody.innerHTML = emptyRow(8, err.message); }
+  } catch(err) { tbody.innerHTML = emptyRow(9, err.message); }
 }
 
 // Tier filter for the admin Requests table
@@ -2416,9 +2432,9 @@ function openParentFinDetail(parId) {
     .reduce(function(s,po){ return s+(parseFloat(po.amount)||0); }, 0);
 
   function scard(lbl, val, col) {
-    return '<div style="background:var(--white);border:1px solid var(--g200);border-radius:12px;padding:16px 20px;flex:1;min-width:130px;">'
+    return '<div style="background:var(--white);border:1px solid var(--g200);border-radius:12px;padding:14px 16px;flex:1 1 calc(33% - 8px);min-width:100px;box-sizing:border-box;">'
       + '<div style="font-size:10px;font-weight:700;color:var(--g400);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;">'+lbl+'</div>'
-      + '<div style="font-size:22px;font-weight:900;color:'+(col||'var(--black)')+';">'+val+'</div>'
+      + '<div style="font-size:20px;font-weight:900;color:'+(col||'var(--black)')+';">'+val+'</div>'
       + '</div>';
   }
 
@@ -4583,13 +4599,138 @@ async function botQueryExamDates() {
 }
 
 // ── BOT MATCHING ENGINE ───────────────────────────────────────────────────────
+var BOT_GREETINGS = {
+  patterns: [/^(hi|hello|hey|howdy|hiya|good\s*(morning|afternoon|evening|day))[!.,]?$/i,
+             /^how are you/i, /^what'?s up/i, /^sup\b/i],
+  responses: [
+    "Hello! I'm your HPS Business Assistant. Ask me anything about revenue, students, tutors, payments, or operations — or click a category chip above to browse questions.",
+    "Hi there! Ready to pull live data for you. Try asking about revenue, active students, tutor capacity, pending requests, or anything else about the platform.",
+    "Hey! I'm here to help with HPS business insights. What would you like to know?"
+  ]
+};
+var BOT_THANKS = {
+  patterns: [/^(thanks|thank you|thx|cheers|great|perfect|awesome|nice one)[!.,]?$/i],
+  responses: ["You're welcome! Anything else you'd like to check?", "Happy to help! Ask me another question any time.", "Sure thing! What else can I pull up for you?"]
+};
+
+// Date extraction helper — returns {from, to} ISO date strings or null
+function botExtractDateRange(q) {
+  var now = new Date();
+  // "today"
+  if (/\btoday\b/.test(q)) {
+    var d = now.toISOString().split('T')[0];
+    return { from: d, to: d };
+  }
+  // "yesterday"
+  if (/\byesterday\b/.test(q)) {
+    var y = new Date(now); y.setDate(y.getDate()-1);
+    var d = y.toISOString().split('T')[0];
+    return { from: d, to: d };
+  }
+  // "this week"
+  if (/this\s+week/.test(q)) {
+    var mon = new Date(now); mon.setDate(now.getDate()-now.getDay()+1);
+    return { from: mon.toISOString().split('T')[0], to: now.toISOString().split('T')[0] };
+  }
+  // "last week"
+  if (/last\s+week/.test(q)) {
+    var sun = new Date(now); sun.setDate(now.getDate()-now.getDay());
+    var mon = new Date(sun); mon.setDate(sun.getDate()-6);
+    return { from: mon.toISOString().split('T')[0], to: sun.toISOString().split('T')[0] };
+  }
+  // "this month"
+  if (/this\s+month/.test(q)) {
+    var y = now.getFullYear(), m = String(now.getMonth()+1).padStart(2,'0');
+    return { from: y+'-'+m+'-01', to: now.toISOString().split('T')[0] };
+  }
+  // "last month"
+  if (/last\s+month/.test(q)) {
+    var d = new Date(now.getFullYear(), now.getMonth(), 0);
+    var start = new Date(d.getFullYear(), d.getMonth(), 1);
+    return { from: start.toISOString().split('T')[0], to: d.toISOString().split('T')[0] };
+  }
+  // "last N days"
+  var m = q.match(/last\s+(\d+)\s+days?/);
+  if (m) {
+    var d = new Date(now); d.setDate(d.getDate()-parseInt(m[1]));
+    return { from: d.toISOString().split('T')[0], to: now.toISOString().split('T')[0] };
+  }
+  // Explicit date: YYYY-MM-DD
+  var dateM = q.match(/(\d{4}[-\/]\d{1,2}[-\/]\d{1,2})/);
+  if (dateM) {
+    var d = dateM[1].replace(/\//g,'-');
+    return { from: d, to: d };
+  }
+  // Month name: "in january", "in march 2025"
+  var months = ['january','february','march','april','may','june','july','august','september','october','november','december'];
+  for (var i=0; i<months.length; i++) {
+    var re = new RegExp('\\b'+months[i]+'\\s*(\\d{4})?\\b');
+    var mm = q.match(re);
+    if (mm) {
+      var yr = mm[1] ? parseInt(mm[1]) : now.getFullYear();
+      var mo = String(i+1).padStart(2,'0');
+      var lastDay = new Date(yr, i+1, 0).getDate();
+      return { from: yr+'-'+mo+'-01', to: yr+'-'+mo+'-'+lastDay };
+    }
+  }
+  return null;
+}
+
+async function botQueryEnquiriesByDate(dateRange) {
+  var qs = 'select=id,status,country,subjects,created_at,hps_parents(hps_users(full_name))&order=created_at.desc';
+  if (dateRange) {
+    qs += '&created_at=gte.'+dateRange.from+'T00:00:00&created_at=lte.'+dateRange.to+'T23:59:59';
+  }
+  var rows = await botDB('hps_tutor_requests', qs);
+  if (!rows.length) return '<strong>No enquiries found</strong> for the selected date range.';
+  var statFreq = {};
+  rows.forEach(function(r){ statFreq[r.status] = (statFreq[r.status]||0)+1; });
+  var pending = statFreq['pending']||0, matched = statFreq['matched']||0, active = statFreq['active']||0;
+  var out = '<strong>Enquiries / tutor requests'+(dateRange?' ('+dateRange.from+' → '+dateRange.to+')':'')+':</strong><br>';
+  out += '<span style="font-size:1.4rem;font-weight:800;color:var(--ydark);">'+fmt(rows.length)+'</span> total enquiries<br>';
+  out += '<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;">';
+  out += '<span style="background:#FEF3C7;color:#92400E;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700;">'+pending+' pending</span>';
+  out += '<span style="background:#DBEAFE;color:#1E40AF;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700;">'+matched+' matched</span>';
+  out += '<span style="background:#D1FAE5;color:#065F46;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700;">'+active+' active</span>';
+  out += '</div>';
+  if (rows.length <= 10) {
+    out += '<div style="margin-top:10px;font-size:12px;">';
+    rows.forEach(function(r){
+      var name = r.hps_parents && r.hps_parents.hps_users ? r.hps_parents.hps_users.full_name : 'Unknown';
+      var subj = (r.subjects||[]).slice(0,2).join(', ') || '—';
+      out += '<div style="padding:5px 0;border-bottom:1px solid var(--g100);display:flex;justify-content:space-between;gap:8px;"><span><strong>'+name+'</strong> — '+subj+'</span><span style="color:var(--g400);">'+new Date(r.created_at).toLocaleDateString()+'</span></div>';
+    });
+    out += '</div>';
+  }
+  return out;
+}
+
 function botMatch(input) {
   var q = input.toLowerCase().trim();
+  // Greeting check
+  for (var i=0; i<BOT_GREETINGS.patterns.length; i++) {
+    if (BOT_GREETINGS.patterns[i].test(q)) return { _type:'greeting' };
+  }
+  // Thanks check
+  for (var i=0; i<BOT_THANKS.patterns.length; i++) {
+    if (BOT_THANKS.patterns[i].test(q)) return { _type:'thanks' };
+  }
+  // Date-based enquiry check
+  var dateRange = botExtractDateRange(q);
+  if (dateRange && /\b(enquir|request|lead|application|sign.?up|enrol|register)\w*/.test(q)) {
+    return { _type:'enquiries_by_date', dateRange: dateRange };
+  }
+  // Keyword scoring
   var best = null, bestScore = 0;
   Object.values(BOT_QB).forEach(function(cat) {
     cat.questions.forEach(function(item) {
       var score = item.tags.reduce(function(s, tag) {
-        return s + (q.includes(tag) ? tag.split(' ').length * 2 : 0);
+        // exact match bonus + partial word match
+        if (q.includes(tag)) return s + tag.split(' ').length * 2;
+        // word-level partial: each word in tag that appears in query
+        var tagWords = tag.split(' ');
+        var wordHits = tagWords.filter(function(w){ return w.length > 3 && q.includes(w); }).length;
+        return s + wordHits;
       }, 0);
       if (q.includes(cat.label.toLowerCase())) score += 3;
       if (score > bestScore) { bestScore = score; best = item; }
@@ -4658,8 +4799,28 @@ async function botSend() {
   if (!val) return;
   input.value = '';
   botMsg('user', val);
-  var thinking = botThinking();
   var match = botMatch(val);
+  // Greeting — no thinking bubble needed
+  if (match && match._type === 'greeting') {
+    var r = BOT_GREETINGS.responses[Math.floor(Math.random()*BOT_GREETINGS.responses.length)];
+    botMsg('bot', r); return;
+  }
+  // Thanks — no thinking bubble needed
+  if (match && match._type === 'thanks') {
+    var r = BOT_THANKS.responses[Math.floor(Math.random()*BOT_THANKS.responses.length)];
+    botMsg('bot', r); return;
+  }
+  var thinking = botThinking();
+  // Date-based enquiry query
+  if (match && match._type === 'enquiries_by_date') {
+    try {
+      var ans = await botQueryEnquiriesByDate(match.dateRange);
+      thinking.innerHTML = ans;
+    } catch(e) {
+      thinking.innerHTML = '<span style="color:var(--red);">Could not fetch data: '+(e.message||e)+'</span>';
+    }
+    return;
+  }
   if (match) {
     try {
       var ans = await match.fn();
@@ -4668,7 +4829,18 @@ async function botSend() {
       thinking.innerHTML = '<span style="color:var(--red);">Could not fetch data: '+(e.message||e)+'</span>';
     }
   } else {
-    thinking.innerHTML = "I'm not sure how to answer that yet. Try asking about:<br><em>revenue, students, tutors, payments, sessions, requests, reports, ratings, or payouts.</em>";
+    // Check if it looks like a date-only enquiry with no keyword
+    var dateRange = botExtractDateRange(val.toLowerCase());
+    if (dateRange) {
+      try {
+        var ans = await botQueryEnquiriesByDate(dateRange);
+        thinking.innerHTML = ans;
+      } catch(e) {
+        thinking.innerHTML = '<span style="color:var(--red);">Could not fetch data: '+(e.message||e)+'</span>';
+      }
+    } else {
+      thinking.innerHTML = "I'm not sure how to answer that yet. Try asking about:<br><em>revenue, students, tutors, payments, sessions, requests, enquiries, or payouts.</em><br><br>You can also ask date-specific questions like:<br>• <em>\"How many enquiries this week?\"</em><br>• <em>\"Requests in January 2025\"</em><br>• <em>\"Enquiries yesterday\"</em>";
+    }
   }
 }
 </script>
