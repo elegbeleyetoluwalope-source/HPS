@@ -6599,23 +6599,22 @@ function closeMobSidebar(){}
       }
       // Subjects — tag-based multi-select
       var selSubjs = l.subjects || [];
-      html += '<div class="fr" style="margin-bottom:10px;"><label>Subjects Needed <span style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--g400);">(select one or more)</span></label>';
+      html += '<div class="fr" style="margin-bottom:10px;"><label style="font-size:13px;font-weight:800;color:var(--black);">Subjects Needed <span style="font-weight:600;text-transform:none;letter-spacing:0;color:var(--g600);font-size:12px;">(tap to select one or more)</span></label>';
       // Render selected tags
       html += '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;" id="subj-tags-'+l.id+'">';
       selSubjs.forEach(function(s){
-        html += '<span style="display:inline-flex;align-items:center;gap:4px;background:var(--ypale);border:1px solid rgba(212,168,0,.4);color:var(--ydark);font-size:11px;font-weight:700;padding:3px 9px;border-radius:20px;">' +
-          escH(s) + '<button onclick="cartSubjRemove('+l.id+',\''+escH(s)+'\')" style="background:none;border:none;cursor:pointer;color:var(--ydark);font-size:13px;line-height:1;padding:0 0 0 2px;" title="Remove">&times;</button></span>';
+        html += '<span style="display:inline-flex;align-items:center;gap:4px;background:var(--ypale);border:1px solid rgba(212,168,0,.4);color:var(--ydark);font-size:14px;font-weight:800;padding:6px 13px;border-radius:20px;box-shadow:0 1px 4px rgba(212,168,0,.15);">' +
+          escH(s) + '<button onclick="cartSubjRemove('+l.id+',\''+escH(s)+'\')" style="background:none;border:none;cursor:pointer;color:var(--ydark);font-size:17px;line-height:1;padding:0 0 0 4px;font-weight:900;min-width:20px;min-height:20px;" title="Remove">&times;</button></span>';
       });
       if (selSubjs.length === 0) {
         html += '<span style="font-size:12px;color:var(--g400);padding:4px 2px;">No subjects selected yet.</span>';
       }
       html += '</div>';
-      // Search + dropdown add
-      html += '<div style="display:flex;gap:6px;">';
-      html += '<input type="text" id="subj-input-'+l.id+'" placeholder="Search and add a subject…" list="subj-list-'+l.id+'" style="flex:1;" oninput="cartSubjSearch('+l.id+',this.value)" onchange="cartSubjAdd('+l.id+',this.value)"/>';
-      html += '<button onclick="cartSubjAdd('+l.id+',document.getElementById(\'subj-input-'+l.id+'\').value)" style="background:var(--ydark);color:var(--black);border:none;border-radius:8px;padding:0 14px;font-size:12px;font-weight:700;cursor:pointer;height:40px;font-family:var(--fb);">Add</button>';
-      html += '</div>';
-      html += '<datalist id="subj-list-'+l.id+'">'+ALL_SUBJECTS.map(function(s){return '<option value="'+s+'">';}).join('')+'</datalist>';
+      // Native <select> dropdown — works reliably on all mobile browsers
+      html += '<select id="subj-input-'+l.id+'" onchange="if(this.value){cartSubjAdd('+l.id+',this.value);this.selectedIndex=0;}" style="width:100%;font-weight:700;font-size:14px;padding:12px 16px;border:1.5px solid var(--ymid);border-radius:10px;background:var(--white);color:var(--black);cursor:pointer;-webkit-appearance:auto;appearance:auto;">';
+      html += '<option value="">— Select a subject to add —</option>';
+      html += ALL_SUBJECTS.map(function(s){return '<option value="'+s+'">'+s+'</option>';}).join('');
+      html += '</select>';
       html += '</div>';
 
       // ── TIER PICKER (Basic vs Premium) ──
