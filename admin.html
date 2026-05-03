@@ -436,7 +436,7 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
         </div>
         <div class="twrap">
           <table>
-            <thead><tr><th>Parent</th><th>Plan</th><th>Subjects</th><th>Learners</th><th>Location</th><th>Est. / month</th><th>Status</th><th>Action</th></tr></thead>
+            <thead><tr><th>Parent</th><th>Plan</th><th>Subjects</th><th>Learners</th><th>Location</th><th>Est. / month</th><th>Status</th><th>Payment</th><th>Action</th></tr></thead>
             <tbody id="admin-req-tbody"><tr><td colspan="8" style="text-align:center;color:var(--g400);padding:24px;">Loading…</td></tr></tbody>
           </table>
         </div>
@@ -1217,11 +1217,31 @@ async function loadMyTutor() {
     var t = eng.hps_tutors || {};
     var init = t.full_name ? t.full_name.split(' ').map(function(w){return w[0];}).join('').substring(0,2).toUpperCase() : '??';
     var subj = (t.subjects||[]).join(', ') || '—';
-    var confirmSection = !eng.parent_confirmed
-      ? '<div class="dvdr"></div>' +
-        '<div class="al al-i" style="margin-bottom:14px;">Please confirm your tutor to activate the engagement. Once confirmed, sessions can begin.</div>' +
-        '<button class="btn btn-p btn-sm" onclick="confirmTutor(this)">&#10003; Confirm My Tutor</button>'
-      : '';
+    // Premium payment gate: check if admin has confirmed a payment for this engagement
+    var engPayConfirmed = true; // default true (allow for basic)
+    try {
+      var _epays = await db('hps_payments','GET',null,'engagement_id=eq.'+eng.id+'&admin_confirmed=eq.true&select=id&limit=1');
+      // Only gate if premium or mixed: check for any confirmed payment
+      // For basic: payment is confirmed at request stage by admin before matching
+      engPayConfirmed = (_epays && _epays.length > 0);
+    } catch(e2) { engPayConfirmed = true; } // fail open on error
+
+    var confirmSection;
+    if (!eng.parent_confirmed) {
+      if (!engPayConfirmed) {
+        confirmSection = '<div class="dvdr"></div>' +
+          '<div class="al al-i" style="margin-bottom:14px;background:#FEF9C3;border:1.5px solid rgba(212,168,0,.6);padding:12px 16px;border-radius:10px;">' +
+          '<strong>⏳ Payment Pending Confirmation</strong><br>' +
+          '<span style="font-size:12px;color:var(--g700);">Sessions will begin once your payment is confirmed by admin. Please submit payment via the Payments tab if you have not done so yet.</span>' +
+          '</div>';
+      } else {
+        confirmSection = '<div class="dvdr"></div>' +
+          '<div class="al al-i" style="margin-bottom:14px;">Please confirm your tutor to activate the engagement. Once confirmed, sessions can begin.</div>' +
+          '<button class="btn btn-p btn-sm" onclick="confirmTutor(this)">&#10003; Confirm My Tutor</button>';
+      }
+    } else {
+      confirmSection = '';
+    }
     el.innerHTML =
       '<div class="card" style="max-width:540px;">' +
         '<div class="fxb" style="margin-bottom:20px;">' +
@@ -1314,8 +1334,7 @@ async function submitRequest(btn) {
     var adminUser = await db('hps_users','GET',null,'role=eq.admin&select=id&limit=1');
     if (adminUser && adminUser.length > 0) {
       await db('hps_notifications','POST',{ user_id: adminUser[0].id, title:'New Tutor Request', message:'A new tutor request has been submitted and needs matching.' });
-      // Auto-trigger matching immediately for the new request
-      setTimeout(function(){ try { activeMatchReqId = null; runMatching(); } catch(e){ console.warn('Auto-match error:',e.message); } }, 800);
+      // Auto-match removed: admin reviews payment first, then matches manually
     }
   } catch(err) { showAl('req-alert', err.message, 'e'); }
   finally { btn.textContent = 'Submit Request'; btn.disabled = false; }
@@ -1614,15 +1633,26 @@ async function loadAdminRequests() {
   var tbody = document.getElementById('admin-req-tbody'); if (!tbody) return;
   try {
     var rows = await db('hps_tutor_requests','GET',null,
-      'order=created_at.desc&limit=30&select=id,status,subjects,lga,state,country,budget_range,total_learners,learner_details,special_notes,created_at,hps_parents(hps_users(full_name))');
-    if (!rows || rows.length === 0) { tbody.innerHTML = emptyRow(8,'No requests yet.'); return; }
+      'order=created_at.desc&limit=30&select=id,status,subjects,lga,state,country,budget_range,total_learners,learner_details,special_notes,created_at,payment_confirmed,hps_parents(hps_users(full_name))');
+    if (!rows || rows.length === 0) { tbody.innerHTML = emptyRow(9,'No requests yet.'); return; }
     tbody.innerHTML = rows.map(function(r) {
       var name = r.hps_parents && r.hps_parents.hps_users ? r.hps_parents.hps_users.full_name : '—';
       var subj = (r.subjects||[]).join(', ') || '—';
       var loc  = (r.country ? '['+r.country+'] ' : '') + (r.lga||'') + (r.state ? ', '+r.state : '');
-      var btn  = r.status === 'pending'
-        ? '<button class="btn btn-p btn-sm" onclick="runMatchingFor(\'' + r.id + '\')">Find Match</button>'
-        : '<button class="btn btn-o btn-sm" onclick="runMatchingFor(\'' + r.id + '\')">View</button>';
+      var btn;
+      if (r.status === 'pending') {
+        var isBasic = (ti.tier === 'basic');
+        if (isBasic && !r.payment_confirmed) {
+          btn = '<div style="display:flex;flex-direction:column;gap:4px;">' +
+            '<button class="btn btn-grn btn-sm" onclick="adminConfirmRequestPayment(\'' + r.id + '\')" style="white-space:nowrap;font-size:11px;padding:5px 10px;">✓ Confirm Payment</button>' +
+            '<button onclick="adminDeclineRequest(\'' + r.id + '\')" style="background:none;border:1.5px solid #dc2626;color:#dc2626;border-radius:8px;padding:5px 10px;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap;font-family:var(--fb);">✗ Decline</button>' +
+            '</div>';
+        } else {
+          btn = '<button class="btn btn-p btn-sm" onclick="runMatchingFor(\'' + r.id + '\')">' + (isBasic ? 'Find Match ✓' : 'Find Match') + '</button>';
+        }
+      } else {
+        btn = '<button class="btn btn-o btn-sm" onclick="runMatchingFor(\'' + r.id + '\')">' + (r.status === 'matched' ? 'View Match' : 'View') + '</button>';
+      }
       var learnerCount = r.total_learners ? r.total_learners : 1;
       var learnerBadge = learnerCount > 1 ? '<span style="display:inline-block;background:#DBEAFE;color:#1E40AF;border-radius:10px;padding:2px 8px;font-size:10px;font-weight:700;margin-left:4px;">'+learnerCount+' learners</span>' : '';
 
@@ -1640,7 +1670,10 @@ async function loadAdminRequests() {
         if (f2) totalMonthly = f2;
       }
       var feeTxt = totalMonthly > 0 ? '₦'+totalMonthly.toLocaleString() : (r.budget_range || '—');
-      var slaTxt = '<span style="font-size:10px;color:var(--g400);display:block;margin-top:2px;">Match SLA: '+ti.sla+'hr</span>';
+      var slaTxt = '<span style="font-size:10px;color:var(--g400);display:block;margin-top:2px;">Match SLA: '+ti.sla+'hr</span>';      var payCell = (ti.tier === 'basic')
+        ? (r.payment_confirmed ? '<span class="bdg bdg-g" style="font-size:10px;">Confirmed ✓</span>' : '<span class="bdg bdg-y" style="font-size:10px;">Pending</span>')
+        : '<span class="bdg bdg-b" style="font-size:10px;">Post-match</span>';
+
 
       return '<tr data-tier="'+ti.tier+'">'+
         '<td>'+name+'</td>'+
@@ -1650,6 +1683,7 @@ async function loadAdminRequests() {
         '<td>'+loc+'</td>'+
         '<td style="font-weight:700;color:var(--ydark);">'+feeTxt+'</td>'+
         '<td>'+badge(r.status)+'</td>'+
+        '<td>'+payCell+'</td>'+
         '<td>'+btn+'</td>'+
       '</tr>';
     }).join('');
@@ -1673,6 +1707,56 @@ function filterAdminReqByTier(tier) {
     if (sel) { b.style.background='var(--black)'; b.style.color='var(--white)'; b.style.borderColor='var(--black)'; }
     else     { b.style.background='transparent'; b.style.color='var(--black)'; b.style.borderColor='rgba(0,0,0,.18)'; }
   });
+}
+
+
+// ================================================================
+// PAYMENT CONFIRMATION FOR REQUESTS (Basic plan gate)
+// ================================================================
+async function adminConfirmRequestPayment(reqId) {
+  if (!confirm('Confirm payment received for this Basic request?\n\nThis will allow tutor matching to proceed.')) return;
+  try {
+    await db('hps_tutor_requests?id=eq.'+reqId,'PATCH',{ payment_confirmed: true });
+    // Notify parent
+    try {
+      var req = await db('hps_tutor_requests','GET',null,'id=eq.'+reqId+'&select=parent_id&limit=1');
+      if (req && req[0]) {
+        var par = await db('hps_parents','GET',null,'id=eq.'+req[0].parent_id+'&select=user_id&limit=1');
+        if (par && par[0]) {
+          await db('hps_notifications','POST',{
+            user_id: par[0].user_id,
+            title: 'Payment Confirmed — Matching in Progress',
+            message: 'Your payment has been confirmed by admin. We are now matching the best tutor for your request and will notify you within 48 hours.'
+          });
+        }
+      }
+    } catch(e2) { console.warn('Notify parent err:', e2.message); }
+    loadAdminRequests();
+    loadAdminDashboard().catch(function(){});
+  } catch(err) { alert('Error confirming payment: '+err.message); }
+}
+
+async function adminDeclineRequest(reqId) {
+  var reason = prompt('Optional: reason for declining (shown to parent):','');
+  if (reason === null) return; // cancelled
+  try {
+    await db('hps_tutor_requests?id=eq.'+reqId,'PATCH',{ status: 'cancelled' });
+    // Notify parent
+    try {
+      var req = await db('hps_tutor_requests','GET',null,'id=eq.'+reqId+'&select=parent_id&limit=1');
+      if (req && req[0]) {
+        var par = await db('hps_parents','GET',null,'id=eq.'+req[0].parent_id+'&select=user_id&limit=1');
+        if (par && par[0]) {
+          await db('hps_notifications','POST',{
+            user_id: par[0].user_id,
+            title: 'Tutor Request Declined',
+            message: 'Your tutor request has been declined.' + (reason ? ' Reason: ' + reason : '') + ' Please contact us or submit a new request.'
+          });
+        }
+      }
+    } catch(e2) { console.warn('Notify parent err:', e2.message); }
+    loadAdminRequests();
+  } catch(err) { alert('Error declining request: '+err.message); }
 }
 
 async function loadAdminTutors(filterState, filterStatus) {
