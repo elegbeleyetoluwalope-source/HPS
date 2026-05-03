@@ -2183,7 +2183,7 @@ footer::before{content:'';position:absolute;top:0;left:50%;transform:translateX(
               <div id="cart-learner-list"></div>
             </div>
             <!-- Running cart total (updates live as subjects/tiers are changed) -->
-            <div id="cart-live-total" style="display:none;background:var(--ypale);border:1.5px solid rgba(212,168,0,.4);border-radius:10px;padding:10px 14px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;">
+            <div id="cart-live-total" style="display:none;background:var(--ypale);border:1.5px solid rgba(212,168,0,.4);border-radius:10px;padding:10px 14px;margin-bottom:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;">
               <div style="font-size:12px;font-weight:700;color:var(--black);">Running Monthly Total</div>
               <div id="cart-live-total-val" style="font-size:17px;font-weight:900;color:var(--ydark);">—</div>
             </div>
@@ -3824,21 +3824,46 @@ async function loadPaymentHistory() {
   var tbody = document.getElementById('pay-hist-tbody'); if (!tbody) return;
   try {
     var pid = await getParentId();
-    var rows = await db('hps_payments','GET',null,'parent_id=eq.'+pid+'&order=created_at.desc&limit=20&select=id,amount,month_covered,parent_claimed,admin_confirmed,receipt_url,proof_url,tutor_payout_amount,status,payment_method');
+    // Select only columns that are guaranteed to exist on hps_payments.
+    // Optional columns (payment_method, tutor_payout_amount, proof_url) are
+    // fetched in a second best-effort call so a missing column never breaks the table.
+    var rows = await db('hps_payments','GET',null,
+      'parent_id=eq.'+pid+'&order=created_at.desc&limit=20' +
+      '&select=id,amount,month_covered,admin_confirmed,receipt_url,created_at');
     if (!rows || rows.length === 0) { tbody.innerHTML = emptyRow(6,'No payments recorded yet.'); return; }
+
+    // Best-effort: try to fetch extra columns. Silently ignore if they don't exist yet.
+    var extraMap = {};
+    try {
+      var extras = await db('hps_payments','GET',null,
+        'parent_id=eq.'+pid+'&order=created_at.desc&limit=20' +
+        '&select=id,payment_method,proof_url,tutor_payout_amount');
+      if (extras && extras.length) {
+        extras.forEach(function(e){ extraMap[e.id] = e; });
+      }
+    } catch(e2) { /* columns not yet added — degrade gracefully */ }
+
     tbody.innerHTML = rows.map(function(p) {
-      var method = p.payment_method === 'paystack'
+      var ex = extraMap[p.id] || {};
+      var method = (ex.payment_method === 'paystack')
         ? '<span class="bdg bdg-g" style="font-size:10px;">Paystack</span>'
         : '<span class="bdg bdg-b" style="font-size:10px;">Transfer</span>';
       var refHtml = p.receipt_url
         ? '<a href="'+p.receipt_url+'" target="_blank" style="color:var(--ydark);font-size:12px;font-weight:600;">View Receipt</a>'
-        : (p.proof_url ? '<span style="font-size:12px;color:var(--g600);">'+p.proof_url+'</span>' : '<span style="color:var(--g400);font-size:12px;">—</span>');
-      var tutorAmt = p.tutor_payout_amount != null
-        ? '<span style="color:var(--green);font-weight:700;">'+money(p.tutor_payout_amount)+'</span>'
+        : (ex.proof_url ? '<span style="font-size:12px;color:var(--g600);">Ref: '+ex.proof_url+'</span>' : '<span style="color:var(--g400);font-size:12px;">—</span>');
+      var tutorAmt = (ex.tutor_payout_amount != null)
+        ? '<span style="color:var(--green);font-weight:700;">'+money(ex.tutor_payout_amount)+'</span>'
         : '<span style="color:var(--g400);font-size:12px;">Pending</span>';
-      return '<tr><td>'+(p.month_covered||'—')+'</td><td>'+money(p.amount)+'</td><td>'+method+'</td><td>'+refHtml+'</td><td>'+badge(p.admin_confirmed?'confirmed':'pending')+'</td><td>'+tutorAmt+'</td></tr>';
+      return '<tr>' +
+        '<td>'+(p.month_covered||'—')+'</td>' +
+        '<td>'+money(p.amount)+'</td>' +
+        '<td>'+method+'</td>' +
+        '<td>'+refHtml+'</td>' +
+        '<td>'+badge(p.admin_confirmed?'confirmed':'pending')+'</td>' +
+        '<td>'+tutorAmt+'</td>' +
+      '</tr>';
     }).join('');
-  } catch(err) { tbody.innerHTML = emptyRow(6, err.message); }
+  } catch(err) { tbody.innerHTML = emptyRow(6, '⚠ ' + err.message); }
 }
 
 async function loadRatings() {
@@ -6525,17 +6550,11 @@ function closeMobSidebar(){}
   // ─────────────────────────────────────────────────────────────
 
   function cartUpdateSummary() {
-    var box = document.getElementById('cart-summary-box');
-    var rows = document.getElementById('cart-summary-rows');
-    var total = document.getElementById('cart-total-learners');
-    var disc = document.getElementById('cart-discount-note');
-    if (!box) return;
-    var n = hpsCart.length;
-    if (n === 0) { box.style.display='none'; return; }
-    box.style.display = 'block';
-    var html = '';
+    // ── Step 1: compute grand total from hpsCart (always runs) ──
     var grandTotal = 0;
     var anyMissing = false;
+    var n = hpsCart.length;
+    var summaryHtml = '';
     hpsCart.forEach(function(l, i) {
       var subj = l.subjects.length > 0 ? l.subjects.join(', ') : '(subjects not set)';
       var level = l.isAdult ? 'Adult' : (l.classLevel || '—');
@@ -6547,22 +6566,20 @@ function closeMobSidebar(){}
         ? '<span style="display:inline-block;background:#1a1508;color:var(--yellow);font-size:9px;font-weight:800;padding:2px 7px;border-radius:10px;margin-left:6px;letter-spacing:.3px;">PREMIUM ⭐</span>'
         : '<span style="display:inline-block;background:var(--g100);color:var(--g800);font-size:9px;font-weight:800;padding:2px 7px;border-radius:10px;margin-left:6px;letter-spacing:.3px;">BASIC</span>';
       var feeTxt = fee != null ? '₦'+fee.toLocaleString()+'/mo' : '—';
-      html += '<div style="display:flex;justify-content:space-between;align-items:flex-start;padding:7px 0;border-bottom:1px solid rgba(212,168,0,.2);">';
-      html += '<div><div style="font-size:13px;font-weight:700;color:var(--black);">'+escH(name)+tierBdg+'</div>';
-      html += '<div style="font-size:11px;color:var(--g600);margin-top:2px;">'+escH(level)+' &bull; '+escH(subj)+'</div></div>';
-      html += '<div style="font-size:12px;font-weight:800;color:var(--ydark);white-space:nowrap;margin-left:12px;">'+feeTxt+'</div>';
-      html += '</div>';
+      summaryHtml += '<div style="display:flex;justify-content:space-between;align-items:flex-start;padding:7px 0;border-bottom:1px solid rgba(212,168,0,.2);">';
+      summaryHtml += '<div><div style="font-size:13px;font-weight:700;color:var(--black);">'+escH(name)+tierBdg+'</div>';
+      summaryHtml += '<div style="font-size:11px;color:var(--g600);margin-top:2px;">'+escH(level)+' &bull; '+escH(subj)+'</div></div>';
+      summaryHtml += '<div style="font-size:12px;font-weight:800;color:var(--ydark);white-space:nowrap;margin-left:12px;">'+feeTxt+'</div>';
+      summaryHtml += '</div>';
     });
-    // Grand total row
     if (grandTotal > 0) {
-      html += '<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0 4px;margin-top:4px;border-top:2px solid rgba(212,168,0,.4);">';
-      html += '<div style="font-size:13px;font-weight:800;color:var(--black);">Total Monthly Outlay'+(anyMissing?' <span style="font-size:10px;font-weight:600;color:var(--g600);">(some learners pending)</span>':'')+'</div>';
-      html += '<div style="font-size:16px;font-weight:900;color:var(--ydark);">₦'+grandTotal.toLocaleString()+'</div>';
-      html += '</div>';
+      summaryHtml += '<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0 4px;margin-top:4px;border-top:2px solid rgba(212,168,0,.4);">';
+      summaryHtml += '<div style="font-size:13px;font-weight:800;color:var(--black);">Total Monthly Outlay'+(anyMissing?' <span style="font-size:10px;font-weight:600;color:var(--g600);">(some learners pending)</span>':'')+'</div>';
+      summaryHtml += '<div style="font-size:16px;font-weight:900;color:var(--ydark);">₦'+grandTotal.toLocaleString()+'</div>';
+      summaryHtml += '</div>';
     }
-    rows.innerHTML = html;
-    total.textContent = n + (n === 1 ? ' learner' : ' learners');
-    // Also update the live total bar on Step 2
+
+    // ── Step 2: update live total bar on Step 2 (always, regardless of Step 3 DOM) ──
     var liveBar = document.getElementById('cart-live-total');
     var liveVal = document.getElementById('cart-live-total-val');
     if (liveBar && liveVal) {
@@ -6573,13 +6590,25 @@ function closeMobSidebar(){}
         liveBar.style.display = 'none';
       }
     }
-    // Discount note
-    if (n === 2) {
-      disc.textContent = '💡 Group discount: 2 learners same subject qualify for −15% on each.';
-    } else if (n >= 3) {
-      disc.textContent = '💡 Group discount: 3+ learners same subject qualify for −20% on each. Admin will apply at confirmation.';
-    } else {
-      disc.textContent = '';
+
+    // ── Step 3: update summary box on Step 3 (only if elements exist) ──
+    var box = document.getElementById('cart-summary-box');
+    if (!box) return;
+    if (n === 0) { box.style.display = 'none'; return; }
+    box.style.display = 'block';
+    var rows = document.getElementById('cart-summary-rows');
+    var total = document.getElementById('cart-total-learners');
+    var disc = document.getElementById('cart-discount-note');
+    if (rows) rows.innerHTML = summaryHtml;
+    if (total) total.textContent = n + (n === 1 ? ' learner' : ' learners');
+    if (disc) {
+      if (n === 2) {
+        disc.textContent = '💡 Group discount: 2 learners same subject qualify for −15% on each.';
+      } else if (n >= 3) {
+        disc.textContent = '💡 Group discount: 3+ learners same subject qualify for −20% on each. Admin will apply at confirmation.';
+      } else {
+        disc.textContent = '';
+      }
     }
   }
 
