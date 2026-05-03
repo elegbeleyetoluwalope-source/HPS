@@ -721,7 +721,7 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#080808" stroke-width="2.5" stroke-linecap="round"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
             </div>
             <div style="font-size:13px;font-weight:800;color:var(--white);font-family:var(--fd);">AI Business Insights</div>
-            <span style="font-size:10px;color:var(--yellow);background:rgba(212,168,0,.15);padding:3px 9px;border-radius:20px;font-weight:700;border:1px solid rgba(212,168,0,.3);">Powered by Claude</span>
+            
           </div>
           <div id="anl-ai-insights" style="font-size:13px;color:rgba(255,255,255,.7);line-height:1.8;">
             <span style="color:rgba(255,255,255,.35);">Load the analytics section to generate AI insights…</span>
@@ -5015,7 +5015,7 @@ async function botSend() {
     // 4. Call Claude API
     var response = await fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' },
       body: JSON.stringify({
         model: 'claude-sonnet-4-20250514',
         max_tokens: 1000,
@@ -5288,7 +5288,7 @@ async function loadAnalytics(){
       insEl.innerHTML='<span style="color:rgba(255,255,255,.4);">Generating AI analysis…</span>';
       try{
         var snap={parents:parents.length,approvedTutors:approvedTutors,activeEngagements:activeEngs,totalRequests:requests.length,pendingRequests:pendingReqs,conversionRate:convRate+'%',totalRevenue:totalRev,monthRevenue:monthRev,payments:payments.length,confirmedPayments:payments.filter(function(p){return p.status==='confirmed';}).length,sessions:sessions.length,completedSessions:sessions.filter(function(s){return s.status==='completed';}).length,openReports:openReps,topSubjects:(function(){var m={};requests.forEach(function(r){(r.subjects||[]).forEach(function(s){m[s]=(m[s]||0)+1;});});return Object.entries(m).sort(function(a,b){return b[1]-a[1];}).slice(0,5);})(),genderSplit:{male:tutors.filter(function(t){return t.gender==='male';}).length,female:tutors.filter(function(t){return t.gender==='female';}).length},parentsByState:(function(){var m={};parents.forEach(function(p){if(p.state)m[p.state]=(m[p.state]||0)+1;});return m;})()};
-        var r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:600,system:'You are a sharp business analyst for HPS, a Nigerian home tutoring platform. Give 4-5 specific actionable insights from the live data. Mention real numbers. Cover: biggest opportunity, biggest risk, operational priority, growth signal. Use <strong> for key points. Use <br><br> between insights. No bullets, no headers. Under 250 words.',messages:[{role:'user',content:'Analyze this live HPS platform data: '+JSON.stringify(snap)}]})});
+        var r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json','anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:600,system:'You are a sharp business analyst for HPS, a Nigerian home tutoring platform. Give 4-5 specific actionable insights from the live data. Mention real numbers. Cover: biggest opportunity, biggest risk, operational priority, growth signal. Use <strong> for key points. Use <br><br> between insights. No bullets, no headers. Under 250 words.',messages:[{role:'user',content:'Analyze this live HPS platform data: '+JSON.stringify(snap)}]})});
         var d=await r.json();
         var txt=d.content&&d.content[0]?d.content[0].text:'Could not generate insights.';
         insEl.innerHTML=txt.replace(/\n\n/g,'<br><br>').replace(/\n/g,'<br>');
