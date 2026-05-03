@@ -2251,7 +2251,12 @@ footer::before{content:'';position:absolute;top:0;left:50%;transform:translateX(
 
       <div id="parent-page-payments" class="ppage">
         <div class="pgt">Payments</div>
-        <p class="pgs">Pay securely online or record a bank transfer.</p>
+        <p class="pgs">Pay your monthly tutor fee or view payment history.</p>
+        <div style="display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;">
+          <button id="pay-tab-btn-make" class="btn btn-p btn-sm" onclick="payShowTab('make')" style="font-size:12px;">Make a Payment</button>
+          <button id="pay-tab-btn-hist" class="btn btn-o btn-sm" onclick="payShowTab('hist')" style="font-size:12px;">Payment History</button>
+        </div>
+        <div id="pay-tab-body-make">
 
         <!-- ── Auto-calculated amount due (filled from active engagement) ── -->
         <div id="pay-due-panel" style="display:none;max-width:520px;margin-bottom:18px;background:linear-gradient(135deg,#fffbe8 0%,#fff5c0 100%);border:2px solid var(--ydark);border-radius:14px;padding:16px 18px;">
@@ -2328,13 +2333,16 @@ footer::before{content:'';position:absolute;top:0;left:50%;transform:translateX(
           <button class="btn btn-d btn-sm" onclick="submitPayment()">Submit Bank Transfer Record</button>
         </div>
 
-        <!-- History -->
-        <div class="twrap">
-          <table>
-            <thead><tr><th>Month</th><th>Amount</th><th>Method</th><th>Ref / Receipt</th><th>Status</th><th>Tutor Receives</th></tr></thead>
-            <tbody id="pay-hist-tbody"><tr><td colspan="6" style="text-align:center;color:var(--g400);padding:24px;">Loading&#8230;</td></tr></tbody>
-          </table>
-        </div>
+        </div><!-- /pay-tab-body-make -->
+        <!-- Payment History (tab 2) -->
+        <div id="pay-tab-body-hist" style="display:none;">
+          <div class="twrap">
+            <table>
+              <thead><tr><th>Month</th><th>Amount</th><th>Method</th><th>Ref / Receipt</th><th>Status</th><th>Tutor Receives</th></tr></thead>
+              <tbody id="pay-hist-tbody"><tr><td colspan="6" style="text-align:center;color:var(--g400);padding:24px;">Loading&#8230;</td></tr></tbody>
+            </table>
+          </div>
+        </div><!-- /pay-tab-body-hist -->
       </div>
 
       <div id="parent-page-ratings" class="ppage">
@@ -2544,13 +2552,13 @@ footer::before{content:'';position:absolute;top:0;left:50%;transform:translateX(
         <p class="pgs">Record a completed session for your clients.</p>
         <div class="card sess-form" style="max-width:560px;">
           <div id="sess-alert"></div>
-          <div class="fr"><label>Client (Engagement)</label><select id="sess-eng"><option value="">Loading clients…</option></select></div>
+          <div class="fr"><label>Client (Engagement)</label><select id="sess-eng" onchange="sessPopulateSubjects(this)"><option value="">Loading clients…</option></select></div>
           <div class="fg">
             <div class="fr"><label>Session Date</label><input type="date" id="sess-date"/></div>
             <div class="fr"><label>Start Time</label><input type="time" id="sess-time"/></div>
           </div>
           <div class="fr"><label>Duration (minutes)</label><input type="number" id="sess-dur" placeholder="60" min="30" max="240"/></div>
-          <div class="fr"><label>Subject Covered</label><input type="text" id="sess-subj" placeholder="e.g. Quadratic Equations"/></div>
+          <div class="fr"><label>Subject Covered</label><select id="sess-subj"><option value="">Select subject…</option></select></div>
           <div class="fr"><label>Session Notes</label><textarea id="sess-notes" rows="3" placeholder="Progress notes, homework assigned, topics for next session…"></textarea></div>
           <button class="btn btn-p btn-sm" onclick="logSession(this)">Save Session</button>
         </div>
@@ -2561,7 +2569,7 @@ footer::before{content:'';position:absolute;top:0;left:50%;transform:translateX(
         <p class="pgs">All families currently assigned to you.</p>
         <div class="twrap">
           <table>
-            <thead><tr><th>Parent</th><th>Learner</th><th>Subjects</th><th>Class</th><th>Location</th><th>Status</th></tr></thead>
+            <thead><tr><th>Parent</th><th>Type</th><th>Subjects</th><th>Monthly Fee</th><th>Location</th><th>Status</th></tr></thead>
             <tbody id="tutor-clients-tbody"><tr><td colspan="6" style="text-align:center;color:var(--g400);padding:24px;">Loading…</td></tr></tbody>
           </table>
         </div>
@@ -3225,7 +3233,13 @@ function reqGoStep(n) {
     if (line && i<3) { line.style.background = i<n ? 'var(--ydark)' : 'var(--g200)'; }
   });
   // Refresh summary when arriving at step 3
-  if (n===3) { setTimeout(cartRenderSummary, 50); }
+  if (n===3) {
+    setTimeout(function(){
+      cartUpdateSummary();
+      var box = document.getElementById('cart-summary-box');
+      if (box && window.hpsCart && hpsCart.length > 0) box.style.display = 'block';
+    }, 50);
+  }
   // Scroll to top of form
   var page = document.getElementById('parent-page-request');
   if (page) page.scrollIntoView({behavior:'smooth',block:'start'});
@@ -3531,6 +3545,7 @@ function showPP(portal, page, el) {
   }
   if (portal === 'tutor') {
     if (page === 'dashboard')    loadTutorDashboard().catch(function(){});
+    if (page === 'profile')      loadTutorDashboard().catch(function(){});
     if (page === 'clients')      loadTutorClients();
     if (page === 'availability') loadAvailability();
     if (page === 'earnings')     { loadEarnings(); loadTutorDashboard().catch(function(){}); }
@@ -3789,6 +3804,20 @@ async function loadSchedule() {
       return '<tr><td>'+dt(s.session_date)+'</td><td>'+(s.session_time||'—')+'</td><td>'+subj+'</td><td>'+badge(s.status)+'</td></tr>';
     }).join('');
   } catch(err) { tbody.innerHTML = emptyRow(4, err.message); }
+}
+
+function payShowTab(tab) {
+  var bodyMake = document.getElementById('pay-tab-body-make');
+  var bodyHist = document.getElementById('pay-tab-body-hist');
+  var btnMake  = document.getElementById('pay-tab-btn-make');
+  var btnHist  = document.getElementById('pay-tab-btn-hist');
+  if (!bodyMake || !bodyHist) return;
+  var isMake = (tab === 'make');
+  bodyMake.style.display = isMake ? '' : 'none';
+  bodyHist.style.display = isMake ? 'none' : '';
+  if (btnMake) { btnMake.className = isMake ? 'btn btn-p btn-sm' : 'btn btn-o btn-sm'; }
+  if (btnHist) { btnHist.className = isMake ? 'btn btn-o btn-sm' : 'btn btn-p btn-sm'; }
+  if (!isMake) loadPaymentHistory();
 }
 
 async function loadPaymentHistory() {
@@ -4230,8 +4259,11 @@ async function loadTutorClients() {
       var req = e.hps_tutor_requests || {};
       var subj = (req.subjects||[]).join(', ') || '—';
       var loc  = (req.lga||'') + (req.state ? ', ' + req.state : '') || '—';
-      var type = req.is_adult_learning ? 'Adult' : 'Child';
-      return '<tr><td>'+pname+'</td><td>'+type+'</td><td>'+subj+'</td><td>—</td><td>'+loc+'</td><td>'+badge(e.status)+'</td></tr>';
+      var type = req.is_adult_learning ? '<span class="bdg bdg-b">Adult</span>' : '<span class="bdg bdg-g">Child</span>';
+      var feeHtml = e.monthly_fee
+        ? '<span style="font-weight:700;color:var(--ydark);">'+money(e.monthly_fee)+'</span><span style="font-size:10px;color:var(--g400);">/mo</span>'
+        : '<span style="color:var(--g400);">TBD</span>';
+      return '<tr><td>'+pname+'</td><td>'+type+'</td><td style="max-width:160px;white-space:normal;line-height:1.5;">'+subj+'</td><td>'+feeHtml+'</td><td>'+loc+'</td><td>'+badge(e.status)+'</td></tr>';
     }).join('');
   } catch(err) { tbody.innerHTML = emptyRow(6, err.message); }
 }
@@ -5156,12 +5188,26 @@ async function loadSessionEngDropdown() {
     var engs = await db('hps_engagements','GET',null,
       'tutor_id=eq.'+t.id+'&status=eq.active&select=id,hps_parents(hps_users(full_name)),hps_tutor_requests(subjects)');
     if (!engs || engs.length === 0) { sel.innerHTML = '<option value="">No active clients</option>'; return; }
-    sel.innerHTML = engs.map(function(e){
+    // Store subjects on each option as a data attribute for sessPopulateSubjects
+    sel.innerHTML = '<option value="">Select a client…</option>' + engs.map(function(e){
       var name = e.hps_parents && e.hps_parents.hps_users ? e.hps_parents.hps_users.full_name : 'Client';
-      var subj = e.hps_tutor_requests && e.hps_tutor_requests.subjects ? e.hps_tutor_requests.subjects.join(', ') : '';
-      return '<option value="'+e.id+'">'+name+(subj?' ('+subj+')':'')+'</option>';
+      var subjs = e.hps_tutor_requests && e.hps_tutor_requests.subjects ? e.hps_tutor_requests.subjects : [];
+      return '<option value="'+e.id+'" data-subjects="'+subjs.join('|')+'">'+name+(subjs.length?' ('+subjs.slice(0,2).join(', ')+(subjs.length>2?' +'+( subjs.length-2)+' more':'')+')':'')+'</option>';
     }).join('');
+    // Auto-populate subjects for first real option if already selected
+    sessPopulateSubjects(sel);
   } catch(err) { sel.innerHTML = '<option value="">Error loading clients</option>'; }
+}
+
+function sessPopulateSubjects(sel) {
+  var subjSel = document.getElementById('sess-subj');
+  if (!subjSel) return;
+  var opt = sel && sel.options[sel.selectedIndex];
+  var raw = opt ? (opt.getAttribute('data-subjects') || '') : '';
+  var subjs = raw ? raw.split('|').filter(Boolean) : [];
+  subjSel.innerHTML = '<option value="">Select subject covered…</option>' +
+    subjs.map(function(s){ return '<option value="'+s+'">'+s+'</option>'; }).join('') +
+    '<option value="__other__">Other / General revision</option>';
 }
 
 async function logSession(btn) {
@@ -5169,7 +5215,8 @@ async function logSession(btn) {
   var date  = document.getElementById('sess-date').value;
   var time  = document.getElementById('sess-time').value;
   var dur   = document.getElementById('sess-dur').value;
-  var subj  = document.getElementById('sess-subj').value.trim();
+  var _subjRaw = document.getElementById('sess-subj').value;
+  var subj  = (_subjRaw === '__other__' ? 'General Revision' : _subjRaw).trim();
   var notes = document.getElementById('sess-notes').value.trim();
   if (!engId || !date) { showAl('sess-alert','Please select a client and session date.','e'); return; }
   if (!btn) btn = document.querySelector('#tutor-page-session-log .btn-p');
@@ -6250,8 +6297,14 @@ function closeMobSidebar(){}
   // Sum prices for a list of subjects, applying multi-subject discount, tier-aware
   function computeEstimatedFee(subjects, tier) {
     if (!subjects || subjects.length === 0) return null;
-    var prices = subjects.map(function(s){ return getSubjectPrice(s, tier); }).filter(function(p){ return p != null; });
-    if (prices.length === 0) return null;
+    // Get prices — fall back to ₦30,000 (premium) for any unrecognised subject
+    var DEFAULT_PREMIUM = 30000;
+    var prices = subjects.map(function(s){
+      var p = getSubjectPrice(s, tier);
+      if (p != null) return p;
+      // fallback price for subject not yet in pricing table
+      return tier === 'basic' ? _roundFee(DEFAULT_PREMIUM * (1 - BASIC_DISCOUNT_PCT)) : DEFAULT_PREMIUM;
+    });
     var total = prices.reduce(function(a,b){ return a+b; }, 0);
     if (prices.length >= 2) total = Math.round(total * 0.90); // 10% multi-subject discount
     return _roundFee(total);
