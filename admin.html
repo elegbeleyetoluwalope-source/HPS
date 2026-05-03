@@ -4889,6 +4889,43 @@ async function botRunQuestion(label) {
   input.value = label;
   botSend();
 }
+// GEMINI FALLBACK CHAIN - Gemma3 27B -> Gemini 1.5 Flash -> Gemini 1.5 Flash 8B
+var _GEMINI_MODELS = ["gemma-3-27b-it","gemini-2.5-flash","gemini-2.5-flash-lite"];
+var _GEMINI_KEY = "AIzaSyDBiuLWxoMmJqgxRHth1L_G_f3Fk4cx7xY";
+
+async function geminiGenerate(prompt, maxTokens) {
+  maxTokens = maxTokens || 1000;
+  var lastErr = "All models failed";
+  for (var i = 0; i < _GEMINI_MODELS.length; i++) {
+    var model = _GEMINI_MODELS[i];
+    try {
+      var url = "https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent?key=" + _GEMINI_KEY;
+      var resp = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{ role: "user", parts: [{ text: prompt }] }],
+          generationConfig: { maxOutputTokens: maxTokens, temperature: 0.7 }
+        })
+      });
+      var data = await resp.json();
+      if (!resp.ok) {
+        var em = (data.error && data.error.message) ? data.error.message : ("HTTP " + resp.status);
+        if (resp.status === 429 || resp.status === 404 || resp.status === 503) { lastErr = model + ": " + em; continue; }
+        throw new Error(em);
+      }
+      var txt = data.candidates && data.candidates[0] && data.candidates[0].content &&
+                data.candidates[0].content.parts && data.candidates[0].content.parts[0]
+                ? data.candidates[0].content.parts[0].text : null;
+      if (!txt) { lastErr = "Empty response from " + model; continue; }
+      if (i > 0) console.info("HPS Bot: fallback used " + model);
+      return txt;
+    } catch(e) { lastErr = model + ": " + e.message; }
+  }
+  throw new Error(lastErr);
+}
+
+
 // ── AI-POWERED BOT SEND ───────────────────────────────────────────────────────
 // Conversation history for multi-turn context
 var _botHistory = [];
@@ -5013,25 +5050,8 @@ async function botSend() {
     var messages = _botHistory.slice();
 
     // 4. Call Claude API
-    var geminiMessages = messages.map(function(m) {
-      return { role: m.role === 'assistant' ? 'model' : 'user', parts: [{ text: m.content }] };
-    });
-    var response = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemma-3-27b-it:generateContent?key=AIzaSyDBiuLWxoMmJqgxRHth1L_G_f3Fk4cx7xY', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        contents: [{ role: 'user', parts: [{ text: systemPrompt + '\n\nUser message: ' + messages[messages.length-1].content }] }],
-        generationConfig: { maxOutputTokens: 1000, temperature: 0.7 }
-      })
-    });
-    var data = await response.json();
-    if (!response.ok) {
-      var errMsg = (data.error && data.error.message) ? data.error.message : ('API error ' + response.status);
-      throw new Error(errMsg);
-    }
-    var answer = data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0]
-      ? data.candidates[0].content.parts[0].text
-      : 'Sorry, I could not get a response. Please try again.';
+    var fullPrompt = systemPrompt + '\n\nUser message: ' + messages[messages.length-1].content;
+    var answer = await geminiGenerate(fullPrompt, 1000);
 
     // Store assistant reply in history
     _botHistory.push({ role: 'assistant', content: answer });
@@ -5293,10 +5313,7 @@ async function loadAnalytics(){
       try{
         var snap={parents:parents.length,approvedTutors:approvedTutors,activeEngagements:activeEngs,totalRequests:requests.length,pendingRequests:pendingReqs,conversionRate:convRate+'%',totalRevenue:totalRev,monthRevenue:monthRev,payments:payments.length,confirmedPayments:payments.filter(function(p){return p.status==='confirmed';}).length,sessions:sessions.length,completedSessions:sessions.filter(function(s){return s.status==='completed';}).length,openReports:openReps,topSubjects:(function(){var m={};requests.forEach(function(r){(r.subjects||[]).forEach(function(s){m[s]=(m[s]||0)+1;});});return Object.entries(m).sort(function(a,b){return b[1]-a[1];}).slice(0,5);})(),genderSplit:{male:tutors.filter(function(t){return t.gender==='male';}).length,female:tutors.filter(function(t){return t.gender==='female';}).length},parentsByState:(function(){var m={};parents.forEach(function(p){if(p.state)m[p.state]=(m[p.state]||0)+1;});return m;})()};
         var anlSys = 'You are a sharp business analyst for HPS, a Nigerian home tutoring platform. Give 4-5 specific actionable insights from the live data. Mention real numbers. Cover: biggest opportunity, biggest risk, operational priority, growth signal. Use <strong> for key points. Use <br><br> between insights. No bullets, no headers. Under 250 words.';
-        var r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemma-3-27b-it:generateContent?key=AIzaSyDBiuLWxoMmJqgxRHth1L_G_f3Fk4cx7xY',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{role:'user',parts:[{text:anlSys+'\n\nAnalyze this live HPS platform data: '+JSON.stringify(snap)}]}],generationConfig:{maxOutputTokens:600,temperature:0.5}})});
-        var d=await r.json();
-        if(!r.ok){throw new Error((d.error&&d.error.message)?d.error.message:('API error '+r.status));}
-        var txt=d.candidates&&d.candidates[0]&&d.candidates[0].content&&d.candidates[0].content.parts&&d.candidates[0].content.parts[0]?d.candidates[0].content.parts[0].text:'Could not generate insights.';
+        var txt = await geminiGenerate(anlSys + '\n\nAnalyze this live HPS platform data: ' + JSON.stringify(snap), 600);
         insEl.innerHTML=txt.replace(/\n\n/g,'<br><br>').replace(/\n/g,'<br>');
       }catch(aiErr){insEl.innerHTML='<span style="color:rgba(255,255,255,.5);">AI insights unavailable: '+(aiErr.message||'error')+'</span>';}
     }
