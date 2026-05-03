@@ -2453,7 +2453,7 @@ function openParentFinDetail(parId) {
   /* Payment table */
   h += '<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px;">';
   h += '<div style="font-size:15px;font-weight:800;color:var(--black);">Payment History</div>';
-  h += '<button onclick="openConfirmLatestPayment(''+parId+'')" style="background:var(--green);color:#fff;border:none;border-radius:10px;padding:10px 14px;font-size:12px;font-weight:800;cursor:pointer;">Confirm Latest Payment</button>';
+  h += '<button onclick="openConfirmLatestPayment(\''+parId+'\')" style="background:var(--green);color:#fff;border:none;border-radius:10px;padding:10px 14px;font-size:12px;font-weight:800;cursor:pointer;">Confirm Latest Payment</button>';
   h += '</div>';
   if (pays.length === 0) {
     h += '<div style="background:var(--g50);border:1px solid var(--g200);border-radius:12px;padding:48px;text-align:center;color:var(--g400);font-size:14px;">No payment records on file for this parent.</div>';
@@ -4614,7 +4614,7 @@ function closeAdminBot() {
   document.getElementById('hps-bot-drawer').style.transform='translateX(100%)';
 }
 function botWelcome() {
-  botMsg('bot','<strong>Hello! I'm your HPS Business Assistant.</strong><br>I can pull live data from your platform to answer questions about revenue, students, tutors, operations, and more.<br><br>Try asking something like:<br>• <em>"How many active students do we have?"</em><br>• <em>"What is our revenue this month?"</em><br>• <em>"Show me pending tutor requests"</em><br><br>Or click a category below to explore.');
+  botMsg('bot',"<strong>Hello! I'm your HPS Business Assistant.</strong><br>I can pull live data from your platform to answer questions about revenue, students, tutors, operations, and more.<br><br>Try asking something like:<br>• <em>\"How many active students do we have?\"</em><br>• <em>\"What is our revenue this month?\"</em><br>• <em>\"Show me pending tutor requests\"</em><br><br>Or click a category below to explore.");
   // Build chips
   var chips = document.getElementById('bot-category-chips');
   chips.innerHTML = '';
@@ -4632,7 +4632,7 @@ function botCategoryMenu(catKey) {
   botMsg('user', cat.emoji + ' ' + cat.label);
   var out = '<strong>'+cat.emoji+' '+cat.label+'</strong> — pick a question:<br><div style="display:flex;flex-direction:column;gap:6px;margin-top:8px;">';
   cat.questions.forEach(function(item) {
-    out += '<button onclick="botRunQuestion(''+item.q.replace(/'/g,"\'")+'')" style="background:none;border:1px solid var(--g200);border-radius:8px;padding:7px 12px;text-align:left;font-size:12px;cursor:pointer;color:var(--g800);font-family:var(--fb);transition:all .15s;" onmouseover="this.style.borderColor='var(--ydark)';this.style.background='var(--ypale)'" onmouseout="this.style.borderColor='var(--g200)';this.style.background='none'">'+item.q+'</button>';
+    out += '<button onclick="botRunQuestion(\''+item.q.replace(/'/g,"\\'")+'\')\" style="background:none;border:1px solid var(--g200);border-radius:8px;padding:7px 12px;text-align:left;font-size:12px;cursor:pointer;color:var(--g800);font-family:var(--fb);transition:all .15s;" onmouseover="this.style.borderColor=\'var(--ydark)\';this.style.background=\'var(--ypale)\'" onmouseout="this.style.borderColor=\'var(--g200)\';this.style.background=\'none\'">'+item.q+'</button>';
   });
   out += '</div>';
   botMsg('bot', out);
