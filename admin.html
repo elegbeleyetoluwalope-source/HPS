@@ -4755,7 +4755,7 @@ function closeAdminBot() {
   document.getElementById('hps-bot-drawer').style.transform='translateX(100%)';
 }
 function botWelcome() {
-  botMsg('bot',"<strong>Hello! I'm your HPS Business Assistant.</strong><br>I can pull live data from your platform to answer questions about revenue, students, tutors, operations, and more.<br><br>Try asking something like:<br>• <em>\"How many active students do we have?\"</em><br>• <em>\"What is our revenue this month?\"</em><br>• <em>\"Show me pending tutor requests\"</em><br><br>Or click a category below to explore.");
+  botMsg('bot',"<strong>Hello! I'm your HPS AI Business Assistant.</strong><br>I fetch <strong>live data from your database</strong> and use AI to give intelligent, contextual answers — not just raw numbers.<br><br>Ask me anything in plain English:<br>• <em>How is the business performing this month?</em><br>• <em>Which requests are pending and who submitted them?</em><br>• <em>What should I focus on today?</em><br>• <em>How many tutors do we have and where are they?</em><br><br>Or click a category below for quick queries.");
   // Build chips
   var chips = document.getElementById('bot-category-chips');
   chips.innerHTML = '';
@@ -4779,68 +4779,160 @@ function botCategoryMenu(catKey) {
   botMsg('bot', out);
 }
 async function botRunQuestion(label) {
-  // Find matching fn
-  var fn = null;
-  Object.values(BOT_QB).forEach(function(cat) {
-    cat.questions.forEach(function(item) { if(item.q===label) fn=item.fn; });
-  });
-  botMsg('user', label);
-  var thinking = botThinking();
-  try {
-    var ans = fn ? await fn() : 'No data query available for this question yet.';
-    thinking.innerHTML = ans;
-  } catch(e) {
-    thinking.innerHTML = '<span style="color:var(--red);">Could not fetch data: ' + (e.message||e) + '</span>';
-  }
+  // Route preset questions through the AI engine for intelligent answers
+  var input = document.getElementById('bot-input');
+  input.value = label;
+  botSend();
 }
+// ── AI-POWERED BOT SEND ───────────────────────────────────────────────────────
+// Conversation history for multi-turn context
+var _botHistory = [];
+
+async function botFetchPlatformSnapshot() {
+  // Pull a rich live snapshot of all key metrics from Supabase in parallel
+  var now = new Date();
+  var y = now.getFullYear(), m = String(now.getMonth()+1).padStart(2,'0');
+  var thisMonthStart = y+'-'+m+'-01';
+  var last30 = new Date(now); last30.setDate(last30.getDate()-30);
+  var last30Str = last30.toISOString().split('T')[0];
+
+  var safe = function(p) { return p.catch(function(){ return null; }); };
+
+  var [
+    activeEngs, pendingReqs, approvedTutors, pendingTutors,
+    allPayments, monthPayments, pendingPays,
+    openReports, recentReqs, recentTutorApps,
+    sessions, payouts, ratings, parents, notifications
+  ] = await Promise.all([
+    safe(botDB('hps_engagements', 'status=eq.active&select=id,monthly_fee,parent_id,tutor_id,parent_confirmed,created_at')),
+    safe(botDB('hps_tutor_requests', 'status=eq.pending&select=id,subjects,lga,state,country,created_at,payment_confirmed,total_learners')),
+    safe(botDB('hps_tutors', 'status=eq.approved&select=id,full_name,subjects,state,lga,gender,created_at')),
+    safe(botDB('hps_tutors', 'status=eq.pending&select=id,full_name,created_at')),
+    safe(botDB('hps_payments', 'select=id,amount,status,admin_confirmed,parent_claimed,month_covered,created_at,currency')),
+    safe(botDB('hps_payments', 'status=eq.confirmed&created_at=gte.'+thisMonthStart+'T00:00:00&select=id,amount')),
+    safe(botDB('hps_payments', 'admin_confirmed=eq.false&parent_claimed=eq.true&select=id,amount')),
+    safe(botDB('hps_reports', 'status=eq.open&select=id,created_at')),
+    safe(botDB('hps_tutor_requests', 'order=created_at.desc&limit=10&select=id,status,subjects,lga,state,country,created_at,total_learners,hps_parents(hps_users(full_name))')),
+    safe(botDB('hps_tutors', 'order=created_at.desc&limit=5&select=id,full_name,status,created_at')),
+    safe(botDB('hps_sessions', 'select=id,status,session_date,created_at')),
+    safe(botDB('hps_tutor_payouts', 'select=id,amount,status,created_at')),
+    safe(botDB('hps_ratings', 'select=id,rating,subject,created_at')),
+    safe(botDB('hps_parents', 'select=id,created_at,state')),
+    safe(botDB('hps_notifications', 'order=created_at.desc&limit=5&select=id,title,message,created_at,is_read'))
+  ]);
+
+  var totalRevConfirmed = (allPayments||[]).filter(function(p){return p.status==='confirmed';}).reduce(function(s,p){return s+parseFloat(p.amount||0);},0);
+  var monthRev = (monthPayments||[]).reduce(function(s,p){return s+parseFloat(p.amount||0);},0);
+  var pendingRevAmt = (pendingPays||[]).reduce(function(s,p){return s+parseFloat(p.amount||0);},0);
+  var avgRating = (ratings||[]).length ? ((ratings.reduce(function(s,r){return s+(r.rating||0);},0))/(ratings.length)).toFixed(2) : 'N/A';
+  var totalPayoutPending = (payouts||[]).filter(function(p){return p.status==='pending';}).reduce(function(s,p){return s+parseFloat(p.amount||0);},0);
+  var sessCompleted = (sessions||[]).filter(function(s){return s.status==='completed';}).length;
+  var sessScheduled = (sessions||[]).filter(function(s){return s.status==='scheduled';}).length;
+
+  // New parents in last 30 days
+  var newParents = (parents||[]).filter(function(p){ return p.created_at && p.created_at >= last30Str; }).length;
+  var newTutors30 = (approvedTutors||[]).filter(function(t){ return t.created_at && t.created_at >= last30Str; }).length;
+
+  return {
+    today: now.toISOString().split('T')[0],
+    activeEngagements: (activeEngs||[]).length,
+    confirmedParents: (activeEngs||[]).filter(function(e){return e.parent_confirmed;}).length,
+    pendingRequests: (pendingReqs||[]).length,
+    approvedTutors: (approvedTutors||[]).length,
+    pendingTutorApps: (pendingTutors||[]).length,
+    totalParents: (parents||[]).length,
+    newParentsLast30Days: newParents,
+    newApprovedTutorsLast30Days: newTutors30,
+    revenue: {
+      totalAllTime: totalRevConfirmed,
+      thisMonth: monthRev,
+      pendingConfirmation: pendingRevAmt,
+      pendingPaymentCount: (pendingPays||[]).length
+    },
+    sessions: {
+      completed: sessCompleted,
+      scheduled: sessScheduled,
+      cancelled: (sessions||[]).filter(function(s){return s.status==='cancelled';}).length
+    },
+    openComplaints: (openReports||[]).length,
+    payouts: {
+      pendingAmount: totalPayoutPending,
+      processedCount: (payouts||[]).filter(function(p){return p.status==='processed';}).length
+    },
+    averageRating: avgRating,
+    totalRatings: (ratings||[]).length,
+    recentRequests: (recentReqs||[]).map(function(r){
+      var name = r.hps_parents && r.hps_parents.hps_users ? r.hps_parents.hps_users.full_name : 'Unknown';
+      return { parent: name, subjects: (r.subjects||[]).join(', '), location: (r.lga||'')+(r.state?', '+r.state:''), status: r.status, date: r.created_at ? r.created_at.split('T')[0] : '' };
+    }),
+    recentTutorApplications: (recentTutorApps||[]).map(function(t){ return { name: t.full_name, status: t.status, date: t.created_at ? t.created_at.split('T')[0] : '' }; }),
+    recentNotifications: (notifications||[]).map(function(n){ return { title: n.title, message: n.message, date: n.created_at ? n.created_at.split('T')[0] : '', read: n.is_read }; }),
+    tutorsByState: (function(){
+      var map = {};
+      (approvedTutors||[]).forEach(function(t){ if(t.state) map[t.state]=(map[t.state]||0)+1; });
+      return map;
+    })(),
+    requestsByState: (function(){
+      var map = {};
+      (pendingReqs||[]).forEach(function(r){ var k = r.state||r.country||'Unknown'; map[k]=(map[k]||0)+1; });
+      return map;
+    })()
+  };
+}
+
 async function botSend() {
   var input = document.getElementById('bot-input');
   var val = input.value.trim();
   if (!val) return;
   input.value = '';
   botMsg('user', val);
-  var match = botMatch(val);
-  // Greeting — no thinking bubble needed
-  if (match && match._type === 'greeting') {
-    var r = BOT_GREETINGS.responses[Math.floor(Math.random()*BOT_GREETINGS.responses.length)];
-    botMsg('bot', r); return;
-  }
-  // Thanks — no thinking bubble needed
-  if (match && match._type === 'thanks') {
-    var r = BOT_THANKS.responses[Math.floor(Math.random()*BOT_THANKS.responses.length)];
-    botMsg('bot', r); return;
-  }
   var thinking = botThinking();
-  // Date-based enquiry query
-  if (match && match._type === 'enquiries_by_date') {
-    try {
-      var ans = await botQueryEnquiriesByDate(match.dateRange);
-      thinking.innerHTML = ans;
-    } catch(e) {
-      thinking.innerHTML = '<span style="color:var(--red);">Could not fetch data: '+(e.message||e)+'</span>';
-    }
-    return;
-  }
-  if (match) {
-    try {
-      var ans = await match.fn();
-      thinking.innerHTML = ans;
-    } catch(e) {
-      thinking.innerHTML = '<span style="color:var(--red);">Could not fetch data: '+(e.message||e)+'</span>';
-    }
-  } else {
-    // Check if it looks like a date-only enquiry with no keyword
-    var dateRange = botExtractDateRange(val.toLowerCase());
-    if (dateRange) {
-      try {
-        var ans = await botQueryEnquiriesByDate(dateRange);
-        thinking.innerHTML = ans;
-      } catch(e) {
-        thinking.innerHTML = '<span style="color:var(--red);">Could not fetch data: '+(e.message||e)+'</span>';
-      }
-    } else {
-      thinking.innerHTML = "I'm not sure how to answer that yet. Try asking about:<br><em>revenue, students, tutors, payments, sessions, requests, enquiries, or payouts.</em><br><br>You can also ask date-specific questions like:<br>• <em>\"How many enquiries this week?\"</em><br>• <em>\"Requests in January 2025\"</em><br>• <em>\"Enquiries yesterday\"</em>";
-    }
+
+  try {
+    // 1. Fetch live platform snapshot
+    var snapshot = await botFetchPlatformSnapshot();
+
+    // 2. Build conversation history for Claude (keep last 10 turns for context)
+    _botHistory.push({ role: 'user', content: val });
+    if (_botHistory.length > 20) _botHistory = _botHistory.slice(-20);
+
+    // 3. Build messages array with system context
+    var systemPrompt = 'You are HPS Business Assistant — the intelligent admin AI for Home Prep School, an African home tutoring platform. ' +
+      'You have access to LIVE real-time data from the platform database fetched just now. Answer questions intelligently, concisely, and with genuine business insight. ' +
+      'Speak directly and professionally. Use ₦ for Nigerian Naira. Format numbers with commas. ' +
+      'When giving insights, go beyond just numbers — offer interpretations and actionable observations when relevant. ' +
+      'Use simple HTML for formatting: <strong> for emphasis, <br> for line breaks. Keep responses focused and scannable. ' +
+      'Do NOT use markdown (no **, no ##). ' +
+      'LIVE PLATFORM DATA (as of ' + snapshot.today + '):\n' + JSON.stringify(snapshot, null, 2);
+
+    var messages = _botHistory.slice();
+
+    // 4. Call Claude API
+    var response = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: systemPrompt,
+        messages: messages
+      })
+    });
+
+    var data = await response.json();
+    var answer = data.content && data.content[0] && data.content[0].text
+      ? data.content[0].text
+      : 'Sorry, I could not get a response. Please try again.';
+
+    // Store assistant reply in history
+    _botHistory.push({ role: 'assistant', content: answer });
+
+    // Render — convert newlines to <br> if not already HTML
+    var html = answer.replace(/\n\n/g, '<br><br>').replace(/\n/g, '<br>');
+    thinking.innerHTML = html;
+
+  } catch(e) {
+    thinking.innerHTML = '<span style="color:var(--red);">Error: ' + (e.message || 'Could not reach AI assistant') + '</span>';
   }
 }
 </script>
