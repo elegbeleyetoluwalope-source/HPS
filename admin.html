@@ -4895,7 +4895,9 @@ function closeAdminBot() {
   document.getElementById('hps-bot-drawer').style.transform='translateX(100%)';
 }
 function botWelcome() {
-  botMsg('bot',"<strong>Welcome to HPS Assistant.</strong><br>Type a greeting or ask me anything about the platform.");
+  _botGreeted = false;
+  _botHistory = [];
+  botMsg('bot',"<strong>Welcome to HPS Assistant.</strong><br>Feel free to ask me anything.");
   // Build chips — single scrollable row, tap arrow to expand
   var chips = document.getElementById('bot-category-chips');
   chips.innerHTML = '';
@@ -4977,6 +4979,7 @@ async function geminiGenerate(prompt, maxTokens) {
 // ── AI-POWERED BOT SEND ───────────────────────────────────────────────────────
 // Conversation history for multi-turn context
 var _botHistory = [];
+var _botGreeted = false;
 
 async function botFetchPlatformSnapshot() {
   // Pull a rich live snapshot of all key metrics from Supabase in parallel
@@ -5088,13 +5091,14 @@ async function botSend() {
 
     // 3. Build messages array with system context
     var systemPrompt = 'You are the HPS Personal Assistant, the intelligent AI for HPS, an African home tutoring platform. ' +
-      'GREETING RULE: If the user sends a greeting (hi, hello, hey, good morning, good afternoon, good evening, howdy, sup, or any casual opener), respond ONLY with a warm professional greeting. ' +
+      'GREETING RULE: If this is the FIRST message and it is a greeting (hi, hello, hey, good morning, good afternoon, good evening, or any casual opener), respond ONLY with a warm professional greeting. If the user has already been greeted earlier in the conversation, do NOT greet again — go straight to answering their question. ' +
       'Use this exact tone and structure: greet them back matching their time-of-day if given, introduce yourself as the HPS Personal Assistant, say you are ready to assist them today, then ask one open-ended question like "What would you like to know about the platform today?" or "How may I assist you today?" Keep it to 2-3 sentences, no bullet points, no data. ' +
       'For all other questions: answer using the live platform data below. Be intelligent, concise, and insightful. ' +
       'Speak directly and professionally. Use ₦ for Nigerian Naira. Format numbers with commas. ' +
       'Go beyond raw numbers — offer interpretations and actionable observations. ' +
       'Use simple HTML: <strong> for emphasis, <br> for line breaks. No markdown (no **, no ##). ' +
-      'LIVE PLATFORM DATA (as of ' + snapshot.today + '):\n' + JSON.stringify(snapshot, null, 2);
+      'LIVE PLATFORM DATA (as of ' + snapshot.today + '):\n' + JSON.stringify(snapshot, null, 2) +
+      (_botGreeted ? '\n\nNOTE: The user has already been greeted. Do NOT greet again under any circumstance.' : '');
 
     var messages = _botHistory.slice();
 
@@ -5104,6 +5108,11 @@ async function botSend() {
 
     // Store assistant reply in history
     _botHistory.push({ role: 'assistant', content: answer });
+    // Mark greeted so bot never greets again this session
+    var _greetWords = ['hi','hello','hey','good morning','good afternoon','good evening','howdy','sup','greetings'];
+    if (!_botGreeted && _greetWords.some(function(w){ return val.toLowerCase().trim().startsWith(w); })) {
+      _botGreeted = true;
+    }
 
     // Render — convert newlines to <br> if not already HTML
     var html = answer.replace(/\n\n/g, '<br><br>').replace(/\n/g, '<br>');
