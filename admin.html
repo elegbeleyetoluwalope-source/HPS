@@ -4895,7 +4895,7 @@ function closeAdminBot() {
   document.getElementById('hps-bot-drawer').style.transform='translateX(100%)';
 }
 function botWelcome() {
-  botMsg('bot',"<strong>Hello! I'm your HPS AI Business Assistant.</strong><br>I fetch <strong>live data from your database</strong> and use AI to give intelligent, contextual answers.<br><br>Ask me anything: <em>revenue, tutors, parents, requests, operations</em> — or tap a category below.");
+  botMsg('bot',"<strong>Welcome to HPS Assistant.</strong><br>Type a greeting or ask me anything about the platform.");
   // Build chips — single scrollable row, tap arrow to expand
   var chips = document.getElementById('bot-category-chips');
   chips.innerHTML = '';
@@ -5087,12 +5087,13 @@ async function botSend() {
     if (_botHistory.length > 20) _botHistory = _botHistory.slice(-20);
 
     // 3. Build messages array with system context
-    var systemPrompt = 'You are HPS Business Assistant — the intelligent admin AI for Home Prep School, an African home tutoring platform. ' +
-      'You have access to LIVE real-time data from the platform database fetched just now. Answer questions intelligently, concisely, and with genuine business insight. ' +
+    var systemPrompt = 'You are the HPS Personal Assistant, the intelligent AI for HPS, an African home tutoring platform. ' +
+      'GREETING RULE: If the user sends a greeting (hi, hello, hey, good morning, good afternoon, good evening, howdy, sup, or any casual opener), respond ONLY with a warm professional greeting. ' +
+      'Use this exact tone and structure: greet them back matching their time-of-day if given, introduce yourself as the HPS Personal Assistant, say you are ready to assist them today, then ask one open-ended question like "What would you like to know about the platform today?" or "How may I assist you today?" Keep it to 2-3 sentences, no bullet points, no data. ' +
+      'For all other questions: answer using the live platform data below. Be intelligent, concise, and insightful. ' +
       'Speak directly and professionally. Use ₦ for Nigerian Naira. Format numbers with commas. ' +
-      'When giving insights, go beyond just numbers — offer interpretations and actionable observations when relevant. ' +
-      'Use simple HTML for formatting: <strong> for emphasis, <br> for line breaks. Keep responses focused and scannable. ' +
-      'Do NOT use markdown (no **, no ##). ' +
+      'Go beyond raw numbers — offer interpretations and actionable observations. ' +
+      'Use simple HTML: <strong> for emphasis, <br> for line breaks. No markdown (no **, no ##). ' +
       'LIVE PLATFORM DATA (as of ' + snapshot.today + '):\n' + JSON.stringify(snapshot, null, 2);
 
     var messages = _botHistory.slice();
