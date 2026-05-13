@@ -1123,7 +1123,7 @@ async function handleLogin(btn) {
   var pass = document.getElementById('login-password').value.trim();
   if (!email || !pass) { showAl('auth-alert', 'Please enter your email and password.', 'e'); return; }
   if (!btn) btn = document.querySelector('#form-login .btn-p');
-  btn.textContent = 'Signing in&hellip;'; btn.disabled = true;
+  btn.textContent = 'Signing in...'; btn.disabled = true;
   try {
     var user = await loginUser(email, pass);
     closeAuth();
@@ -1143,7 +1143,7 @@ async function changePassword() {
   if (!oldPass || !newPass || !confPass) { showAl('chg-alert','Please fill all fields.','e'); return; }
   if (newPass.length < 8) { showAl('chg-alert','New password must be at least 8 characters.','e'); return; }
   if (newPass !== confPass) { showAl('chg-alert','New passwords do not match.','e'); return; }
-  var btn = document.getElementById('chg-btn'); btn.textContent = 'Saving&hellip;'; btn.disabled = true;
+  var btn = document.getElementById('chg-btn'); btn.textContent = 'Saving...'; btn.disabled = true;
   try {
     var oldHash = await sha256(oldPass);
     var check = await db('hps_users','GET',null,'id=eq.'+currentUser.id+'&password_hash=eq.'+encodeURIComponent(oldHash)+'&select=id');
@@ -1169,7 +1169,7 @@ async function handleRegister(btn) {
   if (pass !== conf) { showAl('auth-alert','Passwords do not match. Please re-enter.','e'); return; }
   if (parseInt(captchaAns) !== window._hpsCaptchaAnswer) { showAl('auth-alert','Incorrect answer to the security check.','e'); return; }
   if (!btn) btn = document.querySelector('#form-register .btn-p');
-  btn.textContent = 'Creating&hellip;'; btn.disabled = true;
+  btn.textContent = 'Creating...'; btn.disabled = true;
   try {
     var user = await registerParent({ fname,lname,email,phone,state,password:pass });
     // Clear all register fields
@@ -1199,7 +1199,7 @@ async function handleTutorApply(btn) {
     if (!document.getElementById(ids[i]).value.trim()) { showAl('tutor-alert','Please fill all required fields.','e'); return; }
   }
   if (!btn) btn = document.querySelector('#tutor-form .btn-p');
-  btn.textContent = 'Submitting&hellip;'; btn.disabled = true;
+  btn.textContent = 'Submitting...'; btn.disabled = true;
   try {
     await submitTutorApplication({
       fname: document.getElementById('t-fname').value.trim(),
@@ -1295,7 +1295,7 @@ function logout() {
 // HELPERS
 // ================================================================
 function stars(n) { return '&#9733;'.repeat(n||0) + '&#9734;'.repeat(5-(n||0)); }
-function money(v) { return '&#8358;' + (parseFloat(v)||0).toLocaleString(); }
+function money(v) { return '₦' + (parseFloat(v)||0).toLocaleString(); }
 function dt(s) { return s ? s.substring(0,10) : '&mdash;'; }
 function badge(status) {
   var map = { active:'bdg-g', approved:'bdg-g', confirmed:'bdg-g', processed:'bdg-g', resolved:'bdg-g', completed:'bdg-g',
@@ -1573,7 +1573,7 @@ async function submitRequest(btn) {
   var lga  = document.getElementById('req-lga').value.trim();
   if (!subj || !lga) { showAl('req-alert','Please complete all required fields.','e'); return; }
   var btn = document.querySelector('#parent-page-request .btn-p');
-  btn.textContent = 'Submitting&hellip;'; btn.disabled = true;
+  btn.textContent = 'Submitting...'; btn.disabled = true;
   try {
     var pid = await getParentId();
     var isAdult = document.getElementById('req-type').value === 'adult';
@@ -1608,7 +1608,7 @@ async function submitPayment() {
   var month  = document.getElementById('pay-month').value;
   if (!amount || !ref) { showAl('pay-alert','Please enter the amount and payment reference.','e'); return; }
   var btn = document.querySelector('#parent-page-payments .btn-p');
-  btn.textContent = 'Saving&hellip;'; btn.disabled = true;
+  btn.textContent = 'Saving...'; btn.disabled = true;
   try {
     var pid = await getParentId();
     var eng = await getActiveEngagement(pid);
@@ -1638,7 +1638,7 @@ async function submitRating(btn) {
   var score   = parseInt(document.getElementById('rate-score').value);
   var comment = document.getElementById('rate-comment').value.trim();
   var btn = document.querySelector('#parent-page-ratings .btn-p');
-  btn.textContent = 'Saving&hellip;'; btn.disabled = true;
+  btn.textContent = 'Saving...'; btn.disabled = true;
   try {
     var pid = await getParentId();
     var eng = await getActiveEngagement(pid);
@@ -1657,7 +1657,7 @@ async function submitReport() {
   var text = document.getElementById('report-text').value.trim();
   if (!text) { showAl('report-alert','Please describe the issue before submitting.','e'); return; }
   var btn = document.querySelector('#parent-page-report .btn-red');
-  btn.textContent = 'Submitting&hellip;'; btn.disabled = true;
+  btn.textContent = 'Submitting...'; btn.disabled = true;
   try {
     var pid = await getParentId();
     var eng = await getActiveEngagement(pid);
@@ -1789,7 +1789,7 @@ async function addAvailability() {
   var time = document.getElementById('avail-time').value.trim();
   if (!date || !time) { showAl('avail-alert','Please select a date and enter a time slot.','e'); return; }
   var btn = document.querySelector('#tutor-page-availability .btn-p');
-  btn.textContent = 'Saving&hellip;'; btn.disabled = true;
+  btn.textContent = 'Saving...'; btn.disabled = true;
   try {
     var t = await getTutorRow(); if (!t) throw new Error('Tutor profile not found.');
     await db('hps_tutor_availability','POST',{ tutor_id: t.id, available_date: date, time_slot: time, is_booked: false });
@@ -1816,7 +1816,7 @@ async function loadEarnings() {
 
 async function saveProfile() {
   var btn = document.querySelector('#tutor-page-profile .btn-p');
-  btn.textContent = 'Saving&hellip;'; btn.disabled = true;
+  btn.textContent = 'Saving...'; btn.disabled = true;
   try {
     var t = await getTutorRow(); if (!t) throw new Error('Tutor profile not found.');
     await db('hps_tutors?id=eq.'+t.id,'PATCH',{
@@ -2122,7 +2122,7 @@ function filterByState(val) { loadAdminTutors(val); }
 function filterByTutorStatus(val) { loadAdminTutors('', val); }
 
 async function toggleTutorActive(tutorId, userId, makeActive, btn) {
-  btn.textContent = '&hellip;'; btn.disabled = true;
+  btn.textContent = '...'; btn.disabled = true;
   try {
     // hps_tutors has no is_active column &mdash; control access via hps_users.is_active only
     // Also update hps_tutors.status so the badge reflects the state correctly
@@ -2140,7 +2140,7 @@ async function toggleTutorActive(tutorId, userId, makeActive, btn) {
 
 async function deleteTutor(tutorId, userId, btn) {
   if (!confirm('Permanently delete this tutor? All their sessions, engagements and earnings records will also be removed. This cannot be undone.')) return;
-  btn.textContent = '&hellip;'; btn.disabled = true;
+  btn.textContent = '...'; btn.disabled = true;
   try {
     // Delete dependent records first to avoid FK violations
     await db('hps_tutor_availability?tutor_id=eq.'+tutorId,'DELETE',null);
@@ -2227,7 +2227,7 @@ function toggleApp(bodyId) {
 
 
 async function approveApp(tutorId, btn) {
-  btn.textContent = '&hellip;'; btn.disabled = true;
+  btn.textContent = '...'; btn.disabled = true;
   // capture tutor email before approving
   var _preApprove = null;
   try { _preApprove = await db('hps_tutors','GET',null,'id=eq.'+tutorId+'&select=email,full_name'); } catch(e){}
@@ -2310,7 +2310,7 @@ async function approveApp(tutorId, btn) {
   } catch(err) { btn.textContent='Approve'; btn.disabled=false; alert('Error: '+err.message); }
 }
 async function rejectApp(tutorId, btn) {
-  btn.textContent = '&hellip;'; btn.disabled = true;
+  btn.textContent = '...'; btn.disabled = true;
   try {
     await db('hps_tutors?id=eq.'+tutorId,'PATCH',{ status:'rejected' });
     document.getElementById('app-btns-'+tutorId).innerHTML = '<span class="bdg bdg-r" style="padding:6px 12px;">Rejected</span>';
@@ -2408,7 +2408,7 @@ async function confirmPayment(payId, totalAmt, btn) {
   var remPct = parseFloat(pctEl ? pctEl.value : 0)||0;
   var tutorPayoutAmt = totalAmt - remAmt;
   if (tutorPayoutAmt < 0) { alert('Remittance cannot exceed the total payment amount.'); return; }
-  btn.textContent='&hellip;'; btn.disabled=true;
+  btn.textContent='...'; btn.disabled=true;
   try {
     // 1. Update the payment record with remittance breakdown
     var pays = await db('hps_payments','GET',null,'id=eq.'+payId+'&select=parent_id,amount,month_covered,engagement_id');
@@ -2492,7 +2492,7 @@ async function loadAdminPayouts() {
   } catch(err) { tbody.innerHTML = emptyRow(5, err.message); }
 }
 async function processPayout(payoutId, btn) {
-  btn.textContent='&hellip;'; btn.disabled=true;
+  btn.textContent='...'; btn.disabled=true;
   try {
     var payout = await db('hps_tutor_payouts','GET',null,'id=eq.'+payoutId+'&select=tutor_id,amount,month_covered');
     await db('hps_tutor_payouts?id=eq.'+payoutId,'PATCH',{ status:'processed', processed_by:currentUser.id, processed_at:new Date().toISOString() });
@@ -3583,7 +3583,7 @@ async function loadAdminParents() {
 
 async function deleteParent(userId, parentId, btn) {
   if (!confirm('Are you sure you want to delete this parent account? This cannot be undone.')) return;
-  btn.textContent = '&hellip;'; btn.disabled = true;
+  btn.textContent = '...'; btn.disabled = true;
   try {
     if (parentId) await db('hps_parents?id=eq.'+parentId,'DELETE',null);
     if (userId)   await db('hps_users?id=eq.'+userId,'DELETE',null);
@@ -3606,7 +3606,7 @@ async function editParent(userId, parentId, btn) {
   var newState = prompt('State:', curState);
   if (newState === null) return;
 
-  btn.textContent = '&hellip;'; btn.disabled = true;
+  btn.textContent = '...'; btn.disabled = true;
   try {
     if (userId) await db('hps_users?id=eq.'+userId,'PATCH',{ full_name: newName.trim(), email: newEmail.trim() });
     if (parentId) await db('hps_parents?id=eq.'+parentId,'PATCH',{ state: newState.trim() });
@@ -3646,7 +3646,7 @@ async function loadAdminAdmins() {
 
 async function deleteAdminUser(userId, btn) {
   if (!confirm('Delete this admin account? They will lose access immediately.')) return;
-  btn.textContent = '&hellip;'; btn.disabled = true;
+  btn.textContent = '...'; btn.disabled = true;
   try {
     await db('hps_users?id=eq.'+userId,'DELETE',null);
     btn.closest('tr').remove();
@@ -3665,7 +3665,7 @@ async function editAdminUser(userId, btn) {
   var newPassRaw = prompt('New password (leave blank to keep current):','');
   if (newPassRaw === null) return;
 
-  btn.textContent = '&hellip;'; btn.disabled = true;
+  btn.textContent = '...'; btn.disabled = true;
   try {
     var patch = { full_name: newName.trim(), email: newEmail.trim() };
     if (newPassRaw && newPassRaw.trim().length >= 8) {
@@ -3740,7 +3740,7 @@ async function saveAdminZoom(engId, btn) {
   var input = document.getElementById('zoom-inp-'+engId);
   if (!input) return;
   var link = input.value.trim();
-  btn.textContent = '&hellip;'; btn.disabled = true;
+  btn.textContent = '...'; btn.disabled = true;
   try {
     await db('hps_engagements?id=eq.'+engId,'PATCH',{ zoom_link: link || null });
     btn.textContent = 'Saved &#10003;'; btn.style.background = 'var(--green)'; btn.style.color = '#fff';
@@ -3766,7 +3766,7 @@ async function saveParentZoom(btn) {
   if (!input) return;
   var link = input.value.trim();
   if (link && !link.startsWith('http')) { showAl('zoom-alert-par','Please enter a valid URL starting with https://','e'); return; }
-  btn.textContent = '&hellip;'; btn.disabled = true;
+  btn.textContent = '...'; btn.disabled = true;
   try {
     var pid = await getParentId();
     var eng = await getActiveEngagement(pid);
@@ -3907,7 +3907,7 @@ async function adminSaveSubjectPrice(safeId, dbId, originalKey) {
   }
   inp.style.borderColor = 'var(--g200)';
   var btn = inp.nextElementSibling;
-  if (btn) { btn.textContent = '&hellip;'; btn.disabled = true; }
+  if (btn) { btn.textContent = '...'; btn.disabled = true; }
   try {
     await db('hps_subject_pricing?id=eq.'+dbId,'PATCH',{ monthly_fee: newPrice, updated_at: new Date().toISOString() });
     HPS_PRICING[originalKey.toLowerCase()] = newPrice;
@@ -4028,7 +4028,7 @@ async function admLogin() {
   var al    = document.getElementById('adm-alert');
   al.innerHTML = '';
   if (!email || !pass) { al.innerHTML = '<div class="al al-e">Please enter your credentials.</div>'; return; }
-  btn.textContent = 'Verifying&hellip;'; btn.disabled = true;
+  btn.textContent = 'Verifying...'; btn.disabled = true;
   try {
     var hash = await sha256(pass);
     var res = await fetch(SUPA_URL + '/rest/v1/hps_users?email=eq.' + encodeURIComponent(email) + '&password_hash=eq.' + encodeURIComponent(hash) + '&role=eq.admin&is_active=eq.true&select=id,email,role,full_name,phone', {
@@ -4068,7 +4068,7 @@ async function saveTdmCredentials(userId) {
   if (!newEmail) { alertEl.innerHTML='<div class="al al-e">Email cannot be empty.</div>'; return; }
   if (newPass && newPass.length < 8) { alertEl.innerHTML='<div class="al al-e">Password must be at least 8 characters.</div>'; return; }
   if (newPass && newPass !== newPass2) { alertEl.innerHTML='<div class="al al-e">Passwords do not match.</div>'; return; }
-  var btn = event.target; btn.textContent='Saving&hellip;'; btn.disabled=true;
+  var btn = event.target; btn.textContent='Saving...'; btn.disabled=true;
   try {
     var patch = { email: newEmail };
     if (newPass) patch.password_hash = await sha256(newPass);
@@ -4084,7 +4084,7 @@ async function saveTdmCredentials(userId) {
 async function saveTdmAdminNotes(tutorId) {
   var notes = document.getElementById('tdm-admin-notes');
   if (!notes) return;
-  var btn = event.target; btn.textContent='Saving&hellip;'; btn.disabled=true;
+  var btn = event.target; btn.textContent='Saving...'; btn.disabled=true;
   try {
     await db('hps_tutors?id=eq.'+tutorId,'PATCH',{ admin_notes: notes.value.trim() });
     btn.textContent='&#10003; Saved'; btn.style.background='var(--green)'; btn.style.color='#fff';
@@ -5315,7 +5315,7 @@ var _anlLoaded=false;
 
 async function loadAnalytics(){
   var updEl=document.getElementById('anl-last-updated');
-  if(updEl)updEl.textContent='Loading live data&hellip;';
+  if(updEl)updEl.textContent='Loading live data...';
   var ids=['anl-revenue-chart','anl-funnel','anl-growth-chart','anl-subjects-chart','anl-gender-chart','anl-parent-state','anl-tutor-state','anl-payment-status','anl-confirmation','anl-sessions','anl-health'];
   ids.forEach(function(id){var e=document.getElementById(id);if(e)e.innerHTML='<div style="height:120px;background:linear-gradient(90deg,var(--g100) 25%,var(--g50) 50%,var(--g100) 75%);background-size:200%;border-radius:8px;animation:shimmer 1.4s infinite;"></div>';});
   var kpiEl=document.getElementById('anl-kpi-strip');
