@@ -330,7 +330,7 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
 #adm-wrap.gone{display:none!important;}
 .abox{background:var(--white);border-radius:18px;padding:40px 36px;width:100%;max-width:400px;box-shadow:0 24px 80px rgba(0,0,0,.4);}
 
-/* ── Financial Detail Overlay ── */
+/* -- Financial Detail Overlay -- */
 #fin-detail-overlay {
   display:none;
   position:fixed;
@@ -384,6 +384,32 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
   .cu-del { background:#FEF2F2;color:#DC2626;border:1px solid #FECACA;padding:6px 14px;border-radius:8px;font-size:11px;font-weight:700;cursor:pointer;font-family:var(--fb);transition:all .2s;white-space:nowrap; }
   .cu-del:hover { background:#DC2626;color:white; }
   .cu-del:disabled { opacity:.4;cursor:not-allowed; }
+
+/* -- MOBILE: Tutors & Parents card layout -- */
+.tutor-mobile-cards, .parents-mobile-cards { display:none; flex-direction:column; gap:10px; }
+@media(max-width:768px){
+  .tutor-desktop-table, .parents-desktop-table { display:none !important; }
+  .tutor-mobile-cards, .parents-mobile-cards { display:flex !important; }
+}
+.person-card {
+  background:var(--white);border:1px solid var(--g200);border-radius:14px;padding:14px 16px;
+  box-shadow:var(--sh1);
+}
+.person-card-top { display:flex;align-items:center;gap:10px;margin-bottom:10px; }
+.person-card-name { font-size:14px;font-weight:700;color:var(--black);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis; }
+.person-card-meta { font-size:11px;color:var(--g400);margin-top:2px;line-height:1.5; }
+.person-card-row { display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px; }
+.person-card-actions { display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding-top:10px;border-top:1px solid var(--g100); }
+.wa-btn-green {
+  display:inline-flex;align-items:center;justify-content:center;
+  width:32px;height:32px;border-radius:8px;background:#25D366;
+  text-decoration:none;flex-shrink:0;cursor:pointer;border:none;
+}
+.wa-btn-grey {
+  display:inline-flex;align-items:center;justify-content:center;
+  width:32px;height:32px;border-radius:8px;background:var(--g100);
+  flex-shrink:0;opacity:.45;cursor:default;
+}
 </style>
 </head>
 <body>
@@ -410,7 +436,7 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
       <svg width="110" height="28" viewBox="0 0 110 28" xmlns="http://www.w3.org/2000/svg"><rect x="0" y="1" width="22" height="22" rx="5" fill="#F5C800"/><text x="11" y="15.5" font-family="Georgia,serif" font-size="10" font-weight="900" fill="#080808" text-anchor="middle">HPS</text><text x="28" y="11" font-family="'Playfair Display',Georgia,serif" font-size="10" font-weight="800" fill="#ffffff" dominant-baseline="middle">Home Prep</text><text x="28" y="21" font-family="'DM Sans',system-ui,sans-serif" font-size="7" font-weight="600" fill="#F5C800" letter-spacing="1.5" dominant-baseline="middle">SCHOOL</text></svg>
       <span style="font-size:9px;font-weight:700;color:rgba(255,255,255,.3);text-transform:uppercase;letter-spacing:.8px;line-height:1.3;">Admin<br>Panel</span>
       </div>
-      <button onclick="closeAdmSidebar()" style="display:none;background:rgba(255,255,255,.08);border:none;color:rgba(255,255,255,.5);width:28px;height:28px;border-radius:6px;cursor:pointer;font-size:16px;line-height:1;" class="adm-sidebar-close">×</button>
+      <button onclick="closeAdmSidebar()" style="display:none;background:rgba(255,255,255,.08);border:none;color:rgba(255,255,255,.5);width:28px;height:28px;border-radius:6px;cursor:pointer;font-size:16px;line-height:1;" class="adm-sidebar-close">&times;</button>
     </div>
     <div class="snav">
       <div class="sitem active" onclick="showPP('admin','dashboard',this)">Dashboard</div>
@@ -460,25 +486,25 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
         <div class="pgt">Platform Overview</div>
         <p class="pgs">Live status of all engagements, requests, and finances.</p>
         <div class="srow">
-          <div class="scard"><div class="slbl">Active Engagements</div><div class="sval adm-engs">—</div></div>
-          <div class="scard"><div class="slbl">Pending Requests</div><div class="sval adm-reqs" style="color:var(--ydark);">—</div></div>
-          <div class="scard"><div class="slbl">Total Tutors</div><div class="sval adm-tuts">—</div></div>
-          <div class="scard"><div class="slbl">Revenue This Month</div><div class="sval adm-rev" style="font-size:1.2rem;">—</div></div>
+          <div class="scard"><div class="slbl">Active Engagements</div><div class="sval adm-engs">&mdash;</div></div>
+          <div class="scard"><div class="slbl">Pending Requests</div><div class="sval adm-reqs" style="color:var(--ydark);">&mdash;</div></div>
+          <div class="scard"><div class="slbl">Total Tutors</div><div class="sval adm-tuts">&mdash;</div></div>
+          <div class="scard"><div class="slbl">Revenue This Month</div><div class="sval adm-rev" style="font-size:1.2rem;">&mdash;</div></div>
         </div>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px;">
           <div class="card">
             <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--g600);margin-bottom:16px;">Pending Actions</div>
             <div style="font-size:13px;" id="adm-pending-actions">
-              <div class="fxb" style="padding:10px 0;border-bottom:1px solid var(--g100);"><span>Unreviewed applications</span><span class="bdg bdg-y adm-pending-apps">—</span></div>
-              <div class="fxb" style="padding:10px 0;border-bottom:1px solid var(--g100);"><span>Open parent reports</span><span class="bdg bdg-r adm-pending-reps">—</span></div>
-              <div class="fxb" style="padding:10px 0;border-bottom:1px solid var(--g100);"><span>Payments to confirm</span><span class="bdg bdg-y adm-pending-pays">—</span></div>
-              <div class="fxb" style="padding:10px 0;"><span>Unmatched requests</span><span class="bdg bdg-b adm-unmatched">—</span></div>
+              <div class="fxb" style="padding:10px 0;border-bottom:1px solid var(--g100);"><span>Unreviewed applications</span><span class="bdg bdg-y adm-pending-apps">&mdash;</span></div>
+              <div class="fxb" style="padding:10px 0;border-bottom:1px solid var(--g100);"><span>Open parent reports</span><span class="bdg bdg-r adm-pending-reps">&mdash;</span></div>
+              <div class="fxb" style="padding:10px 0;border-bottom:1px solid var(--g100);"><span>Payments to confirm</span><span class="bdg bdg-y adm-pending-pays">&mdash;</span></div>
+              <div class="fxb" style="padding:10px 0;"><span>Unmatched requests</span><span class="bdg bdg-b adm-unmatched">&mdash;</span></div>
             </div>
           </div>
           <div class="card">
             <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--g600);margin-bottom:16px;">Recent Activity</div>
             <div style="font-size:13px;color:var(--g600);" id="adm-recent-activity">
-              <div style="padding:16px 0;text-align:center;color:var(--g400);">Loading…</div>
+              <div style="padding:16px 0;text-align:center;color:var(--g400);">Loading&hellip;</div>
             </div>
           </div>
         </div>
@@ -490,13 +516,13 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;">
           <button class="btn btn-o btn-sm" data-tier-filter="" onclick="filterAdminReqByTier('')" style="background:var(--black);color:var(--white);border-color:var(--black);">All Plans</button>
           <button class="btn btn-o btn-sm" data-tier-filter="basic"   onclick="filterAdminReqByTier('basic')">Basic only</button>
-          <button class="btn btn-o btn-sm" data-tier-filter="premium" onclick="filterAdminReqByTier('premium')">Premium ⭐ only</button>
+          <button class="btn btn-o btn-sm" data-tier-filter="premium" onclick="filterAdminReqByTier('premium')">Premium &#11088; only</button>
           <button class="btn btn-o btn-sm" data-tier-filter="mixed"   onclick="filterAdminReqByTier('mixed')">Mixed</button>
         </div>
         <div class="twrap">
           <table>
             <thead><tr><th>Parent</th><th>Plan</th><th>Subjects</th><th>Learners</th><th>Location</th><th>Est. / month</th><th>Status</th><th>Payment</th><th>Action</th></tr></thead>
-            <tbody id="admin-req-tbody"><tr><td colspan="8" style="text-align:center;color:var(--g400);padding:24px;">Loading…</td></tr></tbody>
+            <tbody id="admin-req-tbody"><tr><td colspan="8" style="text-align:center;color:var(--g400);padding:24px;">Loading&hellip;</td></tr></tbody>
           </table>
         </div>
       </div>
@@ -510,7 +536,7 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
             <button class="btn btn-p btn-sm" onclick="runMatching()">Run Matching</button>
           </div>
         </div>
-        <div id="match-loading" class="hidden"><div class="al al-i">Scanning tutors in database…</div></div>
+        <div id="match-loading" class="hidden"><div class="al al-i">Scanning tutors in database&hellip;</div></div>
         <div id="match-results" class="hidden">
           <div style="font-size:12px;font-weight:700;color:var(--g600);text-transform:uppercase;letter-spacing:.5px;margin-bottom:16px;">Top 3 Matches Found</div>
           <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;" id="match-cards"></div>
@@ -525,24 +551,30 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
           <select style="width:auto;" onchange="filterByState(this.value)"><option value="">All Countries</option><option value="NG">🇳🇬 Nigeria</option><option value="KE">🇰🇪 Kenya</option><option value="GH">🇬🇭 Ghana</option><option value="ZA">🇿🇦 South Africa</option><option value="UG">🇺🇬 Uganda</option><option value="CA">🇨🇦 Canada</option><option value="US">🇺🇸 USA</option><option value="GB">🇬🇧 UK</option><option value="AU">🇦🇺 Australia</option></select>
           <select style="width:auto;" onchange="filterByTutorStatus(this.value)"><option value="">All Statuses</option><option value="approved">Approved</option><option value="pending">Pending</option><option value="rejected">Rejected</option></select>
         </div>
-        <div class="twrap">
+        <!-- Desktop table -->
+        <div class="twrap tutor-desktop-table">
           <table>
-            <thead><tr><th style="width:48px;"></th><th>Name</th><th>Subjects</th><th>Location</th><th>Gender</th><th>Status</th><th>Action</th></tr></thead>
-            <tbody id="tutors-tbody"><tr><td colspan="7" style="text-align:center;color:var(--g400);padding:24px;">Loading…</td></tr></tbody>
+            <thead><tr><th style="width:44px;"></th><th>Name</th><th>Subjects</th><th>Location</th><th>Gender</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="tutors-tbody"><tr><td colspan="7" style="text-align:center;color:var(--g400);padding:24px;">Loading&hellip;</td></tr></tbody>
           </table>
         </div>
+        <!-- Mobile card list -->
+        <div id="tutors-cards" class="tutor-mobile-cards" style="display:none;"></div>
       </div>
 
       <div id="admin-page-parents" class="ppage">
         <div class="pgt">Parent Accounts</div>
         <p class="pgs">All registered parent accounts on the platform.</p>
         <div id="admin-parents-summary" style="display:flex;gap:12px;margin-bottom:16px;flex-wrap:wrap;"></div>
-        <div class="twrap">
+        <!-- Desktop table -->
+        <div class="twrap parents-desktop-table">
           <table>
-            <thead><tr><th style="width:48px;"></th><th>Name</th><th>Email</th><th>Location</th><th>Joined</th><th>Status</th><th>Active Plan</th><th>Actions</th></tr></thead>
-            <tbody id="admin-parents-tbody"><tr><td colspan="8" style="text-align:center;color:var(--g400);padding:24px;">Loading…</td></tr></tbody>
+            <thead><tr><th>#</th><th>Name</th><th>Email</th><th>Location</th><th>Joined</th><th>Status</th><th>Plan</th><th>Actions</th></tr></thead>
+            <tbody id="admin-parents-tbody"><tr><td colspan="8" style="text-align:center;color:var(--g400);padding:24px;">Loading&hellip;</td></tr></tbody>
           </table>
         </div>
+        <!-- Mobile card list -->
+        <div id="parents-cards" class="parents-mobile-cards"></div>
       </div>
 
       <div id="admin-page-admins" class="ppage">
@@ -554,7 +586,7 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
         <div class="twrap">
           <table>
             <thead><tr><th>Name</th><th>Email</th><th>Created</th><th>Status</th><th>Actions</th></tr></thead>
-            <tbody id="admin-admins-tbody"><tr><td colspan="5" style="text-align:center;color:var(--g400);padding:24px;">Loading…</td></tr></tbody>
+            <tbody id="admin-admins-tbody"><tr><td colspan="5" style="text-align:center;color:var(--g400);padding:24px;">Loading&hellip;</td></tr></tbody>
           </table>
         </div>
       </div>
@@ -562,7 +594,7 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
       <div id="admin-page-applications" class="ppage">
         <div class="pgt">Tutor Applications</div>
         <p class="pgs">Review new applications and approve or reject each tutor.</p>
-        <div id="admin-apps-container"><div style="text-align:center;color:var(--g400);padding:24px;">Loading…</div></div>
+        <div id="admin-apps-container"><div style="text-align:center;color:var(--g400);padding:24px;">Loading&hellip;</div></div>
       </div>
 
       <div id="admin-page-payments" class="ppage">
@@ -570,8 +602,8 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
         <p class="pgs">Confirm parent payments and set the commission split before processing tutor payouts.</p>
         <div class="twrap">
           <table>
-            <thead><tr><th>Parent</th><th>Month</th><th>Amount</th><th>Receipt</th><th>Admin Keeps (₦/%)</th><th>Tutor Gets</th><th>Status</th><th>Action</th></tr></thead>
-            <tbody id="admin-payments-tbody"><tr><td colspan="8" style="text-align:center;color:var(--g400);padding:24px;">Loading…</td></tr></tbody>
+            <thead><tr><th>Parent</th><th>Month</th><th>Amount</th><th>Receipt</th><th>Admin Keeps (&#8358;/%)</th><th>Tutor Gets</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody id="admin-payments-tbody"><tr><td colspan="8" style="text-align:center;color:var(--g400);padding:24px;">Loading&hellip;</td></tr></tbody>
           </table>
         </div>
       </div>
@@ -582,7 +614,7 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
         <div class="twrap">
           <table>
             <thead><tr><th>Tutor</th><th>Month</th><th>Amount Owed</th><th>Status</th><th>Action</th></tr></thead>
-            <tbody id="admin-payouts-tbody"><tr><td colspan="5" style="text-align:center;color:var(--g400);padding:24px;">Loading…</td></tr></tbody>
+            <tbody id="admin-payouts-tbody"><tr><td colspan="5" style="text-align:center;color:var(--g400);padding:24px;">Loading&hellip;</td></tr></tbody>
           </table>
         </div>
       </div>
@@ -590,8 +622,8 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
       <!-- SUBJECT PRICING PAGE -->
       <div id="admin-page-financials" class="ppage">
         <div class="pgt">Parent Financial Statements</div>
-        <p class="pgs">Complete financial overview — payments made by each parent, confirmation status, and tutor payout progress.</p>
-        <div id="admin-financials-container"><div style="text-align:center;color:var(--g400);padding:24px;">Loading…</div></div>
+        <p class="pgs">Complete financial overview &mdash; payments made by each parent, confirmation status, and tutor payout progress.</p>
+        <div id="admin-financials-container"><div style="text-align:center;color:var(--g400);padding:24px;">Loading&hellip;</div></div>
       </div>
 
       <div id="admin-page-pricing" class="ppage">
@@ -611,7 +643,7 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
 
         <!-- Search -->
         <div style="display:flex;gap:12px;margin-bottom:16px;align-items:center;flex-wrap:wrap;">
-          <input type="text" placeholder="Search subjects…" style="max-width:300px;" oninput="filterPricingTable(this.value)" id="pricing-search"/>
+          <input type="text" placeholder="Search subjects&hellip;" style="max-width:300px;" oninput="filterPricingTable(this.value)" id="pricing-search"/>
           <span id="pricing-count" style="font-size:12px;color:var(--g400);"></span>
         </div>
 
@@ -626,7 +658,7 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
               </tr>
             </thead>
             <tbody id="pricing-tbody">
-              <tr><td colspan="3" style="text-align:center;color:var(--g400);padding:24px;">Loading…</td></tr>
+              <tr><td colspan="3" style="text-align:center;color:var(--g400);padding:24px;">Loading&hellip;</td></tr>
             </tbody>
           </table>
         </div>
@@ -635,18 +667,18 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
       <div id="admin-page-reports" class="ppage">
         <div class="pgt">Tutor Reports</div>
         <p class="pgs">Confidential parent reports. Visible only to admin.</p>
-        <div id="admin-reports-container"><div style="text-align:center;color:var(--g400);padding:24px;">Loading…</div></div>
+        <div id="admin-reports-container"><div style="text-align:center;color:var(--g400);padding:24px;">Loading&hellip;</div></div>
       </div>
 
       <div id="admin-page-zoom" class="ppage">
         <div class="pgt">Zoom Links</div>
         <p class="pgs">Assign or update Zoom meeting links for active engagements. Parents and tutors will see these links in their portals.</p>
         <div id="admin-zoom-container">
-          <div style="text-align:center;color:var(--g400);padding:24px;">Loading engagements…</div>
+          <div style="text-align:center;color:var(--g400);padding:24px;">Loading engagements&hellip;</div>
         </div>
       </div>
 
-      <!-- ═══ ANALYTICS PAGE ═══════════════════════════════════════════════ -->
+      <!-- === ANALYTICS PAGE =============================================== -->
       <div id="admin-page-analytics" class="ppage">
         <div class="pgt">Analytics & Business Intelligence</div>
         <p class="pgs">Live data-driven overview of every metric across revenue, tutors, parents, requests and location performance.</p>
@@ -666,7 +698,7 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
         <!-- Row 1: Revenue + Funnel -->
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:18px;" class="anl-grid-2">
           <div class="card" style="padding:22px;">
-            <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--g400);margin-bottom:14px;">💰 Revenue Overview</div>
+            <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--g400);margin-bottom:14px;">&#128176; Revenue Overview</div>
             <div id="anl-revenue-chart" style="min-height:180px;"></div>
           </div>
           <div class="card" style="padding:22px;">
@@ -677,14 +709,14 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
 
         <!-- Row 2: Growth Timeline -->
         <div class="card" style="padding:22px;margin-bottom:18px;">
-          <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--g400);margin-bottom:14px;">📈 Platform Growth Timeline (Parents · Tutors · Requests)</div>
+          <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--g400);margin-bottom:14px;">📈 Platform Growth Timeline (Parents &middot; Tutors &middot; Requests)</div>
           <div id="anl-growth-chart" style="min-height:200px;"></div>
         </div>
 
         <!-- Row 3: Subjects demand + Gender split -->
         <div style="display:grid;grid-template-columns:1.6fr 1fr;gap:18px;margin-bottom:18px;" class="anl-grid-2">
           <div class="card" style="padding:22px;">
-            <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--g400);margin-bottom:14px;">📚 Subject Demand (from Requests)</div>
+            <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--g400);margin-bottom:14px;">&#128218; Subject Demand (from Requests)</div>
             <div id="anl-subjects-chart" style="min-height:200px;"></div>
           </div>
           <div class="card" style="padding:22px;">
@@ -696,11 +728,11 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
         <!-- Row 4: Parents by State + Tutors by State -->
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:18px;" class="anl-grid-2">
           <div class="card" style="padding:22px;">
-            <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--g400);margin-bottom:14px;">🗺️ Parent Distribution by State</div>
+            <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--g400);margin-bottom:14px;">🗺 Parent Distribution by State</div>
             <div id="anl-parent-state" style="min-height:180px;"></div>
           </div>
           <div class="card" style="padding:22px;">
-            <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--g400);margin-bottom:14px;">🗺️ Tutor Coverage by State</div>
+            <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--g400);margin-bottom:14px;">🗺 Tutor Coverage by State</div>
             <div id="anl-tutor-state" style="min-height:180px;"></div>
           </div>
         </div>
@@ -712,7 +744,7 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
             <div id="anl-payment-status" style="min-height:180px;"></div>
           </div>
           <div class="card" style="padding:22px;">
-            <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--g400);margin-bottom:14px;">✅ Engagement Confirmation Rate</div>
+            <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--g400);margin-bottom:14px;">&#9989; Engagement Confirmation Rate</div>
             <div id="anl-confirmation" style="min-height:180px;display:flex;align-items:center;justify-content:center;"></div>
           </div>
         </div>
@@ -720,7 +752,7 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
         <!-- Row 6: Sessions breakdown + Health indicators -->
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:18px;" class="anl-grid-2">
           <div class="card" style="padding:22px;">
-            <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--g400);margin-bottom:14px;">📅 Session Activity</div>
+            <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--g400);margin-bottom:14px;">&#128197; Session Activity</div>
             <div id="anl-sessions" style="min-height:160px;"></div>
           </div>
           <div class="card" style="padding:22px;">
@@ -739,14 +771,14 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
             
           </div>
           <div id="anl-ai-insights" style="font-size:13px;color:rgba(255,255,255,.7);line-height:1.8;">
-            <span style="color:rgba(255,255,255,.35);">Load the analytics section to generate AI insights…</span>
+            <span style="color:rgba(255,255,255,.35);">Load the analytics section to generate AI insights&hellip;</span>
           </div>
         </div>
 
       </div>
-      <!-- ═══ END ANALYTICS PAGE ═══════════════════════════════════════════ -->
+      <!-- === END ANALYTICS PAGE =========================================== -->
 
-      <!-- ═══ DATA CLEANUP PAGE ═══════════════════════════════════════════ -->
+      <!-- === DATA CLEANUP PAGE =========================================== -->
       <div id="admin-page-cleanup" class="ppage">
         <div class="pgt">Data Cleanup</div>
         <p class="pgs">Permanently delete test or unwanted accounts. All related data (requests, payments, engagements, sessions) is safely removed in the correct order. This cannot be undone.</p>
@@ -759,8 +791,8 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
 
         <!-- Tabs -->
         <div style="display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap;">
-          <button onclick="cleanupTab('parents')" id="ctab-parents" class="ctab ctab-active">👨‍👩‍👧 Parents</button>
-          <button onclick="cleanupTab('tutors')"  id="ctab-tutors"  class="ctab">🎓 Tutors</button>
+          <button onclick="cleanupTab('parents')" id="ctab-parents" class="ctab ctab-active">&#128104;👩👧 Parents</button>
+          <button onclick="cleanupTab('tutors')"  id="ctab-tutors"  class="ctab">&#127891; Tutors</button>
           <button onclick="cleanupTab('students')" id="ctab-students" class="ctab">👦 Students (Children)</button>
         </div>
 
@@ -769,7 +801,7 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
           <div style="text-align:center;color:var(--g400);padding:40px;">Click a tab to load accounts</div>
         </div>
       </div>
-      <!-- ═══ END DATA CLEANUP PAGE ═══════════════════════════════════════ -->
+      <!-- === END DATA CLEANUP PAGE ======================================= -->
 
     </div>
   </div>
@@ -778,7 +810,7 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
 
 <script>
 // ================================================================
-// HPS — HOME PREP SCHOOL
+// HPS &mdash; HOME PREP SCHOOL
 // Supabase Project: kzojxmhveaxpvpwvwxcq (home prep school)
 // URL: https://kzojxmhveaxpvpwvwxcq.supabase.co
 // ================================================================
@@ -883,7 +915,7 @@ async function db(path, method, body, qs) {
   var txt = await res.text();
   if (!res.ok) {
     var errObj; try { errObj = JSON.parse(txt); } catch(e) {}
-    if (errObj && errObj.message) throw new Error(errObj.message + (errObj.details ? ' — ' + errObj.details : ''));
+    if (errObj && errObj.message) throw new Error(errObj.message + (errObj.details ? ' &mdash; ' + errObj.details : ''));
     throw new Error(txt || ('HTTP ' + res.status));
   }
   return txt ? JSON.parse(txt) : null;
@@ -893,11 +925,11 @@ async function db(path, method, body, qs) {
 var currentUser = null;
 var currentSession = null;
 
-// Always start on login screen — validate stored session async after DOM ready
+// Always start on login screen &mdash; validate stored session async after DOM ready
 document.addEventListener('DOMContentLoaded', function() {
   var rawS = localStorage.getItem('hps_session');
   var rawU = localStorage.getItem('hps_user');
-  if (!rawS || !rawU) return; // No stored session — stay on login
+  if (!rawS || !rawU) return; // No stored session &mdash; stay on login
   var storedSession, storedUser;
   try { storedSession = JSON.parse(rawS); storedUser = JSON.parse(rawU); } catch(e) {
     localStorage.removeItem('hps_session'); localStorage.removeItem('hps_user'); return;
@@ -907,7 +939,7 @@ document.addEventListener('DOMContentLoaded', function() {
   if (storedUser.role !== 'admin') {
     localStorage.removeItem('hps_session'); localStorage.removeItem('hps_user'); return;
   }
-  // ── Hide login box immediately to prevent flash ──
+  // -- Hide login box immediately to prevent flash --
   var wrap = document.getElementById('adm-wrap');
   if (wrap) wrap.classList.add('gone');
   // Validate against Supabase before entering portal
@@ -921,7 +953,7 @@ document.addEventListener('DOMContentLoaded', function() {
         localStorage.setItem('hps_user', JSON.stringify(currentUser));
         showPortal('admin');
       } else {
-        // Not admin — clear session and show login
+        // Not admin &mdash; clear session and show login
         localStorage.removeItem('hps_session'); localStorage.removeItem('hps_user');
         if (wrap) wrap.classList.remove('gone');
       }
@@ -995,7 +1027,7 @@ async function submitTutorApplication(d) {
 }
 
 // ================================================================
-// PREMIUM UI — scroll, cursor, counters
+// PREMIUM UI &mdash; scroll, cursor, counters
 // ================================================================
 var _lastScrollY = 0;
 window.addEventListener('scroll', function() {
@@ -1091,7 +1123,7 @@ async function handleLogin(btn) {
   var pass = document.getElementById('login-password').value.trim();
   if (!email || !pass) { showAl('auth-alert', 'Please enter your email and password.', 'e'); return; }
   if (!btn) btn = document.querySelector('#form-login .btn-p');
-  btn.textContent = 'Signing in…'; btn.disabled = true;
+  btn.textContent = 'Signing in&hellip;'; btn.disabled = true;
   try {
     var user = await loginUser(email, pass);
     closeAuth();
@@ -1111,7 +1143,7 @@ async function changePassword() {
   if (!oldPass || !newPass || !confPass) { showAl('chg-alert','Please fill all fields.','e'); return; }
   if (newPass.length < 8) { showAl('chg-alert','New password must be at least 8 characters.','e'); return; }
   if (newPass !== confPass) { showAl('chg-alert','New passwords do not match.','e'); return; }
-  var btn = document.getElementById('chg-btn'); btn.textContent = 'Saving…'; btn.disabled = true;
+  var btn = document.getElementById('chg-btn'); btn.textContent = 'Saving&hellip;'; btn.disabled = true;
   try {
     var oldHash = await sha256(oldPass);
     var check = await db('hps_users','GET',null,'id=eq.'+currentUser.id+'&password_hash=eq.'+encodeURIComponent(oldHash)+'&select=id');
@@ -1137,7 +1169,7 @@ async function handleRegister(btn) {
   if (pass !== conf) { showAl('auth-alert','Passwords do not match. Please re-enter.','e'); return; }
   if (parseInt(captchaAns) !== window._hpsCaptchaAnswer) { showAl('auth-alert','Incorrect answer to the security check.','e'); return; }
   if (!btn) btn = document.querySelector('#form-register .btn-p');
-  btn.textContent = 'Creating…'; btn.disabled = true;
+  btn.textContent = 'Creating&hellip;'; btn.disabled = true;
   try {
     var user = await registerParent({ fname,lname,email,phone,state,password:pass });
     // Clear all register fields
@@ -1167,7 +1199,7 @@ async function handleTutorApply(btn) {
     if (!document.getElementById(ids[i]).value.trim()) { showAl('tutor-alert','Please fill all required fields.','e'); return; }
   }
   if (!btn) btn = document.querySelector('#tutor-form .btn-p');
-  btn.textContent = 'Submitting…'; btn.disabled = true;
+  btn.textContent = 'Submitting&hellip;'; btn.disabled = true;
   try {
     await submitTutorApplication({
       fname: document.getElementById('t-fname').value.trim(),
@@ -1194,7 +1226,7 @@ async function handleTutorApply(btn) {
   finally { btn.textContent = 'Submit Application'; btn.disabled = false; }
 }
 
-// (dead overlay code removed — login handled by admLogin() below)
+// (dead overlay code removed &mdash; login handled by admLogin() below)
 
 // ================================================================
 // PORTAL SHELL
@@ -1262,23 +1294,23 @@ function logout() {
 // ================================================================
 // HELPERS
 // ================================================================
-function stars(n) { return '★'.repeat(n||0) + '☆'.repeat(5-(n||0)); }
-function money(v) { return '₦' + (parseFloat(v)||0).toLocaleString(); }
-function dt(s) { return s ? s.substring(0,10) : '—'; }
+function stars(n) { return '&#9733;'.repeat(n||0) + '&#9734;'.repeat(5-(n||0)); }
+function money(v) { return '&#8358;' + (parseFloat(v)||0).toLocaleString(); }
+function dt(s) { return s ? s.substring(0,10) : '&mdash;'; }
 function badge(status) {
   var map = { active:'bdg-g', approved:'bdg-g', confirmed:'bdg-g', processed:'bdg-g', resolved:'bdg-g', completed:'bdg-g',
                pending:'bdg-y', open:'bdg-r', rejected:'bdg-r', cancelled:'bdg-r', disputed:'bdg-r',
                matched:'bdg-b', scheduled:'bdg-b' };
-  return '<span class="bdg ' + (map[status]||'bdg-y') + '">' + (status||'—') + '</span>';
+  return '<span class="bdg ' + (map[status]||'bdg-y') + '">' + (status||'&mdash;') + '</span>';
 }
 function emptyRow(cols, msg) {
   return '<tr><td colspan="' + cols + '" style="text-align:center;padding:24px;color:var(--g400);">' + msg + '</td></tr>';
 }
 
-// ════════════════════════════════════════════════════════════════
+// ================================================================
 // SERVICE-TIER HELPERS (Basic vs Premium)
-// Premium = full HPS_PRICING value; Basic = Premium × 0.7 → rounded to nearest ₦500
-// ════════════════════════════════════════════════════════════════
+// Premium = full HPS_PRICING value; Basic = Premium &times; 0.7 &rarr; rounded to nearest &#8358;500
+// ================================================================
 var BASIC_DISCOUNT_PCT = 0.30;
 var HPS_TIER_PRICE = {
   'mathematics':35000,'further mathematics':45000,'english language':30000,'physics':40000,'chemistry':40000,
@@ -1302,7 +1334,7 @@ function adminEstFee(subjects, tier) {
   var prices = subjects.map(function(s){ return adminGetSubjectPrice(s, tier||'basic'); }).filter(function(x){ return x != null; });
   if (!prices.length) return null;
   var total = prices.reduce(function(a,b){ return a+b; }, 0);
-  if (prices.length >= 2) total = Math.round(total * 0.90);  // multi-subject −10%
+  if (prices.length >= 2) total = Math.round(total * 0.90);  // multi-subject -10%
   return _adminRoundFee(total);
 }
 
@@ -1324,7 +1356,7 @@ function deriveEngagementTier(req) {
       }
     } catch(e) {}
   }
-  return { tier:tier, label: tier==='premium'?'Premium ⭐':(tier==='mixed'?'Mixed':'Basic'), sla: tier==='basic'?48:24 };
+  return { tier:tier, label: tier==='premium'?'Premium &#11088;':(tier==='mixed'?'Mixed':'Basic'), sla: tier==='basic'?48:24 };
 }
 
 function tierBadgeHTML(tier, size) {
@@ -1333,7 +1365,7 @@ function tierBadgeHTML(tier, size) {
   var py = size === 'sm' ? '2px' : '3px';
   var px = size === 'sm' ? '7px' : '9px';
   if (tier === 'premium') {
-    return '<span style="display:inline-block;background:#100e08;color:#FFD700;font-size:'+fs+';font-weight:800;padding:'+py+' '+px+';border-radius:10px;letter-spacing:.4px;vertical-align:middle;">PREMIUM ⭐</span>';
+    return '<span style="display:inline-block;background:#100e08;color:#FFD700;font-size:'+fs+';font-weight:800;padding:'+py+' '+px+';border-radius:10px;letter-spacing:.4px;vertical-align:middle;">PREMIUM &#11088;</span>';
   }
   if (tier === 'mixed') {
     return '<span style="display:inline-block;background:linear-gradient(90deg,var(--g100) 0%,#100e08 100%);color:var(--white);font-size:'+fs+';font-weight:800;padding:'+py+' '+px+';border-radius:10px;letter-spacing:.4px;vertical-align:middle;">MIXED</span>';
@@ -1411,24 +1443,24 @@ async function loadParentDashboard() {
       if (eng) {
         var t = eng.hps_tutors || {};
         var init = t.full_name ? t.full_name.split(' ').map(function(w){return w[0];}).join('').substring(0,2).toUpperCase() : '??';
-        var subj = (t.subjects||[]).join(', ') || '—';
+        var subj = (t.subjects||[]).join(', ') || '&mdash;';
         body.innerHTML =
           '<div class="fxb" style="margin-bottom:16px;">' +
             '<div class="flex">' +
               '<div style="width:44px;height:44px;border-radius:50%;background:var(--ypale);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;color:var(--ydark);">' + init + '</div>' +
-              '<div><div style="font-size:15px;font-weight:700;">' + (t.full_name||'—') + '</div><div class="tmut">' + subj + '</div></div>' +
+              '<div><div style="font-size:15px;font-weight:700;">' + (t.full_name||'&mdash;') + '</div><div class="tmut">' + subj + '</div></div>' +
             '</div>' +
             '<span class="bdg bdg-g">Active</span>' +
           '</div>' +
           '<div class="dvdr"></div>' +
           '<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:16px;font-size:13px;">' +
-            '<div><div class="tmut">Qualification</div><div style="font-weight:600;margin-top:5px;">' + (t.degree||'—') + '</div></div>' +
+            '<div><div class="tmut">Qualification</div><div style="font-weight:600;margin-top:5px;">' + (t.degree||'&mdash;') + '</div></div>' +
             '<div><div class="tmut">Monthly Fee</div><div style="font-weight:600;margin-top:5px;">&#8358;' + parseFloat(eng.monthly_fee||0).toLocaleString() + '</div></div>' +
-            '<div><div class="tmut">Location</div><div style="font-weight:600;margin-top:5px;">' + ((t.lga||'') + (t.state ? ', '+t.state : '') || '—') + '</div></div>' +
-            '<div><div class="tmut">Gender</div><div style="font-weight:600;margin-top:5px;">' + (t.gender||'—') + '</div></div>' +
+            '<div><div class="tmut">Location</div><div style="font-weight:600;margin-top:5px;">' + ((t.lga||'') + (t.state ? ', '+t.state : '') || '&mdash;') + '</div></div>' +
+            '<div><div class="tmut">Gender</div><div style="font-weight:600;margin-top:5px;">' + (t.gender||'&mdash;') + '</div></div>' +
           '</div>';
       } else {
-        body.innerHTML = '<div style="text-align:center;padding:24px;color:var(--g400);font-size:13px;">No active engagement yet. <span style="color:var(--ydark);font-weight:600;cursor:pointer;" onclick="showPP(\'parent\',\'request\',document.querySelector(\'#parent-portal .sitem:nth-child(2)\'))">Submit a tutor request →</span></div>';
+        body.innerHTML = '<div style="text-align:center;padding:24px;color:var(--g400);font-size:13px;">No active engagement yet. <span style="color:var(--ydark);font-weight:600;cursor:pointer;" onclick="showPP(\'parent\',\'request\',document.querySelector(\'#parent-portal .sitem:nth-child(2)\'))">Submit a tutor request &rarr;</span></div>';
       }
     }
   } catch(err) { console.warn('Parent dashboard:', err.message); }
@@ -1436,7 +1468,7 @@ async function loadParentDashboard() {
 
 async function loadMyTutor() {
   var el = document.getElementById('par-tutor-content'); if (!el) return;
-  el.innerHTML = '<div style="text-align:center;padding:32px;color:var(--g400);font-size:13px;">Loading tutor details…</div>';
+  el.innerHTML = '<div style="text-align:center;padding:32px;color:var(--g400);font-size:13px;">Loading tutor details&hellip;</div>';
   try {
     var pid = await getParentId();
     var eng = await getActiveEngagement(pid);
@@ -1446,7 +1478,7 @@ async function loadMyTutor() {
     }
     var t = eng.hps_tutors || {};
     var init = t.full_name ? t.full_name.split(' ').map(function(w){return w[0];}).join('').substring(0,2).toUpperCase() : '??';
-    var subj = (t.subjects||[]).join(', ') || '—';
+    var subj = (t.subjects||[]).join(', ') || '&mdash;';
     // Premium payment gate: check if admin has confirmed a payment for this engagement
     var engPayConfirmed = true; // default true (allow for basic)
     try {
@@ -1461,7 +1493,7 @@ async function loadMyTutor() {
       if (!engPayConfirmed) {
         confirmSection = '<div class="dvdr"></div>' +
           '<div class="al al-i" style="margin-bottom:14px;background:#FEF9C3;border:1.5px solid rgba(212,168,0,.6);padding:12px 16px;border-radius:10px;">' +
-          '<strong>⏳ Payment Pending Confirmation</strong><br>' +
+          '<strong>&#9203; Payment Pending Confirmation</strong><br>' +
           '<span style="font-size:12px;color:var(--g700);">Sessions will begin once your payment is confirmed by admin. Please submit payment via the Payments tab if you have not done so yet.</span>' +
           '</div>';
       } else {
@@ -1477,17 +1509,17 @@ async function loadMyTutor() {
         '<div class="fxb" style="margin-bottom:20px;">' +
           '<div class="flex">' +
             '<div style="width:50px;height:50px;border-radius:50%;background:var(--ypale);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;color:var(--ydark);">' + init + '</div>' +
-            '<div><div style="font-size:15px;font-weight:700;">' + (t.full_name||'—') + '</div><div class="tmut">Assigned to you</div></div>' +
+            '<div><div style="font-size:15px;font-weight:700;">' + (t.full_name||'&mdash;') + '</div><div class="tmut">Assigned to you</div></div>' +
           '</div>' +
           '<span class="bdg ' + (eng.parent_confirmed?'bdg-g':'bdg-y') + '">' + (eng.parent_confirmed?'Confirmed':'Pending Confirmation') + '</span>' +
         '</div>' +
         '<div class="dvdr"></div>' +
         '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:16px;font-size:13px;">' +
           '<div><div class="tmut">Subjects</div><div style="font-weight:600;margin-top:5px;">' + subj + '</div></div>' +
-          '<div><div class="tmut">Class Levels</div><div style="font-weight:600;margin-top:5px;">' + ((t.class_levels||[]).join(', ')||'—') + '</div></div>' +
-          '<div><div class="tmut">Qualification</div><div style="font-weight:600;margin-top:5px;">' + (t.degree||'—') + '</div></div>' +
-          '<div><div class="tmut">Location</div><div style="font-weight:600;margin-top:5px;">' + ((t.lga||'')+(t.state?', '+t.state:'')||'—') + '</div></div>' +
-          '<div><div class="tmut">Gender</div><div style="font-weight:600;margin-top:5px;">' + (t.gender||'—') + '</div></div>' +
+          '<div><div class="tmut">Class Levels</div><div style="font-weight:600;margin-top:5px;">' + ((t.class_levels||[]).join(', ')||'&mdash;') + '</div></div>' +
+          '<div><div class="tmut">Qualification</div><div style="font-weight:600;margin-top:5px;">' + (t.degree||'&mdash;') + '</div></div>' +
+          '<div><div class="tmut">Location</div><div style="font-weight:600;margin-top:5px;">' + ((t.lga||'')+(t.state?', '+t.state:'')||'&mdash;') + '</div></div>' +
+          '<div><div class="tmut">Gender</div><div style="font-weight:600;margin-top:5px;">' + (t.gender||'&mdash;') + '</div></div>' +
           '<div><div class="tmut">Monthly Fee</div><div style="font-weight:600;margin-top:5px;">&#8358;' + parseFloat(eng.monthly_fee||0).toLocaleString() + '</div></div>' +
         '</div>' +
         '<div class="dvdr"></div>' +
@@ -1507,8 +1539,8 @@ async function loadSchedule() {
     var rows = await db('hps_sessions','GET',null,'engagement_id=in.('+ids+')&order=session_date.desc&limit=20&select=session_date,session_time,status,hps_engagements(hps_tutors(subjects))');
     if (!rows || rows.length === 0) { tbody.innerHTML = emptyRow(4,'No sessions scheduled.'); return; }
     tbody.innerHTML = rows.map(function(s) {
-      var subj = s.hps_engagements && s.hps_engagements.hps_tutors ? (s.hps_engagements.hps_tutors.subjects||[]).join(', ') : '—';
-      return '<tr><td>'+dt(s.session_date)+'</td><td>'+(s.session_time||'—')+'</td><td>'+subj+'</td><td>'+badge(s.status)+'</td></tr>';
+      var subj = s.hps_engagements && s.hps_engagements.hps_tutors ? (s.hps_engagements.hps_tutors.subjects||[]).join(', ') : '&mdash;';
+      return '<tr><td>'+dt(s.session_date)+'</td><td>'+(s.session_time||'&mdash;')+'</td><td>'+subj+'</td><td>'+badge(s.status)+'</td></tr>';
     }).join('');
   } catch(err) { tbody.innerHTML = emptyRow(4, err.message); }
 }
@@ -1520,7 +1552,7 @@ async function loadPaymentHistory() {
     var rows = await db('hps_payments','GET',null,'parent_id=eq.'+pid+'&order=created_at.desc&limit=20');
     if (!rows || rows.length === 0) { tbody.innerHTML = emptyRow(4,'No payments recorded yet.'); return; }
     tbody.innerHTML = rows.map(function(p) {
-      return '<tr><td>'+(p.month_covered||'—')+'</td><td>'+money(p.amount)+'</td><td>'+(p.parent_claimed?'Yes':'No')+'</td><td>'+badge(p.admin_confirmed?'confirmed':'pending')+'</td></tr>';
+      return '<tr><td>'+(p.month_covered||'&mdash;')+'</td><td>'+money(p.amount)+'</td><td>'+(p.parent_claimed?'Yes':'No')+'</td><td>'+badge(p.admin_confirmed?'confirmed':'pending')+'</td></tr>';
     }).join('');
   } catch(err) { tbody.innerHTML = emptyRow(4, err.message); }
 }
@@ -1531,7 +1563,7 @@ async function loadRatings() {
     var rows = await db('hps_ratings','GET',null,'rated_by=eq.'+currentUser.id+'&order=created_at.desc&limit=10');
     if (!rows || rows.length === 0) { tbody.innerHTML = emptyRow(4,'No ratings submitted yet.'); return; }
     tbody.innerHTML = rows.map(function(r) {
-      return '<tr><td>'+r.subject+'</td><td style="color:var(--ymid);">'+stars(r.rating)+'</td><td>'+(r.comment||'—')+'</td><td>'+dt(r.created_at)+'</td></tr>';
+      return '<tr><td>'+r.subject+'</td><td style="color:var(--ymid);">'+stars(r.rating)+'</td><td>'+(r.comment||'&mdash;')+'</td><td>'+dt(r.created_at)+'</td></tr>';
     }).join('');
   } catch(err) { tbody.innerHTML = emptyRow(4, err.message); }
 }
@@ -1541,7 +1573,7 @@ async function submitRequest(btn) {
   var lga  = document.getElementById('req-lga').value.trim();
   if (!subj || !lga) { showAl('req-alert','Please complete all required fields.','e'); return; }
   var btn = document.querySelector('#parent-page-request .btn-p');
-  btn.textContent = 'Submitting…'; btn.disabled = true;
+  btn.textContent = 'Submitting&hellip;'; btn.disabled = true;
   try {
     var pid = await getParentId();
     var isAdult = document.getElementById('req-type').value === 'adult';
@@ -1559,7 +1591,7 @@ async function submitRequest(btn) {
       special_notes: document.getElementById('req-notes').value.trim() || null,
       status: 'pending'
     });
-    showAl('req-alert','Request submitted. Our team will match you within 24–48 hours.','s');
+    showAl('req-alert','Request submitted. Our team will match you within 24&ndash;48 hours.','s');
     // notify admin
     var adminUser = await db('hps_users','GET',null,'role=eq.admin&select=id&limit=1');
     if (adminUser && adminUser.length > 0) {
@@ -1576,7 +1608,7 @@ async function submitPayment() {
   var month  = document.getElementById('pay-month').value;
   if (!amount || !ref) { showAl('pay-alert','Please enter the amount and payment reference.','e'); return; }
   var btn = document.querySelector('#parent-page-payments .btn-p');
-  btn.textContent = 'Saving…'; btn.disabled = true;
+  btn.textContent = 'Saving&hellip;'; btn.disabled = true;
   try {
     var pid = await getParentId();
     var eng = await getActiveEngagement(pid);
@@ -1587,7 +1619,7 @@ async function submitPayment() {
       payment_date: new Date().toISOString().split('T')[0],
       proof_url: ref, parent_claimed: true, status: 'pending'
     });
-    showAl('pay-alert','✅ Payment recorded! Admin will confirm within 24 hours.','s');
+    showAl('pay-alert','&#9989; Payment recorded! Admin will confirm within 24 hours.','s');
     // Clear payment form
     ['pay-amount','pay-ref'].forEach(function(id){ var el=document.getElementById(id); if(el) el.value=''; });
     loadPaymentHistory();
@@ -1606,13 +1638,13 @@ async function submitRating(btn) {
   var score   = parseInt(document.getElementById('rate-score').value);
   var comment = document.getElementById('rate-comment').value.trim();
   var btn = document.querySelector('#parent-page-ratings .btn-p');
-  btn.textContent = 'Saving…'; btn.disabled = true;
+  btn.textContent = 'Saving&hellip;'; btn.disabled = true;
   try {
     var pid = await getParentId();
     var eng = await getActiveEngagement(pid);
     if (!eng) throw new Error('No active engagement to rate.');
     await db('hps_ratings','POST',{ engagement_id: eng.id, subject, rating: score, comment: comment||null, rated_by: currentUser.id });
-    showAl('rating-alert','✅ Rating submitted! Thank you for your feedback.','s');
+    showAl('rating-alert','&#9989; Rating submitted! Thank you for your feedback.','s');
     document.getElementById('rate-comment').value = '';
     loadRatings();
     var ra = document.getElementById('rating-alert');
@@ -1625,13 +1657,13 @@ async function submitReport() {
   var text = document.getElementById('report-text').value.trim();
   if (!text) { showAl('report-alert','Please describe the issue before submitting.','e'); return; }
   var btn = document.querySelector('#parent-page-report .btn-red');
-  btn.textContent = 'Submitting…'; btn.disabled = true;
+  btn.textContent = 'Submitting&hellip;'; btn.disabled = true;
   try {
     var pid = await getParentId();
     var eng = await getActiveEngagement(pid);
     if (!eng) throw new Error('No active engagement found.');
     await db('hps_reports','POST',{ engagement_id: eng.id, reported_by: currentUser.id, tutor_id: eng.tutor_id, report_text: text, status: 'open' });
-    showAl('report-alert','✅ Report submitted confidentially. Our team will respond within 24 hours.','s');
+    showAl('report-alert','&#9989; Report submitted confidentially. Our team will respond within 24 hours.','s');
     document.getElementById('report-text').value = '';
     // Scroll to confirmation
     var ra = document.getElementById('report-alert');
@@ -1710,7 +1742,7 @@ async function loadTutorDashboard() {
         if (upcoming && upcoming.length > 0) {
           var s = upcoming[0];
           var pname = s.hps_engagements && s.hps_engagements.hps_parents && s.hps_engagements.hps_parents.hps_users ? s.hps_engagements.hps_parents.hps_users.full_name : 'Client';
-          wrap.textContent = 'Next scheduled session: ' + dt(s.session_date) + (s.session_time ? ' at ' + s.session_time : '') + ' — ' + pname;
+          wrap.textContent = 'Next scheduled session: ' + dt(s.session_date) + (s.session_time ? ' at ' + s.session_time : '') + ' &mdash; ' + pname;
           wrap.classList.remove('hidden');
         } else {
           wrap.classList.add('hidden');
@@ -1730,12 +1762,12 @@ async function loadTutorClients() {
       'tutor_id=eq.'+t.id+'&select=id,status,monthly_fee,hps_parents(hps_users(full_name)),hps_tutor_requests(subjects,lga,state,is_adult_learning)');
     if (!engs || engs.length === 0) { tbody.innerHTML = emptyRow(6,'No clients assigned yet.'); return; }
     tbody.innerHTML = engs.map(function(e) {
-      var pname = e.hps_parents && e.hps_parents.hps_users ? e.hps_parents.hps_users.full_name : '—';
+      var pname = e.hps_parents && e.hps_parents.hps_users ? e.hps_parents.hps_users.full_name : '&mdash;';
       var req = e.hps_tutor_requests || {};
-      var subj = (req.subjects||[]).join(', ') || '—';
-      var loc  = (req.country ? '['+req.country+'] ' : '') + (req.lga||'') + (req.state ? ', '+req.state : '') || '—';
+      var subj = (req.subjects||[]).join(', ') || '&mdash;';
+      var loc  = (req.country ? '['+req.country+'] ' : '') + (req.lga||'') + (req.state ? ', '+req.state : '') || '&mdash;';
       var type = req.is_adult_learning ? 'Adult' : 'Child';
-      return '<tr><td>'+pname+'</td><td>'+type+'</td><td>'+subj+'</td><td>—</td><td>'+loc+'</td><td>'+badge(e.status)+'</td></tr>';
+      return '<tr><td>'+pname+'</td><td>'+type+'</td><td>'+subj+'</td><td>&mdash;</td><td>'+loc+'</td><td>'+badge(e.status)+'</td></tr>';
     }).join('');
   } catch(err) { tbody.innerHTML = emptyRow(6, err.message); }
 }
@@ -1747,7 +1779,7 @@ async function loadAvailability() {
     var rows = await db('hps_tutor_availability','GET',null,'tutor_id=eq.'+t.id+'&order=available_date.desc&limit=20');
     if (!rows || rows.length === 0) { tbody.innerHTML = emptyRow(3,'No availability set yet.'); return; }
     tbody.innerHTML = rows.map(function(a) {
-      return '<tr><td>'+dt(a.available_date)+'</td><td>'+(a.time_slot||'—')+'</td><td>'+badge(a.is_booked?'booked':'available')+'</td></tr>';
+      return '<tr><td>'+dt(a.available_date)+'</td><td>'+(a.time_slot||'&mdash;')+'</td><td>'+badge(a.is_booked?'booked':'available')+'</td></tr>';
     }).join('');
   } catch(err) { tbody.innerHTML = emptyRow(3, err.message); }
 }
@@ -1757,11 +1789,11 @@ async function addAvailability() {
   var time = document.getElementById('avail-time').value.trim();
   if (!date || !time) { showAl('avail-alert','Please select a date and enter a time slot.','e'); return; }
   var btn = document.querySelector('#tutor-page-availability .btn-p');
-  btn.textContent = 'Saving…'; btn.disabled = true;
+  btn.textContent = 'Saving&hellip;'; btn.disabled = true;
   try {
     var t = await getTutorRow(); if (!t) throw new Error('Tutor profile not found.');
     await db('hps_tutor_availability','POST',{ tutor_id: t.id, available_date: date, time_slot: time, is_booked: false });
-    showAl('avail-alert','✅ Availability slot added successfully!','s');
+    showAl('avail-alert','&#9989; Availability slot added successfully!','s');
     document.getElementById('avail-date').value = '';
     document.getElementById('avail-time').value = '';
     loadAvailability();
@@ -1777,14 +1809,14 @@ async function loadEarnings() {
     var rows = await db('hps_tutor_payouts','GET',null,'tutor_id=eq.'+t.id+'&order=created_at.desc&limit=24');
     if (!rows || rows.length === 0) { tbody.innerHTML = emptyRow(4,'No payout records yet.'); return; }
     tbody.innerHTML = rows.map(function(p) {
-      return '<tr><td>'+(p.month_covered||'—')+'</td><td>'+money(p.amount)+'</td><td>HPS Admin</td><td>'+badge(p.status)+'</td></tr>';
+      return '<tr><td>'+(p.month_covered||'&mdash;')+'</td><td>'+money(p.amount)+'</td><td>HPS Admin</td><td>'+badge(p.status)+'</td></tr>';
     }).join('');
   } catch(err) { tbody.innerHTML = emptyRow(4, err.message); }
 }
 
 async function saveProfile() {
   var btn = document.querySelector('#tutor-page-profile .btn-p');
-  btn.textContent = 'Saving…'; btn.disabled = true;
+  btn.textContent = 'Saving&hellip;'; btn.disabled = true;
   try {
     var t = await getTutorRow(); if (!t) throw new Error('Tutor profile not found.');
     await db('hps_tutors?id=eq.'+t.id,'PATCH',{
@@ -1796,7 +1828,7 @@ async function saveProfile() {
       subjects: document.getElementById('tp-subjects').value.split(',').map(function(s){return s.trim();}).filter(Boolean),
       class_levels: document.getElementById('tp-levels').value.split(',').map(function(s){return s.trim();}).filter(Boolean)
     });
-    showAl('profile-alert','✅ Profile updated successfully!','s');
+    showAl('profile-alert','&#9989; Profile updated successfully!','s');
     var ra=document.getElementById('profile-alert'); if(ra) ra.scrollIntoView({behavior:'smooth',block:'center'});
   } catch(err) { showAl('profile-alert', err.message, 'e'); }
   finally { btn.textContent = 'Save Changes'; btn.disabled = false; }
@@ -1824,7 +1856,7 @@ async function loadAdminDashboard() {
     set('.adm-pending-pays', pays?pays.length:0);
     set('.adm-unmatched', reqs?reqs.length:0);
 
-    // Recent activity — load latest events from multiple tables
+    // Recent activity &mdash; load latest events from multiple tables
     var actEl = document.getElementById('adm-recent-activity');
     if (actEl) {
       try {
@@ -1833,16 +1865,16 @@ async function loadAdminDashboard() {
         var recentReqs  = await db('hps_tutor_requests','GET',null,'order=created_at.desc&limit=3&select=subjects,lga,state,total_learners,country_code,created_at,hps_parents(hps_users(full_name))');
         var items = [];
         if (recentApps) recentApps.forEach(function(a){
-          items.push({ time: a.created_at, text: 'Tutor application — ' + a.full_name + ' (' + (a.status||'pending') + ')' });
+          items.push({ time: a.created_at, text: 'Tutor application &mdash; ' + a.full_name + ' (' + (a.status||'pending') + ')' });
         });
         if (recentPays) recentPays.forEach(function(p){
           var pname = p.hps_parents && p.hps_parents.hps_users ? p.hps_parents.hps_users.full_name : 'Parent';
-          items.push({ time: p.created_at, text: 'Payment ₦' + parseFloat(p.amount||0).toLocaleString() + ' — ' + pname + (p.month_covered ? ' (' + p.month_covered + ')' : '') });
+          items.push({ time: p.created_at, text: 'Payment &#8358;' + parseFloat(p.amount||0).toLocaleString() + ' &mdash; ' + pname + (p.month_covered ? ' (' + p.month_covered + ')' : '') });
         });
         if (recentReqs) recentReqs.forEach(function(r){
           var pname = r.hps_parents && r.hps_parents.hps_users ? r.hps_parents.hps_users.full_name : 'Parent';
-          var subj = (r.subjects||[]).join(', ') || '—';
-          items.push({ time: r.created_at, text: 'New request — ' + pname + ' · ' + subj + (r.lga ? ', ' + r.lga : '') });
+          var subj = (r.subjects||[]).join(', ') || '&mdash;';
+          items.push({ time: r.created_at, text: 'New request &mdash; ' + pname + ' &middot; ' + subj + (r.lga ? ', ' + r.lga : '') });
         });
         items.sort(function(a,b){ return (b.time||'') > (a.time||'') ? 1 : -1; });
         var top = items.slice(0,6);
@@ -1866,8 +1898,8 @@ async function loadAdminRequests() {
       'order=created_at.desc&limit=30&select=id,status,subjects,lga,state,country,budget_range,total_learners,learner_details,special_notes,created_at,payment_confirmed,hps_parents(hps_users(full_name))');
     if (!rows || rows.length === 0) { tbody.innerHTML = emptyRow(9,'No requests yet.'); return; }
     tbody.innerHTML = rows.map(function(r) {
-      var name = r.hps_parents && r.hps_parents.hps_users ? r.hps_parents.hps_users.full_name : '—';
-      var subj = (r.subjects||[]).join(', ') || '—';
+      var name = r.hps_parents && r.hps_parents.hps_users ? r.hps_parents.hps_users.full_name : '&mdash;';
+      var subj = (r.subjects||[]).join(', ') || '&mdash;';
       var loc  = (r.country ? '['+r.country+'] ' : '') + (r.lga||'') + (r.state ? ', '+r.state : '');
       var btn;
       var ti = deriveEngagementTier(r);
@@ -1876,11 +1908,11 @@ async function loadAdminRequests() {
       if (r.status === 'pending') {
         if (isBasic && !r.payment_confirmed) {
           btn = '<div style="display:flex;flex-direction:column;gap:4px;">' +
-            '<button class="btn btn-grn btn-sm" onclick="adminConfirmRequestPayment(\'' + r.id + '\')" style="white-space:nowrap;font-size:11px;padding:5px 10px;">✓ Confirm Payment</button>' +
-            '<button onclick="adminDeclineRequest(\'' + r.id + '\')" style="background:none;border:1.5px solid #dc2626;color:#dc2626;border-radius:8px;padding:5px 10px;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap;font-family:var(--fb);">✗ Decline</button>' +
+            '<button class="btn btn-grn btn-sm" onclick="adminConfirmRequestPayment(\'' + r.id + '\')" style="white-space:nowrap;font-size:11px;padding:5px 10px;">&#10003; Confirm Payment</button>' +
+            '<button onclick="adminDeclineRequest(\'' + r.id + '\')" style="background:none;border:1.5px solid #dc2626;color:#dc2626;border-radius:8px;padding:5px 10px;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap;font-family:var(--fb);">&#10007; Decline</button>' +
             '</div>';
         } else {
-          btn = '<button class="btn btn-p btn-sm" onclick="runMatchingFor(\'' + r.id + '\')">' + (isBasic ? 'Find Match ✓' : 'Find Match') + '</button>';
+          btn = '<button class="btn btn-p btn-sm" onclick="runMatchingFor(\'' + r.id + '\')">' + (isBasic ? 'Find Match &#10003;' : 'Find Match') + '</button>';
         }
       } else {
         btn = '<button class="btn btn-o btn-sm" onclick="runMatchingFor(\'' + r.id + '\')">' + (r.status === 'matched' ? 'View Match' : 'View') + '</button>';
@@ -1888,7 +1920,7 @@ async function loadAdminRequests() {
       var learnerCount = r.total_learners ? r.total_learners : 1;
       var learnerBadge = learnerCount > 1 ? '<span style="display:inline-block;background:#DBEAFE;color:#1E40AF;border-radius:10px;padding:2px 8px;font-size:10px;font-weight:700;margin-left:4px;">'+learnerCount+' learners</span>' : '';
 
-      // ── Derive tier + estimated total ──
+      // -- Derive tier + estimated total --
       var totalMonthly = 0;
       if (lds.length) {
         lds.forEach(function(l){
@@ -1899,10 +1931,10 @@ async function loadAdminRequests() {
         var f2 = adminEstFee(r.subjects, ti.tier === 'mixed' ? 'premium' : ti.tier);
         if (f2) totalMonthly = f2;
       }
-      var feeTxt = totalMonthly > 0 ? '₦'+totalMonthly.toLocaleString() : (r.budget_range || '—');
+      var feeTxt = totalMonthly > 0 ? '&#8358;'+totalMonthly.toLocaleString() : (r.budget_range || '&mdash;');
       var slaTxt = '<span style="font-size:10px;color:var(--g400);display:block;margin-top:2px;">Match SLA: '+ti.sla+'hr</span>';
       var payCell = (ti.tier === 'basic')
-        ? (r.payment_confirmed ? '<span class="bdg bdg-g" style="font-size:10px;">Confirmed ✓</span>' : '<span class="bdg bdg-y" style="font-size:10px;">Pending</span>')
+        ? (r.payment_confirmed ? '<span class="bdg bdg-g" style="font-size:10px;">Confirmed &#10003;</span>' : '<span class="bdg bdg-y" style="font-size:10px;">Pending</span>')
         : '<span class="bdg bdg-b" style="font-size:10px;">Post-match</span>';
 
 
@@ -1956,7 +1988,7 @@ async function adminConfirmRequestPayment(reqId) {
         if (par && par[0]) {
           await db('hps_notifications','POST',{
             user_id: par[0].user_id,
-            title: 'Payment Confirmed — Matching in Progress',
+            title: 'Payment Confirmed &mdash; Matching in Progress',
             message: 'Your payment has been confirmed by admin. We are now matching the best tutor for your request and will notify you within 48 hours.'
           });
         }
@@ -1991,48 +2023,96 @@ async function adminDeclineRequest(reqId) {
 }
 
 async function loadAdminTutors(filterState, filterStatus) {
-  var tbody = document.getElementById('tutors-tbody'); if (!tbody) return;
+  var tbody = document.getElementById('tutors-tbody');
+  var cardsEl = document.getElementById('tutors-cards');
+  if (!tbody) return;
   try {
     var qs = 'order=created_at.desc&limit=50&select=id,full_name,subjects,state,lga,gender,status,profile_photo_url,user_id,phone';
     if (filterState) qs += '&state=eq.'+encodeURIComponent(filterState);
     if (filterStatus) qs += '&status=eq.'+encodeURIComponent(filterStatus);
     var rows = await db('hps_tutors','GET',null,qs);
-    if (!rows || rows.length === 0) { tbody.innerHTML = emptyRow(7,'No tutors yet.'); return; }
+    if (!rows || rows.length === 0) {
+      tbody.innerHTML = emptyRow(7,'No tutors yet.');
+      if (cardsEl) cardsEl.innerHTML = '<div style="text-align:center;color:var(--g400);padding:24px;">No tutors yet.</div>';
+      return;
+    }
+
+    function _waPhone(phone) {
+      var p = (phone||'').replace(/[^0-9]/g,'');
+      if (p.startsWith('0')) p = '234'+p.slice(1);
+      return p;
+    }
+    function _waBtnHtml(phone, name, cls) {
+      var p = _waPhone(phone);
+      if (p) return '<a href="https://wa.me/'+p+'" target="_blank" title="WhatsApp '+name+'" class="'+(cls||'wa-btn-green')+'"><svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"white\"><path d=\"M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z\"/></svg></a>';
+      return '<span class="wa-btn-grey" title="No phone on file"><svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"white\"><path d=\"M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z\"/></svg></span>';
+    }
+
+    // -- Desktop table rows --
     tbody.innerHTML = rows.map(function(t) {
-      var subj = (t.subjects||[]).join(', ') || '—';
-      var loc  = (t.lga||'') + (t.state ? ', '+t.state : '');
+      var subj = (t.subjects||[]).join(', ') || '&mdash;';
+      var loc  = [t.lga, t.state].filter(Boolean).join(', ') || '&mdash;';
       var photo = photoImg(t.profile_photo_url, 36, 'border:1.5px solid var(--g200);flex-shrink:0;', t.full_name);
       var isActive = (t.status === 'approved');
-      // WhatsApp link
-      var waPhone = (t.phone||'').replace(/[^0-9]/g,'');
-      if (waPhone.startsWith('0')) waPhone = '234'+waPhone.slice(1);
-      var waBtn = waPhone
-        ? '<a href="https://wa.me/'+waPhone+'" target="_blank" title="WhatsApp '+t.full_name+'" style="display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:8px;background:#25D366;text-decoration:none;flex-shrink:0;">'+
-            '<svg width="15" height="15" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>'+
-          '</a>'
-        : '<span title="No phone on file" style="display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:8px;background:var(--g100);flex-shrink:0;">'+
-            '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--g400)" stroke-width="2"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>'+
-          '</span>';
+      var waBtn = _waBtnHtml(t.phone, t.full_name);
       return '<tr>'+
         '<td style="padding:8px 12px;">'+photo+'</td>'+
-        '<td style="font-weight:600;">'+t.full_name+'</td>'+
-        '<td>'+subj+'</td>'+
+        '<td style="font-weight:600;max-width:110px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">'+t.full_name+'</td>'+
+        '<td style="max-width:120px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">'+subj+'</td>'+
         '<td>'+loc+'</td>'+
-        '<td>'+(t.gender||'—')+'</td>'+
+        '<td>'+(t.gender||'&mdash;')+'</td>'+
         '<td>'+badge(t.status)+'</td>'+
-        '<td><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">'+
+        '<td><div style="display:flex;gap:5px;flex-wrap:nowrap;align-items:center;">'+
           waBtn+
-          '<button class="btn btn-o btn-sm" onclick="openTutorDetail(\''+t.id+'\')">View / Edit</button>'+
+          '<button class="btn btn-o btn-sm" style="white-space:nowrap;padding:7px 10px;font-size:11px;" onclick="openTutorDetail(\''+t.id+'\')">View</button>'+
           (t.user_id
             ? (isActive
-                ? '<button class="btn btn-sm" style="background:#FEF3C7;color:#92400E;border:none;" onclick="toggleTutorActive(\''+t.id+'\',\''+t.user_id+'\',false,this)">Deactivate</button>'
-                : '<button class="btn btn-sm" style="background:#D1FAE5;color:#065F46;border:none;" onclick="toggleTutorActive(\''+t.id+'\',\''+t.user_id+'\',true,this)">Activate</button>')
-            : '')+''+
-          '<button class="btn btn-red btn-sm" onclick="deleteTutor(\''+t.id+'\',\''+t.user_id+'\',this)">Delete</button>'+
+                ? '<button class="btn btn-sm" style="background:#FEF3C7;color:#92400E;border:none;white-space:nowrap;padding:7px 8px;font-size:11px;" onclick="toggleTutorActive(\''+t.id+'\',\''+t.user_id+'\',false,this)">Deact.</button>'
+                : '<button class="btn btn-sm" style="background:#D1FAE5;color:#065F46;border:none;white-space:nowrap;padding:7px 8px;font-size:11px;" onclick="toggleTutorActive(\''+t.id+'\',\''+t.user_id+'\',true,this)">Act.</button>')
+            : '')+
+          '<button class="btn btn-red btn-sm" style="white-space:nowrap;padding:7px 8px;font-size:11px;" onclick="deleteTutor(\''+t.id+'\',\''+t.user_id+'\',this)">Del</button>'+
         '</div></td>'+
       '</tr>';
     }).join('');
-  } catch(err) { tbody.innerHTML = emptyRow(7, err.message); }
+
+    // -- Mobile cards --
+    if (cardsEl) {
+      cardsEl.innerHTML = rows.map(function(t) {
+        var subj = (t.subjects||[]).join(', ') || '&mdash;';
+        var loc  = [t.lga, t.state].filter(Boolean).join(', ') || '&mdash;';
+        var photo = photoImg(t.profile_photo_url, 40, 'border:1.5px solid var(--g200);flex-shrink:0;', t.full_name);
+        var isActive = (t.status === 'approved');
+        var waBtn = _waBtnHtml(t.phone, t.full_name);
+        return '<div class="person-card">'+
+          '<div class="person-card-top">'+
+            photo+
+            '<div style="flex:1;min-width:0;">'+
+              '<div class="person-card-name">'+t.full_name+'</div>'+
+              '<div class="person-card-meta">'+loc+' &middot; '+(t.gender||'&mdash;')+'</div>'+
+            '</div>'+
+            badge(t.status)+
+          '</div>'+
+          '<div class="person-card-row">'+
+            '<span style="font-size:11px;color:var(--g600);background:var(--g50);border:1px solid var(--g200);border-radius:20px;padding:3px 10px;">&#128218; '+subj+'</span>'+
+          '</div>'+
+          '<div class="person-card-actions">'+
+            waBtn+
+            '<button class="btn btn-o btn-sm" style="flex:1;" onclick="openTutorDetail(\''+t.id+'\')">View / Edit</button>'+
+            (t.user_id
+              ? (isActive
+                  ? '<button class="btn btn-sm" style="background:#FEF3C7;color:#92400E;border:none;flex:1;" onclick="toggleTutorActive(\''+t.id+'\',\''+t.user_id+'\',false,this)">Deactivate</button>'
+                  : '<button class="btn btn-sm" style="background:#D1FAE5;color:#065F46;border:none;flex:1;" onclick="toggleTutorActive(\''+t.id+'\',\''+t.user_id+'\',true,this)">Activate</button>')
+              : '')+
+            '<button class="btn btn-red btn-sm" style="flex:1;" onclick="deleteTutor(\''+t.id+'\',\''+t.user_id+'\',this)">Delete</button>'+
+          '</div>'+
+        '</div>';
+      }).join('');
+    }
+
+  } catch(err) {
+    tbody.innerHTML = emptyRow(7, err.message);
+    if (cardsEl) cardsEl.innerHTML = '<div class="al al-e">'+err.message+'</div>';
+  }
 }
 function filterTutors(val) {
   var rows = document.querySelectorAll('#tutors-tbody tr');
@@ -2042,9 +2122,9 @@ function filterByState(val) { loadAdminTutors(val); }
 function filterByTutorStatus(val) { loadAdminTutors('', val); }
 
 async function toggleTutorActive(tutorId, userId, makeActive, btn) {
-  btn.textContent = '…'; btn.disabled = true;
+  btn.textContent = '&hellip;'; btn.disabled = true;
   try {
-    // hps_tutors has no is_active column — control access via hps_users.is_active only
+    // hps_tutors has no is_active column &mdash; control access via hps_users.is_active only
     // Also update hps_tutors.status so the badge reflects the state correctly
     var newStatus = makeActive ? 'approved' : 'pending';
     await db('hps_tutors?id=eq.'+tutorId,'PATCH',{ status: newStatus });
@@ -2060,7 +2140,7 @@ async function toggleTutorActive(tutorId, userId, makeActive, btn) {
 
 async function deleteTutor(tutorId, userId, btn) {
   if (!confirm('Permanently delete this tutor? All their sessions, engagements and earnings records will also be removed. This cannot be undone.')) return;
-  btn.textContent = '…'; btn.disabled = true;
+  btn.textContent = '&hellip;'; btn.disabled = true;
   try {
     // Delete dependent records first to avoid FK violations
     await db('hps_tutor_availability?tutor_id=eq.'+tutorId,'DELETE',null);
@@ -2076,29 +2156,6 @@ async function deleteTutor(tutorId, userId, btn) {
 }
 function filterByTutorStatus(val) { loadAdminTutors('', val); }
 
-async function loadAdminParents() {
-  var tbody = document.getElementById('admin-parents-tbody'); if (!tbody) return;
-  try {
-    var rows = await db('hps_parents','GET',null,'order=created_at.desc&limit=50&select=id,state,lga,created_at,profile_photo_url,hps_users(full_name,email,is_active,profile_photo_url)');
-    if (!rows || rows.length === 0) { tbody.innerHTML = emptyRow(6,'No parents registered yet.'); return; }
-    tbody.innerHTML = rows.map(function(p) {
-      var u = p.hps_users || {};
-      // Use parent-level photo first, fall back to hps_users photo
-      var photoUrl = p.profile_photo_url || u.profile_photo_url || null;
-      var avatar = parentPhotoImg(photoUrl, 36, 'border:1.5px solid var(--g200);flex-shrink:0;', u.full_name||'?');
-      var loc = [p.lga, p.state].filter(Boolean).join(', ') || '—';
-      return '<tr>' +
-        '<td style="padding:8px 12px;">' + avatar + '</td>' +
-        '<td style="font-weight:600;">'+(u.full_name||'—')+'</td>' +
-        '<td>'+(u.email||'—')+'</td>' +
-        '<td>'+loc+'</td>' +
-        '<td>'+dt(p.created_at)+'</td>' +
-        '<td>'+badge(u.is_active?'active':'inactive')+'</td>' +
-      '</tr>';
-    }).join('');
-  } catch(err) { tbody.innerHTML = emptyRow(6, err.message); }
-}
-
 async function loadAdminApplications() {
   var container = document.getElementById('admin-apps-container'); if (!container) return;
   try {
@@ -2106,13 +2163,13 @@ async function loadAdminApplications() {
     if (!rows || rows.length === 0) { container.innerHTML = '<div class="al al-i">No pending applications.</div>'; return; }
     container.innerHTML = '<div style="display:flex;flex-direction:column;gap:8px;">' +
       rows.map(function(a) {
-        var subj   = (a.subjects||[]).join(', ') || '—';
-        var levels = (a.class_levels||[]).join(', ') || '—';
+        var subj   = (a.subjects||[]).join(', ') || '&mdash;';
+        var levels = (a.class_levels||[]).join(', ') || '&mdash;';
         var linkedin = a.linkedin_url
           ? '<a href="'+a.linkedin_url+'" target="_blank" style="color:var(--ydark);word-break:break-all;">'+a.linkedin_url+'</a>'
           : '<span style="color:var(--g400);">Not provided</span>';
         var photoHtml = photoImg(a.profile_photo_url, 56, 'border:2px solid var(--g200);flex-shrink:0;', a.full_name);
-        var created = a.created_at ? a.created_at.substring(0,10) : '—';
+        var created = a.created_at ? a.created_at.substring(0,10) : '&mdash;';
         return '<div style="border:1px solid var(--g200);border-radius:12px;overflow:hidden;">' +
           '<div style="display:flex;align-items:center;gap:12px;padding:14px 18px;cursor:pointer;background:var(--white);user-select:none;" onclick="toggleApp(\'app-body-'+a.id+'\')" id="app-hdr-'+a.id+'">' +
             photoHtml +
@@ -2122,29 +2179,29 @@ async function loadAdminApplications() {
             '</div>' +
             '<div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">' +
               '<span class="bdg bdg-y" style="font-size:11px;">Pending</span>' +
-              '<span style="font-size:18px;color:var(--g400);transition:transform .2s;" id="app-chevron-'+a.id+'">›</span>' +
+              '<span style="font-size:18px;color:var(--g400);transition:transform .2s;" id="app-chevron-'+a.id+'">&rsaquo;</span>' +
             '</div>' +
           '</div>' +
           '<div id="app-body-'+a.id+'" style="display:none;border-top:1px solid var(--g100);padding:18px;background:var(--g50);">' +
             '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:14px;">' +
               '<div style="background:var(--white);border-radius:8px;padding:10px 14px;"><div style="font-size:10px;font-weight:700;color:var(--g400);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px;">Email</div><div style="font-size:13px;">'+a.email+'</div></div>' +
-              '<div style="background:var(--white);border-radius:8px;padding:10px 14px;"><div style="font-size:10px;font-weight:700;color:var(--g400);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px;">Phone</div><div style="font-size:13px;">'+(a.phone||'—')+'</div></div>' +
-              '<div style="background:var(--white);border-radius:8px;padding:10px 14px;"><div style="font-size:10px;font-weight:700;color:var(--g400);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px;">Qualification</div><div style="font-size:13px;">'+(a.degree||'—')+'</div></div>' +
+              '<div style="background:var(--white);border-radius:8px;padding:10px 14px;"><div style="font-size:10px;font-weight:700;color:var(--g400);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px;">Phone</div><div style="font-size:13px;">'+(a.phone||'&mdash;')+'</div></div>' +
+              '<div style="background:var(--white);border-radius:8px;padding:10px 14px;"><div style="font-size:10px;font-weight:700;color:var(--g400);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px;">Qualification</div><div style="font-size:13px;">'+(a.degree||'&mdash;')+'</div></div>' +
               '<div style="background:var(--white);border-radius:8px;padding:10px 14px;"><div style="font-size:10px;font-weight:700;color:var(--g400);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px;">Subjects</div><div style="font-size:13px;">'+subj+'</div></div>' +
               '<div style="background:var(--white);border-radius:8px;padding:10px 14px;"><div style="font-size:10px;font-weight:700;color:var(--g400);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px;">Class Levels</div><div style="font-size:13px;">'+levels+'</div></div>' +
               '<div style="background:var(--white);border-radius:8px;padding:10px 14px;"><div style="font-size:10px;font-weight:700;color:var(--g400);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px;">LinkedIn</div><div style="font-size:13px;">'+linkedin+'</div></div>' +
             '</div>' +
             (a.id_document_url
               ? '<div style="background:var(--white);border:1px solid rgba(212,168,0,.3);border-radius:8px;padding:12px 14px;margin-bottom:14px;display:flex;align-items:center;gap:12px;">' +
-                  '<div style="font-size:22px;">🪪</div>' +
+                  '<div style="font-size:22px;">&#129450;</div>' +
                   '<div style="flex:1;min-width:0;">' +
                     '<div style="font-size:10px;font-weight:700;color:var(--g400);text-transform:uppercase;letter-spacing:.5px;margin-bottom:3px;">Identity Document</div>' +
                     '<div style="font-size:13px;font-weight:600;">'+(a.id_document_type||'Document uploaded')+'</div>' +
                     (a.id_document_number ? '<div style="font-size:11px;color:var(--g600);margin-top:2px;letter-spacing:.3px;">Ref: <strong>'+a.id_document_number+'</strong></div>' : '') +
                   '</div>' +
-                  '<a href="'+a.id_document_url+'" target="_blank" style="display:inline-flex;align-items:center;gap:5px;background:var(--ypale);color:var(--ydark);font-weight:700;font-size:12px;padding:7px 14px;border-radius:8px;text-decoration:none;border:1px solid rgba(212,168,0,.3);white-space:nowrap;">👁 View ID</a>' +
+                  '<a href="'+a.id_document_url+'" target="_blank" style="display:inline-flex;align-items:center;gap:5px;background:var(--ypale);color:var(--ydark);font-weight:700;font-size:12px;padding:7px 14px;border-radius:8px;text-decoration:none;border:1px solid rgba(212,168,0,.3);white-space:nowrap;">&#128065; View ID</a>' +
                 '</div>'
-              : '<div style="background:#FEE2E2;border-radius:8px;padding:10px 14px;margin-bottom:14px;font-size:12px;color:#991B1B;">⚠️ No identity document submitted</div>') +
+              : '<div style="background:#FEE2E2;border-radius:8px;padding:10px 14px;margin-bottom:14px;font-size:12px;color:#991B1B;">&#9888; No identity document submitted</div>') +
             '<div style="font-size:11px;font-weight:700;color:var(--g400);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;">Notes</div>' +
             '<div style="font-size:13px;color:var(--g600);line-height:1.7;margin-bottom:16px;">'+(a.application_notes||'No additional notes.')+'</div>' +
             '<div class="flex" id="app-btns-'+a.id+'">' +
@@ -2170,7 +2227,7 @@ function toggleApp(bodyId) {
 
 
 async function approveApp(tutorId, btn) {
-  btn.textContent = '…'; btn.disabled = true;
+  btn.textContent = '&hellip;'; btn.disabled = true;
   // capture tutor email before approving
   var _preApprove = null;
   try { _preApprove = await db('hps_tutors','GET',null,'id=eq.'+tutorId+'&select=email,full_name'); } catch(e){}
@@ -2253,7 +2310,7 @@ async function approveApp(tutorId, btn) {
   } catch(err) { btn.textContent='Approve'; btn.disabled=false; alert('Error: '+err.message); }
 }
 async function rejectApp(tutorId, btn) {
-  btn.textContent = '…'; btn.disabled = true;
+  btn.textContent = '&hellip;'; btn.disabled = true;
   try {
     await db('hps_tutors?id=eq.'+tutorId,'PATCH',{ status:'rejected' });
     document.getElementById('app-btns-'+tutorId).innerHTML = '<span class="bdg bdg-r" style="padding:6px 12px;">Rejected</span>';
@@ -2268,17 +2325,17 @@ async function loadAdminPayments() {
       'order=created_at.desc&limit=50&select=id,amount,month_covered,parent_claimed,admin_confirmed,receipt_url,admin_remittance_amount,admin_commission_pct,tutor_payout_amount,status,hps_parents(hps_users(full_name))');
     if (!rows || rows.length === 0) { tbody.innerHTML = emptyRow(8,'No payments yet.'); return; }
     tbody.innerHTML = rows.map(function(p) {
-      var name = p.hps_parents && p.hps_parents.hps_users ? p.hps_parents.hps_users.full_name : '—';
+      var name = p.hps_parents && p.hps_parents.hps_users ? p.hps_parents.hps_users.full_name : '&mdash;';
       var receiptHtml = p.receipt_url
-        ? '<a href="'+p.receipt_url+'" target="_blank" style="color:var(--ydark);font-weight:600;font-size:12px;">📎 View</a>'
+        ? '<a href="'+p.receipt_url+'" target="_blank" style="color:var(--ydark);font-weight:600;font-size:12px;">&#128206; View</a>'
         : '<span style="color:var(--g400);font-size:12px;">None</span>';
 
       if (p.admin_confirmed) {
-        var remAmt = p.admin_remittance_amount != null ? money(p.admin_remittance_amount) : '—';
-        var tutAmt = p.tutor_payout_amount != null ? '<span style="color:var(--green);font-weight:700;">'+money(p.tutor_payout_amount)+'</span>' : '—';
+        var remAmt = p.admin_remittance_amount != null ? money(p.admin_remittance_amount) : '&mdash;';
+        var tutAmt = p.tutor_payout_amount != null ? '<span style="color:var(--green);font-weight:700;">'+money(p.tutor_payout_amount)+'</span>' : '&mdash;';
         return '<tr>'+
           '<td>'+name+'</td>'+
-          '<td>'+(p.month_covered||'—')+'</td>'+
+          '<td>'+(p.month_covered||'&mdash;')+'</td>'+
           '<td>'+money(p.amount)+'</td>'+
           '<td>'+receiptHtml+'</td>'+
           '<td>'+remAmt+'</td>'+
@@ -2288,21 +2345,21 @@ async function loadAdminPayments() {
         '</tr>';
       }
 
-      // Pending — show inline remittance fields
+      // Pending &mdash; show inline remittance fields
       var amt = parseFloat(p.amount)||0;
       var defaultPct = 20;
       var defaultRem = Math.round(amt * defaultPct / 100);
       var defaultTut = amt - defaultRem;
       return '<tr id="pay-row-'+p.id+'">'+
         '<td>'+name+'</td>'+
-        '<td>'+(p.month_covered||'—')+'</td>'+
+        '<td>'+(p.month_covered||'&mdash;')+'</td>'+
         '<td><strong>'+money(p.amount)+'</strong></td>'+
         '<td>'+receiptHtml+'</td>'+
         '<td style="min-width:180px;">'+
           '<div style="display:flex;align-items:center;gap:6px;">'+
             '<input type="number" id="rem-pct-'+p.id+'" value="'+defaultPct+'" min="0" max="100" style="width:60px;padding:6px 8px;font-size:12px;" placeholder="%" onchange="calcRemittance(\''+p.id+'\','+amt+')" oninput="calcRemittance(\''+p.id+'\','+amt+')"/>'+
             '<span style="font-size:11px;color:var(--g400);">%</span>'+
-            '<input type="number" id="rem-amt-'+p.id+'" value="'+defaultRem+'" min="0" style="width:80px;padding:6px 8px;font-size:12px;" placeholder="₦" onchange="calcRemittanceFromAmt(\''+p.id+'\','+amt+')" oninput="calcRemittanceFromAmt(\''+p.id+'\','+amt+')"/>'+
+            '<input type="number" id="rem-amt-'+p.id+'" value="'+defaultRem+'" min="0" style="width:80px;padding:6px 8px;font-size:12px;" placeholder="&#8358;" onchange="calcRemittanceFromAmt(\''+p.id+'\','+amt+')" oninput="calcRemittanceFromAmt(\''+p.id+'\','+amt+')"/>'+
           '</div>'+
           '<div style="font-size:10px;color:var(--g400);margin-top:3px;">Admin keeps this amount</div>'+
         '</td>'+
@@ -2351,7 +2408,7 @@ async function confirmPayment(payId, totalAmt, btn) {
   var remPct = parseFloat(pctEl ? pctEl.value : 0)||0;
   var tutorPayoutAmt = totalAmt - remAmt;
   if (tutorPayoutAmt < 0) { alert('Remittance cannot exceed the total payment amount.'); return; }
-  btn.textContent='…'; btn.disabled=true;
+  btn.textContent='&hellip;'; btn.disabled=true;
   try {
     // 1. Update the payment record with remittance breakdown
     var pays = await db('hps_payments','GET',null,'id=eq.'+payId+'&select=parent_id,amount,month_covered,engagement_id');
@@ -2426,16 +2483,16 @@ async function loadAdminPayouts() {
       'order=created_at.desc&limit=30&select=id,amount,month_covered,status,hps_tutors(full_name)');
     if (!rows || rows.length === 0) { tbody.innerHTML = emptyRow(5,'No payout records yet.'); return; }
     tbody.innerHTML = rows.map(function(p) {
-      var name = p.hps_tutors ? p.hps_tutors.full_name : '—';
+      var name = p.hps_tutors ? p.hps_tutors.full_name : '&mdash;';
       var action = p.status==='processed'
         ? '<span style="font-size:12px;color:var(--g400);">Done</span>'
         : '<button class="btn btn-p btn-sm" onclick="processPayout(\'' + p.id + '\',this)">Process Payout</button>';
-      return '<tr><td>'+name+'</td><td>'+(p.month_covered||'—')+'</td><td>'+money(p.amount)+'</td><td>'+badge(p.status)+'</td><td>'+action+'</td></tr>';
+      return '<tr><td>'+name+'</td><td>'+(p.month_covered||'&mdash;')+'</td><td>'+money(p.amount)+'</td><td>'+badge(p.status)+'</td><td>'+action+'</td></tr>';
     }).join('');
   } catch(err) { tbody.innerHTML = emptyRow(5, err.message); }
 }
 async function processPayout(payoutId, btn) {
-  btn.textContent='…'; btn.disabled=true;
+  btn.textContent='&hellip;'; btn.disabled=true;
   try {
     var payout = await db('hps_tutor_payouts','GET',null,'id=eq.'+payoutId+'&select=tutor_id,amount,month_covered');
     await db('hps_tutor_payouts?id=eq.'+payoutId,'PATCH',{ status:'processed', processed_by:currentUser.id, processed_at:new Date().toISOString() });
@@ -2722,8 +2779,8 @@ async function loadAdminReports() {
       'order=created_at.desc&limit=20&select=id,report_text,status,created_at,reported_by,hps_tutors(full_name),hps_users!reported_by(full_name)');
     if (!rows || rows.length === 0) { container.innerHTML = '<div class="al al-i">No reports filed yet.</div>'; return; }
     container.innerHTML = rows.map(function(r) {
-      var reporter = r['hps_users!reported_by'] ? r['hps_users!reported_by'].full_name : '—';
-      var tutor    = r.hps_tutors ? r.hps_tutors.full_name : '—';
+      var reporter = r['hps_users!reported_by'] ? r['hps_users!reported_by'].full_name : '&mdash;';
+      var tutor    = r.hps_tutors ? r.hps_tutors.full_name : '&mdash;';
       return '<div class="card" style="margin-bottom:20px;">' +
         '<div class="fxb" style="margin-bottom:14px;">' +
           '<div><div style="font-size:13px;font-weight:700;">Report from '+reporter+'</div>' +
@@ -2762,7 +2819,7 @@ async function runMatching() {
   var loadEl = document.getElementById('match-loading');
   var resEl  = document.getElementById('match-results');
   loadEl.classList.remove('hidden'); resEl.classList.add('hidden');
-  loadEl.innerHTML = '<div class="al al-i">Scanning tutor database…</div>';
+  loadEl.innerHTML = '<div class="al al-i">Scanning tutor database&hellip;</div>';
   try {
     var reqs = activeMatchReqId
       ? await db('hps_tutor_requests','GET',null,'id=eq.'+activeMatchReqId+'&select=id,subjects,preferred_gender,state,lga,country,budget_range,total_learners,learner_details,special_notes,hps_parents(hps_users(full_name))')
@@ -2771,10 +2828,10 @@ async function runMatching() {
     var req = reqs[0]; activeMatchReqId = req.id;
     // Show who we are matching for
     var parentName = req.hps_parents && req.hps_parents.hps_users ? req.hps_parents.hps_users.full_name : 'Unknown Parent';
-    var subjList = (req.subjects||[]).join(', ') || '—';
-    var loc = (req.lga||'') + (req.state ? ', '+req.state : '') || '—';
+    var subjList = (req.subjects||[]).join(', ') || '&mdash;';
+    var loc = (req.lga||'') + (req.state ? ', '+req.state : '') || '&mdash;';
     var summaryEl = document.getElementById('match-req-summary');
-    // ── Derive plan tier for this request ──
+    // -- Derive plan tier for this request --
     var reqTier = deriveEngagementTier(req);
     var lds     = parseLearnerDetails(req.learner_details);
     // Load cart items (individual learners) for this request
@@ -2795,7 +2852,7 @@ async function runMatching() {
         '<button class="btn btn-p btn-sm" onclick="runMatching()">Re-run Matching</button></div>';
     }
 
-    // ── Per-learner breakdown (cart_items first, fall back to learner_details JSON) ──
+    // -- Per-learner breakdown (cart_items first, fall back to learner_details JSON) --
     var breakdownItems = (cartItems && cartItems.length) ? cartItems.map(function(ci,i){
       var ldMatch = lds[i] || {};
       return {
@@ -2820,7 +2877,7 @@ async function runMatching() {
     }) : []);
 
     if (summaryEl && breakdownItems.length >= 1) {
-      var groupDisc = breakdownItems.length >= 3 ? ' — qualifies for −20% group discount' : breakdownItems.length === 2 ? ' — qualifies for −15% group discount' : '';
+      var groupDisc = breakdownItems.length >= 3 ? ' &mdash; qualifies for -20% group discount' : breakdownItems.length === 2 ? ' &mdash; qualifies for -15% group discount' : '';
       var cartHtml = '<div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--g200);">';
       cartHtml += '<div style="font-size:11px;font-weight:700;color:var(--g600);text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px;">Learner Breakdown ('+breakdownItems.length+')'+groupDisc+'</div>';
       var grand = 0;
@@ -2835,13 +2892,13 @@ async function runMatching() {
         if (ci.budget) cartHtml += '<br><span style="color:var(--g400);font-size:11px;">Parent budget: '+ci.budget+'</span>';
         cartHtml += '</div>';
         cartHtml += '<div style="text-align:right;font-family:var(--fd);font-weight:700;color:var(--ydark);font-size:14px;">';
-        cartHtml += fee ? '₦'+fee.toLocaleString()+'<br><span style="font-size:9px;color:var(--g400);font-weight:600;">/month auto-est ('+(ci.tier==='premium'?'PREMIUM':'BASIC')+')</span>' : '<span style="color:var(--g400);font-size:11px;">no auto-fee</span>';
+        cartHtml += fee ? '&#8358;'+fee.toLocaleString()+'<br><span style="font-size:9px;color:var(--g400);font-weight:600;">/month auto-est ('+(ci.tier==='premium'?'PREMIUM':'BASIC')+')</span>' : '<span style="color:var(--g400);font-size:11px;">no auto-fee</span>';
         cartHtml += '</div></div>';
       });
       if (grand > 0) {
         cartHtml += '<div style="margin-top:10px;padding-top:10px;border-top:1px dashed var(--g200);display:flex;justify-content:space-between;align-items:center;">';
         cartHtml += '<span style="font-size:12px;font-weight:700;color:var(--g600);text-transform:uppercase;letter-spacing:.4px;">Estimated Total / month</span>';
-        cartHtml += '<span style="font-family:var(--fd);font-size:18px;font-weight:800;color:var(--ydark);">₦'+grand.toLocaleString()+'</span>';
+        cartHtml += '<span style="font-family:var(--fd);font-size:18px;font-weight:800;color:var(--ydark);">&#8358;'+grand.toLocaleString()+'</span>';
         cartHtml += '</div>';
       }
       cartHtml += '</div>';
@@ -2853,7 +2910,7 @@ async function runMatching() {
     qs += '&limit=20';
     var tutors = await db('hps_tutors','GET',null,qs);
     if (!tutors || tutors.length === 0) {
-      // Broaden — remove location filter
+      // Broaden &mdash; remove location filter
       tutors = await db('hps_tutors','GET',null,'status=eq.approved&select=id,full_name,degree,subjects,state,lga,gender,hourly_rate&limit=20');
     }
     if (!tutors || tutors.length === 0) { loadEl.innerHTML = '<div class="al al-i">No approved tutors in the database yet.</div>'; return; }
@@ -2891,7 +2948,7 @@ async function runMatching() {
       return f || '';
     })();
     cards.innerHTML = top3.map(function(t,i) {
-      var subj  = (t.subjects||[]).join(', ') || '—';
+      var subj  = (t.subjects||[]).join(', ') || '&mdash;';
       var loc   = (t.lga||'') + (t.state?', '+t.state:'');
       var bst   = i===0 ? '<div class="bdg bdg-y" style="margin-bottom:12px;font-size:10px;">Best Match</div>' : '';
       var bdr   = i===0 ? 'border:2px solid var(--ymid);' : '';
@@ -2901,12 +2958,12 @@ async function runMatching() {
         '<div style="font-size:15px;font-weight:700;margin-bottom:4px;">'+t.full_name+' &nbsp;'+tierTag+'</div>'+
         '<div class="tmut" style="margin-bottom:12px;">'+subj+'</div>'+
         '<div style="font-size:12px;color:var(--g600);line-height:2.1;">'+
-          '<div>'+loc+'</div><div>'+(t.degree||'—')+'</div><div>'+(t.gender||'—')+'</div></div>'+
+          '<div>'+loc+'</div><div>'+(t.degree||'&mdash;')+'</div><div>'+(t.gender||'&mdash;')+'</div></div>'+
         '<div style="margin-top:14px;"><span style="font-family:var(--fd);font-size:1.5rem;font-weight:800;color:var(--ydark);">'+t.score+'%</span> <span class="tmut">match</span></div>'+
         '<div style="margin-top:14px;border-top:1px solid var(--g100);padding-top:14px;">'+
-          '<label style="display:block;font-size:10px;font-weight:700;color:var(--g600);text-transform:uppercase;letter-spacing:.4px;margin-bottom:6px;">Monthly Fee (₦) <span style="font-weight:400;color:var(--g400);text-transform:none;letter-spacing:0;">required before assigning</span></label>'+
+          '<label style="display:block;font-size:10px;font-weight:700;color:var(--g600);text-transform:uppercase;letter-spacing:.4px;margin-bottom:6px;">Monthly Fee (&#8358;) <span style="font-weight:400;color:var(--g400);text-transform:none;letter-spacing:0;">required before assigning</span></label>'+
           '<input type="number" id="fee-'+t.id+'" value="'+estFee+'" min="0" step="500" placeholder="e.g. 35000" style="width:100%;padding:9px 12px;border:1.5px solid var(--g200);border-radius:8px;font-size:13px;font-family:var(--fb);outline:none;transition:border-color .2s;" onfocus="this.style.borderColor=\'var(--ymid)\'" onblur="this.style.borderColor=\'var(--g200)\'"/>'+
-          (estFee ? '<div style="font-size:11px;color:var(--g600);margin-top:4px;">💡 Auto-estimated using <strong>'+(reqTier.tier==='premium'?'Premium':(reqTier.tier==='mixed'?'Mixed':'Basic'))+'</strong> pricing — edit if needed</div>' : '')+
+          (estFee ? '<div style="font-size:11px;color:var(--g600);margin-top:4px;">&#128161; Auto-estimated using <strong>'+(reqTier.tier==='premium'?'Premium':(reqTier.tier==='mixed'?'Mixed':'Basic'))+'</strong> pricing &mdash; edit if needed</div>' : '')+
         '</div>'+
         '<button class="btn btn-p btn-sm" style="width:100%;margin-top:12px;" onclick="assignTutor(\'' + t.id + '\',\'' + t.full_name.replace(/'/g,'') + '\',\'fee-'+t.id+'\')">Assign This Tutor</button>'+
       '</div>';
@@ -2918,7 +2975,7 @@ async function runMatching() {
 async function assignTutor(tutorId, tutorName, feeInputId) {
   if (!activeMatchReqId) { alert('No active request selected.'); return; }
 
-  // ── Validate monthly fee ──
+  // -- Validate monthly fee --
   var feeEl = feeInputId ? document.getElementById(feeInputId) : null;
   var monthlyFee = feeEl ? parseFloat(feeEl.value) : NaN;
   if (!feeEl || !feeEl.value.trim() || isNaN(monthlyFee) || monthlyFee <= 0) {
@@ -2926,7 +2983,7 @@ async function assignTutor(tutorId, tutorName, feeInputId) {
       feeEl.style.borderColor = 'var(--red)';
       feeEl.focus();
       feeEl.scrollIntoView({ behavior:'smooth', block:'center' });
-      feeEl.placeholder = 'Required — enter monthly fee before assigning';
+      feeEl.placeholder = 'Required &mdash; enter monthly fee before assigning';
     }
     return;
   }
@@ -2955,7 +3012,7 @@ async function assignTutor(tutorId, tutorName, feeInputId) {
     var parents = await db('hps_parents','GET',null,'id=eq.'+reqs[0].parent_id+'&select=user_id');
     var parUser = null;
     if (parents && parents.length>0) {
-      var feeStr = '₦' + monthlyFee.toLocaleString();
+      var feeStr = '&#8358;' + monthlyFee.toLocaleString();
       await db('hps_notifications','POST',{ user_id:parents[0].user_id, title:'Tutor Assigned', message:tutorName+' has been assigned to your request at '+feeStr+'/month. Please log in to confirm.' });
       parUser = await db('hps_users','GET',null,'id=eq.'+parents[0].user_id+'&select=email,full_name,phone');
       if (parUser && parUser[0]) {
@@ -2967,7 +3024,7 @@ async function assignTutor(tutorId, tutorName, feeInputId) {
     var tutorPhone = '';
     if (tutorFull && tutorFull.length>0) {
       if (tutorFull[0].user_id) {
-        await db('hps_notifications','POST',{ user_id:tutorFull[0].user_id, title:'New Client Assigned', message:'You have been assigned to a new client at ₦'+monthlyFee.toLocaleString()+'/month. Log in to view details.' });
+        await db('hps_notifications','POST',{ user_id:tutorFull[0].user_id, title:'New Client Assigned', message:'You have been assigned to a new client at &#8358;'+monthlyFee.toLocaleString()+'/month. Log in to view details.' });
       }
       tutorPhone = (tutorFull[0].phone||'').replace(/[^0-9]/g,'');
       if (tutorPhone.startsWith('0')) tutorPhone = '234' + tutorPhone.slice(1);
@@ -2981,7 +3038,7 @@ async function assignTutor(tutorId, tutorName, feeInputId) {
         label + '</a>';
     }
 
-    var feeStr = '₦' + monthlyFee.toLocaleString();
+    var feeStr = '&#8358;' + monthlyFee.toLocaleString();
     // Parent WhatsApp message
     var parentFirstName = (parUser && parUser[0]) ? parUser[0].full_name.split(' ')[0] : 'Parent';
     var parentPhone = '';
@@ -2990,22 +3047,22 @@ async function assignTutor(tutorId, tutorName, feeInputId) {
       if (parentPhone.startsWith('0')) parentPhone = '234' + parentPhone.slice(1);
     }
     var parentMsg =
-      'Hello ' + parentFirstName + '! 👋\n\n' +
+      'Hello ' + parentFirstName + '! &#128075;\n\n' +
       'Great news! We have assigned a tutor to your request on *Home Prep School*.\n\n' +
-      '👨‍🏫 *Tutor:* ' + tutorName + '\n' +
-      '💰 *Monthly Fee:* ' + feeStr + '/month\n\n' +
+      '&#128104;&#127979; *Tutor:* ' + tutorName + '\n' +
+      '&#128176; *Monthly Fee:* ' + feeStr + '/month\n\n' +
       'Please log in to your parent portal to confirm your tutor and get started.\n\n' +
-      '🌐 Portal: https://homeprepschool.com\n\n' +
-      'If you have any questions, feel free to reach out. 😊';
+      '&#127760; Portal: https://homeprepschool.com\n\n' +
+      'If you have any questions, feel free to reach out. &#128522;';
 
     // Tutor WhatsApp message
     var tutorFirstName = tutorName.split(' ')[0];
     var tutorMsg =
-      'Hello ' + tutorFirstName + '! 👋\n\n' +
-      'You have been assigned to a new client on *Home Prep School*. 🎉\n\n' +
-      '💰 *Your monthly fee:* ' + feeStr + '/month\n\n' +
+      'Hello ' + tutorFirstName + '! &#128075;\n\n' +
+      'You have been assigned to a new client on *Home Prep School*. &#127881;\n\n' +
+      '&#128176; *Your monthly fee:* ' + feeStr + '/month\n\n' +
       'Please log in to your tutor portal to view the client details and prepare for your first session.\n\n' +
-      '🌐 Portal: https://homeprepschool.com\n\n' +
+      '&#127760; Portal: https://homeprepschool.com\n\n' +
       'Welcome to your new engagement!';
 
     // Show modal with WhatsApp buttons
@@ -3013,15 +3070,15 @@ async function assignTutor(tutorId, tutorName, feeInputId) {
     modal.style = 'position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px;';
     modal.innerHTML =
       '<div style="background:#fff;border-radius:16px;padding:28px;max-width:420px;width:100%;box-shadow:0 8px 40px rgba(0,0,0,.2);">' +
-        '<div style="font-size:18px;font-weight:900;margin-bottom:6px;">✅ Tutor Assigned!</div>' +
+        '<div style="font-size:18px;font-weight:900;margin-bottom:6px;">&#9989; Tutor Assigned!</div>' +
         '<div style="background:var(--ypale);border:1px solid rgba(212,168,0,.3);border-radius:8px;padding:10px 14px;margin-bottom:16px;font-size:13px;">'+
           '<strong>'+tutorName+'</strong> assigned at <strong style="color:var(--ydark);">'+feeStr+'/month</strong>'+
         '</div>'+
         '<div style="font-size:12px;color:#666;margin-bottom:16px;">Tap below to notify them via WhatsApp:</div>'+
         '<div style="margin-bottom:8px;font-size:12px;font-weight:700;color:#444;">NOTIFY PARENT</div>' +
-        (parentPhone ? _waLink(parentPhone, parentMsg, '📱 WhatsApp Parent') : '<div style="font-size:12px;color:#999;margin-bottom:12px;">Parent phone not on file</div>') +
+        (parentPhone ? _waLink(parentPhone, parentMsg, '&#128241; WhatsApp Parent') : '<div style="font-size:12px;color:#999;margin-bottom:12px;">Parent phone not on file</div>') +
         '<div style="margin:16px 0 8px;font-size:12px;font-weight:700;color:#444;">NOTIFY TUTOR</div>' +
-        (tutorPhone ? _waLink(tutorPhone, tutorMsg, '📱 WhatsApp Tutor') : '<div style="font-size:12px;color:#999;margin-bottom:12px;">Tutor phone not on file</div>') +
+        (tutorPhone ? _waLink(tutorPhone, tutorMsg, '&#128241; WhatsApp Tutor') : '<div style="font-size:12px;color:#999;margin-bottom:12px;">Tutor phone not on file</div>') +
         '<button onclick="this.closest(\'div[style*=fixed]\').remove();loadAdminDashboard();loadAdminRequests();" style="margin-top:20px;width:100%;padding:11px;background:#f5f5f5;border:none;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;">Done</button>' +
       '</div>';
     document.body.appendChild(modal);
@@ -3144,7 +3201,7 @@ async function logSession(btn) {
       notes: (subj ? 'Subject: '+subj+'\n' : '') + (notes || ''),
       status: 'completed'
     });
-    showAl('sess-alert','✅ Session logged successfully!','s');
+    showAl('sess-alert','&#9989; Session logged successfully!','s');
     ['sess-date','sess-time','sess-dur','sess-subj','sess-notes'].forEach(function(id){
       var el = document.getElementById(id); if(el) el.value='';
     });
@@ -3199,7 +3256,7 @@ async function doPasswordReset(btn) {
 }
 
 // ================================================================
-// showPortal — single authoritative version
+// showPortal &mdash; single authoritative version
 // ================================================================
 function showPortal(role) {
   // 1. Hide the login screen
@@ -3251,15 +3308,15 @@ function showPortal(role) {
 
 // ================================================================
 // ================================================================
-// EMAIL SYSTEM — EmailJS (free, no domain, no server needed)
+// EMAIL SYSTEM &mdash; EmailJS (free, no domain, no server needed)
 // ----------------------------------------------------------------
 // SETUP (one-time, 2 minutes):
 //  1. Sign up free at emailjs.com
-//  2. Add an Email Service (Gmail/Outlook etc) → copy Service ID
+//  2. Add an Email Service (Gmail/Outlook etc) &rarr; copy Service ID
 //  3. Create ONE Email Template with these variables:
 //       {{to_name}}   {{to_email}}   {{subject}}   {{message_html}}
 //     Copy the Template ID
-//  4. Account → API Keys → copy Public Key
+//  4. Account &rarr; API Keys &rarr; copy Public Key
 //  Fill the three constants below:
 // ================================================================
 var EJS_SERVICE  = 'service_kd9js5a';
@@ -3275,11 +3332,11 @@ function emailTpl(heading, bodyHtml, btnText, btnUrl) {
       '<h2 style="font-family:Georgia,serif;font-size:22px;font-weight:800;color:#080808;margin:0 0 16px;">'+heading+'</h2>' +
       '<div style="font-size:15px;color:#5a5a5a;line-height:1.8;margin-bottom:28px;">'+bodyHtml+'</div>' +
       (btnText && btnUrl
-        ? '<a href="'+btnUrl+'" style="display:inline-block;background:#F5C800;color:#080808;font-weight:700;font-size:14px;padding:13px 28px;border-radius:8px;text-decoration:none;letter-spacing:.2px;">'+btnText+' →</a>'
+        ? '<a href="'+btnUrl+'" style="display:inline-block;background:#F5C800;color:#080808;font-weight:700;font-size:14px;padding:13px 28px;border-radius:8px;text-decoration:none;letter-spacing:.2px;">'+btnText+' &rarr;</a>'
         : '') +
     '</div>' +
     '<div style="background:#f9f9f7;border-top:1px solid #e4e4e0;padding:20px 32px;text-align:center;font-size:12px;color:#999;">' +
-      'Home Prep School · Africa &amp; International Home Tutoring Network<br>' +
+      'Home Prep School &middot; Africa &amp; International Home Tutoring Network<br>' +
       '<a href="https://homeprepschool.com" style="color:#B89500;text-decoration:none;">homeprepschool.com</a>' +
     '</div>' +
   '</div>';
@@ -3288,7 +3345,7 @@ function emailTpl(heading, bodyHtml, btnText, btnUrl) {
 async function sendEmail(toEmail, subject, htmlBody) {
   if (!toEmail) return;
   try {
-    // EmailJS requires its SDK — load on first call if not already present
+    // EmailJS requires its SDK &mdash; load on first call if not already present
     if (!window.emailjs) {
       await new Promise(function(resolve, reject) {
         var s = document.createElement('script');
@@ -3332,7 +3389,7 @@ async function emailTutorApproved(tutorEmail, tutorName) {
 async function emailTutorAssigned(parentEmail, parentName, tutorName) {
   await sendEmail(
     parentEmail,
-    'Your Tutor Has Been Assigned — ' + tutorName,
+    'Your Tutor Has Been Assigned &mdash; ' + tutorName,
     emailTpl(
       'Great news, '+parentName.split(' ')[0]+'!',
       'We have assigned <strong>'+tutorName+'</strong> to your tutoring request on Home Prep School.<br><br>' +
@@ -3345,7 +3402,7 @@ async function emailTutorAssigned(parentEmail, parentName, tutorName) {
 async function emailPaymentConfirmed(parentEmail, parentName, amount, month) {
   await sendEmail(
     parentEmail,
-    'Payment Confirmed — ' + month,
+    'Payment Confirmed &mdash; ' + month,
     emailTpl(
       'Payment Confirmed!',
       'Hi '+parentName.split(' ')[0]+', your payment of <strong>\u20a6'+parseFloat(amount||0).toLocaleString()+'</strong> for <strong>'+month+'</strong> has been confirmed by our admin team.<br><br>' +
@@ -3383,7 +3440,7 @@ async function emailNewReport(adminEmail, parentName, details) {
 }
 
 // ================================================================
-// NEW: goToLoginAfterReg — after registration, go to login tab
+// NEW: goToLoginAfterReg &mdash; after registration, go to login tab
 // ================================================================
 function goToLoginAfterReg() {
   var regEmail = document.getElementById('reg-email') ? document.getElementById('reg-email').value : '';
@@ -3403,39 +3460,54 @@ function goToLoginAfterReg() {
 }
 
 // ================================================================
-// NEW: loadAdminParents (updated — with Edit/Delete)
+// NEW: loadAdminParents (updated &mdash; with Edit/Delete + mobile cards)
 // ================================================================
 async function loadAdminParents() {
-  var tbody = document.getElementById('admin-parents-tbody'); if (!tbody) return;
+  var tbody = document.getElementById('admin-parents-tbody');
+  if (!tbody) return;
+
+  function _waPhone(phone) {
+    var p = (phone||'').replace(/[^0-9]/g,'');
+    if (p.startsWith('0')) p = '234'+p.slice(1);
+    return p;
+  }
+  function _waBtnHtml(phone, name) {
+    var p = _waPhone(phone);
+    if (p) return '<a href="https://wa.me/'+p+'" target="_blank" title="WhatsApp '+name+'" class="wa-btn-green"><svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"white\"><path d=\"M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z\"/></svg></a>';
+    return '<span class="wa-btn-grey" title="No phone on file"><svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"var(--g400)\"><path d=\"M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z\"/></svg></span>';
+  }
+
   try {
     var rows = await db('hps_parents','GET',null,
-      'order=created_at.desc&limit=200&select=id,state,created_at,user_id,hps_users(id,full_name,email,is_active),hps_engagements(id,status,monthly_fee,hps_tutor_requests(id,subjects,total_learners,learner_details,special_notes))');
+      'order=created_at.desc&limit=200&select=id,state,created_at,user_id,hps_users(id,full_name,email,is_active,phone),hps_engagements(id,status,monthly_fee,hps_tutor_requests(id,subjects,total_learners,learner_details,special_notes))');
     var summary = document.getElementById('admin-parents-summary');
     if (summary) {
       var total   = rows ? rows.length : 0;
       var active  = rows ? rows.filter(function(p){return p.hps_users && p.hps_users.is_active;}).length : 0;
       var inactive = total - active;
       summary.innerHTML =
-        '<div style="background:var(--ypale);border:1px solid rgba(212,168,0,.3);border-radius:10px;padding:12px 20px;display:flex;align-items:center;gap:8px;">' +
-          '<span style="font-size:22px;font-weight:900;font-family:var(--fd);color:var(--ydark);">'+total+'</span>' +
-          '<span style="font-size:12px;color:var(--g600);font-weight:600;">Total Parents</span>' +
-        '</div>' +
-        '<div style="background:#D1FAE5;border:1px solid #A7F3D0;border-radius:10px;padding:12px 20px;display:flex;align-items:center;gap:8px;">' +
-          '<span style="font-size:22px;font-weight:900;font-family:var(--fd);color:#065F46;">'+active+'</span>' +
-          '<span style="font-size:12px;color:#065F46;font-weight:600;">Active</span>' +
-        '</div>' +
-        '<div style="background:#FEE2E2;border:1px solid #FECACA;border-radius:10px;padding:12px 20px;display:flex;align-items:center;gap:8px;">' +
-          '<span style="font-size:22px;font-weight:900;font-family:var(--fd);color:#991B1B;">'+inactive+'</span>' +
-          '<span style="font-size:12px;color:#991B1B;font-weight:600;">Inactive</span>' +
+        '<div style="background:var(--ypale);border:1px solid rgba(212,168,0,.3);border-radius:10px;padding:12px 20px;display:flex;align-items:center;gap:8px;">'+
+          '<span style="font-size:22px;font-weight:900;font-family:var(--fd);color:var(--ydark);">'+total+'</span>'+
+          '<span style="font-size:12px;color:var(--g600);font-weight:600;">Total Parents</span>'+
+        '</div>'+
+        '<div style="background:#D1FAE5;border:1px solid #A7F3D0;border-radius:10px;padding:12px 20px;display:flex;align-items:center;gap:8px;">'+
+          '<span style="font-size:22px;font-weight:900;font-family:var(--fd);color:#065F46;">'+active+'</span>'+
+          '<span style="font-size:12px;color:#065F46;font-weight:600;">Active</span>'+
+        '</div>'+
+        '<div style="background:#FEE2E2;border:1px solid #FECACA;border-radius:10px;padding:12px 20px;display:flex;align-items:center;gap:8px;">'+
+          '<span style="font-size:22px;font-weight:900;font-family:var(--fd);color:#991B1B;">'+inactive+'</span>'+
+          '<span style="font-size:12px;color:#991B1B;font-weight:600;">Inactive</span>'+
         '</div>';
     }
     if (!rows || rows.length === 0) { tbody.innerHTML = emptyRow(8,'No parents registered yet.'); return; }
+
+    var cardsEl = document.getElementById('parents-cards');
+
     tbody.innerHTML = rows.map(function(p, i) {
       var u = p.hps_users || {};
       var uid = u.id || p.user_id || '';
 
-      // ── Derive active-plan badge from this parent's most-recent active engagement ──
-      var planCell = '<span style="color:var(--g400);font-size:11px;">No active plan</span>';
+      var planCell = '<span style="color:var(--g400);font-size:11px;">No plan</span>';
       var engs = Array.isArray(p.hps_engagements) ? p.hps_engagements : [];
       var activeEng = null;
       for (var k=0;k<engs.length;k++){ if (engs[k] && engs[k].status === 'active') { activeEng = engs[k]; break; } }
@@ -3444,43 +3516,74 @@ async function loadAdminParents() {
         var req = activeEng.hps_tutor_requests || null;
         var ti  = deriveEngagementTier(req || {});
         var feeStr = (typeof activeEng.monthly_fee === 'number' && activeEng.monthly_fee > 0)
-          ? '<div style="font-family:var(--fd);font-weight:700;color:var(--ydark);font-size:12px;margin-top:3px;">₦'+activeEng.monthly_fee.toLocaleString()+'<span style="color:var(--g400);font-weight:600;font-size:9px;"> /mo</span></div>'
-          : '';
+          ? '<div style="font-family:var(--fd);font-weight:700;color:var(--ydark);font-size:11px;">\u20a6'+activeEng.monthly_fee.toLocaleString()+'</div>' : '';
         planCell = tierBadgeHTML(ti.tier,'sm') + feeStr;
       }
 
-      // WhatsApp button using hps_users.phone
-      var waPhone = (u.phone||'').replace(/[^0-9]/g,'');
-      if (waPhone.startsWith('0')) waPhone = '234'+waPhone.slice(1);
-      var waBtn = waPhone
-        ? '<a href="https://wa.me/'+waPhone+'" target="_blank" title="WhatsApp '+( u.full_name||'parent')+'" style="display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:8px;background:#25D366;text-decoration:none;flex-shrink:0;">'+
-            '<svg width="15" height="15" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>'+
-          '</a>'
-        : '<span title="No phone on file" style="display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:8px;background:var(--g100);flex-shrink:0;opacity:.5;">'+
-            '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--g400)" stroke-width="2"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>'+
-          '</span>';
+      var waBtn = _waBtnHtml(u.phone, u.full_name||'parent');
 
       return '<tr>' +
         '<td style="color:var(--g400);font-weight:700;font-size:12px;">'+(i+1)+'</td>' +
-        '<td>'+(u.full_name||'—')+'</td>' +
-        '<td>'+(u.email||'—')+'</td>' +
-        '<td>'+(p.state||'—')+'</td>' +
+        '<td style="font-weight:600;max-width:100px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">'+(u.full_name||'&mdash;')+'</td>' +
+        '<td style="max-width:130px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">'+(u.email||'&mdash;')+'</td>' +
+        '<td>'+(p.state||'&mdash;')+'</td>' +
         '<td>'+dt(p.created_at)+'</td>' +
         '<td>'+badge(u.is_active?'active':'inactive')+'</td>' +
         '<td>'+planCell+'</td>' +
-        '<td><div style="display:flex;gap:6px;align-items:center;">' +
+        '<td><div style="display:flex;gap:5px;align-items:center;flex-wrap:nowrap;">' +
           waBtn+
-          '<button class="btn btn-o btn-sm" onclick="editParent(\''+uid+'\',\''+p.id+'\',this)">Edit</button>' +
-          '<button class="btn btn-red btn-sm" onclick="deleteParent(\''+uid+'\',\''+p.id+'\',this)">Delete</button>' +
+          '<button class="btn btn-o btn-sm" style="white-space:nowrap;padding:7px 10px;font-size:11px;" onclick="editParent(\''+uid+'\',\''+p.id+'\',this)">Edit</button>' +
+          '<button class="btn btn-red btn-sm" style="white-space:nowrap;padding:7px 8px;font-size:11px;" onclick="deleteParent(\''+uid+'\',\''+p.id+'\',this)">Del</button>' +
         '</div></td>' +
       '</tr>';
     }).join('');
+
+    // Mobile cards
+    if (cardsEl) {
+      cardsEl.innerHTML = rows.map(function(p, i) {
+        var u = p.hps_users || {};
+        var uid = u.id || p.user_id || '';
+        var planCell = '&mdash;';
+        var engs = Array.isArray(p.hps_engagements) ? p.hps_engagements : [];
+        var activeEng = null;
+        for (var k=0;k<engs.length;k++){ if (engs[k] && engs[k].status === 'active') { activeEng = engs[k]; break; } }
+        if (!activeEng && engs.length) activeEng = engs[0];
+        if (activeEng) {
+          var req = activeEng.hps_tutor_requests || null;
+          var ti  = deriveEngagementTier(req || {});
+          planCell = tierBadgeHTML(ti.tier,'sm');
+          if (typeof activeEng.monthly_fee === 'number' && activeEng.monthly_fee > 0)
+            planCell += ' <strong style="font-size:11px;color:var(--ydark);">\u20a6'+activeEng.monthly_fee.toLocaleString()+'</strong>';
+        }
+        var waBtn = _waBtnHtml(u.phone, u.full_name||'parent');
+        return '<div class="person-card">'+
+          '<div class="person-card-top">'+
+            '<div style="width:36px;height:36px;border-radius:50%;background:var(--ypale);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;color:var(--ydark);flex-shrink:0;">'+(u.full_name||'?')[0].toUpperCase()+'</div>'+
+            '<div style="flex:1;min-width:0;">'+
+              '<div class="person-card-name">'+(u.full_name||'&mdash;')+'</div>'+
+              '<div class="person-card-meta">'+(u.email||'&mdash;')+'</div>'+
+              '<div class="person-card-meta">'+(p.state||'&mdash;')+' &middot; Joined '+dt(p.created_at)+'</div>'+
+            '</div>'+
+            badge(u.is_active?'active':'inactive')+
+          '</div>'+
+          '<div class="person-card-row" style="margin-bottom:0;">'+
+            '<span style="font-size:11px;color:var(--g600);">Plan: </span>'+planCell+
+          '</div>'+
+          '<div class="person-card-actions">'+
+            waBtn+
+            '<button class="btn btn-o btn-sm" style="flex:1;" onclick="editParent(\''+uid+'\',\''+p.id+'\',this)">Edit</button>'+
+            '<button class="btn btn-red btn-sm" style="flex:1;" onclick="deleteParent(\''+uid+'\',\''+p.id+'\',this)">Delete</button>'+
+          '</div>'+
+        '</div>';
+      }).join('');
+    }
+
   } catch(err) { tbody.innerHTML = emptyRow(8, err.message); }
 }
 
 async function deleteParent(userId, parentId, btn) {
   if (!confirm('Are you sure you want to delete this parent account? This cannot be undone.')) return;
-  btn.textContent = '…'; btn.disabled = true;
+  btn.textContent = '&hellip;'; btn.disabled = true;
   try {
     if (parentId) await db('hps_parents?id=eq.'+parentId,'DELETE',null);
     if (userId)   await db('hps_users?id=eq.'+userId,'DELETE',null);
@@ -3503,7 +3606,7 @@ async function editParent(userId, parentId, btn) {
   var newState = prompt('State:', curState);
   if (newState === null) return;
 
-  btn.textContent = '…'; btn.disabled = true;
+  btn.textContent = '&hellip;'; btn.disabled = true;
   try {
     if (userId) await db('hps_users?id=eq.'+userId,'PATCH',{ full_name: newName.trim(), email: newEmail.trim() });
     if (parentId) await db('hps_parents?id=eq.'+parentId,'PATCH',{ state: newState.trim() });
@@ -3515,7 +3618,7 @@ async function editParent(userId, parentId, btn) {
 }
 
 // ================================================================
-// NEW: Admin management — loadAdminAdmins, add, edit, delete
+// NEW: Admin management &mdash; loadAdminAdmins, add, edit, delete
 // ================================================================
 async function loadAdminAdmins() {
   var tbody = document.getElementById('admin-admins-tbody'); if (!tbody) return;
@@ -3531,8 +3634,8 @@ async function loadAdminAdmins() {
             '<button class="btn btn-red btn-sm" onclick="deleteAdminUser(\''+u.id+'\',this)">Delete</button>' +
           '</div>';
       return '<tr>' +
-        '<td>'+(u.full_name||'—')+'</td>' +
-        '<td>'+(u.email||'—')+'</td>' +
+        '<td>'+(u.full_name||'&mdash;')+'</td>' +
+        '<td>'+(u.email||'&mdash;')+'</td>' +
         '<td>'+dt(u.created_at)+'</td>' +
         '<td>'+badge(u.is_active?'active':'inactive')+'</td>' +
         '<td>'+actions+'</td>' +
@@ -3543,7 +3646,7 @@ async function loadAdminAdmins() {
 
 async function deleteAdminUser(userId, btn) {
   if (!confirm('Delete this admin account? They will lose access immediately.')) return;
-  btn.textContent = '…'; btn.disabled = true;
+  btn.textContent = '&hellip;'; btn.disabled = true;
   try {
     await db('hps_users?id=eq.'+userId,'DELETE',null);
     btn.closest('tr').remove();
@@ -3562,7 +3665,7 @@ async function editAdminUser(userId, btn) {
   var newPassRaw = prompt('New password (leave blank to keep current):','');
   if (newPassRaw === null) return;
 
-  btn.textContent = '…'; btn.disabled = true;
+  btn.textContent = '&hellip;'; btn.disabled = true;
   try {
     var patch = { full_name: newName.trim(), email: newEmail.trim() };
     if (newPassRaw && newPassRaw.trim().length >= 8) {
@@ -3611,8 +3714,8 @@ async function loadAdminZoom() {
       '<thead><tr><th>Parent</th><th>Tutor</th><th>Current Zoom Link</th><th>Update</th></tr></thead>' +
       '<tbody>' +
       engs.map(function(e) {
-        var pname = e.hps_parents && e.hps_parents.hps_users ? e.hps_parents.hps_users.full_name : '—';
-        var tname = e.hps_tutors ? e.hps_tutors.full_name : '—';
+        var pname = e.hps_parents && e.hps_parents.hps_users ? e.hps_parents.hps_users.full_name : '&mdash;';
+        var tname = e.hps_tutors ? e.hps_tutors.full_name : '&mdash;';
         var link  = e.zoom_link || '';
         var linkDisplay = link
           ? '<a href="'+link+'" target="_blank" style="color:var(--ydark);font-size:12px;word-break:break-all;">'+link+'</a>'
@@ -3637,10 +3740,10 @@ async function saveAdminZoom(engId, btn) {
   var input = document.getElementById('zoom-inp-'+engId);
   if (!input) return;
   var link = input.value.trim();
-  btn.textContent = '…'; btn.disabled = true;
+  btn.textContent = '&hellip;'; btn.disabled = true;
   try {
     await db('hps_engagements?id=eq.'+engId,'PATCH',{ zoom_link: link || null });
-    btn.textContent = 'Saved ✓'; btn.style.background = 'var(--green)'; btn.style.color = '#fff';
+    btn.textContent = 'Saved &#10003;'; btn.style.background = 'var(--green)'; btn.style.color = '#fff';
     setTimeout(function(){ btn.textContent='Save'; btn.style.background=''; btn.style.color=''; btn.disabled=false; }, 2000);
     // Notify parent + tutor
     var eng = await db('hps_engagements','GET',null,'id=eq.'+engId+'&select=parent_id,tutor_id,hps_parents(user_id),hps_tutors(user_id)');
@@ -3663,7 +3766,7 @@ async function saveParentZoom(btn) {
   if (!input) return;
   var link = input.value.trim();
   if (link && !link.startsWith('http')) { showAl('zoom-alert-par','Please enter a valid URL starting with https://','e'); return; }
-  btn.textContent = '…'; btn.disabled = true;
+  btn.textContent = '&hellip;'; btn.disabled = true;
   try {
     var pid = await getParentId();
     var eng = await getActiveEngagement(pid);
@@ -3708,7 +3811,7 @@ async function loadParentZoom(engId) {
 }
 
 // ================================================================
-// PAGE_TITLES — add new pages
+// PAGE_TITLES &mdash; add new pages
 // ================================================================
 PAGE_TITLES['admins']     = 'Admin Accounts';
 PAGE_TITLES['zoom']       = 'Zoom Links';
@@ -3740,7 +3843,7 @@ showPP = function(portal, page, el) {
 // ================================================================
 // SUBJECT PRICING CRUD (Admin)
 // ================================================================
-// SUBJECT PRICING — fully backed by hps_subject_pricing in Supabase
+// SUBJECT PRICING &mdash; fully backed by hps_subject_pricing in Supabase
 // HPS_PRICING is kept as a local cache (key = lowercase name, val = fee)
 // so the rest of the app (estimate calculations etc.) still works.
 // ================================================================
@@ -3762,7 +3865,7 @@ async function loadAdminPricing() {
   var tbody   = document.getElementById('pricing-tbody');
   var countEl = document.getElementById('pricing-count');
   if (!tbody) return;
-  tbody.innerHTML = '<tr><td colspan="3" style="text-align:center;color:var(--g400);padding:24px;">Loading…</td></tr>';
+  tbody.innerHTML = '<tr><td colspan="3" style="text-align:center;color:var(--g400);padding:24px;">Loading&hellip;</td></tr>';
 
   try {
     var entries = await _fetchPricingFromDB();
@@ -3804,12 +3907,12 @@ async function adminSaveSubjectPrice(safeId, dbId, originalKey) {
   }
   inp.style.borderColor = 'var(--g200)';
   var btn = inp.nextElementSibling;
-  if (btn) { btn.textContent = '…'; btn.disabled = true; }
+  if (btn) { btn.textContent = '&hellip;'; btn.disabled = true; }
   try {
     await db('hps_subject_pricing?id=eq.'+dbId,'PATCH',{ monthly_fee: newPrice, updated_at: new Date().toISOString() });
     HPS_PRICING[originalKey.toLowerCase()] = newPrice;
     if (btn) {
-      btn.textContent = 'Saved ✓'; btn.style.background = 'var(--green)'; btn.style.color = '#fff'; btn.disabled = false;
+      btn.textContent = 'Saved &#10003;'; btn.style.background = 'var(--green)'; btn.style.color = '#fff'; btn.disabled = false;
       setTimeout(function(){ btn.textContent = 'Save'; btn.style.background = ''; btn.style.color = ''; }, 1800);
     }
   } catch(err) {
@@ -3843,7 +3946,7 @@ async function adminAddSubjectPrice() {
 
   var lc = name.toLowerCase();
   if (HPS_PRICING[lc] != null) {
-    showAl('pricing-add-alert', '"' + name + '" already exists — edit its price in the table below.', 'i');
+    showAl('pricing-add-alert', '"' + name + '" already exists &mdash; edit its price in the table below.', 'i');
     return;
   }
 
@@ -3862,7 +3965,7 @@ async function adminAddSubjectPrice() {
   } catch(err) {
     var msg = (err.message||'').toLowerCase();
     if (msg.includes('unique') || msg.includes('duplicate')) {
-      showAl('pricing-add-alert', '"' + name + '" already exists in the database — edit its price in the table below.', 'i');
+      showAl('pricing-add-alert', '"' + name + '" already exists in the database &mdash; edit its price in the table below.', 'i');
     } else {
       showAl('pricing-add-alert', 'Failed to add: ' + err.message, 'e');
     }
@@ -3925,7 +4028,7 @@ async function admLogin() {
   var al    = document.getElementById('adm-alert');
   al.innerHTML = '';
   if (!email || !pass) { al.innerHTML = '<div class="al al-e">Please enter your credentials.</div>'; return; }
-  btn.textContent = 'Verifying…'; btn.disabled = true;
+  btn.textContent = 'Verifying&hellip;'; btn.disabled = true;
   try {
     var hash = await sha256(pass);
     var res = await fetch(SUPA_URL + '/rest/v1/hps_users?email=eq.' + encodeURIComponent(email) + '&password_hash=eq.' + encodeURIComponent(hash) + '&role=eq.admin&is_active=eq.true&select=id,email,role,full_name,phone', {
@@ -3965,7 +4068,7 @@ async function saveTdmCredentials(userId) {
   if (!newEmail) { alertEl.innerHTML='<div class="al al-e">Email cannot be empty.</div>'; return; }
   if (newPass && newPass.length < 8) { alertEl.innerHTML='<div class="al al-e">Password must be at least 8 characters.</div>'; return; }
   if (newPass && newPass !== newPass2) { alertEl.innerHTML='<div class="al al-e">Passwords do not match.</div>'; return; }
-  var btn = event.target; btn.textContent='Saving…'; btn.disabled=true;
+  var btn = event.target; btn.textContent='Saving&hellip;'; btn.disabled=true;
   try {
     var patch = { email: newEmail };
     if (newPass) patch.password_hash = await sha256(newPass);
@@ -3981,10 +4084,10 @@ async function saveTdmCredentials(userId) {
 async function saveTdmAdminNotes(tutorId) {
   var notes = document.getElementById('tdm-admin-notes');
   if (!notes) return;
-  var btn = event.target; btn.textContent='Saving…'; btn.disabled=true;
+  var btn = event.target; btn.textContent='Saving&hellip;'; btn.disabled=true;
   try {
     await db('hps_tutors?id=eq.'+tutorId,'PATCH',{ admin_notes: notes.value.trim() });
-    btn.textContent='✓ Saved'; btn.style.background='var(--green)'; btn.style.color='#fff';
+    btn.textContent='&#10003; Saved'; btn.style.background='var(--green)'; btn.style.color='#fff';
     setTimeout(function(){ btn.textContent='Save Notes'; btn.style.background=''; btn.style.color=''; btn.disabled=false; },2000);
   } catch(err) { btn.textContent='Save Notes'; btn.disabled=false; alert('Error: '+err.message); }
 }
@@ -4035,7 +4138,7 @@ async function uploadTutorPhoto(event, tutorId) {
     }
     var publicUrl = SUPA_URL + '/storage/v1/object/public/tutor-photos/' + filename;
     var patchRes = await db('hps_tutors?id=eq.' + tutorId, 'PATCH', { profile_photo_url: publicUrl });
-    if (patchRes === null || patchRes === undefined) throw new Error('DB save failed — photo uploaded but not linked');
+    if (patchRes === null || patchRes === undefined) throw new Error('DB save failed &mdash; photo uploaded but not linked');
     // Refresh the modal
     openTutorDetail(tutorId);
   } catch(err) { alert('Photo upload error: ' + err.message); }
@@ -4056,7 +4159,7 @@ function switchTdmTab(tab, btn) {
 function tdmInfoBox(label, value) {
   return '<div style="background:var(--g50);border-radius:8px;padding:10px 14px;">' +
     '<div style="font-size:10px;font-weight:700;color:var(--g400);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px;">'+label+'</div>' +
-    '<div style="font-size:13px;word-break:break-all;">'+(value||'<span style="color:var(--g300);">—</span>')+'</div>' +
+    '<div style="font-size:13px;word-break:break-all;">'+(value||'<span style="color:var(--g300);">&mdash;</span>')+'</div>' +
   '</div>';
 }
 
@@ -4072,11 +4175,11 @@ async function openTutorDetail(tutorId) {
     b.style.color = i===0 ? 'var(--black)' : 'var(--g400)';
   });
   // Reset content
-  document.getElementById('tdm-profile-grid').innerHTML = '<div style="color:var(--g400);padding:24px;text-align:center;">Loading…</div>';
-  document.getElementById('tdm-account-grid').innerHTML = '<div style="color:var(--g400);padding:24px;text-align:center;">Loading…</div>';
-  document.getElementById('tdm-clients-content').innerHTML = '<div style="color:var(--g400);padding:24px;text-align:center;">Loading…</div>';
-  document.getElementById('tdm-sessions-content').innerHTML = '<div style="color:var(--g400);padding:24px;text-align:center;">Loading…</div>';
-  document.getElementById('tdm-earnings-content').innerHTML = '<div style="color:var(--g400);padding:24px;text-align:center;">Loading…</div>';
+  document.getElementById('tdm-profile-grid').innerHTML = '<div style="color:var(--g400);padding:24px;text-align:center;">Loading&hellip;</div>';
+  document.getElementById('tdm-account-grid').innerHTML = '<div style="color:var(--g400);padding:24px;text-align:center;">Loading&hellip;</div>';
+  document.getElementById('tdm-clients-content').innerHTML = '<div style="color:var(--g400);padding:24px;text-align:center;">Loading&hellip;</div>';
+  document.getElementById('tdm-sessions-content').innerHTML = '<div style="color:var(--g400);padding:24px;text-align:center;">Loading&hellip;</div>';
+  document.getElementById('tdm-earnings-content').innerHTML = '<div style="color:var(--g400);padding:24px;text-align:center;">Loading&hellip;</div>';
 
   try {
     var tutors = await db('hps_tutors','GET',null,
@@ -4091,7 +4194,7 @@ async function openTutorDetail(tutorId) {
     document.getElementById('tdm-badge').innerHTML = badge(t.status) +
       (t.approved_at ? ' <span style="font-size:11px;color:rgba(255,255,255,.5);margin-left:6px;">Approved '+dt(t.approved_at)+'</span>' : '');
 
-    // Action buttons in header — based on status field (is_active doesn't exist on hps_tutors)
+    // Action buttons in header &mdash; based on status field (is_active doesn't exist on hps_tutors)
     var isActive = (t.status === 'approved');
     var headerActions = document.getElementById('tdm-header-actions');
     if (headerActions) {
@@ -4105,8 +4208,8 @@ async function openTutorDetail(tutorId) {
     }
 
     // --- Profile tab: Jaclyn-style card + info grid ---
-    var subj = (t.subjects||[]).join(', ') || '—';
-    var levels = (t.class_levels||[]).join(', ') || '—';
+    var subj = (t.subjects||[]).join(', ') || '&mdash;';
+    var levels = (t.class_levels||[]).join(', ') || '&mdash;';
     var linkedin = t.linkedin_url
       ? '<a href="'+t.linkedin_url+'" target="_blank" style="color:var(--ydark);">'+t.linkedin_url+'</a>'
       : null;
@@ -4126,7 +4229,7 @@ async function openTutorDetail(tutorId) {
               '<input type="file" accept="image/*" style="position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;" onchange="uploadTutorPhoto(event,\''+t.id+'\')"/>'+
             '</label>'+
           '</div>'+
-          '<div style="font-size:10px;color:var(--g400);text-align:center;max-width:90px;line-height:1.4;">Click photo to enlarge · camera to change</div>'+
+          '<div style="font-size:10px;color:var(--g400);text-align:center;max-width:90px;line-height:1.4;">Click photo to enlarge &middot; camera to change</div>'+
         '</div>'+
         // Info column
         '<div style="flex:1;min-width:160px;">' +
@@ -4135,8 +4238,8 @@ async function openTutorDetail(tutorId) {
           '<div style="display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap;">'+badge(t.status)+
             (t.gender ? '<span style="font-size:11px;background:var(--ypale);color:var(--ydark);padding:2px 10px;border-radius:20px;font-weight:600;text-transform:capitalize;">'+t.gender+'</span>' : '')+
           '</div>'+
-          '<div style="margin-top:8px;font-size:12px;color:var(--g600);">📍 '+(t.lga ? t.lga+', ':'')+(t.state||'Location unknown')+'</div>'+
-          (t.hourly_rate ? '<div style="margin-top:6px;font-size:12px;font-weight:700;color:var(--ydark);">₦'+parseFloat(t.hourly_rate).toLocaleString()+'<span style="font-weight:400;color:var(--g400);"> / month</span></div>' : '')+
+          '<div style="margin-top:8px;font-size:12px;color:var(--g600);">&#128205; '+(t.lga ? t.lga+', ':'')+(t.state||'Location unknown')+'</div>'+
+          (t.hourly_rate ? '<div style="margin-top:6px;font-size:12px;font-weight:700;color:var(--ydark);">&#8358;'+parseFloat(t.hourly_rate).toLocaleString()+'<span style="font-weight:400;color:var(--g400);"> / month</span></div>' : '')+
         '</div>'+
       '</div>';
     document.getElementById('tdm-profile-grid').innerHTML =
@@ -4153,26 +4256,26 @@ async function openTutorDetail(tutorId) {
       tdmInfoBox('Qualifications', t.qualifications) +
       tdmInfoBox('Subjects', subj) +
       tdmInfoBox('Class Levels', levels) +
-      tdmInfoBox('Hourly Rate', t.hourly_rate ? '₦'+parseFloat(t.hourly_rate).toLocaleString() : null) +
+      tdmInfoBox('Hourly Rate', t.hourly_rate ? '&#8358;'+parseFloat(t.hourly_rate).toLocaleString() : null) +
       tdmInfoBox('LinkedIn', linkedin) +
       tdmInfoBox('Applied', dt(t.created_at)) +
       '<div style="background:var(--g50);border-radius:8px;padding:10px 14px;grid-column:1/-1;">'+
         '<div style="font-size:10px;font-weight:700;color:var(--g400);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px;">Application Notes</div>'+
-        '<div style="font-size:13px;line-height:1.7;">'+(t.application_notes||'—')+'</div>'+
+        '<div style="font-size:13px;line-height:1.7;">'+(t.application_notes||'&mdash;')+'</div>'+
       '</div>'+
       (t.id_document_url
         ? '<div style="background:var(--white);border:1.5px solid rgba(212,168,0,.4);border-radius:10px;padding:14px 16px;grid-column:1/-1;display:flex;align-items:center;gap:14px;flex-wrap:wrap;">'+
-            '<div style="font-size:28px;">🪪</div>'+
+            '<div style="font-size:28px;">&#129450;</div>'+
             '<div style="flex:1;min-width:120px;">'+
               '<div style="font-size:10px;font-weight:700;color:var(--g400);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px;">Identity Document</div>'+
               '<div style="font-size:14px;font-weight:700;">'+(t.id_document_type||'Document submitted')+'</div>'+
               (t.id_document_number ? '<div style="font-size:12px;color:var(--g600);margin-top:3px;">Doc Ref: <strong>'+t.id_document_number+'</strong></div>' : '')+
               '<div style="font-size:12px;color:var(--g400);margin-top:2px;">Submitted by tutor at application</div>'+
             '</div>'+
-            '<a href="'+t.id_document_url+'" target="_blank" style="display:inline-flex;align-items:center;gap:6px;background:var(--yellow);color:var(--black);font-weight:700;font-size:13px;padding:9px 18px;border-radius:9px;text-decoration:none;white-space:nowrap;">👁 View Document</a>'+
+            '<a href="'+t.id_document_url+'" target="_blank" style="display:inline-flex;align-items:center;gap:6px;background:var(--yellow);color:var(--black);font-weight:700;font-size:13px;padding:9px 18px;border-radius:9px;text-decoration:none;white-space:nowrap;">&#128065; View Document</a>'+
           '</div>'
         : '<div style="background:#FEF2F2;border:1px solid #FECACA;border-radius:8px;padding:12px 16px;grid-column:1/-1;font-size:13px;color:#991B1B;display:flex;align-items:center;gap:8px;">'+
-            '<span style="font-size:18px;">⚠️</span>'+
+            '<span style="font-size:18px;">&#9888;</span>'+
             '<span><strong>No identity document submitted.</strong> This tutor did not upload an ID during application.</span>'+
           '</div>'
       )+
@@ -4195,7 +4298,7 @@ async function openTutorDetail(tutorId) {
             '<div id="tdm-creds-alert"></div>'+
             '<button class="btn btn-p btn-sm" onclick="saveTdmCredentials(\''+u.id+'\')">Save Login Changes</button>'+
           '</div>'+
-          tdmInfoBox('Account Status', u.is_active ? '✓ Active' : '✗ Deactivated') +
+          tdmInfoBox('Account Status', u.is_active ? '&#10003; Active' : '&#10007; Deactivated') +
           tdmInfoBox('Account Created', dt(u.created_at)) +
           tdmInfoBox('Last Login', u.last_login ? dt(u.last_login) : 'Never') +
           '<div style="background:#FFF3CD;border:1px solid #FFC107;border-radius:8px;padding:10px 14px;grid-column:1/-1;">'+
@@ -4204,7 +4307,7 @@ async function openTutorDetail(tutorId) {
           '</div>'
         : '<div style="grid-column:1/-1;color:var(--g400);padding:16px;">No login account linked yet.</div>';
     } else {
-      document.getElementById('tdm-account-grid').innerHTML = '<div style="grid-column:1/-1;color:var(--g400);padding:16px;">No login account — tutor not yet approved.</div>';
+      document.getElementById('tdm-account-grid').innerHTML = '<div style="grid-column:1/-1;color:var(--g400);padding:16px;">No login account &mdash; tutor not yet approved.</div>';
     }
 
   } catch(err) {
@@ -4214,7 +4317,7 @@ async function openTutorDetail(tutorId) {
 
 async function loadTdmClients(tutorId) {
   var el = document.getElementById('tdm-clients-content');
-  el.innerHTML = '<div style="text-align:center;padding:32px;color:var(--g400);">Loading…</div>';
+  el.innerHTML = '<div style="text-align:center;padding:32px;color:var(--g400);">Loading&hellip;</div>';
   try {
     var tutors = await db('hps_tutors','GET',null,'id=eq.'+tutorId+'&select=id');
     if (!tutors || tutors.length === 0) { el.innerHTML = '<div style="color:var(--g400);padding:16px;">Tutor not found.</div>'; return; }
@@ -4235,7 +4338,7 @@ async function loadTdmClients(tutorId) {
           tdmInfoBox('Plan', '<strong>'+ti.label+'</strong> <span style="color:var(--g400);font-size:11px;">('+ti.sla+'h SLA)</span>') +
           tdmInfoBox('Parent Email', p.email) +
           tdmInfoBox('Parent Phone', p.phone) +
-          tdmInfoBox('Monthly Fee', e.monthly_fee ? '₦'+parseFloat(e.monthly_fee).toLocaleString() : null) +
+          tdmInfoBox('Monthly Fee', e.monthly_fee ? '&#8358;'+parseFloat(e.monthly_fee).toLocaleString() : null) +
           tdmInfoBox('Start Date', dt(e.start_date)) +
           tdmInfoBox('Parent Confirmed', e.parent_confirmed ? 'Yes' : 'No') +
           tdmInfoBox('Zoom Link', e.zoom_link ? '<a href="'+e.zoom_link+'" target="_blank" style="color:var(--ydark);">Open Link</a>' : null) +
@@ -4247,10 +4350,10 @@ async function loadTdmClients(tutorId) {
 
 async function loadTdmSessions(tutorId) {
   var el = document.getElementById('tdm-sessions-content');
-  el.innerHTML = '<div style="text-align:center;padding:32px;color:var(--g400);">Loading…</div>';
+  el.innerHTML = '<div style="text-align:center;padding:32px;color:var(--g400);">Loading&hellip;</div>';
   try {
     var engs = await db('hps_engagements','GET',null,'tutor_id=eq.'+tutorId+'&select=id');
-    if (!engs || engs.length === 0) { el.innerHTML = '<div class="al al-i">No engagements — no sessions yet.</div>'; return; }
+    if (!engs || engs.length === 0) { el.innerHTML = '<div class="al al-i">No engagements &mdash; no sessions yet.</div>'; return; }
     var ids = engs.map(function(e){ return e.id; }).join(',');
     var sessions = await db('hps_sessions','GET',null,
       'engagement_id=in.('+ids+')&order=session_date.desc&limit=50&select=id,session_date,session_time,status,subject,duration_minutes,tutor_notes,notes,hps_engagements(hps_parents(hps_users(full_name)))');
@@ -4259,8 +4362,8 @@ async function loadTdmSessions(tutorId) {
     var html = '<div class="twrap"><table><thead><tr><th>Date</th><th>Time</th><th>Subject</th><th>Duration</th><th>Parent</th><th>Status</th><th>Notes</th></tr></thead><tbody>';
     html += sessions.map(function(s) {
       var parent = (s.hps_engagements && s.hps_engagements.hps_parents && s.hps_engagements.hps_parents.hps_users) || {};
-      var notes = (s.tutor_notes || s.notes) ? '<span title="'+(s.tutor_notes||s.notes||'').replace(/"/g,"'")+'" style="cursor:help;color:var(--ydark);">📝</span>' : '—';
-      return '<tr><td>'+dt(s.session_date)+'</td><td>'+(s.session_time||'—')+'</td><td>'+(s.subject||'—')+'</td><td>'+(s.duration_minutes ? s.duration_minutes+'m' : '—')+'</td><td>'+(parent.full_name||'—')+'</td><td>'+badge(s.status)+'</td><td>'+notes+'</td></tr>';
+      var notes = (s.tutor_notes || s.notes) ? '<span title="'+(s.tutor_notes||s.notes||'').replace(/"/g,"'")+'" style="cursor:help;color:var(--ydark);">&#128221;</span>' : '&mdash;';
+      return '<tr><td>'+dt(s.session_date)+'</td><td>'+(s.session_time||'&mdash;')+'</td><td>'+(s.subject||'&mdash;')+'</td><td>'+(s.duration_minutes ? s.duration_minutes+'m' : '&mdash;')+'</td><td>'+(parent.full_name||'&mdash;')+'</td><td>'+badge(s.status)+'</td><td>'+notes+'</td></tr>';
     }).join('');
     html += '</tbody></table></div>';
     el.innerHTML = html;
@@ -4269,7 +4372,7 @@ async function loadTdmSessions(tutorId) {
 
 async function loadTdmEarnings(tutorId) {
   var el = document.getElementById('tdm-earnings-content');
-  el.innerHTML = '<div style="text-align:center;padding:32px;color:var(--g400);">Loading…</div>';
+  el.innerHTML = '<div style="text-align:center;padding:32px;color:var(--g400);">Loading&hellip;</div>';
   try {
     // Get tutor row for running totals
     var tutorRow = await db('hps_tutors','GET',null,'id=eq.'+tutorId+'&select=id,full_name,total_earned,pending_payout');
@@ -4290,15 +4393,15 @@ async function loadTdmEarnings(tutorId) {
     var html = '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:20px;">' +
       '<div style="background:#d4edda;border-radius:10px;padding:16px;text-align:center;">' +
         '<div style="font-size:10px;color:#155724;font-weight:700;text-transform:uppercase;letter-spacing:.5px;">Total Earned</div>' +
-        '<div style="font-size:24px;font-weight:900;margin-top:4px;color:#155724;">₦'+totalEarned.toLocaleString()+'</div>' +
+        '<div style="font-size:24px;font-weight:900;margin-top:4px;color:#155724;">&#8358;'+totalEarned.toLocaleString()+'</div>' +
       '</div>' +
       '<div style="background:#fff3cd;border-radius:10px;padding:16px;text-align:center;">' +
         '<div style="font-size:10px;color:#856404;font-weight:700;text-transform:uppercase;letter-spacing:.5px;">Awaiting Payout</div>' +
-        '<div style="font-size:24px;font-weight:900;margin-top:4px;color:#856404;">₦'+pendingPayout.toLocaleString()+'</div>' +
+        '<div style="font-size:24px;font-weight:900;margin-top:4px;color:#856404;">&#8358;'+pendingPayout.toLocaleString()+'</div>' +
       '</div>' +
       '<div style="background:#dbeafe;border-radius:10px;padding:16px;text-align:center;">' +
         '<div style="font-size:10px;color:#1e40af;font-weight:700;text-transform:uppercase;letter-spacing:.5px;">Processed '+thisYear+'</div>' +
-        '<div style="font-size:24px;font-weight:900;margin-top:4px;color:#1e40af;">₦'+processedThisYear.toLocaleString()+'</div>' +
+        '<div style="font-size:24px;font-weight:900;margin-top:4px;color:#1e40af;">&#8358;'+processedThisYear.toLocaleString()+'</div>' +
       '</div>' +
     '</div>';
 
@@ -4309,20 +4412,20 @@ async function loadTdmEarnings(tutorId) {
         '<th>Month</th><th>Parent Paid</th><th>HPS Kept</th><th>Commission %</th><th>Tutor Net</th><th>Status</th>' +
         '</tr></thead><tbody>';
       html += payouts.map(function(p) {
-        var parentAmt  = p.hps_payments ? '₦'+(parseFloat(p.hps_payments.amount)||0).toLocaleString() : '—';
+        var parentAmt  = p.hps_payments ? '&#8358;'+(parseFloat(p.hps_payments.amount)||0).toLocaleString() : '&mdash;';
         var remAmt     = p.hps_payments && p.hps_payments.admin_remittance_amount != null
-          ? '₦'+(parseFloat(p.hps_payments.admin_remittance_amount)||0).toLocaleString() : '—';
+          ? '&#8358;'+(parseFloat(p.hps_payments.admin_remittance_amount)||0).toLocaleString() : '&mdash;';
         var commPct    = p.hps_payments && p.hps_payments.admin_commission_pct != null
-          ? (parseFloat(p.hps_payments.admin_commission_pct)||0)+'%' : '—';
+          ? (parseFloat(p.hps_payments.admin_commission_pct)||0)+'%' : '&mdash;';
         var parentName = p.hps_payments && p.hps_payments.hps_parents && p.hps_payments.hps_parents.hps_users
-          ? p.hps_payments.hps_parents.hps_users.full_name : '—';
+          ? p.hps_payments.hps_parents.hps_users.full_name : '&mdash;';
         var netColor = p.status === 'processed' ? '#155724' : '#856404';
         return '<tr>'+
-          '<td>'+(p.month_covered||'—')+'<div style="font-size:11px;color:var(--g400);">'+parentName+'</div></td>'+
+          '<td>'+(p.month_covered||'&mdash;')+'<div style="font-size:11px;color:var(--g400);">'+parentName+'</div></td>'+
           '<td>'+parentAmt+'</td>'+
           '<td style="color:var(--red);">'+remAmt+'</td>'+
           '<td>'+commPct+'</td>'+
-          '<td><strong style="color:'+netColor+';">₦'+(parseFloat(p.amount)||0).toLocaleString()+'</strong></td>'+
+          '<td><strong style="color:'+netColor+';">&#8358;'+(parseFloat(p.amount)||0).toLocaleString()+'</strong></td>'+
           '<td>'+badge(p.status)+'</td>'+
         '</tr>';
       }).join('');
@@ -4353,7 +4456,7 @@ document.addEventListener('keydown', function(e) {
       </div>
       <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;flex-wrap:wrap;">
         <div id="tdm-header-actions" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
-        <button onclick="closeTutorDetail()" style="background:rgba(255,255,255,.1);border:none;color:#fff;width:32px;height:32px;border-radius:50%;cursor:pointer;font-size:18px;line-height:1;flex-shrink:0;">×</button>
+        <button onclick="closeTutorDetail()" style="background:rgba(255,255,255,.1);border:none;color:#fff;width:32px;height:32px;border-radius:50%;cursor:pointer;font-size:18px;line-height:1;flex-shrink:0;">&times;</button>
       </div>
     </div>
     <!-- Tabs -->
@@ -4376,21 +4479,21 @@ document.addEventListener('keydown', function(e) {
       </div>
       <!-- CLIENTS & SCHEDULE TAB -->
       <div id="tdm-tab-clients" class="tdm-tab-content" style="display:none;">
-        <div id="tdm-clients-content"><div style="text-align:center;padding:32px;color:var(--g400);">Loading…</div></div>
+        <div id="tdm-clients-content"><div style="text-align:center;padding:32px;color:var(--g400);">Loading&hellip;</div></div>
       </div>
       <!-- SESSIONS TAB -->
       <div id="tdm-tab-sessions" class="tdm-tab-content" style="display:none;">
-        <div id="tdm-sessions-content"><div style="text-align:center;padding:32px;color:var(--g400);">Loading…</div></div>
+        <div id="tdm-sessions-content"><div style="text-align:center;padding:32px;color:var(--g400);">Loading&hellip;</div></div>
       </div>
       <!-- EARNINGS TAB -->
       <div id="tdm-tab-earnings" class="tdm-tab-content" style="display:none;">
-        <div id="tdm-earnings-content"><div style="text-align:center;padding:32px;color:var(--g400);">Loading…</div></div>
+        <div id="tdm-earnings-content"><div style="text-align:center;padding:32px;color:var(--g400);">Loading&hellip;</div></div>
       </div>
     </div>
   </div>
 </div>
 
-<!-- ═══ HPS ADMIN BOT DRAWER ═══════════════════════════════════════════════ -->
+<!-- === HPS ADMIN BOT DRAWER =============================================== -->
 <div id="hps-bot-overlay" onclick="closeAdminBot()" style="position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:4000;display:none;opacity:0;transition:opacity .3s;"></div>
 <div id="hps-bot-drawer" style="position:fixed;right:0;top:0;bottom:0;width:min(520px,100vw);background:var(--white);z-index:4001;display:flex;flex-direction:column;transform:translateX(100%);transition:transform .35s cubic-bezier(0.16,1,0.3,1);box-shadow:-8px 0 48px rgba(0,0,0,.18);">
   <!-- Header -->
@@ -4445,18 +4548,18 @@ document.addEventListener('keydown', function(e) {
   <!-- Input -->
   <div style="padding:14px 16px;border-top:1px solid var(--g200);background:var(--g50);flex-shrink:0;">
     <div style="display:flex;gap:8px;">
-      <input type="text" id="bot-input" placeholder="Ask anything: revenue, students, tutors, operations…" style="flex:1;background:var(--white);border-radius:30px;font-size:13px;padding:11px 18px;" onkeydown="if(event.key==='Enter')botSend()"/>
+      <input type="text" id="bot-input" placeholder="Ask anything: revenue, students, tutors, operations&hellip;" style="flex:1;background:var(--white);border-radius:30px;font-size:13px;padding:11px 18px;" onkeydown="if(event.key==='Enter')botSend()"/>
       <button onclick="botSend()" id="bot-send-btn" style="background:var(--yellow);border:none;color:var(--black);font-weight:800;font-size:13px;padding:0 18px;border-radius:30px;cursor:pointer;font-family:var(--fb);white-space:nowrap;transition:all .2s;">Ask</button>
     </div>
-    <div style="font-size:10px;color:var(--g400);margin-top:8px;text-align:center;">Powered by AutomateIn · Live data · Real-time intelligence</div>
+    <div style="font-size:10px;color:var(--g400);margin-top:8px;text-align:center;">Powered by AutomateIn &middot; Live data &middot; Real-time intelligence</div>
   </div>
 </div>
 
 <script>
-// ═══ HPS ADMIN BOT ═══════════════════════════════════════════════════════════
+// === HPS ADMIN BOT ===========================================================
 var BOT_QB = {
   revenue: {
-    label:'Revenue & Finance', emoji:'💰',
+    label:'Revenue & Finance', emoji:'&#128176;',
     color:'#92400E', bg:'#FEF3C7',
     questions:[
       {q:'Total revenue this month',tags:['revenue','total','month','generated'],fn:botQueryRevenue},
@@ -4468,7 +4571,7 @@ var BOT_QB = {
     ]
   },
   students: {
-    label:'Student Enrolment', emoji:'🎓',
+    label:'Student Enrolment', emoji:'&#127891;',
     color:'#1E40AF', bg:'#DBEAFE',
     questions:[
       {q:'Active students enrolled',tags:['active','enrolled','student','enrolment'],fn:botQueryActiveStudents},
@@ -4480,7 +4583,7 @@ var BOT_QB = {
     ]
   },
   tutors: {
-    label:'Tutor Management', emoji:'📚',
+    label:'Tutor Management', emoji:'&#128218;',
     color:'#065F46', bg:'#D1FAE5',
     questions:[
       {q:'Active tutors across all countries',tags:['tutor','active','headcount','working'],fn:botQueryActiveTutors},
@@ -4493,7 +4596,7 @@ var BOT_QB = {
     ]
   },
   operations: {
-    label:'Operations & Quality', emoji:'⚙️',
+    label:'Operations & Quality', emoji:'&#9881;',
     color:'#5b21b6', bg:'#EDE9FE',
     questions:[
       {q:'Sessions scheduled this week',tags:['session','schedule','week','upcoming'],fn:botQueryScheduled},
@@ -4505,7 +4608,7 @@ var BOT_QB = {
     ]
   },
   marketing: {
-    label:'Leads & Marketing', emoji:'📣',
+    label:'Leads & Marketing', emoji:'&#128227;',
     color:'#9D174D', bg:'#FCE7F3',
     questions:[
       {q:'New tutor requests this week',tags:['request','new','week','leads'],fn:botQueryNewRequests},
@@ -4514,7 +4617,7 @@ var BOT_QB = {
     ]
   },
   geographic: {
-    label:'Geographic Performance', emoji:'🌍',
+    label:'Geographic Performance', emoji:'&#127757;',
     color:'#0369A1', bg:'#E0F2FE',
     questions:[
       {q:'Active enrolments by country',tags:['country','city','nigeria','kenya','ghana','market'],fn:botQueryByCountry},
@@ -4522,7 +4625,7 @@ var BOT_QB = {
     ]
   },
   exams: {
-    label:'Exam Preparation', emoji:'📝',
+    label:'Exam Preparation', emoji:'&#128221;',
     color:'#6B21A8', bg:'#F3E8FF',
     questions:[
       {q:'Students in exam prep programmes',tags:['exam','waec','jamb','kcse','igcse','prep'],fn:botQueryExamStudents},
@@ -4531,7 +4634,7 @@ var BOT_QB = {
   }
 };
 
-// ── Supabase helpers (reuse existing SUPA_URL / SUPA_KEY) ────────────────────
+// -- Supabase helpers (reuse existing SUPA_URL / SUPA_KEY) --------------------
 async function botDB(path, qs) {
   var url = SUPA_URL + '/rest/v1/' + path + (qs ? '?' + qs : '');
   var r = await fetch(url, { headers: { 'apikey': SUPA_KEY, 'Authorization': 'Bearer ' + SUPA_KEY, 'Accept': 'application/json' } });
@@ -4539,9 +4642,9 @@ async function botDB(path, qs) {
   return r.json();
 }
 
-// ── Formatter helpers ─────────────────────────────────────────────────────────
+// -- Formatter helpers ---------------------------------------------------------
 function fmt(n) { return (n||0).toLocaleString(); }
-function fmtMoney(n) { return '₦' + (n||0).toLocaleString(); }
+function fmtMoney(n) { return '&#8358;' + (n||0).toLocaleString(); }
 function botMsg(role, html) {
   var box = document.getElementById('bot-messages');
   var wrap = document.createElement('div');
@@ -4579,7 +4682,7 @@ function botThinking() {
   document.head.appendChild(s);
 })();
 
-// ── Query functions ───────────────────────────────────────────────────────────
+// -- Query functions -----------------------------------------------------------
 async function botQueryRevenue() {
   var now = new Date(), y = now.getFullYear(), m = String(now.getMonth()+1).padStart(2,'0');
   var rows = await botDB('hps_payments','status=eq.confirmed&created_at=gte.'+y+'-'+m+'-01&select=amount');
@@ -4620,14 +4723,14 @@ async function botQueryRevGrowth() {
     var v=months[k],prev=i>0?months[keys[i-1]]:null;
     var chg=prev?(((v-prev)/prev)*100).toFixed(1):null;
     var label=new Date(k+'-01').toLocaleString('default',{month:'short',year:'numeric'});
-    out+='<div style="display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid var(--g100);font-size:12px;"><span>'+label+'</span><span style="display:flex;align-items:center;gap:8px;"><strong>'+fmtMoney(v)+'</strong>'+(chg!==null?'<span style="color:'+(parseFloat(chg)>=0?'var(--green)':'var(--red)')+';">'+(parseFloat(chg)>=0?'▲':'▼')+Math.abs(chg)+'%</span>':'')+'</span></div>';
+    out+='<div style="display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid var(--g100);font-size:12px;"><span>'+label+'</span><span style="display:flex;align-items:center;gap:8px;"><strong>'+fmtMoney(v)+'</strong>'+(chg!==null?'<span style="color:'+(parseFloat(chg)>=0?'var(--green)':'var(--red)')+';">'+(parseFloat(chg)>=0?'&#9650;':'&#9660;')+Math.abs(chg)+'%</span>':'')+'</span></div>';
   });
   return out;
 }
 async function botQueryUnpaid() {
   var rows = await botDB('hps_payments','status=eq.pending&select=amount,parent_id,month_covered');
   var total=rows.reduce(function(s,r){return s+(parseFloat(r.amount)||0);},0);
-  return '<strong>Pending / unconfirmed payments:</strong><br><span style="font-size:1.4rem;font-weight:800;color:var(--red);">'+fmt(rows.length)+' records</span><br><span style="color:var(--g600);font-size:12px;">Total value: <strong>'+fmtMoney(total)+'</strong>. Review in Finance → Payments to confirm.</span>';
+  return '<strong>Pending / unconfirmed payments:</strong><br><span style="font-size:1.4rem;font-weight:800;color:var(--red);">'+fmt(rows.length)+' records</span><br><span style="color:var(--g600);font-size:12px;">Total value: <strong>'+fmtMoney(total)+'</strong>. Review in Finance &rarr; Payments to confirm.</span>';
 }
 async function botQueryRefunds() {
   var rows = await botDB('hps_payments','status=eq.refunded&select=amount');
@@ -4639,7 +4742,7 @@ async function botQueryRevTarget() {
   var now=new Date(),y=now.getFullYear(),m=now.getMonth();
   var monthRev=rows.filter(function(r){var d=new Date(r.created_at);return d.getFullYear()===y&&d.getMonth()===m;}).reduce(function(s,r){return s+(parseFloat(r.amount)||0);},0);
   var lastRev=rows.filter(function(r){var d=new Date(r.created_at);return d.getFullYear()===y&&d.getMonth()===m-1;}).reduce(function(s,r){return s+(parseFloat(r.amount)||0);},0);
-  return '<strong>This month vs last month:</strong><br>Current month: <strong>'+fmtMoney(monthRev)+'</strong><br>Last month: <strong>'+fmtMoney(lastRev)+'</strong><br>'+(monthRev>=lastRev?'<span style="color:var(--green);">▲ Up '+fmtMoney(monthRev-lastRev)+' vs last month</span>':'<span style="color:var(--red);">▼ Down '+fmtMoney(lastRev-monthRev)+' vs last month</span>');
+  return '<strong>This month vs last month:</strong><br>Current month: <strong>'+fmtMoney(monthRev)+'</strong><br>Last month: <strong>'+fmtMoney(lastRev)+'</strong><br>'+(monthRev>=lastRev?'<span style="color:var(--green);">&#9650; Up '+fmtMoney(monthRev-lastRev)+' vs last month</span>':'<span style="color:var(--red);">&#9660; Down '+fmtMoney(lastRev-monthRev)+' vs last month</span>');
 }
 async function botQueryActiveStudents() {
   var rows=await botDB('hps_engagements','status=eq.active&select=id,parent_id');
@@ -4651,8 +4754,8 @@ async function botQueryNewStudents() {
   var rows=await botDB('hps_users','role=eq.parent&is_active=eq.true&created_at=gte.'+d.toISOString().split('T')[0]+'&select=id,full_name,created_at');
   if(!rows.length) return 'No new parent accounts registered in the last 7 days.';
   var out='<strong>New parents registered in last 7 days:</strong> '+fmt(rows.length)+'<br><ul style="margin:8px 0 0 14px;font-size:12px;color:var(--g600);">';
-  rows.slice(0,5).forEach(function(r){out+='<li>'+r.full_name+' — '+new Date(r.created_at).toLocaleDateString()+'</li>';});
-  if(rows.length>5) out+='<li>…and '+(rows.length-5)+' more</li>';
+  rows.slice(0,5).forEach(function(r){out+='<li>'+r.full_name+' &mdash; '+new Date(r.created_at).toLocaleDateString()+'</li>';});
+  if(rows.length>5) out+='<li>&hellip;and '+(rows.length-5)+' more</li>';
   out+='</ul>';
   return out;
 }
@@ -4662,7 +4765,7 @@ async function botQueryChurn() {
 }
 async function botQueryWaitlist() {
   var rows=await botDB('hps_tutor_requests','status=eq.pending&select=id,created_at');
-  return '<strong>Pending tutor requests (unmatched):</strong><br><span style="font-size:1.5rem;font-weight:800;color:var(--ydark);">'+fmt(rows.length)+'</span> requests awaiting tutor assignment.<br><span style="font-size:12px;color:var(--g600);">Go to Requests → Tutor Requests to process them.</span>';
+  return '<strong>Pending tutor requests (unmatched):</strong><br><span style="font-size:1.5rem;font-weight:800;color:var(--ydark);">'+fmt(rows.length)+'</span> requests awaiting tutor assignment.<br><span style="font-size:12px;color:var(--g600);">Go to Requests &rarr; Tutor Requests to process them.</span>';
 }
 async function botQueryMultiEnrol() {
   var rows=await botDB('hps_engagements','status=eq.active&select=parent_id');
@@ -4674,7 +4777,7 @@ async function botQuerySatisfaction() {
   var rows=await botDB('hps_ratings','select=score');
   if(!rows.length) return 'No ratings recorded yet.';
   var avg=(rows.reduce(function(s,r){return s+(parseFloat(r.score)||0);},0)/rows.length).toFixed(2);
-  return '<strong>Average student satisfaction score:</strong><br><span style="font-size:1.5rem;font-weight:800;color:var(--ydark);">'+avg+' / 5.0 ★</span><br><span style="font-size:12px;color:var(--g600);">Based on '+fmt(rows.length)+' rating'+(rows.length!==1?'s':'')+' submitted.</span>';
+  return '<strong>Average student satisfaction score:</strong><br><span style="font-size:1.5rem;font-weight:800;color:var(--ydark);">'+avg+' / 5.0 &#9733;</span><br><span style="font-size:12px;color:var(--g600);">Based on '+fmt(rows.length)+' rating'+(rows.length!==1?'s':'')+' submitted.</span>';
 }
 async function botQueryActiveTutors() {
   var rows=await botDB('hps_users','role=eq.tutor&is_active=eq.true&select=id');
@@ -4690,21 +4793,21 @@ async function botQueryCapacity() {
 async function botQueryNewTutors() {
   var d=new Date();d.setDate(d.getDate()-30);
   var rows=await botDB('hps_users','role=eq.tutor&created_at=gte.'+d.toISOString().split('T')[0]+'&select=id,full_name,created_at');
-  return '<strong>Tutors joined in last 30 days:</strong> '+fmt(rows.length)+(rows.length?'<br><span style="font-size:12px;color:var(--g600);">'+rows.slice(0,3).map(function(r){return r.full_name;}).join(', ')+(rows.length>3?'…':'')+'</span>':'');
+  return '<strong>Tutors joined in last 30 days:</strong> '+fmt(rows.length)+(rows.length?'<br><span style="font-size:12px;color:var(--g600);">'+rows.slice(0,3).map(function(r){return r.full_name;}).join(', ')+(rows.length>3?'&hellip;':'')+'</span>':'');
 }
 async function botQueryTutorLoad() {
   var engs=await botDB('hps_engagements','status=eq.active&select=tutor_id');
   var tutors=await botDB('hps_users','role=eq.tutor&is_active=eq.true&select=id');
   var avg=tutors.length?((engs.length/tutors.length).toFixed(1)):0;
-  return '<strong>Average students per tutor:</strong> <span style="font-size:1.4rem;font-weight:800;color:var(--ydark);">'+avg+'</span><br><span style="font-size:12px;color:var(--g600);">'+fmt(engs.length)+' active engagements ÷ '+fmt(tutors.length)+' active tutors.</span>';
+  return '<strong>Average students per tutor:</strong> <span style="font-size:1.4rem;font-weight:800;color:var(--ydark);">'+avg+'</span><br><span style="font-size:12px;color:var(--g600);">'+fmt(engs.length)+' active engagements &divide; '+fmt(tutors.length)+' active tutors.</span>';
 }
 async function botQueryCancels() {
   var rows=await botDB('hps_sessions','status=eq.cancelled&select=tutor_id,created_at&order=created_at.desc');
   var freq={};rows.forEach(function(r){if(r.tutor_id)freq[r.tutor_id]=(freq[r.tutor_id]||0)+1;});
   var sorted=Object.entries(freq).sort(function(a,b){return b[1]-a[1];}).slice(0,5);
-  if(!sorted.length) return 'No cancelled sessions recorded — great reliability!';
+  if(!sorted.length) return 'No cancelled sessions recorded &mdash; great reliability!';
   var out='<strong>Tutors with most session cancellations:</strong><br>';
-  sorted.forEach(function(e){out+='<div style="display:flex;justify-content:space-between;padding:4px 0;font-size:12px;border-bottom:1px solid var(--g100);"><span>Tutor ID: '+e[0].slice(0,8)+'…</span><span style="font-weight:700;color:var(--red);">'+e[1]+' cancelled</span></div>';});
+  sorted.forEach(function(e){out+='<div style="display:flex;justify-content:space-between;padding:4px 0;font-size:12px;border-bottom:1px solid var(--g100);"><span>Tutor ID: '+e[0].slice(0,8)+'&hellip;</span><span style="font-weight:700;color:var(--red);">'+e[1]+' cancelled</span></div>';});
   return out;
 }
 async function botQueryTopTutors() {
@@ -4713,7 +4816,7 @@ async function botQueryTopTutors() {
   var sorted=Object.entries(freq).map(function(e){return{id:e[0],avg:e[1].total/e[1].cnt,cnt:e[1].cnt};}).sort(function(a,b){return b.avg-a.avg;}).slice(0,5);
   if(!sorted.length) return 'No rating data yet. Ratings appear here once parents submit feedback.';
   var out='<strong>Top-rated tutors:</strong><br>';
-  sorted.forEach(function(t,i){out+='<div style="display:flex;justify-content:space-between;padding:4px 0;font-size:12px;border-bottom:1px solid var(--g100);"><span>#'+(i+1)+' — ID: '+t.id.slice(0,8)+'…</span><span style="font-weight:700;color:var(--ydark);">'+t.avg.toFixed(1)+' ★ ('+t.cnt+' reviews)</span></div>';});
+  sorted.forEach(function(t,i){out+='<div style="display:flex;justify-content:space-between;padding:4px 0;font-size:12px;border-bottom:1px solid var(--g100);"><span>#'+(i+1)+' &mdash; ID: '+t.id.slice(0,8)+'&hellip;</span><span style="font-weight:700;color:var(--ydark);">'+t.avg.toFixed(1)+' &#9733; ('+t.cnt+' reviews)</span></div>';});
   return out;
 }
 async function botQueryPayouts() {
@@ -4736,7 +4839,7 @@ async function botQueryCompletion() {
 }
 async function botQueryUnmatched() {
   var rows=await botDB('hps_tutor_requests','status=eq.pending&select=id,created_at&order=created_at.asc');
-  return '<strong>Unmatched tutor requests:</strong><br><span style="font-size:1.5rem;font-weight:800;color:var(--ydark);">'+fmt(rows.length)+'</span> pending requests need a tutor assigned.<br><span style="font-size:12px;color:var(--g600);">Oldest request: '+(rows.length?new Date(rows[0].created_at).toLocaleDateString():'—')+'</span>';
+  return '<strong>Unmatched tutor requests:</strong><br><span style="font-size:1.5rem;font-weight:800;color:var(--ydark);">'+fmt(rows.length)+'</span> pending requests need a tutor assigned.<br><span style="font-size:12px;color:var(--g600);">Oldest request: '+(rows.length?new Date(rows[0].created_at).toLocaleDateString():'&mdash;')+'</span>';
 }
 async function botQueryOpenReports() {
   var rows=await botDB('hps_reports','status=eq.open&select=id,created_at');
@@ -4753,7 +4856,7 @@ async function botQueryAtRisk() {
 async function botQueryPendingPays() {
   var rows=await botDB('hps_payments','status=eq.pending&select=id,amount,created_at');
   var total=rows.reduce(function(s,r){return s+(parseFloat(r.amount)||0);},0);
-  return '<strong>Payments pending your confirmation:</strong><br><span style="font-size:1.5rem;font-weight:800;color:var(--ydark);">'+fmt(rows.length)+'</span> payment records ('+fmtMoney(total)+' total) need your review.<br><span style="font-size:12px;color:var(--g600);">Go to Finance → Payments to confirm them.</span>';
+  return '<strong>Payments pending your confirmation:</strong><br><span style="font-size:1.5rem;font-weight:800;color:var(--ydark);">'+fmt(rows.length)+'</span> payment records ('+fmtMoney(total)+' total) need your review.<br><span style="font-size:12px;color:var(--g600);">Go to Finance &rarr; Payments to confirm them.</span>';
 }
 async function botQueryNewRequests() {
   var d=new Date();d.setDate(d.getDate()-7);
@@ -4790,15 +4893,15 @@ async function botQueryExamStudents() {
   return '<strong>Students in exam preparation:</strong><br><span style="font-size:1.5rem;font-weight:800;color:var(--ydark);">~'+fmt(cnt)+'</span> active engagements with exam-related keywords in learner details.';
 }
 async function botQueryExamDates() {
-  return '<strong>Major upcoming exam dates (2025):</strong><br><div style="font-size:12px;color:var(--g600);line-height:2;"><div>📅 <strong>WAEC (May/June)</strong> — typically runs May–July</div><div>📅 <strong>JAMB UTME</strong> — typically February–March</div><div>📅 <strong>KCSE (Kenya)</strong> — typically October–November</div><div>📅 <strong>IGCSE</strong> — May/June & Oct/Nov sessions</div></div><div style="margin-top:8px;font-size:12px;color:var(--g400);">Check official exam body websites for exact 2025 dates.</div>';
+  return '<strong>Major upcoming exam dates (2025):</strong><br><div style="font-size:12px;color:var(--g600);line-height:2;"><div>&#128197; <strong>WAEC (May/June)</strong> &mdash; typically runs May&ndash;July</div><div>&#128197; <strong>JAMB UTME</strong> &mdash; typically February&ndash;March</div><div>&#128197; <strong>KCSE (Kenya)</strong> &mdash; typically October&ndash;November</div><div>&#128197; <strong>IGCSE</strong> &mdash; May/June & Oct/Nov sessions</div></div><div style="margin-top:8px;font-size:12px;color:var(--g400);">Check official exam body websites for exact 2025 dates.</div>';
 }
 
-// ── BOT MATCHING ENGINE ───────────────────────────────────────────────────────
+// -- BOT MATCHING ENGINE -------------------------------------------------------
 var BOT_GREETINGS = {
   patterns: [/^(hi|hello|hey|howdy|hiya|good\s*(morning|afternoon|evening|day))[!.,]?$/i,
              /^how are you/i, /^what'?s up/i, /^sup\b/i],
   responses: [
-    "Hello! I'm your HPS Business Assistant. Ask me anything about revenue, students, tutors, payments, or operations — or click a category chip above to browse questions.",
+    "Hello! I'm your HPS Business Assistant. Ask me anything about revenue, students, tutors, payments, or operations &mdash; or click a category chip above to browse questions.",
     "Hi there! Ready to pull live data for you. Try asking about revenue, active students, tutor capacity, pending requests, or anything else about the platform.",
     "Hey! I'm here to help with HPS business insights. What would you like to know?"
   ]
@@ -4808,7 +4911,7 @@ var BOT_THANKS = {
   responses: ["You're welcome! Anything else you'd like to check?", "Happy to help! Ask me another question any time.", "Sure thing! What else can I pull up for you?"]
 };
 
-// Date extraction helper — returns {from, to} ISO date strings or null
+// Date extraction helper &mdash; returns {from, to} ISO date strings or null
 function botExtractDateRange(q) {
   var now = new Date();
   // "today"
@@ -4881,7 +4984,7 @@ async function botQueryEnquiriesByDate(dateRange) {
   var statFreq = {};
   rows.forEach(function(r){ statFreq[r.status] = (statFreq[r.status]||0)+1; });
   var pending = statFreq['pending']||0, matched = statFreq['matched']||0, active = statFreq['active']||0;
-  var out = '<strong>Enquiries / tutor requests'+(dateRange?' ('+dateRange.from+' → '+dateRange.to+')':'')+':</strong><br>';
+  var out = '<strong>Enquiries / tutor requests'+(dateRange?' ('+dateRange.from+' &rarr; '+dateRange.to+')':'')+':</strong><br>';
   out += '<span style="font-size:1.4rem;font-weight:800;color:var(--ydark);">'+fmt(rows.length)+'</span> total enquiries<br>';
   out += '<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;">';
   out += '<span style="background:#FEF3C7;color:#92400E;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700;">'+pending+' pending</span>';
@@ -4892,8 +4995,8 @@ async function botQueryEnquiriesByDate(dateRange) {
     out += '<div style="margin-top:10px;font-size:12px;">';
     rows.forEach(function(r){
       var name = r.hps_parents && r.hps_parents.hps_users ? r.hps_parents.hps_users.full_name : 'Unknown';
-      var subj = (r.subjects||[]).slice(0,2).join(', ') || '—';
-      out += '<div style="padding:5px 0;border-bottom:1px solid var(--g100);display:flex;justify-content:space-between;gap:8px;"><span><strong>'+name+'</strong> — '+subj+'</span><span style="color:var(--g400);">'+new Date(r.created_at).toLocaleDateString()+'</span></div>';
+      var subj = (r.subjects||[]).slice(0,2).join(', ') || '&mdash;';
+      out += '<div style="padding:5px 0;border-bottom:1px solid var(--g100);display:flex;justify-content:space-between;gap:8px;"><span><strong>'+name+'</strong> &mdash; '+subj+'</span><span style="color:var(--g400);">'+new Date(r.created_at).toLocaleDateString()+'</span></div>';
     });
     out += '</div>';
   }
@@ -4934,7 +5037,7 @@ function botMatch(input) {
   return bestScore > 0 ? best : null;
 }
 
-// ── BOT UI ────────────────────────────────────────────────────────────────────
+// -- BOT UI --------------------------------------------------------------------
 function openAdminBot() {
   document.getElementById('hps-bot-overlay').style.display = 'block';
   setTimeout(function(){document.getElementById('hps-bot-overlay').style.opacity='1';},10);
@@ -4953,7 +5056,7 @@ function botWelcome() {
   _botGreeted = false;
   _botHistory = [];
   botMsg('bot',"<strong>Welcome to HPS Assistant.</strong><br>Feel free to ask me anything.");
-  // Build chips — single scrollable row, tap arrow to expand
+  // Build chips &mdash; single scrollable row, tap arrow to expand
   var chips = document.getElementById('bot-category-chips');
   chips.innerHTML = '';
   chips.style.cssText = 'display:flex;gap:5px;overflow-x:auto;flex:1;scrollbar-width:none;-ms-overflow-style:none;flex-wrap:nowrap;';
@@ -4981,7 +5084,7 @@ function toggleBotChips() {
 function botCategoryMenu(catKey) {
   var cat = BOT_QB[catKey];
   botMsg('user', cat.emoji + ' ' + cat.label);
-  var out = '<strong>'+cat.emoji+' '+cat.label+'</strong> — pick a question:<br><div style="display:flex;flex-direction:column;gap:6px;margin-top:8px;">';
+  var out = '<strong>'+cat.emoji+' '+cat.label+'</strong> &mdash; pick a question:<br><div style="display:flex;flex-direction:column;gap:6px;margin-top:8px;">';
   cat.questions.forEach(function(item) {
     out += '<button onclick="botRunQuestion(\''+item.q.replace(/'/g,"\\'")+'\')\" style="background:none;border:1px solid var(--g200);border-radius:8px;padding:7px 12px;text-align:left;font-size:12px;cursor:pointer;color:var(--g800);font-family:var(--fb);transition:all .15s;" onmouseover="this.style.borderColor=\'var(--ydark)\';this.style.background=\'var(--ypale)\'" onmouseout="this.style.borderColor=\'var(--g200)\';this.style.background=\'none\'">'+item.q+'</button>';
   });
@@ -5031,7 +5134,7 @@ async function geminiGenerate(prompt, maxTokens) {
 }
 
 
-// ── AI-POWERED BOT SEND ───────────────────────────────────────────────────────
+// -- AI-POWERED BOT SEND -------------------------------------------------------
 // Conversation history for multi-turn context
 var _botHistory = [];
 var _botGreeted = false;
@@ -5146,11 +5249,11 @@ async function botSend() {
 
     // 3. Build messages array with system context
     var systemPrompt = 'You are the HPS Personal Assistant, the intelligent AI for HPS, an African home tutoring platform. ' +
-      'GREETING RULE: If this is the FIRST message and it is a greeting (hi, hello, hey, good morning, good afternoon, good evening, or any casual opener), respond ONLY with a warm professional greeting. If the user has already been greeted earlier in the conversation, do NOT greet again — go straight to answering their question. ' +
+      'GREETING RULE: If this is the FIRST message and it is a greeting (hi, hello, hey, good morning, good afternoon, good evening, or any casual opener), respond ONLY with a warm professional greeting. If the user has already been greeted earlier in the conversation, do NOT greet again &mdash; go straight to answering their question. ' +
       'Use this exact tone and structure: greet them back matching their time-of-day if given, introduce yourself as the HPS Personal Assistant, say you are ready to assist them today, then ask one open-ended question like "What would you like to know about the platform today?" or "How may I assist you today?" Keep it to 2-3 sentences, no bullet points, no data. ' +
       'For all other questions: answer using the live platform data below. Be intelligent, concise, and insightful. ' +
-      'Speak directly and professionally. Use ₦ for Nigerian Naira. Format numbers with commas. ' +
-      'Go beyond raw numbers — offer interpretations and actionable observations. ' +
+      'Speak directly and professionally. Use &#8358; for Nigerian Naira. Format numbers with commas. ' +
+      'Go beyond raw numbers &mdash; offer interpretations and actionable observations. ' +
       'Use simple HTML: <strong> for emphasis, <br> for line breaks. No markdown (no **, no ##). ' +
       'LIVE PLATFORM DATA (as of ' + snapshot.today + '):\n' + JSON.stringify(snapshot, null, 2) +
       (_botGreeted ? '\n\nNOTE: The user has already been greeted. Do NOT greet again under any circumstance.' : '');
@@ -5169,7 +5272,7 @@ async function botSend() {
       _botGreeted = true;
     }
 
-    // Render — convert newlines to <br> if not already HTML
+    // Render &mdash; convert newlines to <br> if not already HTML
     var html = answer.replace(/\n\n/g, '<br><br>').replace(/\n/g, '<br>');
     thinking.innerHTML = html;
 
@@ -5212,7 +5315,7 @@ var _anlLoaded=false;
 
 async function loadAnalytics(){
   var updEl=document.getElementById('anl-last-updated');
-  if(updEl)updEl.textContent='Loading live data…';
+  if(updEl)updEl.textContent='Loading live data&hellip;';
   var ids=['anl-revenue-chart','anl-funnel','anl-growth-chart','anl-subjects-chart','anl-gender-chart','anl-parent-state','anl-tutor-state','anl-payment-status','anl-confirmation','anl-sessions','anl-health'];
   ids.forEach(function(id){var e=document.getElementById(id);if(e)e.innerHTML='<div style="height:120px;background:linear-gradient(90deg,var(--g100) 25%,var(--g50) 50%,var(--g100) 75%);background-size:200%;border-radius:8px;animation:shimmer 1.4s infinite;"></div>';});
   var kpiEl=document.getElementById('anl-kpi-strip');
@@ -5248,8 +5351,8 @@ async function loadAnalytics(){
     // KPI strip
     if(kpiEl){
       var kpis=[
-        {v:'₦'+totalRev.toLocaleString(),l:'Total Revenue',c:'var(--ydark)'},
-        {v:'₦'+monthRev.toLocaleString(),l:'Revenue This Month',c:'var(--ydark)'},
+        {v:'&#8358;'+totalRev.toLocaleString(),l:'Total Revenue',c:'var(--ydark)'},
+        {v:'&#8358;'+monthRev.toLocaleString(),l:'Revenue This Month',c:'var(--ydark)'},
         {v:parents.length,l:'Total Parents',c:'var(--black)'},
         {v:approvedTutors,l:'Active Tutors',c:'var(--black)'},
         {v:activeEngs,l:'Active Engagements',c:'var(--black)'},
@@ -5270,12 +5373,12 @@ async function loadAnalytics(){
         var adminAmt=payments.reduce(function(s,p){return s+parseFloat(p.admin_remittance_amount||0);},0);
         var tutorAmt=payments.reduce(function(s,p){return s+parseFloat(p.tutor_payout_amount||0);},0);
         revEl.innerHTML='<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">'+
-          _mc('All-time Revenue','₦'+totalRev.toLocaleString(),'var(--ydark)')+
-          _mc('This Month','₦'+monthRev.toLocaleString(),'var(--ydark)')+
+          _mc('All-time Revenue','&#8358;'+totalRev.toLocaleString(),'var(--ydark)')+
+          _mc('This Month','&#8358;'+monthRev.toLocaleString(),'var(--ydark)')+
           _mc('Total Payments',payments.length)+
           _mc('Confirmed',payments.filter(function(p){return p.status==="confirmed";}).length,'var(--green)')+
-          _mc('Admin Commission','₦'+adminAmt.toLocaleString(),'#5B21B6')+
-          _mc('Tutor Payouts','₦'+tutorAmt.toLocaleString(),'#1E40AF')+
+          _mc('Admin Commission','&#8358;'+adminAmt.toLocaleString(),'#5B21B6')+
+          _mc('Tutor Payouts','&#8358;'+tutorAmt.toLocaleString(),'#1E40AF')+
         '</div>';
       }
     }
@@ -5367,10 +5470,10 @@ async function loadAnalytics(){
       var admAmt=payments.reduce(function(s,p){return s+parseFloat(p.admin_remittance_amount||0);},0);
       var tutAmt=payments.reduce(function(s,p){return s+parseFloat(p.tutor_payout_amount||0);},0);
       payEl.innerHTML='<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;">'+
-        _mc('Total Received','₦'+totalAmt.toLocaleString(),'var(--ydark)')+
-        _mc('Confirmed','₦'+confAmt.toLocaleString(),'var(--green)')+
-        _mc('Admin Commission','₦'+admAmt.toLocaleString(),'#5B21B6')+
-        _mc('Tutor Payouts','₦'+tutAmt.toLocaleString(),'#1E40AF')+
+        _mc('Total Received','&#8358;'+totalAmt.toLocaleString(),'var(--ydark)')+
+        _mc('Confirmed','&#8358;'+confAmt.toLocaleString(),'var(--green)')+
+        _mc('Admin Commission','&#8358;'+admAmt.toLocaleString(),'#5B21B6')+
+        _mc('Tutor Payouts','&#8358;'+tutAmt.toLocaleString(),'#1E40AF')+
       '</div><div style="display:flex;gap:8px;flex-wrap:wrap;">'+
         '<span style="background:#D1FAE5;color:#065F46;padding:4px 12px;border-radius:20px;font-size:11px;font-weight:700;">'+pConf+' confirmed</span>'+
         '<span style="background:#FEF3C7;color:#92400E;padding:4px 12px;border-radius:20px;font-size:11px;font-weight:700;">'+pPend+' pending</span>'+
@@ -5396,7 +5499,7 @@ async function loadAnalytics(){
       sessEl.innerHTML='<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:12px;">'+
         _mc('Total Sessions',sessions.length)+_mc('Completed',sC,'var(--green)')+
         _mc('Scheduled',sSc,'var(--ydark)')+_mc('Cancelled',sCn,sCn>0?'var(--red)':'var(--g400)')+
-      '</div><div style="background:var(--g50);border-radius:8px;padding:11px 14px;font-size:12px;color:var(--g600);">Completion rate: <strong>'+cRate+'%</strong>'+(sessions.length===0?' — Tutors log sessions from their portal.':'')+'</div>';
+      '</div><div style="background:var(--g50);border-radius:8px;padding:11px 14px;font-size:12px;color:var(--g600);">Completion rate: <strong>'+cRate+'%</strong>'+(sessions.length===0?' &mdash; Tutors log sessions from their portal.':'')+'</div>';
     }
 
     // Health score
@@ -5408,7 +5511,7 @@ async function loadAnalytics(){
         {l:'Conversion Rate',s:convRate,d:convRate+'%',ok:convRate>=30},
         {l:'Pending Backlog',s:Math.max(0,100-pendingReqs*8),d:pendingReqs+' unmatched',ok:pendingReqs<5},
         {l:'Open Complaints',s:Math.max(0,100-openReps*20),d:openReps+' open',ok:openReps===0},
-        {l:'Revenue Health',s:Math.min(100,totalRev/1000),d:'₦'+totalRev.toLocaleString(),ok:totalRev>10000},
+        {l:'Revenue Health',s:Math.min(100,totalRev/1000),d:'&#8358;'+totalRev.toLocaleString(),ok:totalRev>10000},
       ];
       var total=Math.round(scoreItems.reduce(function(s,i){return s+i.s;},0)/scoreItems.length);
       var sc=total>=70?'var(--green)':total>=40?'var(--ydark)':'var(--red)';
@@ -5422,7 +5525,7 @@ async function loadAnalytics(){
     // AI Insights
     var insEl=document.getElementById('anl-ai-insights');
     if(insEl){
-      insEl.innerHTML='<span style="color:rgba(255,255,255,.4);">Generating AI analysis…</span>';
+      insEl.innerHTML='<span style="color:rgba(255,255,255,.4);">Generating AI analysis&hellip;</span>';
       try{
         var snap={parents:parents.length,approvedTutors:approvedTutors,activeEngagements:activeEngs,totalRequests:requests.length,pendingRequests:pendingReqs,conversionRate:convRate+'%',totalRevenue:totalRev,monthRevenue:monthRev,payments:payments.length,confirmedPayments:payments.filter(function(p){return p.status==='confirmed';}).length,sessions:sessions.length,completedSessions:sessions.filter(function(s){return s.status==='completed';}).length,openReports:openReps,topSubjects:(function(){var m={};requests.forEach(function(r){(r.subjects||[]).forEach(function(s){m[s]=(m[s]||0)+1;});});return Object.entries(m).sort(function(a,b){return b[1]-a[1];}).slice(0,5);})(),genderSplit:{male:tutors.filter(function(t){return t.gender==='male';}).length,female:tutors.filter(function(t){return t.gender==='female';}).length},parentsByState:(function(){var m={};parents.forEach(function(p){if(p.state)m[p.state]=(m[p.state]||0)+1;});return m;})()};
         var anlSys = 'You are a sharp business analyst for HPS, a Nigerian home tutoring platform. Give 4-5 specific actionable insights from the live data. Mention real numbers. Cover: biggest opportunity, biggest risk, operational priority, growth signal. Use <strong> for key points. Use <br><br> between insights. No bullets, no headers. Under 250 words.';
@@ -5488,7 +5591,7 @@ async function loadCleanup() {
           '<div class="cu-info">' +
             '<div class="cu-name">'+name+'</div>' +
             '<div class="cu-email">'+email+'</div>' +
-            '<div class="cu-meta">'+( p.state || 'No state') + ' &nbsp;·&nbsp; Joined ' + date+'</div>' +
+            '<div class="cu-meta">'+( p.state || 'No state') + ' &nbsp;&middot;&nbsp; Joined ' + date+'</div>' +
           '</div>' +
           '<button class="cu-del" data-type="parent" data-uid="'+p.user_id+'" data-name="'+encodeURIComponent(name)+'" onclick="cuDelClick(this)">Delete</button>' +
         '</div>';
@@ -5506,7 +5609,7 @@ async function loadCleanup() {
           '<div class="cu-info">' +
             '<div class="cu-name">'+name+'</div>' +
             '<div class="cu-email">'+email+'</div>' +
-            '<div class="cu-meta"><span style="color:'+statusColor+';font-weight:600;">'+( t.status||'unknown')+'</span> &nbsp;·&nbsp; '+(t.state||'No state')+' &nbsp;·&nbsp; Joined '+date+'</div>' +
+            '<div class="cu-meta"><span style="color:'+statusColor+';font-weight:600;">'+( t.status||'unknown')+'</span> &nbsp;&middot;&nbsp; '+(t.state||'No state')+' &nbsp;&middot;&nbsp; Joined '+date+'</div>' +
           '</div>' +
           '<button class="cu-del" data-type="tutor" data-uid="'+t.user_id+'" data-name="'+encodeURIComponent(name)+'" onclick="cuDelClick(this)">Delete</button>' +
         '</div>';
@@ -5522,7 +5625,7 @@ async function loadCleanup() {
           '<div class="cu-info">' +
             '<div class="cu-name">'+(c.full_name||'Unnamed child')+'</div>' +
             '<div class="cu-email">Parent: '+parentName+'</div>' +
-            '<div class="cu-meta">Age: '+(c.age||'N/A')+' &nbsp;·&nbsp; Grade: '+(c.grade_level||'N/A')+' &nbsp;·&nbsp; Added '+date+'</div>' +
+            '<div class="cu-meta">Age: '+(c.age||'N/A')+' &nbsp;&middot;&nbsp; Grade: '+(c.grade_level||'N/A')+' &nbsp;&middot;&nbsp; Added '+date+'</div>' +
           '</div>' +
           '<button class="cu-del" data-type="child" data-uid="'+c.id+'" data-name="'+encodeURIComponent(c.full_name||'child')+'" onclick="cuDelClick(this)">Delete</button>' +
         '</div>';
@@ -5534,7 +5637,7 @@ async function loadCleanup() {
     // Summary bar
     html = '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:10px;">' +
       '<div style="font-size:13px;color:var(--g600);">Showing <strong>'+data.length+'</strong> record'+(data.length!==1?'s':'')+'</div>' +
-      '<button onclick="confirmDeleteAll()" style="background:#FEF2F2;color:#DC2626;border:1px solid #FECACA;padding:7px 16px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;font-family:var(--fb);">🗑 Delete All '+(tab.charAt(0).toUpperCase()+tab.slice(1))+'</button>' +
+      '<button onclick="confirmDeleteAll()" style="background:#FEF2F2;color:#DC2626;border:1px solid #FECACA;padding:7px 16px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;font-family:var(--fb);">&#128465; Delete All '+(tab.charAt(0).toUpperCase()+tab.slice(1))+'</button>' +
     '</div>' + html;
 
     box.innerHTML = html;
