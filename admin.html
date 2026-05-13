@@ -1993,7 +1993,7 @@ async function adminDeclineRequest(reqId) {
 async function loadAdminTutors(filterState, filterStatus) {
   var tbody = document.getElementById('tutors-tbody'); if (!tbody) return;
   try {
-    var qs = 'order=created_at.desc&limit=50&select=id,full_name,subjects,state,lga,gender,status,profile_photo_url,user_id';
+    var qs = 'order=created_at.desc&limit=50&select=id,full_name,subjects,state,lga,gender,status,profile_photo_url,user_id,phone';
     if (filterState) qs += '&state=eq.'+encodeURIComponent(filterState);
     if (filterStatus) qs += '&status=eq.'+encodeURIComponent(filterStatus);
     var rows = await db('hps_tutors','GET',null,qs);
@@ -2003,6 +2003,16 @@ async function loadAdminTutors(filterState, filterStatus) {
       var loc  = (t.lga||'') + (t.state ? ', '+t.state : '');
       var photo = photoImg(t.profile_photo_url, 36, 'border:1.5px solid var(--g200);flex-shrink:0;', t.full_name);
       var isActive = (t.status === 'approved');
+      // WhatsApp link
+      var waPhone = (t.phone||'').replace(/[^0-9]/g,'');
+      if (waPhone.startsWith('0')) waPhone = '234'+waPhone.slice(1);
+      var waBtn = waPhone
+        ? '<a href="https://wa.me/'+waPhone+'" target="_blank" title="WhatsApp '+t.full_name+'" style="display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:8px;background:#25D366;text-decoration:none;flex-shrink:0;">'+
+            '<svg width="15" height="15" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>'+
+          '</a>'
+        : '<span title="No phone on file" style="display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:8px;background:var(--g100);flex-shrink:0;">'+
+            '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--g400)" stroke-width="2"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>'+
+          '</span>';
       return '<tr>'+
         '<td style="padding:8px 12px;">'+photo+'</td>'+
         '<td style="font-weight:600;">'+t.full_name+'</td>'+
@@ -2010,7 +2020,8 @@ async function loadAdminTutors(filterState, filterStatus) {
         '<td>'+loc+'</td>'+
         '<td>'+(t.gender||'—')+'</td>'+
         '<td>'+badge(t.status)+'</td>'+
-        '<td><div style="display:flex;gap:6px;flex-wrap:wrap;">'+
+        '<td><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">'+
+          waBtn+
           '<button class="btn btn-o btn-sm" onclick="openTutorDetail(\''+t.id+'\')">View / Edit</button>'+
           (t.user_id
             ? (isActive
@@ -3438,6 +3449,17 @@ async function loadAdminParents() {
         planCell = tierBadgeHTML(ti.tier,'sm') + feeStr;
       }
 
+      // WhatsApp button using hps_users.phone
+      var waPhone = (u.phone||'').replace(/[^0-9]/g,'');
+      if (waPhone.startsWith('0')) waPhone = '234'+waPhone.slice(1);
+      var waBtn = waPhone
+        ? '<a href="https://wa.me/'+waPhone+'" target="_blank" title="WhatsApp '+( u.full_name||'parent')+'" style="display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:8px;background:#25D366;text-decoration:none;flex-shrink:0;">'+
+            '<svg width="15" height="15" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>'+
+          '</a>'
+        : '<span title="No phone on file" style="display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:8px;background:var(--g100);flex-shrink:0;opacity:.5;">'+
+            '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--g400)" stroke-width="2"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>'+
+          '</span>';
+
       return '<tr>' +
         '<td style="color:var(--g400);font-weight:700;font-size:12px;">'+(i+1)+'</td>' +
         '<td>'+(u.full_name||'—')+'</td>' +
@@ -3446,7 +3468,8 @@ async function loadAdminParents() {
         '<td>'+dt(p.created_at)+'</td>' +
         '<td>'+badge(u.is_active?'active':'inactive')+'</td>' +
         '<td>'+planCell+'</td>' +
-        '<td><div style="display:flex;gap:6px;">' +
+        '<td><div style="display:flex;gap:6px;align-items:center;">' +
+          waBtn+
           '<button class="btn btn-o btn-sm" onclick="editParent(\''+uid+'\',\''+p.id+'\',this)">Edit</button>' +
           '<button class="btn btn-red btn-sm" onclick="deleteParent(\''+uid+'\',\''+p.id+'\',this)">Delete</button>' +
         '</div></td>' +
@@ -3716,97 +3739,61 @@ showPP = function(portal, page, el) {
 
 // ================================================================
 // SUBJECT PRICING CRUD (Admin)
-// Uses same HPS_PRICING object — kept in sync in-memory this session.
 // ================================================================
+// SUBJECT PRICING — fully backed by hps_subject_pricing in Supabase
+// HPS_PRICING is kept as a local cache (key = lowercase name, val = fee)
+// so the rest of the app (estimate calculations etc.) still works.
+// ================================================================
+var HPS_PRICING = {};   // populated on first call to loadAdminPricing()
 
-// Embedded pricing table (mirrors index.html HPS_PRICING)
-var HPS_PRICING = {
-  'mathematics':35000,'further mathematics':45000,'english language':30000,
-  'physics':40000,'chemistry':40000,'biology':35000,'economics':35000,
-  'government':30000,'literature in english':30000,'geography':30000,
-  'history':30000,'civic education':25000,'accounting':40000,
-  'business studies':30000,'basic science':25000,'social studies':25000,
-  'verbal reasoning':25000,'quantitative reasoning':25000,
-  'creative writing':25000,'reading comprehension':25000,
-  'phonics & early reading':25000,'handwriting':20000,
-  'montessori support':30000,'speech development':30000,
-  'agricultural science':30000,'computer studies / ict':35000,
-  'home economics':25000,'technical drawing':35000,'cre / irs':25000,
-  'environmental science':30000,'engineering basics':40000,
-  'robotics':50000,'3d printing & maker lab':50000,'stem projects':45000,
-  'waec / neco prep':45000,'jamb / utme':45000,'common entrance':35000,
-  'kcse prep':45000,'kcpe prep':35000,'cbc assessment':35000,
-  'bece / wassce prep':45000,'matric / nsc prep':45000,'ieb prep':50000,
-  'uce / uace prep':45000,'a-level / igcse':55000,
-  'ib (international baccalaureate)':60000,'sat / act':55000,
-  'gre / gmat':55000,'ielts':50000,'toefl':50000,
-  'duolingo english test':45000,'ican / acca / cpa':60000,
-  'math olympiad training':45000,
-  'python coding':45000,'javascript':45000,'scratch coding':35000,
-  'web development':50000,'app development (flutter)':55000,
-  'app development (react native)':55000,
-  'data analysis (excel / power bi)':50000,'ui/ux design (figma)':50000,
-  'cybersecurity basics':50000,'ai tools & prompt engineering':50000,
-  'cloud computing (aws/gcp)':55000,'graphic design':45000,
-  'video editing':45000,'animation (2d / motion)':50000,
-  'photography':40000,'content creation':40000,
-  'digital marketing':45000,'e-commerce':45000,
-  'piano / keyboard':40000,'guitar':40000,'vocal / music':40000,
-  'drama & performing arts':35000,'fine art / drawing':35000,
-  'public speaking':35000,
-  'french':40000,'spanish':40000,'german':40000,
-  'chinese (mandarin)':45000,'arabic':40000,
-  'yoruba':25000,'igbo':25000,'hausa':25000,'kiswahili':30000,
-  'accent & pronunciation training':40000,
-  'entrepreneurship':45000,'sales & marketing':40000,
-  'personal finance & investing':45000,'freelancing':40000,
-  'project management':45000,
-  'resume writing & interview coaching':40000,
-  'workplace skills':35000,'adult literacy':30000,'adult numeracy':30000,
-  'career switching':45000,'digital skills for adults':40000,
-  'it certification prep':50000,
-  'dyslexia reading programme':45000,'adhd coaching':45000,
-  'autism / asd support':50000,'occupational therapy support':50000,
-  'leadership training':40000,'confidence building':35000,
-  'critical thinking':35000,'time management':30000,
-  'emotional intelligence':35000,'study techniques':30000,
-  'career guidance':35000,'financial literacy for teens':35000,
-  'behavioural coaching':40000
-};
+// Fetch all rows from DB and rebuild HPS_PRICING cache
+async function _fetchPricingFromDB() {
+  var rows = await db('hps_subject_pricing','GET',null,'order=subject_name.asc&is_active=eq.true&select=id,subject_name,monthly_fee');
+  HPS_PRICING = {};
+  (rows||[]).forEach(function(r){ HPS_PRICING[r.subject_name.toLowerCase()] = r.monthly_fee; });
+  return rows || [];
+}
 
 function _prSafeId(k) {
   return k.replace(/[^a-z0-9]/gi, '-');
 }
 
-function loadAdminPricing() {
+async function loadAdminPricing() {
   var tbody   = document.getElementById('pricing-tbody');
   var countEl = document.getElementById('pricing-count');
   if (!tbody) return;
+  tbody.innerHTML = '<tr><td colspan="3" style="text-align:center;color:var(--g400);padding:24px;">Loading…</td></tr>';
 
-  var entries = Object.keys(HPS_PRICING).sort().map(function(k) {
-    return { key: k, price: HPS_PRICING[k] };
-  });
+  try {
+    var entries = await _fetchPricingFromDB();
+    if (countEl) countEl.textContent = entries.length + ' subjects';
 
-  if (countEl) countEl.textContent = entries.length + ' subjects';
+    if (!entries.length) {
+      tbody.innerHTML = '<tr><td colspan="3" style="text-align:center;color:var(--g400);padding:24px;">No subjects yet. Add one above.</td></tr>';
+      return;
+    }
 
-  tbody.innerHTML = entries.map(function(e) {
-    var sid = _prSafeId(e.key);
-    var display = e.key.replace(/\b\w/g, function(c){ return c.toUpperCase(); });
-    return '<tr id="pr-row-' + sid + '">' +
-      '<td style="font-weight:600;">' + display + '</td>' +
-      '<td><div style="display:flex;align-items:center;gap:8px;">' +
-        '<span style="font-size:13px;color:var(--g600);">&#8358;</span>' +
-        '<input type="number" id="pr-inp-' + sid + '" value="' + e.price + '" min="0" step="500" ' +
-          'style="width:110px;padding:8px 10px;font-size:13px;border:1.5px solid var(--g200);border-radius:8px;font-family:var(--fb);" ' +
-          'onfocus="this.style.borderColor=\'var(--ymid)\'" onblur="this.style.borderColor=\'var(--g200)\'"/>' +
-        '<button class="btn btn-p btn-sm" onclick="adminSaveSubjectPrice(\'' + sid + '\',\'' + e.key.replace(/'/g, "\\'") + '\')">Save</button>' +
-      '</div></td>' +
-      '<td><button class="btn btn-red btn-sm" onclick="adminDeleteSubjectPrice(\'' + sid + '\',\'' + e.key.replace(/'/g, "\\'") + '\')">Delete</button></td>' +
-    '</tr>';
-  }).join('');
+    tbody.innerHTML = entries.map(function(e) {
+      var sid = _prSafeId(e.subject_name);
+      var display = e.subject_name.replace(/\b\w/g, function(c){ return c.toUpperCase(); });
+      return '<tr id="pr-row-' + sid + '" data-db-id="' + e.id + '">' +
+        '<td style="font-weight:600;">' + display + '</td>' +
+        '<td><div style="display:flex;align-items:center;gap:8px;">' +
+          '<span style="font-size:13px;color:var(--g600);">&#8358;</span>' +
+          '<input type="number" id="pr-inp-' + sid + '" value="' + e.monthly_fee + '" min="0" step="500" ' +
+            'style="width:110px;padding:8px 10px;font-size:13px;border:1.5px solid var(--g200);border-radius:8px;font-family:var(--fb);" ' +
+            'onfocus="this.style.borderColor=\'var(--ymid)\'" onblur="this.style.borderColor=\'var(--g200)\'"/>' +
+          '<button class="btn btn-p btn-sm" onclick="adminSaveSubjectPrice(\'' + sid + '\',\'' + e.id + '\',\'' + e.subject_name.replace(/'/g, "\\'") + '\')">Save</button>' +
+        '</div></td>' +
+        '<td><button class="btn btn-red btn-sm" onclick="adminDeleteSubjectPrice(\'' + sid + '\',\'' + e.id + '\',\'' + e.subject_name.replace(/'/g, "\\'") + '\')">Delete</button></td>' +
+      '</tr>';
+    }).join('');
+  } catch(err) {
+    tbody.innerHTML = '<tr><td colspan="3" style="text-align:center;color:var(--red);padding:24px;">Error loading subjects: ' + err.message + '</td></tr>';
+  }
 }
 
-function adminSaveSubjectPrice(safeId, originalKey) {
+async function adminSaveSubjectPrice(safeId, dbId, originalKey) {
   var inp = document.getElementById('pr-inp-' + safeId);
   if (!inp) return;
   var newPrice = parseFloat(inp.value);
@@ -3816,31 +3803,42 @@ function adminSaveSubjectPrice(safeId, originalKey) {
     return;
   }
   inp.style.borderColor = 'var(--g200)';
-  HPS_PRICING[originalKey] = newPrice;
   var btn = inp.nextElementSibling;
-  if (btn) {
-    var orig = btn.textContent;
-    btn.textContent = 'Saved \u2713'; btn.style.background = 'var(--green)'; btn.style.color = '#fff';
-    setTimeout(function(){ btn.textContent = orig; btn.style.background = ''; btn.style.color = ''; }, 1800);
+  if (btn) { btn.textContent = '…'; btn.disabled = true; }
+  try {
+    await db('hps_subject_pricing?id=eq.'+dbId,'PATCH',{ monthly_fee: newPrice, updated_at: new Date().toISOString() });
+    HPS_PRICING[originalKey.toLowerCase()] = newPrice;
+    if (btn) {
+      btn.textContent = 'Saved ✓'; btn.style.background = 'var(--green)'; btn.style.color = '#fff'; btn.disabled = false;
+      setTimeout(function(){ btn.textContent = 'Save'; btn.style.background = ''; btn.style.color = ''; }, 1800);
+    }
+  } catch(err) {
+    if (btn) { btn.textContent = 'Save'; btn.disabled = false; }
+    alert('Save failed: ' + err.message);
   }
 }
 
-function adminDeleteSubjectPrice(safeId, originalKey) {
+async function adminDeleteSubjectPrice(safeId, dbId, originalKey) {
   if (!confirm('Delete pricing for "' + originalKey + '"?\n\nThis removes it from the auto-estimate table. Existing engagements are unaffected.')) return;
-  delete HPS_PRICING[originalKey];
-  var row = document.getElementById('pr-row-' + safeId);
-  if (row) row.remove();
-  var countEl = document.getElementById('pricing-count');
-  if (countEl) countEl.textContent = Object.keys(HPS_PRICING).length + ' subjects';
+  try {
+    await db('hps_subject_pricing?id=eq.'+dbId,'DELETE',null);
+    delete HPS_PRICING[originalKey.toLowerCase()];
+    var row = document.getElementById('pr-row-' + safeId);
+    if (row) row.remove();
+    var countEl = document.getElementById('pricing-count');
+    if (countEl) countEl.textContent = Object.keys(HPS_PRICING).length + ' subjects';
+  } catch(err) {
+    alert('Delete failed: ' + err.message);
+  }
 }
 
-function adminAddSubjectPrice() {
+async function adminAddSubjectPrice() {
   var nameEl  = document.getElementById('new-subj-name');
   var priceEl = document.getElementById('new-subj-price');
   var name  = nameEl  ? nameEl.value.trim()  : '';
   var price = priceEl ? parseFloat(priceEl.value) : NaN;
 
-  if (!name)                    { showAl('pricing-add-alert', 'Please enter a subject name.', 'e'); return; }
+  if (!name)                      { showAl('pricing-add-alert', 'Please enter a subject name.', 'e'); return; }
   if (isNaN(price) || price <= 0) { showAl('pricing-add-alert', 'Please enter a valid monthly fee greater than zero.', 'e'); return; }
 
   var lc = name.toLowerCase();
@@ -3848,14 +3846,29 @@ function adminAddSubjectPrice() {
     showAl('pricing-add-alert', '"' + name + '" already exists — edit its price in the table below.', 'i');
     return;
   }
-  HPS_PRICING[lc] = price;
-  if (nameEl)  nameEl.value  = '';
-  if (priceEl) priceEl.value = '';
-  showAl('pricing-add-alert', '\u2713 "' + name + '" added at \u20a6' + price.toLocaleString() + '/month.', 's');
-  loadAdminPricing();
-  // Clear search so new entry is visible
-  var search = document.getElementById('pricing-search');
-  if (search) { search.value = ''; filterPricingTable(''); }
+
+  var addBtn = document.querySelector('[onclick="adminAddSubjectPrice()"]');
+  if (addBtn) { addBtn.textContent = 'Adding\u2026'; addBtn.disabled = true; }
+  try {
+    await db('hps_subject_pricing','POST',{ subject_name: lc, monthly_fee: price, is_active: true });
+    HPS_PRICING[lc] = price;
+    if (nameEl)  nameEl.value  = '';
+    if (priceEl) priceEl.value = '';
+    showAl('pricing-add-alert', '\u2713 "' + name + '" added at \u20a6' + price.toLocaleString() + '/month. Saved to database.', 's');
+    var search = document.getElementById('pricing-search');
+    if (search) search.value = '';
+    await loadAdminPricing();
+    filterPricingTable('');
+  } catch(err) {
+    var msg = (err.message||'').toLowerCase();
+    if (msg.includes('unique') || msg.includes('duplicate')) {
+      showAl('pricing-add-alert', '"' + name + '" already exists in the database — edit its price in the table below.', 'i');
+    } else {
+      showAl('pricing-add-alert', 'Failed to add: ' + err.message, 'e');
+    }
+  } finally {
+    if (addBtn) { addBtn.textContent = '+ Add Subject'; addBtn.disabled = false; }
+  }
 }
 
 function filterPricingTable(val) {
