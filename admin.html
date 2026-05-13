@@ -835,21 +835,27 @@ function _buildPhotoImg(url, bucket, size, styles, name) {
     else if (url.indexOf('/tutor-photos/') > -1) b = 'tutor-photos';
   }
   // Normalise URL: strip query string, preserve exact filename (case-sensitive in Supabase)
+  // NOTE: do NOT append Date.now() — it busts the browser cache on every render
+  // Use a stable per-session cache key instead so repeated views are instant
   var cleanUrl = url.split('?')[0];
   var publicUrl;
   if (cleanUrl.indexOf('/storage/v1/object/public/') > -1) {
-    publicUrl = cleanUrl + '?t=' + Date.now();
+    publicUrl = cleanUrl;
   } else if (cleanUrl.indexOf('supabase.co') > -1) {
     var parts = cleanUrl.split('/');
     var fn = parts[parts.length - 1];
-    publicUrl = SUPA_URL + '/storage/v1/object/public/' + b + '/' + fn + '?t=' + Date.now();
+    publicUrl = SUPA_URL + '/storage/v1/object/public/' + b + '/' + fn;
   } else {
     var cleanPath = cleanUrl.replace(/^\//, '');
     if (cleanPath.indexOf(b + '/') > -1) cleanPath = cleanPath.split(b + '/').pop();
-    publicUrl = SUPA_URL + '/storage/v1/object/public/' + b + '/' + cleanPath + '?t=' + Date.now();
+    publicUrl = SUPA_URL + '/storage/v1/object/public/' + b + '/' + cleanPath;
   }
+  // Add a stable session-scoped cache key so newly uploaded photos refresh,
+  // but re-renders within the same session hit the browser cache
+  if (!window._imgCacheKey) window._imgCacheKey = Math.floor(Date.now() / 300000); // changes every 5 min
+  publicUrl = publicUrl + '?v=' + window._imgCacheKey;
   var onerr = "this.style.display='none';this.onerror=null;if(this.nextSibling)this.nextSibling.style.display='flex';";
-  return '<img src="'+publicUrl+'" style="width:'+s+'px;height:'+s+'px;border-radius:50%;object-fit:cover;flex-shrink:0;'+extra+'" onerror="'+onerr+'" loading="eager" fetchpriority="high"/>'+fallbackDiv;
+  return '<img src="'+publicUrl+'" style="width:'+s+'px;height:'+s+'px;border-radius:50%;object-fit:cover;flex-shrink:0;'+extra+'" onerror="'+onerr+'" loading="lazy" decoding="async"/>'+fallbackDiv;
 }
 function photoImg(url, size, styles, name) { return _buildPhotoImg(url, 'tutor-photos', size, styles, name); }
 function parentPhotoImg(url, size, styles, name) { return _buildPhotoImg(url, 'parent-photos', size, styles, name); }
@@ -3593,11 +3599,28 @@ async function deleteParent(userId, parentId, btn) {
 }
 
 async function editParent(userId, parentId, btn) {
+  // Read current values from data attributes set at render time, falling back to DOM
   var row = btn.closest('tr');
-  var cells = row.cells;
-  var curName  = cells[0].textContent.trim();
-  var curEmail = cells[1].textContent.trim();
-  var curState = cells[2].textContent.trim();
+  var isCard = !row;
+  var card = isCard ? btn.closest('.person-card') : null;
+
+  // Get current values
+  var curName, curEmail, curState;
+  if (isCard) {
+    curName  = card.querySelector('.person-card-name')  ? card.querySelector('.person-card-name').textContent.trim()  : '';
+    curEmail = card.querySelector('.person-card-meta')  ? card.querySelector('.person-card-meta').textContent.trim()  : '';
+    curState = '';
+  } else {
+    // Table: col0=#, col1=name, col2=email, col3=state
+    var cells = row.cells;
+    curName  = cells[1] ? cells[1].textContent.trim() : '';
+    curEmail = cells[2] ? cells[2].textContent.trim() : '';
+    curState = cells[3] ? cells[3].textContent.trim() : '';
+    // Strip &mdash; fallback
+    if (curName  === '\u2014' || curName  === '&mdash;') curName  = '';
+    if (curEmail === '\u2014' || curEmail === '&mdash;') curEmail = '';
+    if (curState === '\u2014' || curState === '&mdash;') curState = '';
+  }
 
   var newName  = prompt('Full name:', curName);
   if (newName === null) return;
@@ -3608,12 +3631,23 @@ async function editParent(userId, parentId, btn) {
 
   btn.textContent = '...'; btn.disabled = true;
   try {
-    if (userId) await db('hps_users?id=eq.'+userId,'PATCH',{ full_name: newName.trim(), email: newEmail.trim() });
+    if (userId)   await db('hps_users?id=eq.'+userId,'PATCH',{ full_name: newName.trim(), email: newEmail.trim() });
     if (parentId) await db('hps_parents?id=eq.'+parentId,'PATCH',{ state: newState.trim() });
-    cells[0].textContent = newName.trim();
-    cells[1].textContent = newEmail.trim();
-    cells[2].textContent = newState.trim();
+
+    // Update DOM
+    if (isCard) {
+      if (card.querySelector('.person-card-name')) card.querySelector('.person-card-name').textContent = newName.trim();
+      var metas = card.querySelectorAll('.person-card-meta');
+      if (metas[0]) metas[0].textContent = newEmail.trim();
+      if (metas[1]) metas[1].textContent = newState.trim() + ' \u00b7 ' + (metas[1].textContent.split('\u00b7')[1]||'').trim();
+    } else {
+      var cells = row.cells;
+      if (cells[1]) cells[1].textContent = newName.trim();
+      if (cells[2]) cells[2].textContent = newEmail.trim();
+      if (cells[3]) cells[3].textContent = newState.trim();
+    }
     btn.textContent = 'Edit'; btn.disabled = false;
+    showToast(newName.trim() + ' updated successfully.', 'success');
   } catch(err) { btn.textContent='Edit'; btn.disabled=false; alert('Edit failed: '+err.message); }
 }
 
@@ -4215,7 +4249,7 @@ async function openTutorDetail(tutorId) {
       : null;
 
     // Build a rich profile card at top (like the screenshot reference)
-    var photoUrl = t.profile_photo_url ? t.profile_photo_url.split('?')[0] + '?t=' + Date.now() : null;
+    var photoUrl = t.profile_photo_url ? t.profile_photo_url.split('?')[0] : null;
     var bigPhoto =
       '<div style="grid-column:1/-1;background:var(--g50);border:1px solid var(--g200);border-radius:14px;padding:20px;display:flex;align-items:flex-start;gap:20px;flex-wrap:wrap;">' +
         // Photo + upload controls column
