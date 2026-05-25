@@ -796,9 +796,69 @@ footer::before{content:'';position:absolute;top:0;left:50%;transform:translateX(
   box-shadow: 0 8px 32px rgba(0,0,0,0.08);
 }
 @media(max-width:900px){ .hero-hps-card { display:none; } }
+/* ── PREMIUM PAGE LOADER ── */
+#hps-loader{
+  position:fixed;inset:0;z-index:99999;
+  background:#0d0b06;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;
+  transition:opacity .6s cubic-bezier(0.4,0,0.2,1),visibility .6s;
+}
+#hps-loader.hps-loader-out{opacity:0;visibility:hidden;pointer-events:none;}
+.hps-ld-logo{
+  display:flex;flex-direction:column;align-items:center;gap:10px;
+  animation:hpsLdUp .65s cubic-bezier(0.16,1,0.3,1) both;
+}
+.hps-ld-icon{
+  width:52px;height:52px;border-radius:14px;
+  background:linear-gradient(135deg,#1a1407 0%,#0f0c05 100%);
+  border:1px solid rgba(212,168,0,.25);
+  box-shadow:0 0 32px rgba(212,168,0,.12),0 8px 24px rgba(0,0,0,.4);
+  display:flex;align-items:center;justify-content:center;
+}
+.hps-ld-icon svg{width:28px;height:28px;}
+.hps-ld-wordmark{
+  font-family:'Playfair Display',Georgia,serif;
+  font-size:22px;font-weight:700;letter-spacing:-.025em;
+  color:#fffdf4;line-height:1;text-align:center;
+}
+.hps-ld-wordmark em{font-style:italic;color:#D4A800;}
+.hps-ld-bar{
+  width:100px;height:2px;
+  background:rgba(212,168,0,.14);
+  border-radius:2px;overflow:hidden;
+  animation:hpsLdUp .65s .12s cubic-bezier(0.16,1,0.3,1) both;
+}
+.hps-ld-bar-fill{
+  height:100%;width:0;
+  background:linear-gradient(90deg,#7a5800,#e8b800,#7a5800);
+  border-radius:2px;
+  animation:hpsLdFill 1.4s .18s cubic-bezier(0.4,0,0.2,1) forwards;
+}
+.hps-ld-tag{
+  font-family:'DM Sans',system-ui,sans-serif;
+  font-size:10px;font-weight:500;letter-spacing:1.1px;text-transform:uppercase;
+  color:rgba(212,168,0,.45);
+  animation:hpsLdUp .65s .24s cubic-bezier(0.16,1,0.3,1) both;
+}
+@keyframes hpsLdUp{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:translateY(0);}}
+@keyframes hpsLdFill{0%{width:0;}55%{width:65%;}100%{width:100%;}}
 </style>
 </head>
 <body>
+<!-- PREMIUM LOADER -->
+<div id="hps-loader" role="status" aria-label="Loading Home Prep School">
+  <div class="hps-ld-logo">
+    <div class="hps-ld-icon">
+      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M3 9.5L12 3L21 9.5V20C21 20.55 20.55 21 20 21H15V15H9V21H4C3.45 21 3 20.55 3 20V9.5Z" fill="#D4A800" fill-opacity=".18" stroke="#D4A800" stroke-width="1.5" stroke-linejoin="round"/>
+        <path d="M9 21V15H15V21" stroke="#D4A800" stroke-width="1.5" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <div class="hps-ld-wordmark">Home Prep <em>School</em></div>
+  </div>
+  <div class="hps-ld-bar"><div class="hps-ld-bar-fill"></div></div>
+  <div class="hps-ld-tag">Private Tutoring Platform</div>
+</div>
 
 <!-- Scroll progress bar -->
 <div class="spbar" id="spbar"></div>
@@ -2981,6 +3041,12 @@ var currentUser = null;
 var currentSession = null;
 
 // Always start on landing page — validate stored session async after DOM ready
+function hpsHideLoader() {
+  var l = document.getElementById('hps-loader');
+  if (!l) return;
+  l.classList.add('hps-loader-out');
+  setTimeout(function(){ if(l.parentNode) l.parentNode.removeChild(l); }, 700);
+}
 document.addEventListener('DOMContentLoaded', function() {
   var landing = document.getElementById('landing');
   var rawS = localStorage.getItem('hps_session');
@@ -2988,16 +3054,19 @@ document.addEventListener('DOMContentLoaded', function() {
   if (!rawS || !rawU) {
     // No stored session — show landing
     if (landing) landing.classList.add('active');
+    hpsHideLoader();
     return;
   }
   var storedSession, storedUser;
   try { storedSession = JSON.parse(rawS); storedUser = JSON.parse(rawU); } catch(e) {
     localStorage.removeItem('hps_session'); localStorage.removeItem('hps_user');
     if (landing) landing.classList.add('active');
+    hpsHideLoader();
     return;
   }
   if (!storedUser || !storedUser.id || !storedSession) {
     if (landing) landing.classList.add('active');
+    hpsHideLoader();
     return;
   }
 
@@ -3015,11 +3084,13 @@ document.addEventListener('DOMContentLoaded', function() {
         currentSession = storedSession;
         localStorage.setItem('hps_user', JSON.stringify(currentUser));
         showPortal(currentUser.role);
+        hpsHideLoader();
       } else {
         // Session invalid — restore landing
         localStorage.removeItem('hps_session'); localStorage.removeItem('hps_user');
         document.body.classList.remove('in-portal');
         if (landing) { landing.style.display = ''; landing.classList.add('active'); }
+        hpsHideLoader();
       }
     })
     .catch(function() {
@@ -3027,6 +3098,7 @@ document.addEventListener('DOMContentLoaded', function() {
       document.body.classList.remove('in-portal');
       document.body.style.overflow = '';
       if (landing) { landing.style.display = ''; landing.classList.add('active'); }
+      hpsHideLoader();
     });
 });
 
