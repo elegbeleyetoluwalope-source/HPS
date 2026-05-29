@@ -172,9 +172,9 @@ nav.scrolled .nav-signin:hover{background:rgba(212,168,0,.1);color:var(--yellow)
   grid-template-columns:minmax(420px,1fr) minmax(0,1.05fr);
   max-width:1240px;
   margin:0 auto;
-  padding:80px clamp(20px,4vw,56px) 80px clamp(28px,5vw,72px);
+  padding:40px clamp(20px,4vw,56px) 80px clamp(28px,5vw,72px);
   gap:clamp(24px,4vw,56px);
-  align-items:center;
+  align-items:flex-start;
   position:relative;
   z-index:2;
 }
@@ -898,6 +898,10 @@ footer::before{content:'';position:absolute;top:0;left:50%;transform:translateX(
     <a href="#testimonials" onclick="closeMobNav()">Reviews</a>
     <a href="#faq" onclick="closeMobNav()">FAQ</a>
     <a href="#apply" onclick="closeMobNav()">Join as Tutor</a>
+    <div style="display:flex;gap:8px;padding:10px 4px 4px;">
+      <a href="kenya.html" style="flex:1;display:flex;align-items:center;justify-content:center;gap:5px;background:#f0faf0;border:1.5px solid rgba(0,102,0,.2);color:#006600;font-size:13px;font-weight:700;padding:10px 12px;border-radius:10px;text-decoration:none;">&#127472;&#127466; Kenya</a>
+      <a href="uganda.html" style="flex:1;display:flex;align-items:center;justify-content:center;gap:5px;background:#fff8f8;border:1.5px solid rgba(204,0,0,.2);color:#cc0000;font-size:13px;font-weight:700;padding:10px 12px;border-radius:10px;text-decoration:none;">&#127482;&#127468; Uganda</a>
+    </div>
     <div class="mob-nav-cta">
       <button class="btn btn-o" onclick="closeMobNav();openAuth('login')">Sign In</button>
       <button class="btn btn-p" onclick="closeMobNav();openAuth('register')">Get Started</button>
@@ -926,6 +930,10 @@ footer::before{content:'';position:absolute;top:0;left:50%;transform:translateX(
           </span>
           Apply as a Tutor
         </button>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;">
+        <a href="kenya.html" style="display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,.92);border:1.5px solid rgba(0,0,0,.1);color:#0a0a0a;font-size:12.5px;font-weight:700;padding:7px 16px;border-radius:30px;text-decoration:none;box-shadow:0 1px 4px rgba(0,0,0,.08);transition:border-color .2s,background .2s;" onmouseover="this.style.borderColor='#006600';this.style.background='#f0fff0'" onmouseout="this.style.borderColor='rgba(0,0,0,.1)';this.style.background='rgba(255,255,255,.92)'">&#127472;&#127466; Kenya</a>
+        <a href="uganda.html" style="display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,.92);border:1.5px solid rgba(0,0,0,.1);color:#0a0a0a;font-size:12.5px;font-weight:700;padding:7px 16px;border-radius:30px;text-decoration:none;box-shadow:0 1px 4px rgba(0,0,0,.08);transition:border-color .2s,background .2s;" onmouseover="this.style.borderColor='#cc0000';this.style.background='#fff8f8'" onmouseout="this.style.borderColor='rgba(0,0,0,.1)';this.style.background='rgba(255,255,255,.92)'">&#127482;&#127468; Uganda</a>
       </div>
       <div class="htrust">
         <div class="havs">
@@ -1800,6 +1808,16 @@ footer::before{content:'';position:absolute;top:0;left:50%;transform:translateX(
   </div>
 </section>
 
+<!-- MOBILE COUNTRY BUTTONS — shown below trust section on mobile only -->
+<div style="display:none;padding:16px 20px 0;" id="mob-country-row">
+  <div style="font-size:11.5px;font-weight:700;text-align:center;color:#6b5500;margin-bottom:10px;letter-spacing:.3px;">Visit your country page</div>
+  <div style="display:flex;gap:10px;">
+    <a href="kenya.html" style="flex:1;display:flex;align-items:center;justify-content:center;gap:6px;background:#f0faf0;border:1.5px solid rgba(0,102,0,.25);color:#006600;font-size:13.5px;font-weight:700;padding:11px 12px;border-radius:12px;text-decoration:none;">&#127472;&#127466; Kenya</a>
+    <a href="uganda.html" style="flex:1;display:flex;align-items:center;justify-content:center;gap:6px;background:#fff8f8;border:1.5px solid rgba(204,0,0,.25);color:#cc0000;font-size:13.5px;font-weight:700;padding:11px 12px;border-radius:12px;text-decoration:none;">&#127482;&#127468; Uganda</a>
+  </div>
+</div>
+<style>@media(max-width:900px){#mob-country-row{display:block!important;}}</style>
+
 
 
 <!-- APPLY -->
@@ -1873,9 +1891,13 @@ footer::before{content:'';position:absolute;top:0;left:50%;transform:translateX(
   </div>
 </footer>
 
-<div class="mobcta">
-  <button class="hero-btn-ghost" style="flex:1;font-size:13px;padding:11px 16px;justify-content:center;" onclick="openAuth('login')">Sign In</button>
-  <button class="hero-btn-primary" style="flex:1;font-size:13px;padding:11px 16px;justify-content:center;" onclick="openAuth('register')">Get Started</button>
+<div class="mobcta" style="flex-wrap:wrap;gap:8px;">
+  <button class="hero-btn-ghost" style="flex:1;font-size:13px;padding:11px 16px;justify-content:center;min-width:120px;" onclick="openAuth('login')">Sign In</button>
+  <button class="hero-btn-primary" style="flex:1;font-size:13px;padding:11px 16px;justify-content:center;min-width:120px;" onclick="openAuth('register')">Get Started</button>
+  <div style="display:flex;gap:8px;width:100%;padding-top:4px;">
+    <a href="kenya.html" style="flex:1;display:flex;align-items:center;justify-content:center;gap:5px;background:#f0faf0;border:1.5px solid rgba(0,102,0,.25);color:#006600;font-size:12.5px;font-weight:700;padding:9px 12px;border-radius:10px;text-decoration:none;">&#127472;&#127466; Kenya</a>
+    <a href="uganda.html" style="flex:1;display:flex;align-items:center;justify-content:center;gap:5px;background:#fff8f8;border:1.5px solid rgba(204,0,0,.25);color:#cc0000;font-size:12.5px;font-weight:700;padding:9px 12px;border-radius:10px;text-decoration:none;">&#127482;&#127468; Uganda</a>
+  </div>
 </div>
 
 </div><!-- /landing -->
@@ -1908,6 +1930,11 @@ footer::before{content:'';position:absolute;top:0;left:50%;transform:translateX(
       </div>
       <div class="fr"><label>Email Address</label><input type="email" id="reg-email" placeholder="you@email.com" oninput="document.getElementById('auth-alert').innerHTML=''"/></div>
       <div class="fr"><label>Phone Number</label><input type="tel" id="reg-phone" placeholder="08012345678" oninput="document.getElementById('auth-alert').innerHTML=''"/></div>
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px;padding:10px 14px;background:#fffbea;border:1px solid rgba(212,168,0,.3);border-radius:10px;font-size:12px;flex-wrap:wrap;">
+        <span style="color:#6b5500;font-weight:600;flex-shrink:0;">Based in Kenya or Uganda?</span>
+        <a href="kenya.html" style="display:inline-flex;align-items:center;gap:4px;color:#006600;font-weight:700;text-decoration:none;padding:4px 12px;background:rgba(0,102,0,.08);border-radius:20px;font-size:12px;">&#127472;&#127466; Kenya page</a>
+        <a href="uganda.html" style="display:inline-flex;align-items:center;gap:4px;color:#cc0000;font-weight:700;text-decoration:none;padding:4px 12px;background:rgba(204,0,0,.08);border-radius:20px;font-size:12px;">&#127482;&#127468; Uganda page</a>
+      </div>
       <div class="fr"><label>Country</label><select id="reg-country" onchange="populateRegions('reg-country','reg-state','reg-zip-wrap')"><option value="">Select country</option><option value="NG">Nigeria</option><option value="KE">Kenya</option><option value="GH">Ghana</option><option value="ZA">South Africa</option><option value="UG">Uganda</option><option value="CA">Canada</option><option value="US">United States</option><option value="GB">United Kingdom</option><option value="AU">Australia</option></select></div>
       <div class="fr"><label>State / Region</label><select id="reg-state"><option value="">Select country first</option></select></div>
       <div class="fr hidden" id="reg-zip-wrap"><label>Zip / Postal Code <span style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--g400);">(optional)</span></label><input type="text" id="reg-zip" placeholder="e.g. 100001"/></div>
