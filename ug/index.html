@@ -378,6 +378,262 @@ tr:hover td{background:var(--g50);}
   -webkit-mask-size: 100% 100%, 100% 100%;
   mask-size: 100% 100%, 100% 100%;
 }
+
+/* ════════════════════════════════════════════
+   3D GLOSSY FLAG
+════════════════════════════════════════════ */
+.nlogo-flag{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:36px;height:36px;border-radius:50%;
+  background:
+    radial-gradient(circle at 30% 28%, rgba(255,255,255,.82) 0%, rgba(255,255,255,.18) 38%, transparent 62%),
+    linear-gradient(145deg,#e8e8e8 0%,#c0c0c0 100%);
+  box-shadow:
+    0 6px 20px rgba(0,0,0,.28),
+    0 2px 6px rgba(0,0,0,.18),
+    inset 0 1px 2px rgba(255,255,255,.7),
+    inset 0 -1px 2px rgba(0,0,0,.12);
+  filter:drop-shadow(0 3px 6px rgba(0,0,0,.2));
+  font-size:1.15rem;
+  flex-shrink:0;
+}
+/* flag in modal title */
+.mtit{position:relative;}
+.mtit::before{
+  content:'';position:absolute;
+  top:-8px;left:50%;transform:translateX(-50%);
+  width:64px;height:3px;border-radius:2px;
+  background:linear-gradient(90deg,transparent,var(--yellow),transparent);
+}
+
+/* ════════════════════════════════════════════
+   3D MODAL OVERLAY
+════════════════════════════════════════════ */
+.mov{
+  background:rgba(0,0,0,.55) !important;
+  backdrop-filter:blur(8px) !important;
+  -webkit-backdrop-filter:blur(8px) !important;
+  perspective:1400px;
+}
+.mbox{
+  background:linear-gradient(160deg,#ffffff 0%,#faf7f0 100%) !important;
+  border-radius:28px !important;
+  padding:36px 32px !important;
+  max-width:480px !important;
+  border:1px solid rgba(255,255,255,.9);
+  box-shadow:
+    0 2px 0 rgba(255,255,255,.95) inset,
+    0 -1px 0 rgba(0,0,0,.06) inset,
+    0 50px 100px rgba(0,0,0,.38),
+    0 20px 40px rgba(0,0,0,.22),
+    0 6px 12px rgba(0,0,0,.12) !important;
+  animation:modal3dIn .45s cubic-bezier(.16,1,.3,1) both;
+  position:relative;
+  overflow:hidden;
+  transform-origin:50% 100%;
+}
+.mbox::before{
+  content:'';position:absolute;
+  top:0;left:0;right:0;height:52%;
+  background:linear-gradient(to bottom,rgba(255,255,255,.22) 0%,transparent 100%);
+  border-radius:28px 28px 0 0;
+  pointer-events:none;z-index:0;
+}
+@keyframes modal3dIn{
+  from{opacity:0;transform:translateY(32px) rotateX(7deg) scale(.97);}
+  to{opacity:1;transform:translateY(0) rotateX(0deg) scale(1);}
+}
+.mtit{
+  font-family:var(--fd);
+  font-size:1.7rem;font-weight:800;
+  letter-spacing:-.03em;
+  text-align:center;margin-bottom:5px;
+  position:relative;z-index:1;
+}
+.msub{font-size:13px;color:var(--g600);margin-bottom:24px;text-align:center;position:relative;z-index:1;}
+
+/* 3D tab switcher */
+.tabsw{
+  display:flex;
+  background:rgba(0,0,0,.06);
+  border-radius:14px;
+  padding:4px;
+  margin-bottom:24px;
+  box-shadow:inset 0 2px 6px rgba(0,0,0,.08);
+  position:relative;z-index:1;
+}
+.tabbtn{
+  flex:1;padding:10px;border:none;
+  background:none;border-radius:10px;
+  font-family:var(--fb);font-size:13px;font-weight:600;
+  cursor:pointer;transition:all .22s;color:rgba(0,0,0,.45);
+}
+.tabbtn.active{
+  background:#fff;
+  box-shadow:0 2px 10px rgba(0,0,0,.12),0 1px 3px rgba(0,0,0,.08);
+  color:var(--black);
+}
+
+/* 3D form fields */
+.fr{margin-bottom:16px;position:relative;z-index:1;}
+.fr label{
+  display:block;font-size:11.5px;font-weight:700;
+  letter-spacing:.4px;text-transform:uppercase;
+  color:rgba(0,0,0,.5);margin-bottom:6px;
+}
+.fr input,.fr select{
+  width:100%;padding:13px 14px;
+  border:1.5px solid rgba(0,0,0,.1);
+  border-radius:12px;
+  font-family:var(--fb);font-size:14px;
+  background:#fff;
+  box-shadow:
+    inset 0 2px 6px rgba(0,0,0,.055),
+    0 1px 0 rgba(255,255,255,.9);
+  transition:border-color .2s,box-shadow .2s;
+  outline:none;
+  -webkit-appearance:none;
+  box-sizing:border-box;
+}
+.fr input:focus,.fr select:focus{
+  border-color:var(--ydark);
+  box-shadow:
+    inset 0 2px 4px rgba(0,0,0,.04),
+    0 0 0 3px rgba(212,168,0,.18),
+    0 1px 0 rgba(255,255,255,.9);
+}
+/* submit buttons inside modal */
+#form-login .btn-p,#form-register .btn-p{
+  box-shadow:
+    0 4px 14px rgba(212,168,0,.5),
+    0 2px 6px rgba(0,0,0,.12),
+    inset 0 1px 0 rgba(255,255,255,.35);
+  transition:transform .15s,box-shadow .15s;
+  border-radius:12px !important;
+  font-size:14.5px;font-weight:700;letter-spacing:.2px;
+}
+#form-login .btn-p:hover,#form-register .btn-p:hover{
+  transform:translateY(-2px);
+  box-shadow:0 8px 24px rgba(212,168,0,.45),0 3px 10px rgba(0,0,0,.14),inset 0 1px 0 rgba(255,255,255,.35);
+}
+#form-login .btn-p:active,#form-register .btn-p:active{
+  transform:translateY(1px);
+  box-shadow:0 2px 8px rgba(212,168,0,.35),inset 0 2px 4px rgba(0,0,0,.1);
+}
+.mclose{
+  position:absolute;top:16px;right:18px;
+  width:32px;height:32px;border-radius:50%;
+  background:rgba(0,0,0,.07);border:none;
+  font-size:16px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  transition:background .15s;z-index:10;color:rgba(0,0,0,.5);
+}
+.mclose:hover{background:rgba(0,0,0,.13);}
+
+/* ════════════════════════════════════════════
+   MOBILE LAYOUT FIXES
+════════════════════════════════════════════ */
+/* --- Hero section --- */
+@media(max-width:900px){
+  .hero-wrap{
+    grid-template-columns:1fr !important;
+    padding:48px 20px 40px !important;
+    gap:32px !important;
+  }
+  /* Image comes first on mobile for visual impact */
+  .hleft{order:2;}
+  .hright{order:1;}
+  .hero-s h1{font-size:clamp(1.9rem,6vw,2.8rem) !important;}
+  .hdesc{font-size:14px !important;margin-bottom:24px !important;}
+  .hacts{flex-direction:column;gap:10px !important;}
+  .hacts .btn{width:100%;text-align:center;padding:14px 20px !important;font-size:14px !important;}
+  .htrust{margin-top:20px !important;padding-top:16px !important;}
+}
+/* --- Hero image on mobile --- */
+@media(max-width:900px){
+  .ke-photo-wrap,.ug-photo-wrap{
+    min-height:auto !important;
+    max-width:100%;
+  }
+  .ke-main-card img,.ug-main-card img{
+    max-height:300px;
+    object-fit:cover;
+    object-position:center top;
+    -webkit-mask-image:linear-gradient(to bottom,#000 70%,transparent 100%) !important;
+    mask-image:linear-gradient(to bottom,#000 70%,transparent 100%) !important;
+    -webkit-mask-composite:unset !important;
+    mask-composite:unset !important;
+  }
+  .hero-stats{
+    grid-template-columns:1fr 1fr !important;
+    gap:10px !important;
+    margin-top:16px !important;
+  }
+  .hstat{padding:14px 12px !important;}
+  .hstat-n{font-size:1.5rem !important;}
+}
+/* --- Sub-page bar mobile --- */
+@media(max-width:560px){
+  .subpage-bar{
+    font-size:11px !important;
+    padding:8px 12px !important;
+    gap:6px !important;
+    flex-wrap:wrap;
+    justify-content:center;
+    line-height:1.6;
+  }
+}
+/* --- Nav mobile --- */
+@media(max-width:768px){
+  .nlogo{font-size:.95rem !important;}
+  .nlogo-flag{width:30px !important;height:30px !important;font-size:1rem !important;}
+}
+/* --- Curriculum banner pills mobile --- */
+@media(max-width:600px){
+  .curric-title{font-size:1.2rem !important;}
+  .cpill{font-size:12px !important;padding:6px 14px !important;}
+  .curric-banner{padding:28px 16px !important;}
+}
+/* --- Pricing mobile --- */
+@media(max-width:600px){
+  .pricing-grid{grid-template-columns:1fr !important;gap:16px !important;}
+  .pcard{padding:24px 20px !important;}
+  .pcard-price{font-size:2rem !important;}
+}
+/* --- Testimonials mobile --- */
+@media(max-width:600px){
+  .rcard{width:260px !important;}
+}
+/* --- CTA bar mobile --- */
+@media(max-width:600px){
+  .cta-bar{padding:56px 20px !important;}
+  .cta-acts{flex-direction:column;align-items:center;gap:10px !important;}
+  .cta-acts .btn{width:100%;max-width:320px;}
+}
+/* --- Footer mobile --- */
+@media(max-width:560px){
+  .fgrid{grid-template-columns:1fr !important;gap:24px !important;}
+  .fbot{flex-direction:column;gap:8px;text-align:center;}
+}
+/* --- Modal mobile --- */
+@media(max-width:560px){
+  .mbox{
+    border-radius:20px !important;
+    padding:28px 20px !important;
+    margin:12px !important;
+  }
+  .mtit{font-size:1.4rem !important;}
+}
+/* --- Section headings mobile --- */
+@media(max-width:600px){
+  .section{padding:52px 20px !important;}
+  .section-title{font-size:1.6rem !important;}
+}
+/* --- Eyebrow / trust on mobile --- */
+@media(max-width:480px){
+  .heyebrow{font-size:10px !important;padding:5px 10px !important;}
+  .htrust-txt{font-size:11px !important;}
+}
 </style>
 </head>
 <body>
