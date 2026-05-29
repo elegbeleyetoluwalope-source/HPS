@@ -695,12 +695,6 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
         <!-- KPI Strip -->
         <div id="anl-kpi-strip" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:14px;margin-bottom:24px;"></div>
 
-        <!-- Country Revenue Breakdown -->
-        <div class="card" style="padding:22px;margin-bottom:18px;">
-          <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--g400);margin-bottom:16px;">🌍 Revenue by Country (Confirmed Payments)</div>
-          <div id="country-revenue-content"><div style="color:var(--g400);font-size:13px;">Loading...</div></div>
-        </div>
-
         <!-- Row 1: Revenue + Funnel -->
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:18px;" class="anl-grid-2">
           <div class="card" style="padding:22px;">
@@ -793,17 +787,6 @@ footer{background:var(--black);border-top:1px solid rgba(255,255,255,.05);paddin
         <div style="background:#FEF2F2;border:1px solid #FECACA;border-radius:12px;padding:14px 18px;margin-bottom:24px;display:flex;gap:12px;align-items:flex-start;">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#DC2626" stroke-width="2.5" stroke-linecap="round" style="flex-shrink:0;margin-top:1px;"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
           <div style="font-size:13px;color:#991B1B;line-height:1.6;"><strong>Permanent action.</strong> Deleted accounts and all their associated data cannot be recovered. The admin account is protected and cannot be deleted.</div>
-        </div>
-
-        <!-- Country Filter Bar -->
-        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:14px 18px;background:var(--white);border:1px solid var(--g200);border-radius:12px;margin-bottom:18px;">
-          <span style="font-size:11px;font-weight:700;color:var(--g600);text-transform:uppercase;letter-spacing:.5px;white-space:nowrap;">Filter by country:</span>
-          <button id="cf-all"     onclick="setCountryFilter('all')"     style="display:inline-flex;align-items:center;gap:5px;padding:6px 14px;border-radius:20px;border:1.5px solid var(--black);background:var(--black);color:var(--white);font-size:12px;font-weight:700;cursor:pointer;font-family:var(--fb);">🌍 All</button>
-          <button id="cf-ng"      onclick="setCountryFilter('ng')"      style="display:inline-flex;align-items:center;gap:5px;padding:6px 14px;border-radius:20px;border:1.5px solid var(--g200);background:var(--g50);color:var(--g600);font-size:12px;font-weight:700;cursor:pointer;font-family:var(--fb);">🇳🇬 Nigeria</button>
-          <button id="cf-ke"      onclick="setCountryFilter('ke')"      style="display:inline-flex;align-items:center;gap:5px;padding:6px 14px;border-radius:20px;border:1.5px solid var(--g200);background:var(--g50);color:var(--g600);font-size:12px;font-weight:700;cursor:pointer;font-family:var(--fb);">🇰🇪 Kenya</button>
-          <button id="cf-ug"      onclick="setCountryFilter('ug')"      style="display:inline-flex;align-items:center;gap:5px;padding:6px 14px;border-radius:20px;border:1.5px solid var(--g200);background:var(--g50);color:var(--g600);font-size:12px;font-weight:700;cursor:pointer;font-family:var(--fb);">🇺🇬 Uganda</button>
-          <button id="cf-general" onclick="setCountryFilter('general')" style="display:inline-flex;align-items:center;gap:5px;padding:6px 14px;border-radius:20px;border:1.5px solid var(--g200);background:var(--g50);color:var(--g600);font-size:12px;font-weight:700;cursor:pointer;font-family:var(--fb);">🌍 General</button>
-          <span id="cf-count" style="margin-left:auto;font-size:12px;color:var(--g400);"></span>
         </div>
 
         <!-- Tabs -->
@@ -5607,72 +5590,25 @@ function cleanupTab(tab) {
   loadCleanup();
 }
 
-// ── COUNTRY FILTER STATE ──────────────────────────────────────
-var _adminCountryFilter = 'all';
-var _COUNTRY_META = {
-  ng:      { flag:'🇳🇬', name:'Nigeria', symbol:'₦',   rateToNGN:1.0   },
-  ke:      { flag:'🇰🇪', name:'Kenya',   symbol:'KSh', rateToNGN:10.5  },
-  ug:      { flag:'🇺🇬', name:'Uganda',  symbol:'USh', rateToNGN:3.8   },
-  general: { flag:'🌍',  name:'General', symbol:'$',   rateToNGN:1650  }
-};
-
-function setCountryFilter(code) {
-  _adminCountryFilter = code;
-  var ids = ['all','ng','ke','ug','general'];
-  ids.forEach(function(id) {
-    var btn = document.getElementById('cf-'+id);
-    if (!btn) return;
-    var isActive = id === code;
-    btn.style.background   = isActive ? 'var(--black)' : 'var(--g50)';
-    btn.style.color        = isActive ? 'var(--white)'  : 'var(--g600)';
-    btn.style.borderColor  = isActive ? 'var(--black)' : 'var(--g200)';
-  });
-  loadCleanup();
-}
-
-function _ccBadge(cc) {
-  var m = _COUNTRY_META[cc] || _COUNTRY_META['general'];
-  var bg = cc==='ke'?'rgba(0,102,0,.1)':cc==='ug'?'rgba(139,0,0,.1)':'var(--g100)';
-  var col = cc==='ke'?'#004400':cc==='ug'?'#600000':'var(--g600)';
-  return '<span style="display:inline-flex;align-items:center;gap:3px;font-size:10px;font-weight:700;padding:2px 7px;border-radius:10px;background:'+bg+';color:'+col+';">'+m.flag+' '+m.name+'</span>';
-}
-
-function _fmtAmt(amtNGN, cc) {
-  var m = _COUNTRY_META[cc] || _COUNTRY_META['ng'];
-  if (cc==='ke') return 'KSh '+Math.round(amtNGN*m.rateToNGN).toLocaleString();
-  if (cc==='ug') return 'USh '+Math.round(amtNGN*m.rateToNGN).toLocaleString();
-  return '₦'+Math.round(amtNGN).toLocaleString();
-}
-
-// ── COUNTRY-AWARE loadCleanup ─────────────────────────────────
 async function loadCleanup() {
   var box = document.getElementById('cleanup-content');
   if (!box) return;
   box.innerHTML = '<div style="text-align:center;color:var(--g400);padding:32px;">Loading...</div>';
 
   var tab = _cleanupCurrentTab;
-  var ccQS = (_adminCountryFilter !== 'all') ? '&country_code=eq.' + _adminCountryFilter : '';
-
   try {
     var data = [];
 
     if (tab === 'parents') {
-      data = await botDB('hps_parents', 'select=id,user_id,state,country_code,created_at,hps_users(full_name,email)&order=created_at.asc' + ccQS);
+      data = await botDB('hps_parents', 'select=id,user_id,state,created_at,hps_users(full_name,email)&order=created_at.asc');
     } else if (tab === 'tutors') {
-      data = await botDB('hps_tutors', 'select=id,user_id,status,state,country_code,created_at,hps_users(full_name,email)&order=created_at.asc');
+      data = await botDB('hps_tutors', 'select=id,user_id,status,state,created_at,hps_users(full_name,email)&order=created_at.asc');
     } else if (tab === 'students') {
-      data = await botDB('hps_children', 'select=id,parent_id,full_name,age,grade_level,created_at,hps_parents(country_code,hps_users(full_name))&order=created_at.asc');
-      if (_adminCountryFilter !== 'all') {
-        data = data.filter(function(c){ return c.hps_parents && c.hps_parents.country_code === _adminCountryFilter; });
-      }
+      data = await botDB('hps_children', 'select=id,parent_id,full_name,age,grade_level,created_at,hps_parents(hps_users(full_name))&order=created_at.asc');
     }
 
-    // Update count label
-    var countEl = document.getElementById('cf-count');
-    if (countEl) countEl.textContent = data.length + ' record' + (data.length !== 1 ? 's' : '');
-
     if (!data.length) {
-      box.innerHTML = '<div class="al al-i" style="margin:0;">No records found for this filter.</div>';
+      box.innerHTML = '<div class="al al-i" style="margin:0;">No records found.</div>';
       return;
     }
 
@@ -5680,17 +5616,16 @@ async function loadCleanup() {
 
     if (tab === 'parents') {
       data.forEach(function(p) {
-        var name     = p.hps_users ? p.hps_users.full_name : 'Unknown';
-        var email    = p.hps_users ? p.hps_users.email : '';
+        var name = p.hps_users ? p.hps_users.full_name : 'Unknown';
+        var email = p.hps_users ? p.hps_users.email : '';
         var initials = name.split(' ').map(function(w){return w[0]||'';}).slice(0,2).join('').toUpperCase();
-        var date     = p.created_at ? p.created_at.split('T')[0] : '';
-        var cc       = p.country_code || 'ng';
+        var date = p.created_at ? p.created_at.split('T')[0] : '';
         html += '<div class="cu-row" id="curow-'+p.user_id+'">' +
           '<div class="cu-av">'+initials+'</div>' +
           '<div class="cu-info">' +
-            '<div class="cu-name">'+name+' '+_ccBadge(cc)+'</div>' +
+            '<div class="cu-name">'+name+'</div>' +
             '<div class="cu-email">'+email+'</div>' +
-            '<div class="cu-meta">'+(p.state||'No state')+' &nbsp;&middot;&nbsp; Joined '+date+'</div>' +
+            '<div class="cu-meta">'+( p.state || 'No state') + ' &nbsp;&middot;&nbsp; Joined ' + date+'</div>' +
           '</div>' +
           '<button class="cu-del" data-type="parent" data-uid="'+p.user_id+'" data-name="'+encodeURIComponent(name)+'" onclick="cuDelClick(this)">Delete</button>' +
         '</div>';
@@ -5698,18 +5633,17 @@ async function loadCleanup() {
 
     } else if (tab === 'tutors') {
       data.forEach(function(t) {
-        var name     = t.hps_users ? t.hps_users.full_name : 'Unknown';
-        var email    = t.hps_users ? t.hps_users.email : '';
+        var name = t.hps_users ? t.hps_users.full_name : 'Unknown';
+        var email = t.hps_users ? t.hps_users.email : '';
         var initials = name.split(' ').map(function(w){return w[0]||'';}).slice(0,2).join('').toUpperCase();
-        var date     = t.created_at ? t.created_at.split('T')[0] : '';
+        var date = t.created_at ? t.created_at.split('T')[0] : '';
         var statusColor = t.status==='approved'?'var(--green)':t.status==='pending'?'var(--ydark)':'var(--g400)';
-        var cc = t.country_code || 'ng';
         html += '<div class="cu-row" id="curow-'+t.user_id+'">' +
           '<div class="cu-av" style="background:rgba(59,130,246,.1);color:#3B82F6;">'+initials+'</div>' +
           '<div class="cu-info">' +
-            '<div class="cu-name">'+name+' '+_ccBadge(cc)+'</div>' +
+            '<div class="cu-name">'+name+'</div>' +
             '<div class="cu-email">'+email+'</div>' +
-            '<div class="cu-meta"><span style="color:'+statusColor+';font-weight:600;">'+(t.status||'unknown')+'</span> &nbsp;&middot;&nbsp; '+(t.state||'No state')+' &nbsp;&middot;&nbsp; Joined '+date+'</div>' +
+            '<div class="cu-meta"><span style="color:'+statusColor+';font-weight:600;">'+( t.status||'unknown')+'</span> &nbsp;&middot;&nbsp; '+(t.state||'No state')+' &nbsp;&middot;&nbsp; Joined '+date+'</div>' +
           '</div>' +
           '<button class="cu-del" data-type="tutor" data-uid="'+t.user_id+'" data-name="'+encodeURIComponent(name)+'" onclick="cuDelClick(this)">Delete</button>' +
         '</div>';
@@ -5718,13 +5652,12 @@ async function loadCleanup() {
     } else if (tab === 'students') {
       data.forEach(function(c) {
         var parentName = c.hps_parents && c.hps_parents.hps_users ? c.hps_parents.hps_users.full_name : 'Unknown Parent';
-        var cc         = c.hps_parents ? (c.hps_parents.country_code||'ng') : 'ng';
-        var initials   = (c.full_name||'?').split(' ').map(function(w){return w[0]||'';}).slice(0,2).join('').toUpperCase();
-        var date       = c.created_at ? c.created_at.split('T')[0] : '';
+        var initials = (c.full_name||'?').split(' ').map(function(w){return w[0]||'';}).slice(0,2).join('').toUpperCase();
+        var date = c.created_at ? c.created_at.split('T')[0] : '';
         html += '<div class="cu-row" id="curow-'+c.id+'">' +
           '<div class="cu-av" style="background:rgba(16,185,129,.1);color:#10B981;">'+initials+'</div>' +
           '<div class="cu-info">' +
-            '<div class="cu-name">'+(c.full_name||'Unnamed child')+' '+_ccBadge(cc)+'</div>' +
+            '<div class="cu-name">'+(c.full_name||'Unnamed child')+'</div>' +
             '<div class="cu-email">Parent: '+parentName+'</div>' +
             '<div class="cu-meta">Age: '+(c.age||'N/A')+' &nbsp;&middot;&nbsp; Grade: '+(c.grade_level||'N/A')+' &nbsp;&middot;&nbsp; Added '+date+'</div>' +
           '</div>' +
@@ -5735,6 +5668,7 @@ async function loadCleanup() {
 
     html += '</div>';
 
+    // Summary bar
     html = '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:10px;">' +
       '<div style="font-size:13px;color:var(--g600);">Showing <strong>'+data.length+'</strong> record'+(data.length!==1?'s':'')+'</div>' +
       '<button onclick="confirmDeleteAll()" style="background:#FEF2F2;color:#DC2626;border:1px solid #FECACA;padding:7px 16px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;font-family:var(--fb);">&#128465; Delete All '+(tab.charAt(0).toUpperCase()+tab.slice(1))+'</button>' +
@@ -5869,62 +5803,5 @@ function showToast(msg, type) {
 <div id="fin-detail-overlay" onclick="if(event.target===this)closeParentFinDetail()">
   <div id="fin-detail-content"></div>
 </div>
-
-<script>
-// ── COUNTRY REVENUE BREAKDOWN ────────────────────────────────
-async function loadCountryRevenue() {
-  var box = document.getElementById('country-revenue-content');
-  if (!box) return;
-  try {
-    var pays = await botDB('hps_payments', 'select=amount,country_code&admin_confirmed=eq.true');
-    if (!pays || !pays.length) {
-      box.innerHTML = '<div style="color:var(--g400);font-size:13px;">No confirmed payments yet.</div>';
-      return;
-    }
-    var totals = {};
-    pays.forEach(function(p) {
-      var cc = p.country_code || 'ng';
-      totals[cc] = (totals[cc]||0) + (parseFloat(p.amount)||0);
-    });
-    var grand = Object.values(totals).reduce(function(a,b){return a+b;},0);
-    var countries = Object.keys(totals).filter(function(c){return totals[c]>0;});
-    var html = '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;">';
-    countries.forEach(function(cc) {
-      var m   = _COUNTRY_META[cc] || _COUNTRY_META['general'];
-      var amt = totals[cc];
-      var pct = grand > 0 ? Math.round(amt/grand*100) : 0;
-      var local = _fmtAmt(amt, cc);
-      html += '<div style="background:var(--g50);border:1px solid var(--g200);border-radius:12px;padding:16px;">' +
-        '<div style="font-size:13px;font-weight:700;margin-bottom:6px;">'+m.flag+' '+m.name+'</div>' +
-        '<div style="font-family:var(--fd);font-size:1.4rem;font-weight:800;color:var(--ydark);">'+local+'</div>' +
-        '<div style="font-size:11px;color:var(--g400);margin-top:4px;">₦'+Math.round(amt).toLocaleString()+' &nbsp;·&nbsp; '+pct+'% of total</div>' +
-        '<div style="margin-top:10px;height:4px;border-radius:2px;background:var(--g200);overflow:hidden;">' +
-          '<div style="height:100%;width:'+pct+'%;background:var(--yellow);border-radius:2px;"></div>' +
-        '</div></div>';
-    });
-    html += '<div style="background:var(--ylight);border:1px solid var(--ypale);border-radius:12px;padding:16px;">' +
-      '<div style="font-size:13px;font-weight:700;margin-bottom:6px;">🌍 Total</div>' +
-      '<div style="font-family:var(--fd);font-size:1.4rem;font-weight:800;color:var(--ydark);">₦'+Math.round(grand).toLocaleString()+'</div>' +
-      '<div style="font-size:11px;color:var(--g400);margin-top:4px;">All confirmed payments</div></div>';
-    html += '</div>';
-    box.innerHTML = html;
-  } catch(e) {
-    box.innerHTML = '<div style="color:var(--red);font-size:13px;">Error: '+e.message+'</div>';
-  }
-}
-
-// Auto-load revenue on analytics/overview page load
-var _origLoadPage = typeof loadPage === 'function' ? loadPage : null;
-if (_origLoadPage) {
-  loadPage = function(page) {
-    _origLoadPage(page);
-    if (page === 'overview' || page === 'analytics') {
-      setTimeout(loadCountryRevenue, 300);
-    }
-  };
-}
-document.addEventListener('DOMContentLoaded', function(){ setTimeout(loadCountryRevenue,800); });
-</script>
-
 </body>
 </html>
