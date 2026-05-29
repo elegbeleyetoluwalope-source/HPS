@@ -1,0 +1,1450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Home Prep School Uganda — Expert UNEB Tutors | PLE, UCE &amp; UACE Preparation</title>
+<meta name="description" content="Uganda's trusted home tutoring platform. Expert tutors for UNEB, PLE, UCE and UACE preparation across Kampala, Entebbe, Jinja and beyond."/>
+<link rel="canonical" href="https://homeprepschool.com/ug/"/>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --black:#080808;--white:#fffdf4;
+  --yellow:#F5C800;--ydark:#B89500;--ymid:#D4A800;--ylight:#FFFBEA;--ypale:#FFF5C0;
+  --g50:#f9f9f7;--g100:#f2f2f0;--g200:#e4e4e0;--g300:#ccc;--g400:#999;--g600:#5a5a5a;--g800:#1a1a1a;
+  --red:#B91C1C;--green:#166534;
+  --ug-black:#000;--ug-yellow:#FCDC04;--ug-red:#D90000;
+  --ease:cubic-bezier(0.16,1,0.3,1);
+  --sh1:0 1px 3px rgba(0,0,0,.06);--sh2:0 4px 16px rgba(0,0,0,.08);--sh3:0 12px 40px rgba(0,0,0,.12);
+  --fd:'Playfair Display',Georgia,serif;--fb:'DM Sans',system-ui,sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{font-family:var(--fb);color:var(--black);background:linear-gradient(180deg,#fffef8 0%,#fffcf0 50%,#fffef8 100%);background-color:#fffdf4;overflow-x:hidden;}
+input,select,textarea{font-family:var(--fb);font-size:14px;width:100%;padding:12px 16px;border:1.5px solid var(--g200);border-radius:10px;outline:none;transition:border-color .2s,box-shadow .2s;background:var(--white);color:var(--black);-webkit-appearance:none;}
+input:focus,select:focus,textarea:focus{border-color:var(--ymid);box-shadow:0 0 0 3px rgba(212,168,0,.12);}
+label{display:block;font-size:11px;font-weight:700;color:var(--g600);margin-bottom:7px;letter-spacing:.4px;text-transform:uppercase;}
+.fr{margin-bottom:18px;}
+.btn{display:inline-flex;align-items:center;justify-content:center;padding:13px 28px;border-radius:10px;font-family:var(--fb);font-size:14px;font-weight:600;cursor:pointer;border:none;transition:all .2s var(--ease);text-decoration:none;letter-spacing:.2px;white-space:nowrap;}
+.btn-p{background:var(--yellow);color:var(--black);}
+.btn-p:hover{background:var(--ymid);transform:translateY(-1px);box-shadow:0 4px 14px rgba(212,168,0,.4);}
+.btn-d{background:var(--black);color:var(--white);}
+.btn-d:hover{background:#222;transform:translateY(-1px);}
+.btn-o{background:transparent;color:var(--black);border:1.5px solid rgba(0,0,0,.18);}
+.btn-o:hover{background:var(--black);color:var(--white);border-color:var(--black);}
+.btn-grn{background:var(--green);color:var(--white);}
+.btn-red{background:var(--red);color:var(--white);}
+.hidden{display:none!important;}
+.card{background:var(--white);border:1px solid var(--g200);border-radius:14px;padding:24px;box-shadow:var(--sh1);}
+.al{padding:12px 16px;border-radius:10px;font-size:13px;font-weight:500;margin-bottom:16px;}
+.al-e{background:#FEF2F2;color:#991B1B;border:1px solid #FECACA;}
+.al-s{background:#F0FDF4;color:#166534;border:1px solid #BBF7D0;}
+.al-i{background:var(--ylight);color:var(--ydark);border:1px solid var(--ypale);}
+
+/* ── NAV ── */
+nav{position:fixed;top:0;left:0;right:0;z-index:1000;padding:16px 40px;display:flex;align-items:center;justify-content:space-between;transition:all .3s;background:rgba(255,253,244,.96);backdrop-filter:blur(12px);border-bottom:1px solid rgba(212,168,0,.12);}
+@media(max-width:768px){nav{padding:14px 20px;}}
+.nlogo{font-family:var(--fd);font-size:1.25rem;font-weight:800;color:var(--black);text-decoration:none;display:flex;align-items:center;gap:8px;}
+.nlinks{display:flex;gap:28px;align-items:center;}
+@media(max-width:768px){.nlinks{display:none;}}
+.nlinks a{text-decoration:none;color:var(--g800);font-size:13.5px;font-weight:500;transition:color .2s;}
+.nlinks a:hover{color:var(--ydark);}
+.nav-ctas{display:flex;gap:10px;align-items:center;}
+@media(max-width:768px){.nav-ctas .btn-o{display:none;}}
+.hamburger{display:none;flex-direction:column;gap:5px;cursor:pointer;padding:4px;}
+@media(max-width:768px){.hamburger{display:flex;}}
+.hamburger span{width:22px;height:2px;background:var(--g800);border-radius:2px;display:block;}
+.mob-nav-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:1999;}
+.mob-nav-overlay.open{display:block;}
+.mob-nav-drawer{position:fixed;top:0;right:-300px;width:280px;height:100%;background:var(--white);z-index:2000;padding:24px 20px;display:flex;flex-direction:column;gap:4px;overflow-y:auto;box-shadow:-4px 0 24px rgba(0,0,0,.12);transition:right .3s var(--ease);}
+.mob-nav-drawer.open{right:0;}
+.mob-nav-close{align-self:flex-end;background:var(--g100);border:none;width:32px;height:32px;border-radius:50%;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;margin-bottom:12px;}
+.mob-nav-drawer a{display:block;padding:13px 12px;font-size:15px;font-weight:500;color:var(--g800);text-decoration:none;border-radius:8px;transition:background .15s;}
+.mob-nav-drawer a:hover{background:var(--g100);}
+.mob-nav-cta{display:flex;flex-direction:column;gap:10px;margin-top:16px;padding-top:16px;border-top:1px solid var(--g200);}
+
+/* ── HERO ── */
+.hero-s{min-height:100vh;display:flex;align-items:center;position:relative;background:linear-gradient(135deg,#0a0800 0%,#191200 40%,#0a0800 100%);overflow:hidden;padding-top:80px;}
+.hero-s::before{content:'';position:absolute;top:-300px;right:-200px;width:700px;height:700px;border-radius:50%;background:radial-gradient(circle,rgba(252,220,4,.14) 0%,transparent 65%);pointer-events:none;}
+.hero-s::after{content:'';position:absolute;bottom:-200px;left:-100px;width:500px;height:500px;border-radius:50%;background:radial-gradient(circle,rgba(217,0,0,.07) 0%,transparent 65%);pointer-events:none;}
+.hero-wrap{max-width:1240px;margin:0 auto;padding:80px 40px;display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center;position:relative;z-index:2;width:100%;}
+@media(max-width:900px){.hero-wrap{grid-template-columns:1fr;padding:60px 24px;gap:40px;}}
+.heyebrow{display:inline-flex;align-items:center;gap:8px;background:rgba(252,220,4,.10);border:1px solid rgba(200,170,0,.3);color:var(--yellow);font-size:11px;font-weight:700;padding:7px 14px;border-radius:30px;margin-bottom:24px;letter-spacing:.6px;text-transform:uppercase;}
+.pdot{width:6px;height:6px;border-radius:50%;background:var(--ymid);animation:pdot 2s infinite;}
+@keyframes pdot{0%,100%{opacity:1;transform:scale(1);}50%{opacity:.5;transform:scale(.7);}}
+.hero-s h1{font-family:var(--fd);font-size:clamp(2.2rem,4vw,3.6rem);font-weight:700;line-height:1.04;color:var(--white);margin-bottom:22px;letter-spacing:-.03em;}
+.hero-s h1 em{font-style:italic;color:var(--yellow);}
+.hdesc{font-size:15px;color:rgba(255,255,255,.65);line-height:1.75;margin-bottom:32px;max-width:480px;}
+.hacts{display:flex;gap:14px;flex-wrap:wrap;}
+.hright{position:relative;}
+.hero-stats{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:32px;}
+.hstat{background:rgba(255,255,255,.06);border:1px solid rgba(252,220,4,.15);border-radius:14px;padding:20px;}
+.hstat-n{font-family:var(--fd);font-size:2rem;font-weight:800;color:var(--yellow);letter-spacing:-.03em;}
+.hstat-l{font-size:12px;color:rgba(255,255,255,.5);margin-top:4px;font-weight:500;}
+.htrust{display:flex;align-items:center;gap:12px;margin-top:28px;padding-top:20px;border-top:1px solid rgba(252,220,4,.15);}
+.htrust-avs{display:flex;}
+.htrust-av{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#1a1200,#332200);border:2px solid rgba(252,220,4,.4);margin-right:-8px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--yellow);}
+.htrust-txt{font-size:12px;color:rgba(255,255,255,.55);line-height:1.4;}
+.htrust-txt strong{color:var(--yellow);}
+.hero-bottom-line{position:absolute;bottom:0;left:0;right:0;height:3px;background:linear-gradient(90deg,transparent,var(--ydark) 30%,var(--yellow) 50%,var(--ydark) 70%,transparent);}
+
+/* ── UG FLAG ACCENT ── */
+.ug-accent{height:4px;background:linear-gradient(90deg,var(--ug-black) 33%,var(--ug-yellow) 33%,var(--ug-yellow) 67%,var(--ug-red) 67%);width:100%;flex-shrink:0;}
+
+/* ── CURRICULUM BANNER ── */
+.curric-banner{background:linear-gradient(135deg,#8B0000 0%,#600000 100%);padding:48px 40px;text-align:center;}
+@media(max-width:768px){.curric-banner{padding:36px 24px;}}
+.curric-title{font-family:var(--fd);font-size:clamp(1.4rem,3vw,2rem);font-weight:700;color:#fff;margin-bottom:16px;}
+.curric-pills{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-bottom:24px;}
+.cpill{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.25);color:#fff;padding:8px 20px;border-radius:30px;font-size:13px;font-weight:600;letter-spacing:.3px;}
+.curric-desc{font-size:14px;color:rgba(255,255,255,.7);max-width:600px;margin:0 auto;}
+
+/* ── SECTIONS ── */
+.section{padding:96px 40px;}
+@media(max-width:768px){.section{padding:64px 24px;}}
+.section-inner{max-width:1200px;margin:0 auto;}
+.section-label{font-size:11px;font-weight:700;color:var(--ymid);letter-spacing:2px;text-transform:uppercase;margin-bottom:14px;}
+.section-title{font-family:var(--fd);font-size:clamp(1.8rem,3.2vw,2.6rem);font-weight:700;line-height:1.1;letter-spacing:-.025em;margin-bottom:16px;}
+.section-sub{font-size:15px;color:var(--g600);line-height:1.75;max-width:580px;}
+.steps-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:56px;}
+@media(max-width:768px){.steps-grid{grid-template-columns:1fr;}}
+.step-card{padding:32px 28px;border:1px solid var(--g200);border-radius:18px;background:var(--white);position:relative;overflow:hidden;transition:all .3s var(--ease);}
+.step-card:hover{transform:translateY(-4px);box-shadow:var(--sh2);border-color:rgba(212,168,0,.4);}
+.step-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--yellow),var(--ydark));transform:scaleX(0);transform-origin:left;transition:transform .3s var(--ease);}
+.step-card:hover::before{transform:scaleX(1);}
+.step-num{width:44px;height:44px;border-radius:12px;background:var(--ylight);border:1px solid rgba(212,168,0,.25);display:flex;align-items:center;justify-content:center;font-family:var(--fd);font-size:1.2rem;font-weight:800;color:var(--ydark);margin-bottom:20px;}
+.step-title{font-family:var(--fd);font-size:1.15rem;font-weight:700;margin-bottom:10px;}
+.step-desc{font-size:13.5px;color:var(--g600);line-height:1.7;}
+
+/* ── PRICING ── */
+.pricing-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:48px;}
+@media(max-width:768px){.pricing-grid{grid-template-columns:1fr;}}
+.pcard{border:2px solid var(--g200);border-radius:20px;padding:32px;background:var(--white);transition:all .3s var(--ease);}
+.pcard:hover{border-color:var(--ymid);box-shadow:var(--sh2);}
+.pcard.featured{border-color:var(--yellow);background:var(--ylight);}
+.pcard-label{font-size:11px;font-weight:700;color:var(--ymid);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:12px;}
+.pcard-title{font-family:var(--fd);font-size:1.5rem;font-weight:800;margin-bottom:8px;}
+.pcard-price{font-family:var(--fd);font-size:2.5rem;font-weight:800;color:var(--ydark);margin-bottom:6px;}
+.pcard-price span{font-size:1rem;font-weight:500;color:var(--g600);}
+.pcard-sub{font-size:13px;color:var(--g600);margin-bottom:24px;}
+.pcard-features{list-style:none;display:flex;flex-direction:column;gap:10px;margin-bottom:28px;}
+.pcard-features li{font-size:13.5px;color:var(--g800);display:flex;align-items:flex-start;gap:10px;padding-left:2px;}
+.pcard-features li::before{content:'✓';color:var(--green);font-weight:700;flex-shrink:0;margin-top:1px;}
+
+/* ── REVIEWS ── */
+.reviews-wrap{overflow:hidden;margin:0 -40px;}
+@media(max-width:768px){.reviews-wrap{margin:0 -24px;}}
+.reviews-track{display:flex;gap:18px;animation:scrollrev 60s linear infinite;width:max-content;padding:8px 40px 16px;}
+.reviews-track:hover{animation-play-state:paused;}
+@keyframes scrollrev{from{transform:translateX(0);}to{transform:translateX(-50%);}}
+.rcard{background:var(--white);border:1px solid rgba(212,168,0,.14);border-radius:18px;padding:28px 26px 24px;width:320px;flex-shrink:0;box-shadow:var(--sh1);}
+.rtop{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+.rstars{display:flex;gap:3px;}
+.rstar{width:13px;height:13px;background:linear-gradient(135deg,var(--yellow),var(--ymid));clip-path:polygon(50% 0%,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);}
+.rverif{display:inline-flex;align-items:center;gap:4px;font-size:9.5px;font-weight:700;color:var(--green);text-transform:uppercase;letter-spacing:.6px;background:rgba(22,101,52,.08);padding:3px 7px;border-radius:20px;}
+.rtxt{font-family:var(--fd);font-size:14px;line-height:1.55;color:#1a1a1a;margin-bottom:22px;}
+.rauth{display:flex;align-items:center;gap:12px;padding-top:16px;border-top:1px solid rgba(212,168,0,.12);}
+.rav{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#1a1200,#3a2800);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--yellow);flex-shrink:0;}
+.rname{font-size:13px;font-weight:600;}
+.rrole{font-size:11px;color:var(--g600);margin-top:2px;}
+
+/* ── FAQ ── */
+.faqlist{max-width:700px;margin:0 auto;}
+.faqitem{border-bottom:1px solid var(--g200);}
+.faqq{width:100%;background:none;border:none;padding:20px 0;font-size:14.5px;font-weight:500;text-align:left;cursor:pointer;display:flex;justify-content:space-between;align-items:center;font-family:var(--fb);color:var(--black);gap:16px;}
+.faqtog{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#1a1200,#261800);border:1px solid rgba(212,168,0,.25);display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .2s;font-size:16px;color:rgba(212,168,0,.7);}
+.faqtog.open{background:linear-gradient(135deg,#c9960a,#e8b800);color:#080808;transform:rotate(45deg);}
+.faqa{font-size:14px;color:var(--g600);line-height:1.8;padding-bottom:20px;display:none;}
+.faqa.open{display:block;}
+
+/* ── FOOTER ── */
+footer{background:linear-gradient(180deg,#0a0800,#070600);border-top:1px solid rgba(212,168,0,.2);padding:64px 40px 32px;}
+@media(max-width:768px){footer{padding:48px 24px 24px;}}
+.fin{max-width:1200px;margin:0 auto;}
+.fgrid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:48px;margin-bottom:48px;}
+@media(max-width:900px){.fgrid{grid-template-columns:1fr 1fr;gap:32px;}}
+@media(max-width:560px){.fgrid{grid-template-columns:1fr;}}
+.flogo{font-family:var(--fd);font-size:1.2rem;font-weight:800;color:var(--white);margin-bottom:14px;}
+.fdesc{font-size:13px;color:rgba(255,255,255,.38);line-height:1.9;max-width:280px;}
+.fct{font-size:10px;font-weight:700;color:rgba(255,255,255,.35);margin-bottom:18px;text-transform:uppercase;letter-spacing:1px;}
+.flinks{list-style:none;}
+.flinks li{margin-bottom:12px;}
+.flinks a{text-decoration:none;color:rgba(255,255,255,.45);font-size:13px;transition:color .2s;}
+.flinks a:hover{color:var(--yellow);}
+.fbot{border-top:1px solid rgba(212,168,0,.12);padding-top:24px;display:flex;justify-content:space-between;align-items:center;font-size:12px;color:rgba(255,255,255,.25);}
+
+/* ── CTA BAR ── */
+.cta-bar{background:linear-gradient(135deg,#0a0800,#181000);padding:80px 40px;position:relative;overflow:hidden;text-align:center;}
+.cta-bar::before{content:'';position:absolute;top:-200px;left:50%;transform:translateX(-50%);width:600px;height:600px;border-radius:50%;background:radial-gradient(circle,rgba(252,220,4,.10) 0%,transparent 65%);pointer-events:none;}
+.cta-title{font-family:var(--fd);font-size:clamp(2rem,4vw,3rem);font-weight:800;color:var(--white);margin-bottom:14px;letter-spacing:-.025em;position:relative;z-index:1;}
+.cta-title em{font-style:italic;color:var(--yellow);}
+.cta-sub{font-size:15px;color:rgba(255,255,255,.55);margin-bottom:36px;position:relative;z-index:1;}
+.cta-acts{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;position:relative;z-index:1;}
+
+/* ── AUTH MODAL ── */
+.mov{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:2000;display:flex;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(4px);}
+.mbox{background:var(--white);border-radius:20px;padding:32px 24px;width:100%;max-width:460px;max-height:92vh;overflow-y:auto;position:relative;box-shadow:var(--sh3);}
+.mclose{position:absolute;top:16px;right:18px;width:30px;height:30px;border-radius:50%;background:var(--g100);border:none;font-size:18px;cursor:pointer;color:var(--g600);display:flex;align-items:center;justify-content:center;}
+.mclose:hover{background:var(--g200);}
+.mtit{font-family:var(--fd);font-size:1.65rem;font-weight:800;margin-bottom:6px;text-align:center;letter-spacing:-.02em;}
+.msub{font-size:13px;color:var(--g600);margin-bottom:28px;text-align:center;}
+.tabsw{display:flex;background:var(--g100);border-radius:10px;padding:4px;margin-bottom:24px;}
+.tabbtn{flex:1;padding:9px;border:none;background:none;border-radius:8px;font-family:var(--fb);font-size:13px;font-weight:600;cursor:pointer;transition:all .2s;color:var(--g600);}
+.tabbtn.active{background:var(--white);box-shadow:0 1px 6px rgba(0,0,0,.09);color:var(--black);}
+
+/* ── DASHBOARD ── */
+#page-dashboard{display:none;min-height:100vh;padding-top:80px;}
+.dash-layout{display:grid;grid-template-columns:240px 1fr;min-height:calc(100vh - 80px);}
+@media(max-width:900px){.dash-layout{grid-template-columns:1fr;}}
+.sidebar{background:var(--white);border-right:1px solid var(--g200);padding:32px 0;}
+@media(max-width:900px){.sidebar{display:none;}}
+.sidebar-logo{padding:0 24px 24px;border-bottom:1px solid var(--g200);margin-bottom:16px;}
+.sidebar-logo .slogo{font-family:var(--fd);font-size:1.1rem;font-weight:800;}
+.sidebar-logo .scc{font-size:11px;color:var(--g600);margin-top:3px;}
+.snav{list-style:none;}
+.snav li a{display:flex;align-items:center;gap:12px;padding:12px 24px;font-size:14px;font-weight:500;color:var(--g600);text-decoration:none;transition:all .15s;border-left:3px solid transparent;}
+.snav li a:hover,.snav li a.active{color:var(--black);background:var(--g50);border-left-color:var(--yellow);}
+.snav li a span{font-size:16px;}
+.dash-main{padding:32px;background:var(--g50);overflow-y:auto;}
+@media(max-width:768px){.dash-main{padding:20px 16px;}}
+.dash-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:28px;flex-wrap:wrap;gap:12px;}
+.dash-greeting{font-family:var(--fd);font-size:1.5rem;font-weight:700;letter-spacing:-.02em;}
+.dash-sub{font-size:13px;color:var(--g600);margin-top:3px;}
+.dash-country-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(217,0,0,.08);border:1px solid rgba(217,0,0,.2);color:#700000;padding:5px 12px;border-radius:20px;font-size:12px;font-weight:700;}
+.stat-row{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:28px;}
+@media(max-width:900px){.stat-row{grid-template-columns:1fr 1fr;}}
+@media(max-width:480px){.stat-row{grid-template-columns:1fr;}}
+.stat-c{background:var(--white);border:1px solid var(--g200);border-radius:14px;padding:20px;box-shadow:var(--sh1);}
+.stat-c .sv{font-family:var(--fd);font-size:2rem;font-weight:800;color:var(--black);}
+.stat-c .sl{font-size:12px;color:var(--g600);margin-top:4px;}
+.dash-panels{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+@media(max-width:900px){.dash-panels{grid-template-columns:1fr;}}
+.panel{background:var(--white);border:1px solid var(--g200);border-radius:14px;padding:24px;box-shadow:var(--sh1);}
+.panel-title{font-family:var(--fd);font-size:1.1rem;font-weight:700;margin-bottom:16px;display:flex;align-items:center;gap:8px;}
+.term-item{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--g100);}
+.term-item:last-child{border-bottom:none;}
+.term-name{font-weight:600;font-size:14px;}
+.term-dates{font-size:12px;color:var(--g600);}
+.term-badge{font-size:11px;font-weight:700;padding:3px 10px;border-radius:20px;}
+.term-badge.current{background:rgba(22,101,52,.1);color:var(--green);}
+.term-badge.upcoming{background:var(--g100);color:var(--g600);}
+.subj-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.subj-item{background:var(--g50);border:1px solid var(--g200);border-radius:10px;padding:12px;display:flex;justify-content:space-between;align-items:center;}
+.subj-name{font-size:13px;font-weight:600;}
+.subj-price{font-size:12px;color:var(--ydark);font-weight:700;}
+.mob-nav-bottom{position:fixed;bottom:0;left:0;right:0;background:var(--white);border-top:1px solid var(--g200);padding:8px;display:none;z-index:500;gap:4px;}
+@media(max-width:900px){.mob-nav-bottom.show{display:flex;}}
+.mob-nav-btn{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 6px;background:none;border:none;cursor:pointer;border-radius:8px;font-size:10px;font-weight:600;color:var(--g600);font-family:var(--fb);transition:all .15s;}
+.mob-nav-btn.active{color:var(--ydark);}
+.mob-nav-btn span:first-child{font-size:18px;}
+.notif-wrap{position:relative;cursor:pointer;}
+.notif-badge{position:absolute;top:0;right:0;width:16px;height:16px;border-radius:50%;background:var(--red);color:#fff;font-size:9px;font-weight:800;display:none;align-items:center;justify-content:center;}
+.notif-drop{position:absolute;top:44px;right:0;width:300px;background:var(--white);border:1px solid var(--g200);border-radius:14px;box-shadow:var(--sh3);z-index:500;display:none;overflow:hidden;}
+.notif-drop.open{display:block;}
+.notif-hd{padding:14px 16px;border-bottom:1px solid var(--g200);font-weight:700;font-size:14px;}
+.notif-item{padding:12px 16px;border-bottom:1px solid var(--g100);cursor:pointer;transition:background .15s;}
+.notif-item:hover{background:var(--g50);}
+.notif-item:last-child{border-bottom:none;}
+.notif-title{font-size:13px;font-weight:600;}
+.notif-msg{font-size:12px;color:var(--g600);margin-top:2px;line-height:1.4;}
+.notif-time{font-size:11px;color:var(--g400);margin-top:4px;}
+.twrap{overflow-x:auto;border:1px solid var(--g200);border-radius:14px;}
+table{width:100%;border-collapse:collapse;font-size:13px;}
+th{text-align:left;padding:11px 16px;background:var(--g50);font-weight:700;color:var(--g600);border-bottom:1px solid var(--g200);font-size:11px;letter-spacing:.5px;text-transform:uppercase;}
+td{padding:13px 16px;border-bottom:1px solid var(--g100);color:var(--g800);vertical-align:middle;}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:var(--g50);}
+</style>
+</head>
+<body>
+
+<!-- ──────────────── LANDING PAGE ──────────────── -->
+<div id="page-landing">
+
+<!-- NAV -->
+<nav id="main-nav">
+  <a href="/ug/" class="nlogo">
+    <span>🇺🇬</span>
+    Home Prep School <span style="opacity:.5;font-size:.85rem;margin-left:4px;">Uganda</span>
+  </a>
+  <div class="nlinks">
+    <a href="#how-it-works">How It Works</a>
+    <a href="#curriculum">UNEB Curriculum</a>
+    <a href="#pricing">Pricing</a>
+    <a href="#faq">FAQ</a>
+    <a href="https://homeprepschool.com">Nigeria Site</a>
+  </div>
+  <div class="nav-ctas">
+    <button class="btn btn-o" onclick="openAuth('login')" style="padding:10px 20px;font-size:13px;">Sign In</button>
+    <button class="btn btn-p" onclick="openAuth('register')" style="padding:10px 20px;font-size:13px;">Get Started</button>
+  </div>
+  <div class="hamburger" onclick="openMobNav()">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<!-- MOBILE NAV -->
+<div class="mob-nav-overlay" id="mob-nav-overlay" onclick="closeMobNav()"></div>
+<div class="mob-nav-drawer" id="mob-nav-drawer">
+  <button class="mob-nav-close" onclick="closeMobNav()">✕</button>
+  <a href="#how-it-works" onclick="closeMobNav()">How It Works</a>
+  <a href="#curriculum" onclick="closeMobNav()">UNEB Curriculum</a>
+  <a href="#pricing" onclick="closeMobNav()">Pricing</a>
+  <a href="#faq" onclick="closeMobNav()">FAQ</a>
+  <a href="https://homeprepschool.com" onclick="closeMobNav()">Nigeria Site 🇳🇬</a>
+  <div class="mob-nav-cta">
+    <button class="btn btn-o" onclick="openAuth('login');closeMobNav();" style="width:100%;">Sign In</button>
+    <button class="btn btn-p" onclick="openAuth('register');closeMobNav();" style="width:100%;">Get Started Free</button>
+  </div>
+</div>
+
+<!-- HERO -->
+<section class="hero-s">
+  <div class="ug-accent" style="position:absolute;top:0;left:0;right:0;height:3px;z-index:3;"></div>
+  <div class="hero-wrap">
+    <div class="hleft">
+      <div class="heyebrow">
+        <span class="pdot"></span> Now Serving Uganda 🇺🇬
+      </div>
+      <h1>Expert tutors for <em>PLE, UCE</em> &amp; UACE</h1>
+      <p class="hdesc">Uganda's most trusted home tutoring platform. We match your child with qualified tutors who know the UNEB examination system — in Kampala, Entebbe, Jinja, Mbarara and beyond.</p>
+      <div class="hacts">
+        <button class="btn btn-p" onclick="openAuth('register')" style="padding:14px 32px;font-size:15px;">Find a Tutor — USh 85,000+/mo</button>
+        <button class="btn" style="background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.2);padding:14px 24px;font-size:15px;" onclick="openAuth('login')">Parent Login →</button>
+      </div>
+      <div class="htrust" style="margin-top:32px;">
+        <div class="htrust-avs">
+          <div class="htrust-av">AM</div>
+          <div class="htrust-av">RK</div>
+          <div class="htrust-av">JN</div>
+        </div>
+        <div class="htrust-txt"><strong>310+ Ugandan families</strong> matched with tutors.<br>Rated 4.9 ★ across Kampala, Entebbe &amp; beyond.</div>
+      </div>
+    </div>
+    <div class="hright">
+      <div class="hero-stats">
+        <div class="hstat">
+          <div class="hstat-n">UNEB</div>
+          <div class="hstat-l">Certified tutors</div>
+        </div>
+        <div class="hstat">
+          <div class="hstat-n">48hr</div>
+          <div class="hstat-l">Match guarantee</div>
+        </div>
+        <div class="hstat">
+          <div class="hstat-n">USh</div>
+          <div class="hstat-l">Local currency pricing</div>
+        </div>
+        <div class="hstat">
+          <div class="hstat-n">6+</div>
+          <div class="hstat-l">Districts covered</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="hero-bottom-line"></div>
+</section>
+
+<!-- CURRICULUM BANNER -->
+<div class="curric-banner" id="curriculum">
+  <div class="curric-title">Built for Uganda's UNEB Examination System</div>
+  <div class="curric-pills">
+    <span class="cpill">UNEB / MoES</span>
+    <span class="cpill">PLE Preparation</span>
+    <span class="cpill">UCE Preparation</span>
+    <span class="cpill">UACE Preparation</span>
+    <span class="cpill">Primary 1–7</span>
+    <span class="cpill">S1–S4 (O-Level)</span>
+    <span class="cpill">S5–S6 (A-Level)</span>
+    <span class="cpill">Sciences</span>
+    <span class="cpill">Mathematics</span>
+  </div>
+  <p class="curric-desc">Every tutor is assessed on current UNEB marking schemes, Uganda National Curriculum, and MoES syllabus requirements — for both O-Level and A-Level tracks.</p>
+</div>
+
+<!-- HOW IT WORKS -->
+<section class="section" id="how-it-works">
+  <div class="section-inner">
+    <div style="text-align:center;margin-bottom:8px;">
+      <div class="section-label">The Process</div>
+      <div class="section-title">Three steps to your tutor</div>
+      <div class="section-sub" style="margin:0 auto;text-align:center;">Register in 2 minutes. We match. Your child learns.</div>
+    </div>
+    <div class="steps-grid">
+      <div class="step-card">
+        <div class="step-num">1</div>
+        <div class="step-title">Register &amp; tell us your needs</div>
+        <div class="step-desc">Create a free account, select your child's level (P1–P7, S1–S4, or S5–S6), the subjects needed, and your location in Uganda. Takes under 3 minutes.</div>
+      </div>
+      <div class="step-card">
+        <div class="step-num">2</div>
+        <div class="step-title">We match you within 48 hours</div>
+        <div class="step-desc">Our team reviews your request and finds the best-fit tutor from our verified pool — screened on UNEB marking schemes, criminal record check, and references. We notify you on WhatsApp.</div>
+      </div>
+      <div class="step-card">
+        <div class="step-num">3</div>
+        <div class="step-title">Confirm and begin sessions</div>
+        <div class="step-desc">Review the tutor profile, confirm the match, and sessions begin on your agreed schedule. Track attendance, progress, and payments from your dashboard in Uganda Shillings.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section class="section" id="pricing" style="background:var(--g50);padding-top:80px;padding-bottom:80px;">
+  <div class="section-inner">
+    <div class="section-label">Pricing</div>
+    <div class="section-title">Transparent pricing in Uganda Shillings</div>
+    <div class="section-sub" style="max-width:560px;">No hidden fees. Prices are per subject, per month. All prices shown in UGX.</div>
+    <div class="pricing-grid">
+      <div class="pcard">
+        <div class="pcard-label">Basic Plan</div>
+        <div class="pcard-title">Standard Tutoring</div>
+        <div class="pcard-price">USh 85,000 <span>/month per subject</span></div>
+        <div class="pcard-sub">Primary school, P1–P7</div>
+        <ul class="pcard-features">
+          <li>4 sessions per month (1.5hr each)</li>
+          <li>UNEB-aligned lesson plans</li>
+          <li>Progress reports via WhatsApp</li>
+          <li>Parent dashboard access</li>
+          <li>48-hour replacement guarantee</li>
+        </ul>
+        <button class="btn btn-d" onclick="openAuth('register')" style="width:100%;">Get Started</button>
+      </div>
+      <div class="pcard featured">
+        <div class="pcard-label" style="color:var(--ydark);">⭐ Premium Plan</div>
+        <div class="pcard-title">Exam Preparation</div>
+        <div class="pcard-price">USh 130,000 <span>/month per subject</span></div>
+        <div class="pcard-sub">PLE, UCE &amp; UACE intensive preparation</div>
+        <ul class="pcard-features">
+          <li>8 sessions per month (2hr each)</li>
+          <li>Past paper practice &amp; marking</li>
+          <li>UNEB marking scheme coaching</li>
+          <li>Weekly progress reports</li>
+          <li>Direct messaging with tutor</li>
+          <li>Priority 24-hour matching SLA</li>
+        </ul>
+        <button class="btn btn-p" onclick="openAuth('register')" style="width:100%;">Get Premium Access</button>
+      </div>
+    </div>
+    <p style="text-align:center;margin-top:24px;font-size:13px;color:var(--g600);">Group sessions (2–4 students) available from USh 55,000/month per student. <a href="#" onclick="openAuth('register');return false;" style="color:var(--ydark);font-weight:600;">Ask us →</a></p>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="section">
+  <div class="section-inner" style="text-align:center;margin-bottom:40px;">
+    <div class="section-label">Reviews</div>
+    <div class="section-title">What Ugandan parents say</div>
+  </div>
+  <div class="reviews-wrap">
+    <div class="reviews-track" id="ug-reviews-track"></div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="section" id="faq" style="background:var(--g50);">
+  <div class="section-inner">
+    <div style="text-align:center;margin-bottom:48px;">
+      <div class="section-label">FAQ</div>
+      <div class="section-title">Common questions</div>
+    </div>
+    <div class="faqlist">
+      <div class="faqitem">
+        <button class="faqq" onclick="toggleFaq(this)">Do your tutors know the UNEB marking schemes? <span class="faqtog">+</span></button>
+        <div class="faqa">Yes. All tutors are assessed on current UNEB marking schemes for PLE, UCE, and UACE before being approved. We do not accept tutors who are unfamiliar with Uganda-specific examination formats and the MoES curriculum.</div>
+      </div>
+      <div class="faqitem">
+        <button class="faqq" onclick="toggleFaq(this)">How are payments made in Uganda? <span class="faqtog">+</span></button>
+        <div class="faqa">Payments are made in Uganda Shillings (USh) via MTN Mobile Money, Airtel Money, or bank transfer. You record your payment in your dashboard, and we confirm it within 24 hours. You never pay the tutor directly — all payments go through HPS for your protection.</div>
+      </div>
+      <div class="faqitem">
+        <button class="faqq" onclick="toggleFaq(this)">Can I get a tutor outside Kampala? <span class="faqtog">+</span></button>
+        <div class="faqa">Yes. We have tutors in Kampala, Entebbe, Jinja, Mbarara, Gulu, Mukono, and other major towns. For areas without a local tutor, we match you with an online tutor via Zoom at no extra cost.</div>
+      </div>
+      <div class="faqitem">
+        <button class="faqq" onclick="toggleFaq(this)">What subjects do you cover for UCE and UACE? <span class="faqtog">+</span></button>
+        <div class="faqa">For UCE (O-Level): Mathematics, English, Physics, Chemistry, Biology, History, Geography, CRE/IRE, Commerce, Agriculture, and more. For UACE (A-Level): all combination subjects including Sciences (PCM, PCB), Arts (HEL, HEG), and Economics combinations.</div>
+      </div>
+      <div class="faqitem">
+        <button class="faqq" onclick="toggleFaq(this)">What if we are not satisfied with the tutor? <span class="faqtog">+</span></button>
+        <div class="faqa">If you are unsatisfied within the first two sessions, we replace your tutor at no cost. You can request a replacement at any time directly from your dashboard.</div>
+      </div>
+      <div class="faqitem">
+        <button class="faqq" onclick="toggleFaq(this)">Is this different from the main HPS Nigeria site? <span class="faqtog">+</span></button>
+        <div class="faqa">Yes. This is the dedicated Uganda portal — homeprepschool.com/ug. Your account is Uganda-specific: pricing in USh, tutors matched for Uganda's curriculum, term calendars set to Uganda school terms, and curricula aligned to UNEB/MoES. The main site at homeprepschool.com serves Nigeria and other general markets.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA BAR -->
+<div class="cta-bar">
+  <div class="cta-title">Ready to find your child's <em>perfect tutor?</em></div>
+  <p class="cta-sub">Join 310+ Ugandan families. Register free in under 3 minutes.</p>
+  <div class="cta-acts">
+    <button class="btn btn-p" onclick="openAuth('register')" style="padding:15px 36px;font-size:15px;">Register as a Parent</button>
+    <a href="https://wa.me/2348060446001" target="_blank" class="btn" style="background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.2);padding:15px 28px;font-size:15px;">WhatsApp Us</a>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="fin">
+    <div class="fgrid">
+      <div>
+        <div class="flogo">🇺🇬 Home Prep School Uganda</div>
+        <p class="fdesc">Uganda's dedicated home tutoring platform. PLE, UCE and UACE specialists. Serving families across all districts.</p>
+      </div>
+      <div>
+        <div class="fct">Platform</div>
+        <ul class="flinks">
+          <li><a href="#how-it-works">How It Works</a></li>
+          <li><a href="#pricing">Pricing</a></li>
+          <li><a href="#curriculum">UNEB Curriculum</a></li>
+          <li><a href="#faq">FAQ</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="fct">Account</div>
+        <ul class="flinks">
+          <li><a href="#" onclick="openAuth('register');return false;">Register</a></li>
+          <li><a href="#" onclick="openAuth('login');return false;">Sign In</a></li>
+          <li><a href="https://homeprepschool.com">Nigeria Site</a></li>
+          <li><a href="https://homeprepschool.com/ke/">Kenya Site</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="fct">Contact</div>
+        <ul class="flinks">
+          <li><a href="https://wa.me/2348060446001">WhatsApp Support</a></li>
+          <li><a href="mailto:uganda@homeprepschool.com">Email Us</a></li>
+          <li><a href="https://homeprepschool.com">Main Site</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="fbot">
+      <span>© 2025 Home Prep School. Uganda Portal.</span>
+      <span>homeprepschool.com/ug</span>
+    </div>
+  </div>
+</footer>
+
+</div><!-- /page-landing -->
+
+
+<!-- ──────────────── AUTH MODAL ──────────────── -->
+<div id="auth-modal" class="mov hidden" onclick="closeAuthOverlay(event)">
+  <div class="mbox">
+    <button class="mclose" onclick="closeAuth()">✕</button>
+    <div class="mtit">🇺🇬 HPS Uganda</div>
+    <div class="msub">Parent portal — Uganda account</div>
+    <div id="auth-alert"></div>
+    <div class="tabsw">
+      <button class="tabbtn active" id="tab-login" onclick="switchAuthTab('login')">Sign In</button>
+      <button class="tabbtn" id="tab-register" onclick="switchAuthTab('register')">Register</button>
+    </div>
+
+    <!-- LOGIN -->
+    <div id="form-login">
+      <div class="fr"><label>Email Address</label><input type="email" id="login-email" placeholder="parent@email.com" oninput="clearAuthAlert()"/></div>
+      <div class="fr"><label>Password</label><input type="password" id="login-password" placeholder="Your password" oninput="clearAuthAlert()"/></div>
+      <button class="btn btn-p" style="width:100%;padding:14px;" onclick="doLogin()">Sign In to Uganda Dashboard</button>
+      <p style="text-align:center;margin-top:16px;font-size:13px;color:var(--g600);">No account? <a href="#" onclick="switchAuthTab('register');return false;" style="color:var(--ydark);font-weight:600;">Register here</a></p>
+    </div>
+
+    <!-- REGISTER -->
+    <div id="form-register" class="hidden">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+        <div class="fr"><label>First Name</label><input type="text" id="reg-fname" placeholder="Amina" oninput="clearAuthAlert()"/></div>
+        <div class="fr"><label>Last Name</label><input type="text" id="reg-lname" placeholder="Nakato" oninput="clearAuthAlert()"/></div>
+      </div>
+      <div class="fr"><label>Email Address</label><input type="email" id="reg-email" placeholder="you@email.com" oninput="clearAuthAlert()"/></div>
+      <div class="fr"><label>Phone Number (Mobile Money number)</label><input type="tel" id="reg-phone" placeholder="0712 345 678" oninput="clearAuthAlert()"/></div>
+      <div class="fr">
+        <label>District / City</label>
+        <select id="reg-district" oninput="clearAuthAlert()">
+          <option value="">Select your district</option>
+          <option value="Kampala">Kampala</option>
+          <option value="Entebbe / Wakiso">Entebbe / Wakiso</option>
+          <option value="Jinja">Jinja</option>
+          <option value="Mbarara">Mbarara</option>
+          <option value="Gulu">Gulu</option>
+          <option value="Mukono">Mukono</option>
+          <option value="Masaka">Masaka</option>
+          <option value="Fort Portal">Fort Portal</option>
+          <option value="Mbale">Mbale</option>
+          <option value="Lira">Lira</option>
+          <option value="Other Uganda">Other District</option>
+        </select>
+      </div>
+      <div class="fr"><label>Password</label><input type="password" id="reg-password" placeholder="Minimum 8 characters" oninput="clearAuthAlert()"/></div>
+      <div class="fr"><label>Confirm Password</label><input type="password" id="reg-confirm" placeholder="Re-enter your password" oninput="clearAuthAlert()"/></div>
+      <div class="fr">
+        <label>Security Check: What is <span id="captcha-q"></span>?</label>
+        <input type="number" id="reg-captcha" placeholder="Enter answer" oninput="clearAuthAlert()"/>
+      </div>
+      <button class="btn btn-p" style="width:100%;padding:14px;" onclick="doRegister()">Create Uganda Account</button>
+      <p style="text-align:center;margin-top:16px;font-size:13px;color:var(--g600);">Already registered? <a href="#" onclick="switchAuthTab('login');return false;" style="color:var(--ydark);font-weight:600;">Sign in</a></p>
+    </div>
+  </div>
+</div>
+
+
+<!-- ──────────────── PARENT DASHBOARD ──────────────── -->
+<div id="page-dashboard">
+  <nav style="position:fixed;top:0;left:0;right:0;z-index:1000;padding:14px 32px;display:flex;align-items:center;justify-content:space-between;background:rgba(255,253,244,.97);backdrop-filter:blur(12px);border-bottom:1px solid rgba(212,168,0,.15);">
+    <span style="font-family:var(--fd);font-size:1.1rem;font-weight:800;">🇺🇬 HPS Uganda</span>
+    <div style="display:flex;align-items:center;gap:14px;">
+      <div class="notif-wrap" onclick="toggleNotifDrop()">
+        <button style="background:var(--g100);border:none;width:38px;height:38px;border-radius:50%;cursor:pointer;font-size:18px;">🔔</button>
+        <div class="notif-badge" id="notif-badge" style="display:flex;">0</div>
+        <div class="notif-drop" id="notif-drop">
+          <div class="notif-hd">Notifications</div>
+          <div id="notif-list"><div style="padding:20px;text-align:center;color:var(--g400);font-size:13px;">No notifications yet</div></div>
+        </div>
+      </div>
+      <button class="btn btn-o" onclick="doLogout()" style="padding:8px 18px;font-size:13px;">Sign Out</button>
+    </div>
+  </nav>
+
+  <div class="dash-layout">
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="sidebar-logo">
+        <div class="slogo">HPS Uganda 🇺🇬</div>
+        <div class="scc" id="sidebar-user-name">Parent Dashboard</div>
+        <div style="margin-top:6px;"><span class="dash-country-badge">🇺🇬 Uganda · USh</span></div>
+      </div>
+      <ul class="snav">
+        <li><a href="#" class="active" onclick="showSection('overview',this)"><span>📊</span> Overview</a></li>
+        <li><a href="#" onclick="showSection('tutor',this)"><span>🎓</span> My Tutor</a></li>
+        <li><a href="#" onclick="showSection('request',this)"><span>➕</span> Request Tutor</a></li>
+        <li><a href="#" onclick="showSection('sessions',this)"><span>📅</span> Sessions</a></li>
+        <li><a href="#" onclick="showSection('terms',this)"><span>🗓</span> Uganda Terms</a></li>
+        <li><a href="#" onclick="showSection('subjects',this)"><span>📚</span> Subject Prices</a></li>
+        <li><a href="#" onclick="showSection('payments',this)"><span>💳</span> Payments (USh)</a></li>
+        <li><a href="#" onclick="showSection('profile',this)"><span>👤</span> Profile</a></li>
+      </ul>
+    </aside>
+
+    <!-- MAIN -->
+    <main class="dash-main">
+      <div class="dash-header">
+        <div>
+          <div class="dash-greeting" id="dash-greeting">Good day, Parent</div>
+          <div class="dash-sub">Uganda Parent Dashboard · <span id="dash-date"></span></div>
+        </div>
+        <div><span class="dash-country-badge">🇺🇬 Uganda · UNEB · USh</span></div>
+      </div>
+      <div id="dash-alert"></div>
+
+      <!-- OVERVIEW -->
+      <div id="sec-overview">
+        <div class="stat-row">
+          <div class="stat-c"><div class="sv" id="stat-status">—</div><div class="sl">Account Status</div></div>
+          <div class="stat-c"><div class="sv" id="stat-sessions">0</div><div class="sl">Sessions Completed</div></div>
+          <div class="stat-c"><div class="sv" id="stat-tutor">None</div><div class="sl">Active Tutor</div></div>
+          <div class="stat-c"><div class="sv" id="stat-term">Term 2</div><div class="sl">Current UG Term</div></div>
+        </div>
+        <div class="dash-panels">
+          <div class="panel"><div class="panel-title">📅 Uganda School Terms 2025</div><div id="ug-terms-overview"></div></div>
+          <div class="panel"><div class="panel-title">🎓 My Tutor</div><div id="tutor-summary"></div></div>
+          <div class="panel"><div class="panel-title">📣 Announcements</div><div id="notif-overview"></div></div>
+          <div class="panel"><div class="panel-title">💳 Payment Summary (USh)</div><div id="payment-summary"></div></div>
+        </div>
+      </div>
+
+      <!-- TUTOR -->
+      <div id="sec-tutor" class="hidden">
+        <h2 style="font-family:var(--fd);font-size:1.4rem;margin-bottom:20px;">My Active Tutor</h2>
+        <div id="tutor-detail-panel"></div>
+      </div>
+
+      <!-- REQUEST -->
+      <div id="sec-request" class="hidden">
+        <h2 style="font-family:var(--fd);font-size:1.4rem;margin-bottom:8px;">Request a Tutor</h2>
+        <p style="font-size:13px;color:var(--g600);margin-bottom:24px;">Fill in the details below. Our Uganda team will match you within 48 hours.</p>
+        <div class="card" style="max-width:600px;">
+          <div class="fr"><label>Child's Name</label><input type="text" id="req-child-name" placeholder="e.g. Brian"/></div>
+          <div class="fr">
+            <label>Level / Class</label>
+            <select id="req-grade">
+              <option value="">Select level</option>
+              <optgroup label="Primary (PLE Prep)">
+                <option>P1</option><option>P2</option><option>P3</option>
+                <option>P4</option><option>P5</option><option>P6</option>
+                <option>P7 (PLE)</option>
+              </optgroup>
+              <optgroup label="O-Level (UCE Prep)">
+                <option>S1</option><option>S2</option>
+                <option>S3</option><option>S4 (UCE)</option>
+              </optgroup>
+              <optgroup label="A-Level (UACE Prep)">
+                <option>S5</option><option>S6 (UACE)</option>
+              </optgroup>
+            </select>
+          </div>
+          <div class="fr"><label>Subjects Needed (comma separated)</label><input type="text" id="req-subjects" placeholder="e.g. Mathematics, Physics, Economics"/></div>
+          <div class="fr">
+            <label>Preferred Plan</label>
+            <select id="req-plan">
+              <option value="basic">Basic — USh 85,000/month per subject</option>
+              <option value="premium">Premium (Exam Prep) — USh 130,000/month per subject</option>
+              <option value="group">Group Session — USh 55,000/month per student</option>
+            </select>
+          </div>
+          <div class="fr">
+            <label>Your District</label>
+            <select id="req-district">
+              <option value="">Select district</option>
+              <option>Kampala</option><option>Entebbe / Wakiso</option><option>Jinja</option>
+              <option>Mbarara</option><option>Gulu</option><option>Mukono</option>
+              <option>Masaka</option><option>Fort Portal</option><option>Mbale</option>
+              <option>Online (Zoom)</option><option>Other Uganda</option>
+            </select>
+          </div>
+          <div class="fr"><label>Preferred Days</label><input type="text" id="req-days" placeholder="e.g. Tuesday, Thursday, Saturday"/></div>
+          <div class="fr"><label>Preferred Time</label><input type="text" id="req-time" placeholder="e.g. Evenings (5pm–7pm)"/></div>
+          <div class="fr">
+            <label>Tutor Gender Preference</label>
+            <select id="req-gender">
+              <option value="">No preference</option>
+              <option value="female">Female tutor preferred</option>
+              <option value="male">Male tutor preferred</option>
+            </select>
+          </div>
+          <div class="fr"><label>Special Notes</label><textarea id="req-notes" rows="3" placeholder="Any special requirements, learning challenges, or target grades for PLE/UCE/UACE..."></textarea></div>
+          <button class="btn btn-p" style="width:100%;padding:14px;" onclick="submitUGRequest()">Submit Request →</button>
+        </div>
+      </div>
+
+      <!-- SESSIONS -->
+      <div id="sec-sessions" class="hidden">
+        <h2 style="font-family:var(--fd);font-size:1.4rem;margin-bottom:20px;">Sessions</h2>
+        <div id="sessions-panel"></div>
+      </div>
+
+      <!-- TERMS -->
+      <div id="sec-terms" class="hidden">
+        <h2 style="font-family:var(--fd);font-size:1.4rem;margin-bottom:8px;">🇺🇬 Uganda School Terms 2025</h2>
+        <p style="font-size:13px;color:var(--g600);margin-bottom:24px;">Based on the Ministry of Education and Sports (MoES), Uganda academic calendar.</p>
+        <div class="card" style="max-width:600px;">
+          <div class="term-item">
+            <div><div class="term-name">Term 1</div><div class="term-dates">February — May 2025</div></div>
+            <span class="term-badge upcoming">Completed</span>
+          </div>
+          <div class="term-item">
+            <div><div class="term-name">Term 2</div><div class="term-dates">June — August 2025</div></div>
+            <span class="term-badge current">● Current</span>
+          </div>
+          <div class="term-item">
+            <div><div class="term-name">Term 3</div><div class="term-dates">September — December 2025</div></div>
+            <span class="term-badge upcoming">Upcoming</span>
+          </div>
+        </div>
+        <div class="card" style="max-width:600px;margin-top:20px;">
+          <div class="panel-title">Key Exam Dates</div>
+          <div class="term-item"><div><div class="term-name">PLE (Primary Leaving Examinations)</div><div class="term-dates">November 2025 (P7)</div></div></div>
+          <div class="term-item"><div><div class="term-name">UCE (Uganda Certificate of Education)</div><div class="term-dates">October–November 2025 (S4)</div></div></div>
+          <div class="term-item"><div><div class="term-name">UACE (Uganda Advanced Certificate)</div><div class="term-dates">November 2025 (S6)</div></div></div>
+        </div>
+      </div>
+
+      <!-- SUBJECTS -->
+      <div id="sec-subjects" class="hidden">
+        <h2 style="font-family:var(--fd);font-size:1.4rem;margin-bottom:8px;">📚 Subject Prices — USh</h2>
+        <p style="font-size:13px;color:var(--g600);margin-bottom:24px;">All prices in Uganda Shillings per month per subject. Basic plan rates shown.</p>
+        <div class="card" style="max-width:680px;">
+          <div style="font-weight:700;font-size:13px;margin-bottom:16px;color:var(--g600);">O-LEVEL / A-LEVEL (S1–S6 / UCE / UACE)</div>
+          <div class="subj-grid" id="secondary-prices"></div>
+          <div style="margin-top:24px;font-weight:700;font-size:13px;margin-bottom:16px;color:var(--g600);">PRIMARY (P1–P7 / PLE)</div>
+          <div class="subj-grid" id="primary-prices"></div>
+        </div>
+        <p style="margin-top:16px;font-size:12px;color:var(--g600);">Premium (exam prep) pricing is 1.5× the basic rate. Group sessions from USh 55,000/student.</p>
+      </div>
+
+      <!-- PAYMENTS -->
+      <div id="sec-payments" class="hidden">
+        <h2 style="font-family:var(--fd);font-size:1.4rem;margin-bottom:8px;">💳 Payments — USh</h2>
+        <p style="font-size:13px;color:var(--g600);margin-bottom:24px;">Record your Mobile Money or bank payment below. Our team confirms within 24 hours.</p>
+        <div id="payment-history"></div>
+        <div class="card" style="max-width:520px;margin-top:20px;">
+          <div class="panel-title">Record a New Payment</div>
+          <div class="fr"><label>Amount Paid (USh)</label><input type="number" id="pay-amount" placeholder="e.g. 130000"/></div>
+          <div class="fr"><label>Month Covered</label><input type="text" id="pay-month" placeholder="e.g. July 2025"/></div>
+          <div class="fr"><label>MTN / Airtel Ref. No. or Bank Transaction ID</label><input type="text" id="pay-ref" placeholder="e.g. MTN-1234567890"/></div>
+          <button class="btn btn-p" style="width:100%;padding:13px;" onclick="recordUGPayment()">Submit Payment Record</button>
+        </div>
+      </div>
+
+      <!-- PROFILE -->
+      <div id="sec-profile" class="hidden">
+        <h2 style="font-family:var(--fd);font-size:1.4rem;margin-bottom:20px;">My Profile</h2>
+        <div class="card" style="max-width:520px;">
+          <div id="profile-content"></div>
+          <div style="margin-top:20px;">
+            <div class="fr"><label>Full Name</label><input type="text" id="prof-name" placeholder="Full name"/></div>
+            <div class="fr"><label>Phone (Mobile Money number)</label><input type="tel" id="prof-phone" placeholder="+256 7XX XXX XXX"/></div>
+            <div class="fr">
+              <label>District</label>
+              <select id="prof-district">
+                <option value="">Select district</option>
+                <option>Kampala</option><option>Entebbe / Wakiso</option><option>Jinja</option>
+                <option>Mbarara</option><option>Gulu</option><option>Mukono</option><option>Other Uganda</option>
+              </select>
+            </div>
+            <button class="btn btn-p" style="padding:12px 28px;" onclick="saveProfile()">Save Changes</button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Mobile bottom nav -->
+  <div class="mob-nav-bottom show" id="mob-bottom-nav">
+    <button class="mob-nav-btn active" id="mbn-overview" onclick="showSection('overview',null);setMobNav('overview')"><span>📊</span>Overview</button>
+    <button class="mob-nav-btn" id="mbn-tutor" onclick="showSection('tutor',null);setMobNav('tutor')"><span>🎓</span>Tutor</button>
+    <button class="mob-nav-btn" id="mbn-request" onclick="showSection('request',null);setMobNav('request')"><span>➕</span>Request</button>
+    <button class="mob-nav-btn" id="mbn-sessions" onclick="showSection('sessions',null);setMobNav('sessions')"><span>📅</span>Sessions</button>
+    <button class="mob-nav-btn" id="mbn-payments" onclick="showSection('payments',null);setMobNav('payments')"><span>💳</span>Payments</button>
+  </div>
+</div>
+
+
+<script>
+// ──────────────────────────────────────────
+// CONFIG
+// ──────────────────────────────────────────
+var SUPA_URL = 'https://kzojxmhveaxpvpwvwxcq.supabase.co';
+var SUPA_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt6b2p4bWh2ZWF4cHZwd3Z3eGNxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzUyNDAxNjIsImV4cCI6MjA5MDgxNjE2Mn0.5F7IyIccF4MFQcFfldi3C5MwiwE6fIEXqH_H4_G5qBM';
+
+var UG = {
+  code:      'ug',
+  name:      'Uganda',
+  currency:  'UGX',
+  symbol:    'USh',
+  rateToNGN: 3.8,
+  curriculum:'UNEB',
+  examBoards:['PLE','UCE','UACE'],
+  prefix:    '+256',
+  whatsapp:  '2348060446001',
+  flag:      '🇺🇬'
+};
+
+var SECONDARY_PRICES = [
+  {name:'Mathematics',      price:120000}, {name:'English Language',  price:110000},
+  {name:'Physics',          price:130000}, {name:'Chemistry',         price:130000},
+  {name:'Biology',          price:120000}, {name:'Economics',         price:110000},
+  {name:'History',          price:100000}, {name:'Geography',         price:100000},
+  {name:'CRE / IRE',        price:95000},  {name:'Computer Studies',  price:115000},
+  {name:'Agriculture',      price:100000}, {name:'Commerce',          price:105000}
+];
+var PRIMARY_PRICES = [
+  {name:'Mathematics',      price:90000},  {name:'English Language',  price:85000},
+  {name:'Science',          price:90000},  {name:'Social Studies',    price:80000},
+  {name:'CRE',              price:75000},  {name:'Literacy',          price:80000}
+];
+
+var UG_REVIEWS = [
+  {text:'"My daughter was preparing for UCE and her Chemistry marks were very low. HPS matched us with an excellent tutor in Kampala within 24 hours. She sat her papers with full confidence."',name:'Mrs. Amina Nakato',role:'Parent · Kampala, Uganda 🇺🇬'},
+  {text:'"We needed a tutor for our son in S6 doing PCM combination. HPS found us someone who understood the UACE marking scheme perfectly. His predicted grades improved dramatically."',name:'Mr. Robert Kiggundu',role:'Parent · Entebbe, Uganda 🇺🇬'},
+  {text:'"Our P7 child was behind in Mathematics and Science before PLE. HPS matched us with a tutor in Jinja who knew exactly what the examiners look for. She passed with distinction."',name:'Mrs. Joyce Namukasa',role:'Parent · Jinja, Uganda 🇺🇬'},
+  {text:'"Finding a reliable tutor in Mbarara was always a struggle. HPS resolved that completely. The tutor is punctual, knowledgeable, and provides proper weekly reports."',name:'Mr. Fred Tumwebaze',role:'Parent · Mbarara, Uganda 🇺🇬'},
+  {text:'"I am in Gulu and getting a qualified A-Level tutor locally was nearly impossible. HPS arranged an online Zoom tutor for my daughter. The results have been outstanding."',name:'Mrs. Grace Achen',role:'Parent · Gulu, Uganda 🇺🇬'},
+  {text:'"HPS replaced our first tutor immediately without any argument when we were not satisfied. The second tutor was a perfect match. Highly recommend to every Ugandan parent."',name:'Mr. Patrick Ssali',role:'Parent · Mukono, Uganda 🇺🇬'}
+];
+
+// ──────────────────────────────────────────
+// STATE
+// ──────────────────────────────────────────
+var currentUser = null;
+var currentSession = null;
+var _captchaAnswer = 0;
+
+// ──────────────────────────────────────────
+// DB HELPER
+// ──────────────────────────────────────────
+async function db(path, method, body, qs) {
+  var url = SUPA_URL + '/rest/v1/' + path + (qs ? '?' + qs : '');
+  var token = (currentSession && currentSession.token) ? currentSession.token : SUPA_KEY;
+  var headers = {
+    'apikey': SUPA_KEY,
+    'Authorization': 'Bearer ' + token,
+    'Content-Type': 'application/json',
+    'Accept': 'application/json',
+    'Prefer': method === 'POST' ? 'return=representation' : 'return=minimal'
+  };
+  if (method === 'GET') delete headers['Prefer'];
+  var res = await fetch(url, {
+    method: method,
+    headers: headers,
+    body: body ? JSON.stringify(body) : undefined
+  });
+  var text = await res.text();
+  if (!res.ok) {
+    var msg = text;
+    try { msg = JSON.parse(text).message || msg; } catch(e) {}
+    throw new Error(msg);
+  }
+  if (!text) return null;
+  try { return JSON.parse(text); } catch(e) { return null; }
+}
+
+async function sha256(str) {
+  var buf = new TextEncoder().encode(str);
+  var hash = await crypto.subtle.digest('SHA-256', buf);
+  return Array.from(new Uint8Array(hash)).map(b => b.toString(16).padStart(2,'0')).join('');
+}
+
+// ──────────────────────────────────────────
+// INIT
+// ──────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', function() {
+  initReviews();
+  initCaptcha();
+  checkSession();
+  setDashDate();
+  loadSubjectPrices();
+});
+
+function initReviews() {
+  var track = document.getElementById('ug-reviews-track');
+  if (!track) return;
+  var html = '';
+  var full = UG_REVIEWS.concat(UG_REVIEWS);
+  full.forEach(function(r) {
+    html += '<div class="rcard">' +
+      '<div class="rtop"><div class="rstars">' + ''.padStart(5).split('').map(()=>'<span class="rstar"></span>').join('') + '</div>' +
+      '<span class="rverif">✓ Verified</span></div>' +
+      '<p class="rtxt">' + r.text + '</p>' +
+      '<div class="rauth"><div class="rav">' + r.name.split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase() + '</div>' +
+      '<div><div class="rname">' + r.name + '</div><div class="rrole">' + r.role + '</div></div></div>' +
+      '</div>';
+  });
+  track.innerHTML = html;
+}
+
+function initCaptcha() {
+  var a = Math.floor(Math.random()*10)+1;
+  var b = Math.floor(Math.random()*10)+1;
+  _captchaAnswer = a + b;
+  var q = document.getElementById('captcha-q');
+  if (q) q.textContent = a + ' + ' + b;
+}
+
+function setDashDate() {
+  var el = document.getElementById('dash-date');
+  if (el) el.textContent = new Date().toLocaleDateString('en-UG', {weekday:'long',year:'numeric',month:'long',day:'numeric'});
+}
+
+function checkSession() {
+  try {
+    var rawS = localStorage.getItem('hps_ug_session');
+    var rawU = localStorage.getItem('hps_ug_user');
+    if (!rawS || !rawU) return;
+    currentSession = JSON.parse(rawS);
+    currentUser = JSON.parse(rawU);
+    if (!currentUser || !currentSession) { clearSession(); return; }
+    showDashboard();
+  } catch(e) { clearSession(); }
+}
+
+function clearSession() {
+  localStorage.removeItem('hps_ug_session');
+  localStorage.removeItem('hps_ug_user');
+  currentUser = null; currentSession = null;
+}
+
+// ──────────────────────────────────────────
+// PAGE ROUTING
+// ──────────────────────────────────────────
+function showDashboard() {
+  document.getElementById('page-landing').style.display = 'none';
+  document.getElementById('page-dashboard').style.display = 'block';
+  document.getElementById('auth-modal').classList.add('hidden');
+  loadDashboard();
+}
+
+function showLanding() {
+  document.getElementById('page-landing').style.display = 'block';
+  document.getElementById('page-dashboard').style.display = 'none';
+}
+
+function showSection(name, linkEl) {
+  var sections = ['overview','tutor','request','sessions','terms','subjects','payments','profile'];
+  sections.forEach(function(s) {
+    var el = document.getElementById('sec-'+s);
+    if (el) el.classList.toggle('hidden', s !== name);
+  });
+  document.querySelectorAll('.snav a').forEach(function(a){ a.classList.remove('active'); });
+  if (linkEl) linkEl.classList.add('active');
+  if (name === 'sessions') loadSessions();
+  if (name === 'payments') loadPayments();
+  if (name === 'tutor') loadTutorDetail();
+  if (name === 'profile') loadProfile();
+}
+
+function setMobNav(name) {
+  document.querySelectorAll('.mob-nav-btn').forEach(function(b){ b.classList.remove('active'); });
+  var el = document.getElementById('mbn-'+name);
+  if (el) el.classList.add('active');
+}
+
+// ──────────────────────────────────────────
+// AUTH
+// ──────────────────────────────────────────
+function openAuth(tab) {
+  document.getElementById('auth-modal').classList.remove('hidden');
+  switchAuthTab(tab || 'login');
+}
+
+function closeAuth() {
+  document.getElementById('auth-modal').classList.add('hidden');
+}
+
+function closeAuthOverlay(e) {
+  if (e.target === document.getElementById('auth-modal')) closeAuth();
+}
+
+function switchAuthTab(tab) {
+  document.getElementById('form-login').classList.toggle('hidden', tab !== 'login');
+  document.getElementById('form-register').classList.toggle('hidden', tab !== 'register');
+  document.getElementById('tab-login').classList.toggle('active', tab === 'login');
+  document.getElementById('tab-register').classList.toggle('active', tab === 'register');
+  clearAuthAlert();
+  if (tab === 'register') initCaptcha();
+}
+
+function showAuthAlert(msg, type) {
+  var el = document.getElementById('auth-alert');
+  if (!el) return;
+  el.className = 'al al-' + (type||'e');
+  el.textContent = msg;
+}
+
+function clearAuthAlert() {
+  var el = document.getElementById('auth-alert');
+  if (el) { el.className=''; el.textContent=''; }
+}
+
+async function doLogin() {
+  var email = (document.getElementById('login-email').value||'').trim().toLowerCase();
+  var pass = document.getElementById('login-password').value || '';
+  if (!email || !pass) { showAuthAlert('Please enter your email and password.','e'); return; }
+  try {
+    var hash = await sha256(pass);
+    var rows = await db('hps_users','GET',null,
+      'email=eq.'+encodeURIComponent(email)+'&password_hash=eq.'+encodeURIComponent(hash)+'&is_active=eq.true&select=id,email,role,full_name,phone&limit=1');
+    if (!rows || !rows.length) { showAuthAlert('Incorrect email or password.','e'); return; }
+    var user = rows[0];
+    if (user.role !== 'parent') { showAuthAlert('This portal is for parents only.','e'); return; }
+    var parents = await db('hps_parents','GET',null,'user_id=eq.'+user.id+'&select=id,country_code&limit=1');
+    if (!parents || !parents.length) {
+      await db('hps_parents','POST',{ user_id: user.id, state: '', country_code: 'ug', registration_path: 'ug' });
+    } else if (parents[0].country_code !== 'ug') {
+      await db('hps_parents?user_id=eq.'+user.id,'PATCH',{ country_code: 'ug' }).catch(function(){});
+    }
+    await db('hps_users?id=eq.'+user.id,'PATCH',{ last_login: new Date().toISOString() }).catch(function(){});
+    currentUser = user;
+    currentSession = { token: SUPA_KEY, userId: user.id, role: user.role };
+    localStorage.setItem('hps_ug_session', JSON.stringify(currentSession));
+    localStorage.setItem('hps_ug_user', JSON.stringify(currentUser));
+    showDashboard();
+  } catch(err) { showAuthAlert(err.message,'e'); }
+}
+
+async function doRegister() {
+  var fname    = (document.getElementById('reg-fname').value||'').trim();
+  var lname    = (document.getElementById('reg-lname').value||'').trim();
+  var email    = (document.getElementById('reg-email').value||'').trim().toLowerCase();
+  var phone    = (document.getElementById('reg-phone').value||'').trim();
+  var district = document.getElementById('reg-district').value;
+  var pass     = document.getElementById('reg-password').value || '';
+  var conf     = document.getElementById('reg-confirm').value || '';
+  var captcha  = parseInt(document.getElementById('reg-captcha').value);
+  if (!fname||!lname||!email||!phone||!pass||!conf) { showAuthAlert('Please complete all fields.','e'); return; }
+  if (!district) { showAuthAlert('Please select your district.','e'); return; }
+  if (pass.length < 8) { showAuthAlert('Password must be at least 8 characters.','e'); return; }
+  if (pass !== conf) { showAuthAlert('Passwords do not match.','e'); return; }
+  if (captcha !== _captchaAnswer) { showAuthAlert('Incorrect answer to the security check.','e'); return; }
+  try {
+    var existing = await db('hps_users','GET',null,'email=eq.'+encodeURIComponent(email)+'&select=id');
+    if (existing && existing.length) { showAuthAlert('An account with this email already exists. Please sign in.','e'); return; }
+    var hash = await sha256(pass);
+    var users = await db('hps_users','POST',{
+      full_name: fname+' '+lname, email: email, phone: phone,
+      password_hash: hash, role: 'parent', is_active: true
+    });
+    if (!users || !users.length) throw new Error('Registration failed. Please try again.');
+    var user = users[0];
+    await db('hps_parents','POST',{
+      user_id: user.id, state: district, country_code: 'ug', registration_path: 'ug'
+    });
+    currentUser = user;
+    currentSession = { token: SUPA_KEY, userId: user.id, role: 'parent' };
+    localStorage.setItem('hps_ug_session', JSON.stringify(currentSession));
+    localStorage.setItem('hps_ug_user', JSON.stringify(currentUser));
+    showDashboard();
+  } catch(err) { showAuthAlert(err.message,'e'); }
+}
+
+function doLogout() {
+  clearSession();
+  showLanding();
+}
+
+// ──────────────────────────────────────────
+// DASHBOARD
+// ──────────────────────────────────────────
+async function loadDashboard() {
+  if (!currentUser) return;
+  document.getElementById('dash-greeting').textContent = 'Welcome back, ' + (currentUser.full_name ? currentUser.full_name.split(' ')[0] : 'Parent') + ' 🇺🇬';
+  document.getElementById('sidebar-user-name').textContent = currentUser.full_name || currentUser.email;
+  loadOverviewStats();
+  loadTermsOverview();
+  loadNotifications();
+  loadTutorSummary();
+  loadPaymentSummary();
+}
+
+async function loadOverviewStats() {
+  document.getElementById('stat-status').textContent = 'Active';
+  document.getElementById('stat-term').textContent = 'Term 2 2025';
+  try {
+    var parents = await db('hps_parents','GET',null,'user_id=eq.'+currentUser.id+'&select=id');
+    if (!parents || !parents.length) return;
+    var engs = await db('hps_engagements','GET',null,'parent_id=eq.'+parents[0].id+'&status=eq.active&select=id,tutor_id,hps_tutors(full_name)&limit=1');
+    if (engs && engs.length) {
+      var t = engs[0].hps_tutors;
+      document.getElementById('stat-tutor').textContent = t ? t.full_name.split(' ')[0] : 'Assigned';
+      var sessions = await db('hps_sessions','GET',null,'engagement_id=eq.'+engs[0].id+'&status=eq.completed&select=id');
+      document.getElementById('stat-sessions').textContent = sessions ? sessions.length : 0;
+    }
+  } catch(e) {}
+}
+
+function loadTermsOverview() {
+  var el = document.getElementById('ug-terms-overview');
+  if (!el) return;
+  var terms = [
+    {name:'Term 1', dates:'February – May 2025', current:false, done:true},
+    {name:'Term 2', dates:'June – August 2025',  current:true,  done:false},
+    {name:'Term 3', dates:'September – December 2025', current:false, done:false}
+  ];
+  el.innerHTML = terms.map(function(t) {
+    var cls = t.current ? 'current' : 'upcoming';
+    var lbl = t.current ? '● Current' : (t.done ? 'Completed' : 'Upcoming');
+    return '<div class="term-item"><div><div class="term-name">'+t.name+'</div><div class="term-dates">'+t.dates+'</div></div>' +
+      '<span class="term-badge '+cls+'">'+lbl+'</span></div>';
+  }).join('');
+}
+
+async function loadTutorSummary() {
+  var el = document.getElementById('tutor-summary');
+  if (!el) return;
+  try {
+    var parents = await db('hps_parents','GET',null,'user_id=eq.'+currentUser.id+'&select=id');
+    if (!parents || !parents.length) { el.innerHTML = '<div style="color:var(--g400);font-size:13px;">No parent record found.</div>'; return; }
+    var engs = await db('hps_engagements','GET',null,'parent_id=eq.'+parents[0].id+'&status=eq.active&select=id,monthly_fee,parent_confirmed,hps_tutors(full_name,subjects,state)&limit=1');
+    if (!engs || !engs.length) {
+      el.innerHTML = '<div style="color:var(--g400);font-size:13px;line-height:1.6;">No active tutor yet.<br><a href="#" onclick="showSection(\'request\',null)" style="color:var(--ydark);font-weight:600;">Request one now →</a></div>';
+      return;
+    }
+    var e = engs[0]; var t = e.hps_tutors || {};
+    var feeUGX = e.monthly_fee ? 'USh ' + Math.round(e.monthly_fee * UG.rateToNGN).toLocaleString() + '/month' : '—';
+    el.innerHTML = '<div style="display:flex;align-items:center;gap:14px;margin-bottom:14px;">' +
+      '<div style="width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,#1a1200,#3a2800);display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;color:var(--yellow);">' +
+      (t.full_name||'T').split(' ').map(w=>w[0]).slice(0,2).join('') + '</div>' +
+      '<div><div style="font-weight:700;">'+(t.full_name||'Tutor')+'</div>' +
+      '<div style="font-size:12px;color:var(--g600);">'+(t.subjects||[]).slice(0,3).join(', ')+'</div></div></div>' +
+      '<div style="font-size:13px;color:var(--g600);">Monthly fee: <strong style="color:var(--ydark);">'+feeUGX+'</strong></div>' +
+      (!e.parent_confirmed ? '<div class="al al-i" style="margin-top:14px;">Please confirm your tutor to begin sessions. <button class="btn btn-p" style="padding:6px 14px;font-size:12px;margin-left:8px;" onclick="confirmTutor(\''+e.id+'\')">Confirm</button></div>' : '<div style="font-size:12px;color:var(--green);margin-top:8px;">✓ Tutor confirmed</div>');
+  } catch(e) { el.innerHTML = '<div class="al al-e">Error: '+e.message+'</div>'; }
+}
+
+async function loadPaymentSummary() {
+  var el = document.getElementById('payment-summary');
+  if (!el) return;
+  try {
+    var parents = await db('hps_parents','GET',null,'user_id=eq.'+currentUser.id+'&select=id');
+    if (!parents || !parents.length) return;
+    var pays = await db('hps_payments','GET',null,'parent_id=eq.'+parents[0].id+'&order=created_at.desc&select=amount,month_covered,admin_confirmed,created_at&limit=3');
+    if (!pays || !pays.length) { el.innerHTML = '<div style="color:var(--g400);font-size:13px;">No payments recorded yet.</div>'; return; }
+    el.innerHTML = pays.map(function(p) {
+      var amtUGX = 'USh ' + Math.round(p.amount * UG.rateToNGN).toLocaleString();
+      return '<div class="term-item"><div><div class="term-name">'+amtUGX+'</div><div class="term-dates">'+(p.month_covered||'—')+'</div></div>' +
+        '<span class="term-badge '+(p.admin_confirmed?'current':'upcoming')+'">'+(p.admin_confirmed?'✓ Confirmed':'Pending')+'</span></div>';
+    }).join('');
+  } catch(e) {}
+}
+
+async function loadNotifications() {
+  var listEl = document.getElementById('notif-list');
+  var badge = document.getElementById('notif-badge');
+  var overviewEl = document.getElementById('notif-overview');
+  try {
+    var rows = await db('hps_notifications','GET',null,'user_id=eq.'+currentUser.id+'&order=created_at.desc&limit=8');
+    if (!rows || !rows.length) {
+      if (overviewEl) overviewEl.innerHTML = '<div style="color:var(--g400);font-size:13px;">No announcements yet.</div>';
+      if (badge) badge.style.display = 'none';
+      return;
+    }
+    var unread = rows.filter(function(r){ return !r.is_read; });
+    if (badge) { badge.textContent = unread.length; badge.style.display = unread.length ? 'flex' : 'none'; }
+    var html = rows.map(function(r) {
+      return '<div class="notif-item"><div class="notif-title">'+r.title+'</div><div class="notif-msg">'+r.message+'</div><div class="notif-time">'+(r.created_at||'').split('T')[0]+'</div></div>';
+    }).join('');
+    if (listEl) listEl.innerHTML = html;
+    if (overviewEl) overviewEl.innerHTML = rows.slice(0,3).map(function(r) {
+      return '<div class="term-item"><div><div class="term-name">'+r.title+'</div><div class="term-dates">'+r.message.substring(0,60)+'...</div></div></div>';
+    }).join('');
+  } catch(e) {}
+}
+
+function toggleNotifDrop() {
+  var d = document.getElementById('notif-drop');
+  if (d) d.classList.toggle('open');
+}
+
+document.addEventListener('click', function(e) {
+  var d = document.getElementById('notif-drop');
+  if (d && d.classList.contains('open') && !d.closest('.notif-wrap').contains(e.target)) {
+    d.classList.remove('open');
+  }
+});
+
+async function loadTutorDetail() {
+  var el = document.getElementById('tutor-detail-panel');
+  if (!el) return;
+  el.innerHTML = '<div style="color:var(--g400);">Loading...</div>';
+  try {
+    var parents = await db('hps_parents','GET',null,'user_id=eq.'+currentUser.id+'&select=id');
+    if (!parents || !parents.length) { el.innerHTML = '<div class="al al-i">No parent record found.</div>'; return; }
+    var engs = await db('hps_engagements','GET',null,'parent_id=eq.'+parents[0].id+'&status=eq.active&select=id,monthly_fee,parent_confirmed,hps_tutors(full_name,subjects,state,degree,phone,email)&limit=1');
+    if (!engs || !engs.length) {
+      el.innerHTML = '<div class="al al-i" style="max-width:500px;">You have no active tutor yet. <a href="#" onclick="showSection(\'request\',null)" style="color:var(--ydark);font-weight:600;">Request one here →</a></div>'; return;
+    }
+    var e = engs[0]; var t = e.hps_tutors || {};
+    var feeUGX = e.monthly_fee ? 'USh ' + Math.round(e.monthly_fee * UG.rateToNGN).toLocaleString() + '/month' : '—';
+    el.innerHTML = '<div class="card" style="max-width:520px;">' +
+      '<div style="display:flex;align-items:center;gap:16px;margin-bottom:20px;">' +
+      '<div style="width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,#8B0000,#600000);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700;color:#fff;">' +
+      (t.full_name||'T').split(' ').map(w=>w[0]).slice(0,2).join('') + '</div>' +
+      '<div><div style="font-family:var(--fd);font-size:1.3rem;font-weight:700;">'+(t.full_name||'Your Tutor')+'</div>' +
+      '<div style="font-size:12px;color:var(--g600);">Qualified UNEB Tutor · Uganda</div></div></div>' +
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;font-size:13px;">' +
+      '<div><strong>Subjects:</strong><br>'+(t.subjects||[]).join(', ')+'</div>' +
+      '<div><strong>Location:</strong><br>'+(t.state||'Uganda')+'</div>' +
+      '<div><strong>Qualification:</strong><br>'+(t.degree||'—')+'</div>' +
+      '<div><strong>Monthly Fee:</strong><br><span style="color:var(--ydark);font-weight:700;">'+feeUGX+'</span></div>' +
+      '</div>' +
+      (!e.parent_confirmed ? '<div class="al al-i" style="margin-top:20px;">Confirm this tutor to start sessions. <button class="btn btn-p" style="padding:8px 18px;font-size:13px;margin-left:8px;" onclick="confirmTutor(\''+e.id+'\')">Confirm Tutor</button></div>' : '<div style="margin-top:16px;color:var(--green);font-weight:600;">✓ Tutor confirmed — sessions active</div>') +
+      '</div>';
+  } catch(e) { el.innerHTML = '<div class="al al-e">Error: '+e.message+'</div>'; }
+}
+
+async function confirmTutor(engId) {
+  try {
+    await db('hps_engagements?id=eq.'+engId,'PATCH',{ parent_confirmed: true });
+    var admin = await db('hps_users','GET',null,'role=eq.admin&select=id&limit=1');
+    if (admin && admin[0]) {
+      await db('hps_notifications','POST',{ user_id: admin[0].id, title:'Tutor Confirmed (UG)', message:(currentUser.full_name||'A Uganda parent')+' has confirmed their tutor. Engagement is active.' });
+    }
+    showDashAlert('Tutor confirmed! Sessions can now begin. 🎉','s');
+    loadTutorSummary();
+    loadTutorDetail();
+  } catch(e) { showDashAlert('Error: '+e.message,'e'); }
+}
+
+async function loadSessions() {
+  var el = document.getElementById('sessions-panel');
+  if (!el) return;
+  el.innerHTML = '<div style="color:var(--g400);">Loading sessions...</div>';
+  try {
+    var parents = await db('hps_parents','GET',null,'user_id=eq.'+currentUser.id+'&select=id');
+    if (!parents || !parents.length) { el.innerHTML = '<div class="al al-i">No parent record.</div>'; return; }
+    var engs = await db('hps_engagements','GET',null,'parent_id=eq.'+parents[0].id+'&status=eq.active&select=id&limit=5');
+    if (!engs || !engs.length) { el.innerHTML = '<div class="al al-i">No active engagements. Request a tutor first.</div>'; return; }
+    var ids = engs.map(function(e){ return e.id; }).join(',');
+    var sessions = await db('hps_sessions','GET',null,'engagement_id=in.('+ids+')&order=session_date.desc&limit=15&select=session_date,session_time,status,parent_confirmed');
+    if (!sessions || !sessions.length) { el.innerHTML = '<div class="al al-i">No sessions recorded yet. Your tutor will log sessions after each lesson.</div>'; return; }
+    el.innerHTML = '<div class="twrap"><table><thead><tr><th>Date</th><th>Time</th><th>Status</th><th>Your Confirmation</th></tr></thead><tbody>' +
+      sessions.map(function(s) {
+        var c = s.status==='completed'?'var(--green)':s.status==='upcoming'?'var(--ydark)':'var(--g400)';
+        return '<tr><td>'+s.session_date+'</td><td>'+(s.session_time||'—')+'</td>' +
+          '<td><span style="color:'+c+';font-weight:600;">'+s.status+'</span></td>' +
+          '<td>'+(s.parent_confirmed?'<span style="color:var(--green);font-weight:600;">✓ Confirmed</span>':'—')+'</td></tr>';
+      }).join('') + '</tbody></table></div>';
+  } catch(e) { el.innerHTML = '<div class="al al-e">Error: '+e.message+'</div>'; }
+}
+
+function loadSubjectPrices() {
+  var sec = document.getElementById('secondary-prices');
+  var pri = document.getElementById('primary-prices');
+  if (sec) sec.innerHTML = SECONDARY_PRICES.map(function(s) {
+    return '<div class="subj-item"><span class="subj-name">'+s.name+'</span><span class="subj-price">USh '+s.price.toLocaleString()+'</span></div>';
+  }).join('');
+  if (pri) pri.innerHTML = PRIMARY_PRICES.map(function(s) {
+    return '<div class="subj-item"><span class="subj-name">'+s.name+'</span><span class="subj-price">USh '+s.price.toLocaleString()+'</span></div>';
+  }).join('');
+}
+
+async function loadPayments() {
+  var el = document.getElementById('payment-history');
+  if (!el) return;
+  el.innerHTML = '<div style="color:var(--g400);">Loading...</div>';
+  try {
+    var parents = await db('hps_parents','GET',null,'user_id=eq.'+currentUser.id+'&select=id');
+    if (!parents || !parents.length) { el.innerHTML = ''; return; }
+    var pays = await db('hps_payments','GET',null,'parent_id=eq.'+parents[0].id+'&order=created_at.desc&limit=10&select=amount,month_covered,admin_confirmed,created_at,notes');
+    if (!pays || !pays.length) { el.innerHTML = '<div class="al al-i">No payments recorded yet.</div>'; return; }
+    el.innerHTML = '<div class="twrap"><table><thead><tr><th>Amount (USh)</th><th>Month</th><th>Status</th><th>Date</th></tr></thead><tbody>' +
+      pays.map(function(p) {
+        var amtUGX = 'USh ' + Math.round(p.amount * UG.rateToNGN).toLocaleString();
+        return '<tr><td style="font-weight:700;color:var(--ydark);">'+amtUGX+'</td><td>'+(p.month_covered||'—')+'</td>' +
+          '<td><span style="color:'+(p.admin_confirmed?'var(--green)':'var(--ydark)')+';font-weight:600;">'+(p.admin_confirmed?'✓ Confirmed':'Pending')+'</span></td>' +
+          '<td style="color:var(--g600);">'+(p.created_at||'').split('T')[0]+'</td></tr>';
+      }).join('') + '</tbody></table></div>';
+  } catch(e) { el.innerHTML = '<div class="al al-e">Error: '+e.message+'</div>'; }
+}
+
+async function recordUGPayment() {
+  var amtUGX = parseFloat(document.getElementById('pay-amount').value);
+  var month  = (document.getElementById('pay-month').value||'').trim();
+  var ref    = (document.getElementById('pay-ref').value||'').trim();
+  if (!amtUGX || !month) { showDashAlert('Please enter amount and month covered.','e'); return; }
+  try {
+    var parents = await db('hps_parents','GET',null,'user_id=eq.'+currentUser.id+'&select=id');
+    if (!parents || !parents.length) throw new Error('Parent record not found.');
+    var amtNGN = amtUGX / UG.rateToNGN;
+    var engs = await db('hps_engagements','GET',null,'parent_id=eq.'+parents[0].id+'&status=eq.active&select=id&limit=1');
+    var engId = engs && engs.length ? engs[0].id : null;
+    await db('hps_payments','POST',{
+      parent_id:       parents[0].id,
+      engagement_id:   engId,
+      amount:          amtNGN,
+      month_covered:   month,
+      parent_claimed:  true,
+      admin_confirmed: false,
+      country_code:    'ug',
+      notes:           'Mobile Money/Bank Ref: '+(ref||'not provided')
+    });
+    var admin = await db('hps_users','GET',null,'role=eq.admin&select=id&limit=1');
+    if (admin && admin[0]) {
+      await db('hps_notifications','POST',{
+        user_id: admin[0].id,
+        title: 'Payment Claimed (Uganda)',
+        message: (currentUser.full_name||'A Uganda parent')+' has recorded a payment of USh '+amtUGX.toLocaleString()+' for '+month+'. Ref: '+(ref||'—')+'. Please confirm.'
+      });
+    }
+    showDashAlert('Payment recorded. Our team will confirm within 24 hours.','s');
+    document.getElementById('pay-amount').value = '';
+    document.getElementById('pay-month').value = '';
+    document.getElementById('pay-ref').value = '';
+    loadPayments();
+  } catch(e) { showDashAlert('Error: '+e.message,'e'); }
+}
+
+async function submitUGRequest() {
+  if (!currentUser) { openAuth('login'); return; }
+  var childName = (document.getElementById('req-child-name').value||'').trim();
+  var grade     = document.getElementById('req-grade').value;
+  var subjects  = (document.getElementById('req-subjects').value||'').trim();
+  var plan      = document.getElementById('req-plan').value;
+  var district  = document.getElementById('req-district').value;
+  var days      = (document.getElementById('req-days').value||'').trim();
+  var time      = (document.getElementById('req-time').value||'').trim();
+  var gender    = document.getElementById('req-gender').value;
+  var notes     = (document.getElementById('req-notes').value||'').trim();
+  if (!childName||!grade||!subjects||!district) { showDashAlert('Please fill in the required fields: child name, level, subjects, and district.','e'); return; }
+  try {
+    var parents = await db('hps_parents','GET',null,'user_id=eq.'+currentUser.id+'&select=id');
+    if (!parents || !parents.length) throw new Error('Parent record not found.');
+    var subjectArr = subjects.split(',').map(function(s){ return s.trim(); }).filter(Boolean);
+    await db('hps_tutor_requests','POST',{
+      parent_id:        parents[0].id,
+      subjects:         subjectArr,
+      preferred_gender: gender||null,
+      state:            district,
+      country_code:     'ug',
+      preferred_days:   days ? days.split(',').map(function(s){ return s.trim(); }).filter(Boolean) : [],
+      preferred_time:   time||null,
+      child_name:       childName,
+      class_level:      grade,
+      total_learners:   1,
+      special_notes:    '[PLAN: '+(plan||'basic').toUpperCase()+' · Uganda UNEB · Match SLA: 48hr]\n\nLevel: '+grade+'\n\n'+(notes||''),
+      status:           'pending'
+    });
+    var admin = await db('hps_users','GET',null,'role=eq.admin&select=id&limit=1');
+    if (admin && admin[0]) {
+      await db('hps_notifications','POST',{
+        user_id: admin[0].id,
+        title: '🇺🇬 New Request — Uganda',
+        message: (currentUser.full_name||'A parent')+' in '+district+' needs a tutor for '+childName+' ('+grade+'). Subjects: '+subjectArr.slice(0,3).join(', ')+'. Plan: '+plan+'. Match within 48hr.'
+      });
+    }
+    showDashAlert('Request submitted! Our Uganda team will match you within 48 hours and contact you on WhatsApp. 🇺🇬','s');
+    document.getElementById('req-child-name').value='';
+    document.getElementById('req-subjects').value='';
+    document.getElementById('req-notes').value='';
+  } catch(e) { showDashAlert('Error: '+e.message,'e'); }
+}
+
+async function loadProfile() {
+  var el = document.getElementById('profile-content');
+  if (!el) return;
+  el.innerHTML = '<div style="font-family:var(--fd);font-size:1.1rem;font-weight:700;margin-bottom:16px;">'+(currentUser.full_name||'')+'</div>' +
+    '<div style="font-size:13px;color:var(--g600);margin-bottom:8px;">Email: '+currentUser.email+'</div>' +
+    '<div style="font-size:13px;margin-bottom:20px;"><span class="dash-country-badge">🇺🇬 Uganda Portal Account</span></div>';
+  document.getElementById('prof-name').value = currentUser.full_name || '';
+  document.getElementById('prof-phone').value = currentUser.phone || '';
+}
+
+async function saveProfile() {
+  var name  = (document.getElementById('prof-name').value||'').trim();
+  var phone = (document.getElementById('prof-phone').value||'').trim();
+  var dist  = document.getElementById('prof-district').value;
+  if (!name) { showDashAlert('Please enter your name.','e'); return; }
+  try {
+    await db('hps_users?id=eq.'+currentUser.id,'PATCH',{ full_name: name, phone: phone||null });
+    if (dist) await db('hps_parents?user_id=eq.'+currentUser.id,'PATCH',{ state: dist });
+    currentUser.full_name = name; currentUser.phone = phone;
+    localStorage.setItem('hps_ug_user', JSON.stringify(currentUser));
+    showDashAlert('Profile saved successfully.','s');
+    document.getElementById('dash-greeting').textContent = 'Welcome back, '+name.split(' ')[0]+' 🇺🇬';
+    document.getElementById('sidebar-user-name').textContent = name;
+  } catch(e) { showDashAlert('Error: '+e.message,'e'); }
+}
+
+// ──────────────────────────────────────────
+// HELPERS
+// ──────────────────────────────────────────
+function showDashAlert(msg, type) {
+  var el = document.getElementById('dash-alert');
+  if (!el) return;
+  el.className = 'al al-'+(type||'i');
+  el.textContent = msg;
+  setTimeout(function(){ el.className=''; el.textContent=''; }, 6000);
+}
+
+function toggleFaq(btn) {
+  var ans = btn.nextElementSibling;
+  var tog = btn.querySelector('.faqtog');
+  var open = ans.classList.contains('open');
+  document.querySelectorAll('.faqa').forEach(function(a){ a.classList.remove('open'); });
+  document.querySelectorAll('.faqtog').forEach(function(t){ t.classList.remove('open'); });
+  if (!open) { ans.classList.add('open'); tog.classList.add('open'); }
+}
+
+function openMobNav() {
+  document.getElementById('mob-nav-overlay').classList.add('open');
+  document.getElementById('mob-nav-drawer').classList.add('open');
+}
+function closeMobNav() {
+  document.getElementById('mob-nav-overlay').classList.remove('open');
+  document.getElementById('mob-nav-drawer').classList.remove('open');
+}
+</script>
+</body>
+</html>
