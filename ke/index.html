@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>Home Prep School Kenya — Expert CBC Tutors | KCPE & KCSE Preparation</title>
+<title>Home Prep School Kenya   Expert CBC Tutors | KCPE & KCSE Preparation</title>
 <meta name="description" content="Kenya's trusted home tutoring platform. Expert tutors for CBC, KCPE and KCSE preparation across Nairobi, Mombasa, Kisumu and beyond."/>
 <link rel="canonical" href="https://homeprepschool.com/ke/"/>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet"/>
@@ -320,7 +320,7 @@ footer{background:linear-gradient(180deg,#0d0b06,#090704);border-top:1px solid r
   color:#fff;font-size:12px;font-weight:700;letter-spacing:.4px;
 }
 .ke-main-label em{color:#FCDC04;font-style:normal;}
-/* floating secondary card — bottom right */
+/* floating secondary card */
 
 
 .ke-float-label{
@@ -329,7 +329,7 @@ footer{background:linear-gradient(180deg,#0d0b06,#090704);border-top:1px solid r
   background:linear-gradient(to top,rgba(0,80,0,.7),transparent);
   color:#fff;font-size:10.5px;font-weight:700;letter-spacing:.3px;
 }
-/* badge pill — top right */
+/* badge pill */
 .ke-badge{
   position:absolute;
   top:-16px;right:14%;
@@ -432,6 +432,28 @@ footer{background:linear-gradient(180deg,#0d0b06,#090704);border-top:1px solid r
   .showcase-text-col{padding:24px 20px;}
   .showcase-stat-row{gap:20px;}
 }
+
+/* ── HERO IMAGE BLEND ── */
+.ke-main-card{
+  border:none !important;
+  box-shadow:none !important;
+  border-radius:0 !important;
+  overflow:visible !important;
+  background:transparent !important;
+}
+.ke-main-card img{
+  border-radius:4px;
+  -webkit-mask-image:
+    linear-gradient(to right, transparent 0%, #000 7%, #000 93%, transparent 100%),
+    linear-gradient(to bottom, #000 62%, transparent 100%);
+  mask-image:
+    linear-gradient(to right, transparent 0%, #000 7%, #000 93%, transparent 100%),
+    linear-gradient(to bottom, #000 62%, transparent 100%);
+  -webkit-mask-composite: destination-in;
+  mask-composite: intersect;
+  -webkit-mask-size: 100% 100%, 100% 100%;
+  mask-size: 100% 100%, 100% 100%;
+}
 </style>
 </head>
 <body>
@@ -493,9 +515,9 @@ footer{background:linear-gradient(180deg,#0d0b06,#090704);border-top:1px solid r
         <span class="pdot"></span> Now Serving Kenya 🇰🇪
       </div>
       <h1>Expert tutors for <em>CBC, KCPE</em> &amp; KCSE</h1>
-      <p class="hdesc">Kenya's most trusted home tutoring platform. We match your child with qualified tutors who know the Competency Based Curriculum inside out — in Nairobi, Mombasa, Kisumu and beyond.</p>
+      <p class="hdesc">Kenya's most trusted home tutoring platform. We match your child with qualified tutors who know the Competency Based Curriculum. We serve families in Nairobi, Mombasa, Kisumu and beyond.</p>
       <div class="hacts">
-        <button class="btn btn-p" onclick="openAuth('register')" style="padding:14px 32px;font-size:15px;">Find a Tutor — KSh 3,500+/mo</button>
+        <button class="btn btn-p" onclick="openAuth('register')" style="padding:14px 32px;font-size:15px;">Find a Tutor from KSh 3,500+/mo</button>
         <button class="btn" style="background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.2);padding:14px 24px;font-size:15px;" onclick="openAuth('login')">Parent Login →</button>
       </div>
       <div class="htrust" style="margin-top:32px;">
@@ -537,22 +559,6 @@ footer{background:linear-gradient(180deg,#0d0b06,#090704);border-top:1px solid r
   <div class="hero-bottom-line"></div>
 </section>
 
-<!-- SHOWCASE STRIP -->
-<div class="showcase-strip">
-  <div class="showcase-img-col">
-    <img src="data:image/jpeg;base64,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" alt="Online learning session in Kenya" loading="lazy" />
-  </div>
-  <div class="showcase-text-col">
-    <div class="showcase-label">Tutoring in Action</div>
-    <div class="showcase-quote">Expert coaching, <em>delivered at home</em> across Kenya</div>
-    <div class="showcase-stat-row">
-      <div class="showcase-stat"><div class="sv" style="color:#D4A800;">48hr</div><div class="sl">Tutor match guarantee</div></div>
-      <div class="showcase-stat"><div class="sv" style="color:#D4A800;">8+</div><div class="sl">Counties covered</div></div>
-      <div class="showcase-stat"><div class="sv" style="color:#D4A800;">CBC</div><div class="sl">Certified tutors</div></div>
-    </div>
-  </div>
-</div>
-
 <!-- CURRICULUM BANNER -->
 <div class="curric-banner" id="curriculum">
   <div class="curric-title">Built for Kenya's Competency Based Curriculum</div>
@@ -567,7 +573,7 @@ footer{background:linear-gradient(180deg,#0d0b06,#090704);border-top:1px solid r
     <span class="cpill">Sciences</span>
     <span class="cpill">Mathematics</span>
   </div>
-  <p class="curric-desc">Every tutor is assessed on current CBC competency strand requirements, assessment rubrics, and KNEC examination standards — not old 8-4-4 methods.</p>
+  <p class="curric-desc">Every tutor is assessed on current CBC competency strand requirements, assessment rubrics, and KNEC examination standards. We do not accept tutors trained solely under the old 8-4-4 system without CBC retraining.</p>
 </div>
 
 
@@ -634,28 +640,28 @@ footer{background:linear-gradient(180deg,#0d0b06,#090704);border-top:1px solid r
     </div>
     <div class="faqlist">
       <div class="faqitem">
-        <button class="faqq" onclick="toggleFaq(this)">Do your tutors know the new CBC curriculum? <span class="faqtog">+</span></button>
-        <div class="faqa">Yes. All tutors are assessed specifically on CBC competency strands, strand units, and KNEC assessment rubrics before being approved on our platform. We do not accept tutors trained only in the old 8-4-4 system without CBC retraining.</div>
+        <button class="faqq" onclick="toggleFaq(this)">How does your tutoring align with the Competency Based Curriculum (CBC)? <span class="faqtog">+</span></button>
+        <div class="faqa">Our tutors are trained on CBC competency strands, strand units, and learning outcomes as defined by the Kenya Institute of Curriculum Development (KICD). Sessions are structured to develop the seven core competencies: communication, critical thinking, creativity, collaboration, citizenship, learning to learn, and self-efficacy, with assessments matched to KNEC's evaluation framework for each grade level.</div>
       </div>
       <div class="faqitem">
-        <button class="faqq" onclick="toggleFaq(this)">How are payments made in Kenya? <span class="faqtog">+</span></button>
-        <div class="faqa">Payments are made in Kenyan Shillings (KSh) via M-Pesa, bank transfer, or card. You record your payment in your dashboard, and we confirm it within 24 hours. You never pay a tutor directly — all payments go through HPS for protection.</div>
+        <button class="faqq" onclick="toggleFaq(this)">What preparation do you offer for the Kenya Primary School Assessment (KPSEA)? <span class="faqtog">+</span></button>
+        <div class="faqa">We provide structured KPSEA preparation for Grade 6 learners, covering all assessed learning areas: Literacy Activities, Mathematical Activities, Environmental Activities, Hygiene and Nutrition, Creative Arts, and Religious Education. Tutors use KNEC-aligned assessment tools and practice tasks throughout the programme.</div>
       </div>
       <div class="faqitem">
-        <button class="faqq" onclick="toggleFaq(this)">Can I request a tutor in Mombasa or outside Nairobi? <span class="faqtog">+</span></button>
-        <div class="faqa">Yes. We have tutors in Nairobi, Mombasa, Kisumu, Nakuru, Eldoret, Thika, Nyeri, Meru, and more. For remote areas or online-only preference, we match you with an online tutor via Zoom at no extra charge.</div>
+        <button class="faqq" onclick="toggleFaq(this)">How do your tutors prepare students for KCSE examinations? <span class="faqtog">+</span></button>
+        <div class="faqa">All secondary tutors are assessed on current KNEC marking schemes before joining the platform. Preparation covers past paper analysis, examination technique, time management, and full concept coverage from Form 1 through Form 4, aligned to the current KICD-approved syllabus for each subject.</div>
       </div>
       <div class="faqitem">
-        <button class="faqq" onclick="toggleFaq(this)">What if we are not happy with the tutor assigned? <span class="faqtog">+</span></button>
-        <div class="faqa">If you are not satisfied within the first two sessions, we will replace your tutor at no cost. You can request a replacement at any time — your dashboard has a one-click report and replace flow.</div>
+        <button class="faqq" onclick="toggleFaq(this)">Which subjects are covered for Junior Secondary (Grade 7 to Grade 9)? <span class="faqtog">+</span></button>
+        <div class="faqa">We cover all CBC Junior Secondary learning areas: Mathematics, English, Kiswahili, Integrated Science, Social Studies, Pre-Technical and Pre-Career Education, Creative Arts and Sports, Agriculture and Nutrition, and Religious Education, delivered by tutors familiar with the competency-based assessment approach at this level.</div>
       </div>
       <div class="faqitem">
-        <button class="faqq" onclick="toggleFaq(this)">Which subjects do you cover for KCSE? <span class="faqtog">+</span></button>
-        <div class="faqa">We cover all core KCSE subjects: Mathematics, English, Kiswahili, Physics, Chemistry, Biology, History &amp; Government, Geography, CRE/IRE, Business Studies, Agriculture, Computer Studies, Home Science, Art &amp; Design, and more.</div>
+        <button class="faqq" onclick="toggleFaq(this)">How are payments processed in Kenya? <span class="faqtog">+</span></button>
+        <div class="faqa">Payments are accepted in Kenyan Shillings via M-Pesa, bank transfer, or card. All transactions are processed through the HPS platform and confirmed within 24 hours. Tutors are paid by HPS, so families are protected at every stage of the engagement.</div>
       </div>
       <div class="faqitem">
-        <button class="faqq" onclick="toggleFaq(this)">Is this different from the main HPS Nigeria site? <span class="faqtog">+</span></button>
-        <div class="faqa">Yes. This is the dedicated Kenya portal — homeprepschool.com/ke. Your account is Kenya-specific: pricing in KSh, tutors matched from Kenya, term calendars set to Kenya school terms, and curricula aligned to KICD/KNEC. The main site at homeprepschool.com serves Nigeria and other general markets.</div>
+        <button class="faqq" onclick="toggleFaq(this)">Can I request a tutor in counties outside Nairobi? <span class="faqtog">+</span></button>
+        <div class="faqa">We serve families in Nairobi, Mombasa, Kisumu, Nakuru, Eldoret, Thika, Nyeri, Meru, and additional counties. Where a local tutor is not immediately available, we arrange online sessions at the same standard rate, delivered via video call.</div>
       </div>
     </div>
   </div>
@@ -721,7 +727,7 @@ footer{background:linear-gradient(180deg,#0d0b06,#090704);border-top:1px solid r
   <div class="mbox">
     <button class="mclose" onclick="closeAuth()">✕</button>
     <div class="mtit">🇰🇪 HPS Kenya</div>
-    <div class="msub">Parent portal — Kenya account</div>
+    <div class="msub">Parent portal: Kenya account</div>
     <div id="auth-alert"></div>
     <div class="tabsw">
       <button class="tabbtn active" id="tab-login" onclick="switchAuthTab('login')">Sign In</button>
@@ -827,7 +833,7 @@ footer{background:linear-gradient(180deg,#0d0b06,#090704);border-top:1px solid r
       <!-- OVERVIEW SECTION -->
       <div id="sec-overview">
         <div class="stat-row">
-          <div class="stat-c"><div class="sv" id="stat-status">—</div><div class="sl">Account Status</div></div>
+          <div class="stat-c"><div class="sv" id="stat-status"> </div><div class="sl">Account Status</div></div>
           <div class="stat-c"><div class="sv" id="stat-sessions">0</div><div class="sl">Sessions Completed</div></div>
           <div class="stat-c"><div class="sv" id="stat-tutor">None</div><div class="sl">Active Tutor</div></div>
           <div class="stat-c"><div class="sv" id="stat-term">Term 1</div><div class="sl">Current KE Term</div></div>
@@ -889,9 +895,9 @@ footer{background:linear-gradient(180deg,#0d0b06,#090704);border-top:1px solid r
           <div class="fr">
             <label>Preferred Plan</label>
             <select id="req-plan">
-              <option value="basic">Basic — KSh 3,500/month per subject</option>
-              <option value="premium">Premium (Exam Prep) — KSh 5,500/month per subject</option>
-              <option value="group">Group Session — KSh 2,200/month per student</option>
+              <option value="basic">Basic: KSh 3,500/month per subject</option>
+              <option value="premium">Premium Exam Prep: KSh 5,500/month per subject</option>
+              <option value="group">Group Session: KSh 2,200/month per student</option>
             </select>
           </div>
           <div class="fr">
@@ -943,21 +949,21 @@ footer{background:linear-gradient(180deg,#0d0b06,#090704);border-top:1px solid r
           <div class="term-item">
             <div>
               <div class="term-name">Term 1</div>
-              <div class="term-dates">January — April 2025</div>
+              <div class="term-dates">January to April 2025</div>
             </div>
             <span class="term-badge current">● Current</span>
           </div>
           <div class="term-item">
             <div>
               <div class="term-name">Term 2</div>
-              <div class="term-dates">May — August 2025</div>
+              <div class="term-dates">May to August 2025</div>
             </div>
             <span class="term-badge upcoming">Upcoming</span>
           </div>
           <div class="term-item">
             <div>
               <div class="term-name">Term 3</div>
-              <div class="term-dates">September — November 2025</div>
+              <div class="term-dates">September to November 2025</div>
             </div>
             <span class="term-badge upcoming">Upcoming</span>
           </div>
@@ -972,7 +978,7 @@ footer{background:linear-gradient(180deg,#0d0b06,#090704);border-top:1px solid r
 
       <!-- SUBJECTS & PRICING SECTION -->
       <div id="sec-subjects" class="hidden">
-        <h2 style="font-family:var(--fd);font-size:1.4rem;margin-bottom:8px;">📚 Subject Prices — KSh</h2>
+        <h2 style="font-family:var(--fd);font-size:1.4rem;margin-bottom:8px;">📚 Subject Prices (KSh)</h2>
         <p style="font-size:13px;color:var(--g600);margin-bottom:24px;">All prices in Kenyan Shillings per month per subject. Basic plan rates shown.</p>
         <div class="card" style="max-width:680px;">
           <div style="font-weight:700;font-size:13px;margin-bottom:16px;color:var(--g600);">SECONDARY (Form 1–4 / KCSE)</div>
@@ -985,7 +991,7 @@ footer{background:linear-gradient(180deg,#0d0b06,#090704);border-top:1px solid r
 
       <!-- PAYMENTS SECTION -->
       <div id="sec-payments" class="hidden">
-        <h2 style="font-family:var(--fd);font-size:1.4rem;margin-bottom:8px;">💳 Payments — KSh</h2>
+        <h2 style="font-family:var(--fd);font-size:1.4rem;margin-bottom:8px;">💳 Payments (KSh)</h2>
         <p style="font-size:13px;color:var(--g600);margin-bottom:24px;">Record your M-Pesa or bank payment below. Our team confirms within 24 hours.</p>
         <div id="payment-history"></div>
         <div class="card" style="max-width:520px;margin-top:20px;">
@@ -1076,7 +1082,7 @@ var PRIMARY_PRICES = [
 var KE_REVIEWS = [
   {text:'"Our son was preparing for the KCSE and was really struggling with Chemistry. HPS matched us with a brilliant tutor in Nairobi within a day. He sat the exam with confidence."',name:'Mrs. Wanjiku Mwangi',role:'Parent · Nairobi, Kenya 🇰🇪'},
   {text:'"My daughter was struggling with the CBC curriculum in Mombasa. HPS matched us with a tutor who understood the new assessment model well. Her grades recovered within a term."',name:'Mrs. Joyce Kamau',role:'Parent · Mombasa, Kenya 🇰🇪'},
-  {text:'"The tutor knew the new CBC strands properly — not just the old syllabus. My son finally understands integrated learning. Absolutely worth every shilling."',name:'Mr. David Ochieng',role:'Parent · Kisumu, Kenya 🇰🇪'},
+  {text:'"The tutor knew the new CBC strands properly   not just the old syllabus. My son finally understands integrated learning. Absolutely worth every shilling."',name:'Mr. David Ochieng',role:'Parent · Kisumu, Kenya 🇰🇪'},
   {text:'"I needed CBC Grade 7 support for my son who joined JSS. HPS found a qualified tutor in Nakuru within 24 hours. The progress has been remarkable."',name:'Mrs. Faith Njoroge',role:'Parent · Nakuru, Kenya 🇰🇪'},
   {text:'"My twins needed KCPE preparation in Science and Maths. HPS delivered a tutor who handled both subjects and knew the exam format inside out."',name:'Mr. Peter Mutua',role:'Parent · Machakos, Kenya 🇰🇪'},
   {text:'"We are in Eldoret and finding a good CBC tutor locally was near impossible. HPS found us an excellent online tutor via Zoom. Best decision we made."',name:'Mrs. Grace Chebet',role:'Parent · Eldoret, Kenya 🇰🇪'}
@@ -1280,7 +1286,7 @@ async function doLogin() {
       // First-time KE login: create parent record tagged to Kenya
       await db('hps_parents','POST',{ user_id: user.id, state: '', country_code: 'ke', registration_path: 'ke' });
     } else if (parents[0].country_code !== 'ke') {
-      // Parent registered on another portal — still allow login but tag
+      // Parent registered on another portal   still allow login but tag
       await db('hps_parents?user_id=eq.'+user.id,'PATCH',{ country_code: 'ke' }).catch(function(){});
     }
     await db('hps_users?id=eq.'+user.id,'PATCH',{ last_login: new Date().toISOString() }).catch(function(){});
@@ -1395,9 +1401,9 @@ async function loadTutorSummary() {
       return;
     }
     var e = engs[0]; var t = e.hps_tutors || {};
-    var fee = e.monthly_fee ? 'KSh ' + Math.round(e.monthly_fee * KE.rateToNGN / 1000).toFixed(0) + ',000/mo' : '—';
+    var fee = e.monthly_fee ? 'KSh ' + Math.round(e.monthly_fee * KE.rateToNGN / 1000).toFixed(0) + ',000/mo' : ' ';
     // Convert NGN to KES: monthly_fee stored in NGN, we multiply by rate
-    var feeKES = e.monthly_fee ? 'KSh ' + Math.round(e.monthly_fee * KE.rateToNGN).toLocaleString() + '/month' : '—';
+    var feeKES = e.monthly_fee ? 'KSh ' + Math.round(e.monthly_fee * KE.rateToNGN).toLocaleString() + '/month' : ' ';
     el.innerHTML = '<div style="display:flex;align-items:center;gap:14px;margin-bottom:14px;">' +
       '<div style="width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,#1a1408,#3a2c0a);display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;color:var(--yellow);">' +
       (t.full_name||'T').split(' ').map(w=>w[0]).slice(0,2).join('') + '</div>' +
@@ -1418,7 +1424,7 @@ async function loadPaymentSummary() {
     if (!pays || !pays.length) { el.innerHTML = '<div style="color:var(--g400);font-size:13px;">No payments recorded yet.</div>'; return; }
     el.innerHTML = pays.map(function(p) {
       var amtKES = 'KSh ' + Math.round(p.amount * KE.rateToNGN).toLocaleString();
-      return '<div class="term-item"><div><div class="term-name">' + amtKES + '</div><div class="term-dates">' + (p.month_covered||'—') + '</div></div>' +
+      return '<div class="term-item"><div><div class="term-name">' + amtKES + '</div><div class="term-dates">' + (p.month_covered||' ') + '</div></div>' +
         '<span class="term-badge '+(p.admin_confirmed?'current':'upcoming')+'">'+(p.admin_confirmed?'✓ Confirmed':'Pending')+'</span></div>';
     }).join('');
   } catch(e) {}
@@ -1471,7 +1477,7 @@ async function loadTutorDetail() {
       el.innerHTML = '<div class="al al-i" style="max-width:500px;">You have no active tutor yet. <a href="#" onclick="showSection(\'request\',null)" style="color:var(--ydark);font-weight:600;">Request one here →</a></div>'; return;
     }
     var e = engs[0]; var t = e.hps_tutors || {};
-    var feeKES = e.monthly_fee ? 'KSh ' + Math.round(e.monthly_fee * KE.rateToNGN).toLocaleString() + '/month' : '—';
+    var feeKES = e.monthly_fee ? 'KSh ' + Math.round(e.monthly_fee * KE.rateToNGN).toLocaleString() + '/month' : ' ';
     el.innerHTML = '<div class="card" style="max-width:520px;">' +
       '<div style="display:flex;align-items:center;gap:16px;margin-bottom:20px;">' +
       '<div style="width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,#006600,#004400);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700;color:#fff;">' +
@@ -1481,10 +1487,10 @@ async function loadTutorDetail() {
       '<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;font-size:13px;">' +
       '<div><strong>Subjects:</strong><br>' + (t.subjects||[]).join(', ') + '</div>' +
       '<div><strong>Location:</strong><br>' + (t.state||'Kenya') + '</div>' +
-      '<div><strong>Qualification:</strong><br>' + (t.degree||'—') + '</div>' +
+      '<div><strong>Qualification:</strong><br>' + (t.degree||' ') + '</div>' +
       '<div><strong>Monthly Fee:</strong><br><span style="color:var(--ydark);font-weight:700;">' + feeKES + '</span></div>' +
       '</div>' +
-      (!e.parent_confirmed ? '<div class="al al-i" style="margin-top:20px;">Confirm this tutor to start sessions. <button class="btn btn-p" style="padding:8px 18px;font-size:13px;margin-left:8px;" onclick="confirmTutor(\''+e.id+'\')">Confirm Tutor</button></div>' : '<div style="margin-top:16px;color:var(--green);font-weight:600;">✓ Tutor confirmed — sessions active</div>') +
+      (!e.parent_confirmed ? '<div class="al al-i" style="margin-top:20px;">Confirm this tutor to start sessions. <button class="btn btn-p" style="padding:8px 18px;font-size:13px;margin-left:8px;" onclick="confirmTutor(\''+e.id+'\')">Confirm Tutor</button></div>' : '<div style="margin-top:16px;color:var(--green);font-weight:600;">✓ Tutor confirmed   sessions active</div>') +
       '</div>';
   } catch(e) { el.innerHTML = '<div class="al al-e">Error: ' + e.message + '</div>'; }
 }
@@ -1518,15 +1524,15 @@ async function loadSessions() {
     el.innerHTML = '<div class="twrap"><table><thead><tr><th>Date</th><th>Time</th><th>Status</th><th>Your Confirmation</th></tr></thead><tbody>' +
       sessions.map(function(s) {
         var statusColor = s.status==='completed'?'var(--green)':s.status==='upcoming'?'var(--ydark)':'var(--g400)';
-        return '<tr><td>'+s.session_date+'</td><td>'+(s.session_time||'—')+'</td>' +
+        return '<tr><td>'+s.session_date+'</td><td>'+(s.session_time||' ')+'</td>' +
           '<td><span style="color:'+statusColor+';font-weight:600;">'+s.status+'</span></td>' +
-          '<td>'+(s.parent_confirmed?'<span style="color:var(--green);font-weight:600;">✓ Confirmed</span>':'—')+'</td></tr>';
+          '<td>'+(s.parent_confirmed?'<span style="color:var(--green);font-weight:600;">✓ Confirmed</span>':' ')+'</td></tr>';
       }).join('') + '</tbody></table></div>';
   } catch(e) { el.innerHTML = '<div class="al al-e">Error: '+e.message+'</div>'; }
 }
 
 function loadTerms() {
-  // Static Kenya terms — already rendered in HTML
+  // Static Kenya terms   already rendered in HTML
 }
 
 function loadSubjectPrices() {
@@ -1552,7 +1558,7 @@ async function loadPayments() {
     el.innerHTML = '<div class="twrap"><table><thead><tr><th>Amount (KSh)</th><th>Month</th><th>Status</th><th>Date</th></tr></thead><tbody>' +
       pays.map(function(p) {
         var amtKES = 'KSh ' + Math.round(p.amount * KE.rateToNGN).toLocaleString();
-        return '<tr><td style="font-weight:700;color:var(--ydark);">'+amtKES+'</td><td>'+(p.month_covered||'—')+'</td>' +
+        return '<tr><td style="font-weight:700;color:var(--ydark);">'+amtKES+'</td><td>'+(p.month_covered||' ')+'</td>' +
           '<td><span style="color:'+(p.admin_confirmed?'var(--green)':'var(--ydark)')+';font-weight:600;">'+(p.admin_confirmed?'✓ Confirmed':'Pending')+'</span></td>' +
           '<td style="color:var(--g600);">'+(p.created_at||'').split('T')[0]+'</td></tr>';
       }).join('') + '</tbody></table></div>';
@@ -1587,7 +1593,7 @@ async function recordKEPayment() {
       await db('hps_notifications','POST',{
         user_id: admin[0].id,
         title: 'Payment Claimed (Kenya)',
-        message: (currentUser.full_name||'A Kenya parent') + ' has recorded a payment of KSh '+amtKES.toLocaleString()+' for '+month+'. Ref: '+(ref||'—')+'. Please confirm.'
+        message: (currentUser.full_name||'A Kenya parent') + ' has recorded a payment of KSh '+amtKES.toLocaleString()+' for '+month+'. Ref: '+(ref||' ')+'. Please confirm.'
       });
     }
     showDashAlert('Payment recorded. Our team will confirm within 24 hours.','s');
@@ -1633,7 +1639,7 @@ async function submitKERequest() {
     if (admin && admin[0]) {
       await db('hps_notifications','POST',{
         user_id: admin[0].id,
-        title: '🇰🇪 New Request — Kenya',
+        title: '🇰🇪 New Request: Kenya',
         message: (currentUser.full_name||'A parent') + ' in '+county+' needs a tutor for '+childName+' ('+grade+'). Subjects: '+subjectArr.slice(0,3).join(', ')+'. Plan: '+plan+'. Match within 48hr.'
       });
     }
