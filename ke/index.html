@@ -1,0 +1,1524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Home Prep School Kenya — Expert CBC Tutors | KCPE & KCSE Preparation</title>
+<meta name="description" content="Kenya's trusted home tutoring platform. Expert tutors for CBC, KCPE and KCSE preparation across Nairobi, Mombasa, Kisumu and beyond."/>
+<link rel="canonical" href="https://homeprepschool.com/ke/"/>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --black:#080808;--white:#fffdf4;
+  --yellow:#F5C800;--ydark:#B89500;--ymid:#D4A800;--ylight:#FFFBEA;--ypale:#FFF5C0;
+  --g50:#f9f9f7;--g100:#f2f2f0;--g200:#e4e4e0;--g300:#ccc;--g400:#999;--g600:#5a5a5a;--g800:#1a1a1a;
+  --red:#B91C1C;--green:#166534;
+  --ke-red:#bb1620;--ke-green:#006600;--ke-black:#000;
+  --ease:cubic-bezier(0.16,1,0.3,1);
+  --sh1:0 1px 3px rgba(0,0,0,.06);--sh2:0 4px 16px rgba(0,0,0,.08);--sh3:0 12px 40px rgba(0,0,0,.12);
+  --fd:'Playfair Display',Georgia,serif;--fb:'DM Sans',system-ui,sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{font-family:var(--fb);color:var(--black);background:linear-gradient(180deg,#fffef8 0%,#fffcf0 50%,#fffef8 100%);background-color:#fffdf4;overflow-x:hidden;}
+input,select,textarea{font-family:var(--fb);font-size:14px;width:100%;padding:12px 16px;border:1.5px solid var(--g200);border-radius:10px;outline:none;transition:border-color .2s,box-shadow .2s;background:var(--white);color:var(--black);-webkit-appearance:none;}
+input:focus,select:focus,textarea:focus{border-color:var(--ymid);box-shadow:0 0 0 3px rgba(212,168,0,.12);}
+label{display:block;font-size:11px;font-weight:700;color:var(--g600);margin-bottom:7px;letter-spacing:.4px;text-transform:uppercase;}
+.fr{margin-bottom:18px;}
+.btn{display:inline-flex;align-items:center;justify-content:center;padding:13px 28px;border-radius:10px;font-family:var(--fb);font-size:14px;font-weight:600;cursor:pointer;border:none;transition:all .2s var(--ease);text-decoration:none;letter-spacing:.2px;white-space:nowrap;}
+.btn-p{background:var(--yellow);color:var(--black);}
+.btn-p:hover{background:var(--ymid);transform:translateY(-1px);box-shadow:0 4px 14px rgba(212,168,0,.4);}
+.btn-d{background:var(--black);color:var(--white);}
+.btn-d:hover{background:#222;transform:translateY(-1px);}
+.btn-o{background:transparent;color:var(--black);border:1.5px solid rgba(0,0,0,.18);}
+.btn-o:hover{background:var(--black);color:var(--white);border-color:var(--black);}
+.btn-grn{background:var(--green);color:var(--white);}
+.btn-red{background:var(--red);color:var(--white);}
+.hidden{display:none!important;}
+.card{background:var(--white);border:1px solid var(--g200);border-radius:14px;padding:24px;box-shadow:var(--sh1);}
+.al{padding:12px 16px;border-radius:10px;font-size:13px;font-weight:500;margin-bottom:16px;}
+.al-e{background:#FEF2F2;color:#991B1B;border:1px solid #FECACA;}
+.al-s{background:#F0FDF4;color:#166534;border:1px solid #BBF7D0;}
+.al-i{background:var(--ylight);color:var(--ydark);border:1px solid var(--ypale);}
+
+/* ── NAV ── */
+nav{position:fixed;top:0;left:0;right:0;z-index:1000;padding:16px 40px;display:flex;align-items:center;justify-content:space-between;transition:all .3s;background:rgba(255,253,244,.96);backdrop-filter:blur(12px);border-bottom:1px solid rgba(212,168,0,.12);}
+@media(max-width:768px){nav{padding:14px 20px;}}
+.nlogo{font-family:var(--fd);font-size:1.25rem;font-weight:800;color:var(--black);text-decoration:none;display:flex;align-items:center;gap:8px;}
+.nlogo-flag{font-size:1.1rem;}
+.nlinks{display:flex;gap:28px;align-items:center;}
+@media(max-width:768px){.nlinks{display:none;}}
+.nlinks a{text-decoration:none;color:var(--g800);font-size:13.5px;font-weight:500;transition:color .2s;}
+.nlinks a:hover{color:var(--ydark);}
+.nav-ctas{display:flex;gap:10px;align-items:center;}
+@media(max-width:768px){.nav-ctas .btn-o{display:none;}}
+.hamburger{display:none;flex-direction:column;gap:5px;cursor:pointer;padding:4px;}
+@media(max-width:768px){.hamburger{display:flex;}}
+.hamburger span{width:22px;height:2px;background:var(--g800);border-radius:2px;display:block;}
+.mob-nav-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:1999;}
+.mob-nav-overlay.open{display:block;}
+.mob-nav-drawer{position:fixed;top:0;right:-300px;width:280px;height:100%;background:var(--white);z-index:2000;padding:24px 20px;display:flex;flex-direction:column;gap:4px;overflow-y:auto;box-shadow:-4px 0 24px rgba(0,0,0,.12);transition:right .3s var(--ease);}
+.mob-nav-drawer.open{right:0;}
+.mob-nav-close{align-self:flex-end;background:var(--g100);border:none;width:32px;height:32px;border-radius:50%;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;margin-bottom:12px;}
+.mob-nav-drawer a{display:block;padding:13px 12px;font-size:15px;font-weight:500;color:var(--g800);text-decoration:none;border-radius:8px;transition:background .15s;}
+.mob-nav-drawer a:hover{background:var(--g100);}
+.mob-nav-cta{display:flex;flex-direction:column;gap:10px;margin-top:16px;padding-top:16px;border-top:1px solid var(--g200);}
+
+/* ── HERO ── */
+.hero-s{min-height:100vh;display:flex;align-items:center;position:relative;background:linear-gradient(135deg,#0d0a04 0%,#1a1407 40%,#0d0b06 100%);overflow:hidden;padding-top:80px;}
+.hero-s::before{content:'';position:absolute;top:-300px;right:-200px;width:700px;height:700px;border-radius:50%;background:radial-gradient(circle,rgba(212,168,0,.16) 0%,transparent 65%);pointer-events:none;}
+.hero-s::after{content:'';position:absolute;bottom:-200px;left:-100px;width:500px;height:500px;border-radius:50%;background:radial-gradient(circle,rgba(0,102,0,.08) 0%,transparent 65%);pointer-events:none;}
+.hero-wrap{max-width:1240px;margin:0 auto;padding:80px 40px;display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center;position:relative;z-index:2;width:100%;}
+@media(max-width:900px){.hero-wrap{grid-template-columns:1fr;padding:60px 24px;gap:40px;}}
+.heyebrow{display:inline-flex;align-items:center;gap:8px;background:rgba(212,168,0,.10);border:1px solid rgba(180,130,0,.3);color:var(--yellow);font-size:11px;font-weight:700;padding:7px 14px;border-radius:30px;margin-bottom:24px;letter-spacing:.6px;text-transform:uppercase;}
+.pdot{width:6px;height:6px;border-radius:50%;background:var(--ymid);animation:pdot 2s infinite;}
+@keyframes pdot{0%,100%{opacity:1;transform:scale(1);}50%{opacity:.5;transform:scale(.7);}}
+.hero-s h1{font-family:var(--fd);font-size:clamp(2.2rem,4vw,3.6rem);font-weight:700;line-height:1.04;color:var(--white);margin-bottom:22px;letter-spacing:-.03em;}
+.hero-s h1 em{font-style:italic;color:var(--yellow);}
+.hdesc{font-size:15px;color:rgba(255,255,255,.65);line-height:1.75;margin-bottom:32px;max-width:480px;}
+.hacts{display:flex;gap:14px;flex-wrap:wrap;}
+.hright{position:relative;}
+.ke-flag-stripe{position:absolute;top:0;right:0;width:4px;height:100%;background:linear-gradient(180deg,var(--ke-black) 33%,var(--ke-red) 33%,var(--ke-red) 67%,var(--ke-green) 67%);border-radius:2px;opacity:.4;}
+.hero-stats{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:32px;}
+.hstat{background:rgba(255,255,255,.06);border:1px solid rgba(212,168,0,.15);border-radius:14px;padding:20px;}
+.hstat-n{font-family:var(--fd);font-size:2rem;font-weight:800;color:var(--yellow);letter-spacing:-.03em;}
+.hstat-l{font-size:12px;color:rgba(255,255,255,.5);margin-top:4px;font-weight:500;}
+.htrust{display:flex;align-items:center;gap:12px;margin-top:28px;padding-top:20px;border-top:1px solid rgba(212,168,0,.15);}
+.htrust-avs{display:flex;}
+.htrust-av{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#1a1408,#3a2c0a);border:2px solid rgba(212,168,0,.4);margin-right:-8px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--yellow);}
+.htrust-txt{font-size:12px;color:rgba(255,255,255,.55);line-height:1.4;}
+.htrust-txt strong{color:var(--yellow);}
+.hero-bottom-line{position:absolute;bottom:0;left:0;right:0;height:3px;background:linear-gradient(90deg,transparent,var(--ydark) 30%,var(--yellow) 50%,var(--ydark) 70%,transparent);}
+
+/* ── KE CURRICULUM BANNER ── */
+.curric-banner{background:linear-gradient(135deg,#006600 0%,#004400 100%);padding:48px 40px;text-align:center;}
+@media(max-width:768px){.curric-banner{padding:36px 24px;}}
+.curric-title{font-family:var(--fd);font-size:clamp(1.4rem,3vw,2rem);font-weight:700;color:#fff;margin-bottom:16px;}
+.curric-pills{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-bottom:24px;}
+.cpill{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.25);color:#fff;padding:8px 20px;border-radius:30px;font-size:13px;font-weight:600;letter-spacing:.3px;}
+.curric-desc{font-size:14px;color:rgba(255,255,255,.7);max-width:600px;margin:0 auto;}
+
+/* ── HOW IT WORKS ── */
+.section{padding:96px 40px;}
+@media(max-width:768px){.section{padding:64px 24px;}}
+.section-inner{max-width:1200px;margin:0 auto;}
+.section-label{font-size:11px;font-weight:700;color:var(--ymid);letter-spacing:2px;text-transform:uppercase;margin-bottom:14px;}
+.section-title{font-family:var(--fd);font-size:clamp(1.8rem,3.2vw,2.6rem);font-weight:700;line-height:1.1;letter-spacing:-.025em;margin-bottom:16px;}
+.section-sub{font-size:15px;color:var(--g600);line-height:1.75;max-width:580px;}
+.steps-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:56px;}
+@media(max-width:768px){.steps-grid{grid-template-columns:1fr;}}
+.step-card{padding:32px 28px;border:1px solid var(--g200);border-radius:18px;background:var(--white);position:relative;overflow:hidden;transition:all .3s var(--ease);}
+.step-card:hover{transform:translateY(-4px);box-shadow:var(--sh2);border-color:rgba(212,168,0,.4);}
+.step-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--yellow),var(--ydark));transform:scaleX(0);transform-origin:left;transition:transform .3s var(--ease);}
+.step-card:hover::before{transform:scaleX(1);}
+.step-num{width:44px;height:44px;border-radius:12px;background:var(--ylight);border:1px solid rgba(212,168,0,.25);display:flex;align-items:center;justify-content:center;font-family:var(--fd);font-size:1.2rem;font-weight:800;color:var(--ydark);margin-bottom:20px;}
+.step-title{font-family:var(--fd);font-size:1.15rem;font-weight:700;margin-bottom:10px;}
+.step-desc{font-size:13.5px;color:var(--g600);line-height:1.7;}
+
+/* ── PRICING ── */
+.pricing-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:48px;}
+@media(max-width:768px){.pricing-grid{grid-template-columns:1fr;}}
+.pcard{border:2px solid var(--g200);border-radius:20px;padding:32px;background:var(--white);transition:all .3s var(--ease);}
+.pcard:hover{border-color:var(--ymid);box-shadow:var(--sh2);}
+.pcard.featured{border-color:var(--yellow);background:var(--ylight);}
+.pcard-label{font-size:11px;font-weight:700;color:var(--ymid);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:12px;}
+.pcard-title{font-family:var(--fd);font-size:1.5rem;font-weight:800;margin-bottom:8px;}
+.pcard-price{font-family:var(--fd);font-size:2.5rem;font-weight:800;color:var(--ydark);margin-bottom:6px;}
+.pcard-price span{font-size:1rem;font-weight:500;color:var(--g600);}
+.pcard-sub{font-size:13px;color:var(--g600);margin-bottom:24px;}
+.pcard-features{list-style:none;display:flex;flex-direction:column;gap:10px;margin-bottom:28px;}
+.pcard-features li{font-size:13.5px;color:var(--g800);display:flex;align-items:flex-start;gap:10px;padding-left:2px;}
+.pcard-features li::before{content:'✓';color:var(--green);font-weight:700;flex-shrink:0;margin-top:1px;}
+
+/* ── TESTIMONIALS ── */
+.reviews-wrap{overflow:hidden;margin:0 -40px;}
+@media(max-width:768px){.reviews-wrap{margin:0 -24px;}}
+.reviews-track{display:flex;gap:18px;animation:scrollrev 60s linear infinite;width:max-content;padding:8px 40px 16px;}
+.reviews-track:hover{animation-play-state:paused;}
+@keyframes scrollrev{from{transform:translateX(0);}to{transform:translateX(-50%);}}
+.rcard{background:var(--white);border:1px solid rgba(212,168,0,.14);border-radius:18px;padding:28px 26px 24px;width:320px;flex-shrink:0;box-shadow:var(--sh1);}
+.rtop{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+.rstars{display:flex;gap:3px;}
+.rstar{width:13px;height:13px;background:linear-gradient(135deg,var(--yellow),var(--ymid));clip-path:polygon(50% 0%,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);}
+.rverif{display:inline-flex;align-items:center;gap:4px;font-size:9.5px;font-weight:700;color:var(--green);text-transform:uppercase;letter-spacing:.6px;background:rgba(22,101,52,.08);padding:3px 7px;border-radius:20px;}
+.rtxt{font-family:var(--fd);font-size:14px;line-height:1.55;color:#1a1a1a;margin-bottom:22px;font-weight:400;}
+.rauth{display:flex;align-items:center;gap:12px;padding-top:16px;border-top:1px solid rgba(212,168,0,.12);}
+.rav{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#1a1408,#3a2c0a);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--yellow);flex-shrink:0;box-shadow:inset 0 0 0 1px rgba(212,168,0,.4);}
+.rname{font-size:13px;font-weight:600;}
+.rrole{font-size:11px;color:var(--g600);margin-top:2px;}
+
+/* ── FAQ ── */
+.faqlist{max-width:700px;margin:0 auto;}
+.faqitem{border-bottom:1px solid var(--g200);}
+.faqitem:hover .faqq{color:var(--ydark);}
+.faqq{width:100%;background:none;border:none;padding:20px 0;font-size:14.5px;font-weight:500;text-align:left;cursor:pointer;display:flex;justify-content:space-between;align-items:center;font-family:var(--fb);color:var(--black);gap:16px;}
+.faqtog{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#1a1508,#261e09);border:1px solid rgba(212,168,0,.25);display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .2s;font-size:16px;color:rgba(212,168,0,.7);}
+.faqtog.open{background:linear-gradient(135deg,#c9960a,#e8b800);color:#080808;transform:rotate(45deg);}
+.faqa{font-size:14px;color:var(--g600);line-height:1.8;padding-bottom:20px;display:none;}
+.faqa.open{display:block;}
+
+/* ── FOOTER ── */
+footer{background:linear-gradient(180deg,#0d0b06,#090704);border-top:1px solid rgba(212,168,0,.2);padding:64px 40px 32px;}
+@media(max-width:768px){footer{padding:48px 24px 24px;}}
+.fin{max-width:1200px;margin:0 auto;}
+.fgrid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:48px;margin-bottom:48px;}
+@media(max-width:900px){.fgrid{grid-template-columns:1fr 1fr;gap:32px;}}
+@media(max-width:560px){.fgrid{grid-template-columns:1fr;}}
+.flogo{font-family:var(--fd);font-size:1.2rem;font-weight:800;color:var(--white);margin-bottom:14px;}
+.fdesc{font-size:13px;color:rgba(255,255,255,.38);line-height:1.9;max-width:280px;}
+.fct{font-size:10px;font-weight:700;color:rgba(255,255,255,.35);margin-bottom:18px;text-transform:uppercase;letter-spacing:1px;}
+.flinks{list-style:none;}
+.flinks li{margin-bottom:12px;}
+.flinks a{text-decoration:none;color:rgba(255,255,255,.45);font-size:13px;transition:color .2s;}
+.flinks a:hover{color:var(--yellow);}
+.fbot{border-top:1px solid rgba(212,168,0,.12);padding-top:24px;display:flex;justify-content:space-between;align-items:center;font-size:12px;color:rgba(255,255,255,.25);}
+
+/* ── CTA BAR ── */
+.cta-bar{background:linear-gradient(135deg,#0a0804,#1a1407);padding:80px 40px;position:relative;overflow:hidden;text-align:center;}
+.cta-bar::before{content:'';position:absolute;top:-200px;left:50%;transform:translateX(-50%);width:600px;height:600px;border-radius:50%;background:radial-gradient(circle,rgba(212,168,0,.12) 0%,transparent 65%);pointer-events:none;}
+.cta-title{font-family:var(--fd);font-size:clamp(2rem,4vw,3rem);font-weight:800;color:var(--white);margin-bottom:14px;letter-spacing:-.025em;position:relative;z-index:1;}
+.cta-title em{font-style:italic;color:var(--yellow);}
+.cta-sub{font-size:15px;color:rgba(255,255,255,.55);margin-bottom:36px;position:relative;z-index:1;}
+.cta-acts{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;position:relative;z-index:1;}
+
+/* ── AUTH MODAL ── */
+.mov{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:2000;display:flex;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(4px);}
+.mbox{background:var(--white);border-radius:20px;padding:32px 24px;width:100%;max-width:460px;max-height:92vh;overflow-y:auto;position:relative;box-shadow:var(--sh3);}
+.mclose{position:absolute;top:16px;right:18px;width:30px;height:30px;border-radius:50%;background:var(--g100);border:none;font-size:18px;cursor:pointer;color:var(--g600);display:flex;align-items:center;justify-content:center;transition:background .2s;}
+.mclose:hover{background:var(--g200);}
+.mtit{font-family:var(--fd);font-size:1.65rem;font-weight:800;margin-bottom:6px;text-align:center;letter-spacing:-.02em;}
+.msub{font-size:13px;color:var(--g600);margin-bottom:28px;text-align:center;}
+.tabsw{display:flex;background:var(--g100);border-radius:10px;padding:4px;margin-bottom:24px;}
+.tabbtn{flex:1;padding:9px;border:none;background:none;border-radius:8px;font-family:var(--fb);font-size:13px;font-weight:600;cursor:pointer;transition:all .2s;color:var(--g600);}
+.tabbtn.active{background:var(--white);box-shadow:0 1px 6px rgba(0,0,0,.09);color:var(--black);}
+
+/* ── DASHBOARD ── */
+#page-dashboard{display:none;min-height:100vh;padding-top:80px;}
+.dash-layout{display:grid;grid-template-columns:240px 1fr;min-height:calc(100vh - 80px);}
+@media(max-width:900px){.dash-layout{grid-template-columns:1fr;}}
+.sidebar{background:var(--white);border-right:1px solid var(--g200);padding:32px 0;}
+@media(max-width:900px){.sidebar{display:none;}}
+.sidebar-logo{padding:0 24px 24px;border-bottom:1px solid var(--g200);margin-bottom:16px;}
+.sidebar-logo .slogo{font-family:var(--fd);font-size:1.1rem;font-weight:800;}
+.sidebar-logo .scc{font-size:11px;color:var(--g600);margin-top:3px;}
+.snav{list-style:none;}
+.snav li a{display:flex;align-items:center;gap:12px;padding:12px 24px;font-size:14px;font-weight:500;color:var(--g600);text-decoration:none;transition:all .15s;border-left:3px solid transparent;}
+.snav li a:hover,.snav li a.active{color:var(--black);background:var(--g50);border-left-color:var(--yellow);}
+.snav li a span{font-size:16px;}
+.dash-main{padding:32px;background:var(--g50);overflow-y:auto;}
+@media(max-width:768px){.dash-main{padding:20px 16px;}}
+.dash-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:28px;flex-wrap:wrap;gap:12px;}
+.dash-greeting{font-family:var(--fd);font-size:1.5rem;font-weight:700;letter-spacing:-.02em;}
+.dash-sub{font-size:13px;color:var(--g600);margin-top:3px;}
+.dash-country-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(0,102,0,.08);border:1px solid rgba(0,102,0,.2);color:#004400;padding:5px 12px;border-radius:20px;font-size:12px;font-weight:700;}
+.stat-row{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:28px;}
+@media(max-width:900px){.stat-row{grid-template-columns:1fr 1fr;}}
+@media(max-width:480px){.stat-row{grid-template-columns:1fr;}}
+.stat-c{background:var(--white);border:1px solid var(--g200);border-radius:14px;padding:20px;box-shadow:var(--sh1);}
+.stat-c .sv{font-family:var(--fd);font-size:2rem;font-weight:800;color:var(--black);}
+.stat-c .sl{font-size:12px;color:var(--g600);margin-top:4px;}
+.dash-panels{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+@media(max-width:900px){.dash-panels{grid-template-columns:1fr;}}
+.panel{background:var(--white);border:1px solid var(--g200);border-radius:14px;padding:24px;box-shadow:var(--sh1);}
+.panel-title{font-family:var(--fd);font-size:1.1rem;font-weight:700;margin-bottom:16px;display:flex;align-items:center;gap:8px;}
+.term-item{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--g100);}
+.term-item:last-child{border-bottom:none;}
+.term-name{font-weight:600;font-size:14px;}
+.term-dates{font-size:12px;color:var(--g600);}
+.term-badge{font-size:11px;font-weight:700;padding:3px 10px;border-radius:20px;}
+.term-badge.current{background:rgba(22,101,52,.1);color:var(--green);}
+.term-badge.upcoming{background:var(--g100);color:var(--g600);}
+.subj-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.subj-item{background:var(--g50);border:1px solid var(--g200);border-radius:10px;padding:12px;display:flex;justify-content:space-between;align-items:center;}
+.subj-name{font-size:13px;font-weight:600;}
+.subj-price{font-size:12px;color:var(--ydark);font-weight:700;}
+.mob-nav-bottom{position:fixed;bottom:0;left:0;right:0;background:var(--white);border-top:1px solid var(--g200);padding:8px;display:none;z-index:500;gap:4px;}
+@media(max-width:900px){.mob-nav-bottom.show{display:flex;}}
+.mob-nav-btn{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 6px;background:none;border:none;cursor:pointer;border-radius:8px;font-size:10px;font-weight:600;color:var(--g600);font-family:var(--fb);transition:all .15s;}
+.mob-nav-btn.active{color:var(--ydark);}
+.mob-nav-btn span:first-child{font-size:18px;}
+/* Tutor request form */
+.req-steps{display:flex;gap:8px;margin-bottom:24px;}
+.req-step{flex:1;height:4px;border-radius:2px;background:var(--g200);transition:background .3s;}
+.req-step.done{background:var(--yellow);}
+.req-step.active{background:var(--ymid);}
+/* Notification bell */
+.notif-wrap{position:relative;cursor:pointer;}
+.notif-badge{position:absolute;top:0;right:0;width:16px;height:16px;border-radius:50%;background:var(--red);color:#fff;font-size:9px;font-weight:800;display:none;align-items:center;justify-content:center;}
+.notif-drop{position:absolute;top:44px;right:0;width:300px;background:var(--white);border:1px solid var(--g200);border-radius:14px;box-shadow:var(--sh3);z-index:500;display:none;overflow:hidden;}
+.notif-drop.open{display:block;}
+.notif-hd{padding:14px 16px;border-bottom:1px solid var(--g200);font-weight:700;font-size:14px;}
+.notif-item{padding:12px 16px;border-bottom:1px solid var(--g100);cursor:pointer;transition:background .15s;}
+.notif-item:hover{background:var(--g50);}
+.notif-item:last-child{border-bottom:none;}
+.notif-title{font-size:13px;font-weight:600;}
+.notif-msg{font-size:12px;color:var(--g600);margin-top:2px;line-height:1.4;}
+.notif-time{font-size:11px;color:var(--g400);margin-top:4px;}
+/* KE theme accent line */
+.ke-accent{height:4px;background:linear-gradient(90deg,var(--ke-black) 33%,var(--ke-red) 33%,var(--ke-red) 67%,var(--ke-green) 67%);width:100%;flex-shrink:0;}
+</style>
+</head>
+<body>
+
+<!-- ──────────────── LANDING PAGE ──────────────── -->
+<div id="page-landing">
+
+<!-- NAV -->
+<nav id="main-nav">
+  <a href="/ke/" class="nlogo">
+    <span class="nlogo-flag">🇰🇪</span>
+    Home Prep School <span style="opacity:.5;font-size:.85rem;margin-left:4px;">Kenya</span>
+  </a>
+  <div class="nlinks">
+    <a href="#how-it-works">How It Works</a>
+    <a href="#curriculum">CBC Curriculum</a>
+    <a href="#pricing">Pricing</a>
+    <a href="#faq">FAQ</a>
+    <a href="https://homeprepschool.com">Nigeria Site</a>
+  </div>
+  <div class="nav-ctas">
+    <button class="btn btn-o" onclick="openAuth('login')" style="padding:10px 20px;font-size:13px;">Sign In</button>
+    <button class="btn btn-p" onclick="openAuth('register')" style="padding:10px 20px;font-size:13px;">Get Started</button>
+  </div>
+  <div class="hamburger" onclick="openMobNav()">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<!-- MOBILE NAV -->
+<div class="mob-nav-overlay" id="mob-nav-overlay" onclick="closeMobNav()"></div>
+<div class="mob-nav-drawer" id="mob-nav-drawer">
+  <button class="mob-nav-close" onclick="closeMobNav()">✕</button>
+  <a href="#how-it-works" onclick="closeMobNav()">How It Works</a>
+  <a href="#curriculum" onclick="closeMobNav()">CBC Curriculum</a>
+  <a href="#pricing" onclick="closeMobNav()">Pricing</a>
+  <a href="#faq" onclick="closeMobNav()">FAQ</a>
+  <a href="https://homeprepschool.com" onclick="closeMobNav()">Nigeria Site 🇳🇬</a>
+  <div class="mob-nav-cta">
+    <button class="btn btn-o" onclick="openAuth('login');closeMobNav();" style="width:100%;">Sign In</button>
+    <button class="btn btn-p" onclick="openAuth('register');closeMobNav();" style="width:100%;">Get Started Free</button>
+  </div>
+</div>
+
+<!-- HERO -->
+<section class="hero-s">
+  <div class="ke-accent" style="position:absolute;top:0;left:0;right:0;height:3px;z-index:3;"></div>
+  <div class="hero-wrap">
+    <div class="hleft">
+      <div class="heyebrow">
+        <span class="pdot"></span> Now Serving Kenya 🇰🇪
+      </div>
+      <h1>Expert tutors for <em>CBC, KCPE</em> &amp; KCSE</h1>
+      <p class="hdesc">Kenya's most trusted home tutoring platform. We match your child with qualified tutors who know the Competency Based Curriculum inside out — in Nairobi, Mombasa, Kisumu and beyond.</p>
+      <div class="hacts">
+        <button class="btn btn-p" onclick="openAuth('register')" style="padding:14px 32px;font-size:15px;">Find a Tutor — KSh 3,500+/mo</button>
+        <button class="btn" style="background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.2);padding:14px 24px;font-size:15px;" onclick="openAuth('login')">Parent Login →</button>
+      </div>
+      <div class="htrust" style="margin-top:32px;">
+        <div class="htrust-avs">
+          <div class="htrust-av">WM</div>
+          <div class="htrust-av">JK</div>
+          <div class="htrust-av">PN</div>
+        </div>
+        <div class="htrust-txt"><strong>430+ Kenyan families</strong> matched with tutors. <br>Rated 4.9 ★ across Nairobi, Mombasa &amp; beyond.</div>
+      </div>
+    </div>
+    <div class="hright">
+      <div class="hero-stats">
+        <div class="hstat">
+          <div class="hstat-n">CBC</div>
+          <div class="hstat-l">Certified tutors</div>
+        </div>
+        <div class="hstat">
+          <div class="hstat-n">48hr</div>
+          <div class="hstat-l">Match guarantee</div>
+        </div>
+        <div class="hstat">
+          <div class="hstat-n">KSh</div>
+          <div class="hstat-l">Local currency pricing</div>
+        </div>
+        <div class="hstat">
+          <div class="hstat-n">8+</div>
+          <div class="hstat-l">Counties covered</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="hero-bottom-line"></div>
+</section>
+
+<!-- CURRICULUM BANNER -->
+<div class="curric-banner" id="curriculum">
+  <div class="curric-title">Built for Kenya's Competency Based Curriculum</div>
+  <div class="curric-pills">
+    <span class="cpill">CBC / KICD</span>
+    <span class="cpill">KCPE Preparation</span>
+    <span class="cpill">KCSE Preparation</span>
+    <span class="cpill">Grade 1–9 (CBC)</span>
+    <span class="cpill">Form 1–4</span>
+    <span class="cpill">A-Level (Kenya)</span>
+    <span class="cpill">Kiswahili</span>
+    <span class="cpill">Sciences</span>
+    <span class="cpill">Mathematics</span>
+  </div>
+  <p class="curric-desc">Every tutor is assessed on current CBC competency strand requirements, assessment rubrics, and KNEC examination standards — not old 8-4-4 methods.</p>
+</div>
+
+<!-- HOW IT WORKS -->
+<section class="section" id="how-it-works">
+  <div class="section-inner">
+    <div style="text-align:center;margin-bottom:8px;">
+      <div class="section-label">The Process</div>
+      <div class="section-title">Three steps to your tutor</div>
+      <div class="section-sub" style="margin:0 auto;text-align:center;">Register in 2 minutes. We match. Your child learns.</div>
+    </div>
+    <div class="steps-grid">
+      <div class="step-card">
+        <div class="step-num">1</div>
+        <div class="step-title">Register &amp; tell us your needs</div>
+        <div class="step-desc">Create a free account, select your child's CBC grade or KCSE subjects, and set your location and schedule preferences. Takes under 3 minutes.</div>
+      </div>
+      <div class="step-card">
+        <div class="step-num">2</div>
+        <div class="step-title">We match you within 48 hours</div>
+        <div class="step-desc">Our team reviews your request and finds the best-fit tutor from our verified pool — screened for CBC knowledge, criminal record, and references. We notify you by WhatsApp.</div>
+      </div>
+      <div class="step-card">
+        <div class="step-num">3</div>
+        <div class="step-title">Confirm and begin sessions</div>
+        <div class="step-desc">Review the tutor's profile, confirm the match, and sessions begin on your agreed schedule. Track attendance, progress, and payments from your dashboard.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section class="section" id="pricing" style="background:var(--g50);padding-top:80px;padding-bottom:80px;">
+  <div class="section-inner">
+    <div class="section-label">Pricing</div>
+    <div class="section-title">Transparent pricing in Kenyan Shillings</div>
+    <div class="section-sub" style="max-width:560px;">No hidden fees. Prices are per subject, per month. All prices shown in KES.</div>
+    <div class="pricing-grid">
+      <div class="pcard">
+        <div class="pcard-label">Basic Plan</div>
+        <div class="pcard-title">Standard Tutoring</div>
+        <div class="pcard-price">KSh 3,500 <span>/month per subject</span></div>
+        <div class="pcard-sub">Primary school, CBC Grades 1–6</div>
+        <ul class="pcard-features">
+          <li>4 sessions per month (1.5hr each)</li>
+          <li>CBC-aligned lesson plans</li>
+          <li>Progress reports via WhatsApp</li>
+          <li>Parent dashboard access</li>
+          <li>48-hour replacement guarantee</li>
+        </ul>
+        <button class="btn btn-d" onclick="openAuth('register')" style="width:100%;">Get Started</button>
+      </div>
+      <div class="pcard featured">
+        <div class="pcard-label" style="color:var(--ydark);">⭐ Premium Plan</div>
+        <div class="pcard-title">Exam Preparation</div>
+        <div class="pcard-price">KSh 5,500 <span>/month per subject</span></div>
+        <div class="pcard-sub">KCPE &amp; KCSE intensive preparation</div>
+        <ul class="pcard-features">
+          <li>8 sessions per month (2hr each)</li>
+          <li>Past paper practice &amp; marking</li>
+          <li>KNEC marking scheme coaching</li>
+          <li>Weekly progress reports</li>
+          <li>Direct messaging with tutor</li>
+          <li>Priority 24-hour matching SLA</li>
+        </ul>
+        <button class="btn btn-p" onclick="openAuth('register')" style="width:100%;">Get Premium Access</button>
+      </div>
+    </div>
+    <p style="text-align:center;margin-top:24px;font-size:13px;color:var(--g600);">Group sessions (2–4 students) available from KSh 2,200/month per student. <a href="#" onclick="openAuth('register');return false;" style="color:var(--ydark);font-weight:600;">Ask us →</a></p>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="section">
+  <div class="section-inner" style="text-align:center;margin-bottom:40px;">
+    <div class="section-label">Reviews</div>
+    <div class="section-title">What Kenyan parents say</div>
+  </div>
+  <div class="reviews-wrap">
+    <div class="reviews-track" id="ke-reviews-track">
+      <!-- injected by JS -->
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="section" id="faq" style="background:var(--g50);">
+  <div class="section-inner">
+    <div style="text-align:center;margin-bottom:48px;">
+      <div class="section-label">FAQ</div>
+      <div class="section-title">Common questions</div>
+    </div>
+    <div class="faqlist">
+      <div class="faqitem">
+        <button class="faqq" onclick="toggleFaq(this)">Do your tutors know the new CBC curriculum? <span class="faqtog">+</span></button>
+        <div class="faqa">Yes. All tutors are assessed specifically on CBC competency strands, strand units, and KNEC assessment rubrics before being approved on our platform. We do not accept tutors trained only in the old 8-4-4 system without CBC retraining.</div>
+      </div>
+      <div class="faqitem">
+        <button class="faqq" onclick="toggleFaq(this)">How are payments made in Kenya? <span class="faqtog">+</span></button>
+        <div class="faqa">Payments are made in Kenyan Shillings (KSh) via M-Pesa, bank transfer, or card. You record your payment in your dashboard, and we confirm it within 24 hours. You never pay a tutor directly — all payments go through HPS for protection.</div>
+      </div>
+      <div class="faqitem">
+        <button class="faqq" onclick="toggleFaq(this)">Can I request a tutor in Mombasa or outside Nairobi? <span class="faqtog">+</span></button>
+        <div class="faqa">Yes. We have tutors in Nairobi, Mombasa, Kisumu, Nakuru, Eldoret, Thika, Nyeri, Meru, and more. For remote areas or online-only preference, we match you with an online tutor via Zoom at no extra charge.</div>
+      </div>
+      <div class="faqitem">
+        <button class="faqq" onclick="toggleFaq(this)">What if we are not happy with the tutor assigned? <span class="faqtog">+</span></button>
+        <div class="faqa">If you are not satisfied within the first two sessions, we will replace your tutor at no cost. You can request a replacement at any time — your dashboard has a one-click report and replace flow.</div>
+      </div>
+      <div class="faqitem">
+        <button class="faqq" onclick="toggleFaq(this)">Which subjects do you cover for KCSE? <span class="faqtog">+</span></button>
+        <div class="faqa">We cover all core KCSE subjects: Mathematics, English, Kiswahili, Physics, Chemistry, Biology, History &amp; Government, Geography, CRE/IRE, Business Studies, Agriculture, Computer Studies, Home Science, Art &amp; Design, and more.</div>
+      </div>
+      <div class="faqitem">
+        <button class="faqq" onclick="toggleFaq(this)">Is this different from the main HPS Nigeria site? <span class="faqtog">+</span></button>
+        <div class="faqa">Yes. This is the dedicated Kenya portal — homeprepschool.com/ke. Your account is Kenya-specific: pricing in KSh, tutors matched from Kenya, term calendars set to Kenya school terms, and curricula aligned to KICD/KNEC. The main site at homeprepschool.com serves Nigeria and other general markets.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA BAR -->
+<div class="cta-bar">
+  <div class="cta-title">Ready to find your child's <em>perfect tutor?</em></div>
+  <p class="cta-sub">Join 430+ Kenyan families. Register free in under 3 minutes.</p>
+  <div class="cta-acts">
+    <button class="btn btn-p" onclick="openAuth('register')" style="padding:15px 36px;font-size:15px;">Register as a Parent</button>
+    <a href="https://wa.me/2348060446001" target="_blank" class="btn" style="background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.2);padding:15px 28px;font-size:15px;">WhatsApp Us</a>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="fin">
+    <div class="fgrid">
+      <div>
+        <div class="flogo">🇰🇪 Home Prep School Kenya</div>
+        <p class="fdesc">Kenya's dedicated home tutoring platform. CBC, KCPE and KCSE specialists. Serving families across all counties.</p>
+      </div>
+      <div>
+        <div class="fct">Platform</div>
+        <ul class="flinks">
+          <li><a href="#how-it-works">How It Works</a></li>
+          <li><a href="#pricing">Pricing</a></li>
+          <li><a href="#curriculum">CBC Curriculum</a></li>
+          <li><a href="#faq">FAQ</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="fct">Account</div>
+        <ul class="flinks">
+          <li><a href="#" onclick="openAuth('register');return false;">Register</a></li>
+          <li><a href="#" onclick="openAuth('login');return false;">Sign In</a></li>
+          <li><a href="https://homeprepschool.com">Nigeria Site</a></li>
+          <li><a href="https://homeprepschool.com/ug/">Uganda Site</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="fct">Contact</div>
+        <ul class="flinks">
+          <li><a href="https://wa.me/2348060446001">WhatsApp Support</a></li>
+          <li><a href="mailto:kenya@homeprepschool.com">Email Us</a></li>
+          <li><a href="https://homeprepschool.com">Main Site</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="fbot">
+      <span>© 2025 Home Prep School. Kenya Portal.</span>
+      <span>homeprepschool.com/ke</span>
+    </div>
+  </div>
+</footer>
+
+</div><!-- /page-landing -->
+
+
+<!-- ──────────────── AUTH MODAL ──────────────── -->
+<div id="auth-modal" class="mov hidden" onclick="closeAuthOverlay(event)">
+  <div class="mbox">
+    <button class="mclose" onclick="closeAuth()">✕</button>
+    <div class="mtit">🇰🇪 HPS Kenya</div>
+    <div class="msub">Parent portal — Kenya account</div>
+    <div id="auth-alert"></div>
+    <div class="tabsw">
+      <button class="tabbtn active" id="tab-login" onclick="switchAuthTab('login')">Sign In</button>
+      <button class="tabbtn" id="tab-register" onclick="switchAuthTab('register')">Register</button>
+    </div>
+
+    <!-- LOGIN -->
+    <div id="form-login">
+      <div class="fr"><label>Email Address</label><input type="email" id="login-email" placeholder="parent@email.com" oninput="clearAuthAlert()"/></div>
+      <div class="fr"><label>Password</label><input type="password" id="login-password" placeholder="Your password" oninput="clearAuthAlert()"/></div>
+      <button class="btn btn-p" style="width:100%;padding:14px;" onclick="doLogin()">Sign In to Kenya Dashboard</button>
+      <p style="text-align:center;margin-top:16px;font-size:13px;color:var(--g600);">No account? <a href="#" onclick="switchAuthTab('register');return false;" style="color:var(--ydark);font-weight:600;">Register here</a></p>
+    </div>
+
+    <!-- REGISTER -->
+    <div id="form-register" class="hidden">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+        <div class="fr"><label>First Name</label><input type="text" id="reg-fname" placeholder="Jane" oninput="clearAuthAlert()"/></div>
+        <div class="fr"><label>Last Name</label><input type="text" id="reg-lname" placeholder="Kamau" oninput="clearAuthAlert()"/></div>
+      </div>
+      <div class="fr"><label>Email Address</label><input type="email" id="reg-email" placeholder="you@email.com" oninput="clearAuthAlert()"/></div>
+      <div class="fr"><label>Phone Number (M-Pesa number)</label><input type="tel" id="reg-phone" placeholder="0712 345 678" oninput="clearAuthAlert()"/></div>
+      <div class="fr">
+        <label>County / City</label>
+        <select id="reg-county" oninput="clearAuthAlert()">
+          <option value="">Select your county</option>
+          <option value="Nairobi">Nairobi</option>
+          <option value="Mombasa">Mombasa</option>
+          <option value="Kisumu">Kisumu</option>
+          <option value="Nakuru">Nakuru</option>
+          <option value="Eldoret / Uasin Gishu">Eldoret / Uasin Gishu</option>
+          <option value="Thika / Kiambu">Thika / Kiambu</option>
+          <option value="Nyeri">Nyeri</option>
+          <option value="Meru">Meru</option>
+          <option value="Machakos">Machakos</option>
+          <option value="Kisii">Kisii</option>
+          <option value="Garissa">Garissa</option>
+          <option value="Other Kenya">Other County</option>
+        </select>
+      </div>
+      <div class="fr"><label>Password</label><input type="password" id="reg-password" placeholder="Minimum 8 characters" oninput="clearAuthAlert()"/></div>
+      <div class="fr"><label>Confirm Password</label><input type="password" id="reg-confirm" placeholder="Re-enter your password" oninput="clearAuthAlert()"/></div>
+      <div class="fr">
+        <label id="captcha-label">Security Check: What is <span id="captcha-q"></span>?</label>
+        <input type="number" id="reg-captcha" placeholder="Enter answer" oninput="clearAuthAlert()"/>
+      </div>
+      <button class="btn btn-p" style="width:100%;padding:14px;" onclick="doRegister()">Create Kenya Account</button>
+      <p style="text-align:center;margin-top:16px;font-size:13px;color:var(--g600);">Already registered? <a href="#" onclick="switchAuthTab('login');return false;" style="color:var(--ydark);font-weight:600;">Sign in</a></p>
+    </div>
+  </div>
+</div>
+
+
+<!-- ──────────────── PARENT DASHBOARD ──────────────── -->
+<div id="page-dashboard">
+  <nav style="position:fixed;top:0;left:0;right:0;z-index:1000;padding:14px 32px;display:flex;align-items:center;justify-content:space-between;background:rgba(255,253,244,.97);backdrop-filter:blur(12px);border-bottom:1px solid rgba(212,168,0,.15);">
+    <div style="display:flex;align-items:center;gap:16px;">
+      <span style="font-family:var(--fd);font-size:1.1rem;font-weight:800;">🇰🇪 HPS Kenya</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:14px;">
+      <div class="notif-wrap" onclick="toggleNotifDrop()">
+        <button style="background:var(--g100);border:none;width:38px;height:38px;border-radius:50%;cursor:pointer;font-size:18px;">🔔</button>
+        <div class="notif-badge" id="notif-badge" style="display:flex;">0</div>
+        <div class="notif-drop" id="notif-drop">
+          <div class="notif-hd">Notifications</div>
+          <div id="notif-list"><div style="padding:20px;text-align:center;color:var(--g400);font-size:13px;">No notifications yet</div></div>
+        </div>
+      </div>
+      <button class="btn btn-o" onclick="doLogout()" style="padding:8px 18px;font-size:13px;">Sign Out</button>
+    </div>
+  </nav>
+  <div class="dash-layout">
+    <!-- SIDEBAR (desktop) -->
+    <aside class="sidebar">
+      <div class="sidebar-logo">
+        <div class="slogo">HPS Kenya 🇰🇪</div>
+        <div class="scc" id="sidebar-user-name">Parent Dashboard</div>
+        <div style="margin-top:6px;"><span class="dash-country-badge">🇰🇪 Kenya · KSh</span></div>
+      </div>
+      <ul class="snav">
+        <li><a href="#" class="active" onclick="showSection('overview',this)"><span>📊</span> Overview</a></li>
+        <li><a href="#" onclick="showSection('tutor',this)"><span>🎓</span> My Tutor</a></li>
+        <li><a href="#" onclick="showSection('request',this)"><span>➕</span> Request Tutor</a></li>
+        <li><a href="#" onclick="showSection('sessions',this)"><span>📅</span> Sessions</a></li>
+        <li><a href="#" onclick="showSection('terms',this)"><span>🗓</span> Kenya Terms</a></li>
+        <li><a href="#" onclick="showSection('subjects',this)"><span>📚</span> Subject Prices</a></li>
+        <li><a href="#" onclick="showSection('payments',this)"><span>💳</span> Payments (KSh)</a></li>
+        <li><a href="#" onclick="showSection('profile',this)"><span>👤</span> Profile</a></li>
+      </ul>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="dash-main">
+      <div class="dash-header">
+        <div>
+          <div class="dash-greeting" id="dash-greeting">Good day, Parent</div>
+          <div class="dash-sub">Kenya Parent Dashboard · <span id="dash-date"></span></div>
+        </div>
+        <div><span class="dash-country-badge">🇰🇪 Kenya · CBC Curriculum · KSh</span></div>
+      </div>
+      <div id="dash-alert"></div>
+
+      <!-- OVERVIEW SECTION -->
+      <div id="sec-overview">
+        <div class="stat-row">
+          <div class="stat-c"><div class="sv" id="stat-status">—</div><div class="sl">Account Status</div></div>
+          <div class="stat-c"><div class="sv" id="stat-sessions">0</div><div class="sl">Sessions Completed</div></div>
+          <div class="stat-c"><div class="sv" id="stat-tutor">None</div><div class="sl">Active Tutor</div></div>
+          <div class="stat-c"><div class="sv" id="stat-term">Term 1</div><div class="sl">Current KE Term</div></div>
+        </div>
+        <div class="dash-panels">
+          <div class="panel">
+            <div class="panel-title">📅 Kenya School Terms 2025</div>
+            <div id="ke-terms-overview"></div>
+          </div>
+          <div class="panel">
+            <div class="panel-title">🎓 My Tutor</div>
+            <div id="tutor-summary"></div>
+          </div>
+          <div class="panel">
+            <div class="panel-title">📣 Announcements</div>
+            <div id="notif-overview"></div>
+          </div>
+          <div class="panel">
+            <div class="panel-title">💳 Payment Summary (KSh)</div>
+            <div id="payment-summary"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TUTOR SECTION -->
+      <div id="sec-tutor" class="hidden">
+        <h2 style="font-family:var(--fd);font-size:1.4rem;margin-bottom:20px;">My Active Tutor</h2>
+        <div id="tutor-detail-panel"></div>
+      </div>
+
+      <!-- REQUEST SECTION -->
+      <div id="sec-request" class="hidden">
+        <h2 style="font-family:var(--fd);font-size:1.4rem;margin-bottom:8px;">Request a Tutor</h2>
+        <p style="font-size:13px;color:var(--g600);margin-bottom:24px;">Fill in the details below. Our Kenya team will match you within 48 hours.</p>
+        <div class="card" style="max-width:600px;">
+          <div class="fr">
+            <label>Child's Name</label>
+            <input type="text" id="req-child-name" placeholder="e.g. Daniel"/>
+          </div>
+          <div class="fr">
+            <label>CBC Grade / Form Level</label>
+            <select id="req-grade">
+              <option value="">Select grade</option>
+              <optgroup label="CBC Primary">
+                <option>Grade 1</option><option>Grade 2</option><option>Grade 3</option>
+                <option>Grade 4</option><option>Grade 5</option><option>Grade 6</option>
+                <option>Grade 7 (JSS 1)</option><option>Grade 8 (JSS 2)</option><option>Grade 9 (JSS 3)</option>
+              </optgroup>
+              <optgroup label="Secondary (Form)">
+                <option>Form 1</option><option>Form 2</option>
+                <option>Form 3</option><option>Form 4 (KCSE)</option>
+              </optgroup>
+            </select>
+          </div>
+          <div class="fr">
+            <label>Subjects Needed (comma separated)</label>
+            <input type="text" id="req-subjects" placeholder="e.g. Mathematics, Physics, Chemistry"/>
+          </div>
+          <div class="fr">
+            <label>Preferred Plan</label>
+            <select id="req-plan">
+              <option value="basic">Basic — KSh 3,500/month per subject</option>
+              <option value="premium">Premium (Exam Prep) — KSh 5,500/month per subject</option>
+              <option value="group">Group Session — KSh 2,200/month per student</option>
+            </select>
+          </div>
+          <div class="fr">
+            <label>Your County</label>
+            <select id="req-county">
+              <option value="">Select county</option>
+              <option>Nairobi</option><option>Mombasa</option><option>Kisumu</option>
+              <option>Nakuru</option><option>Eldoret / Uasin Gishu</option>
+              <option>Thika / Kiambu</option><option>Nyeri</option><option>Meru</option>
+              <option>Machakos</option><option>Kisii</option><option>Online (Zoom)</option>
+              <option>Other Kenya</option>
+            </select>
+          </div>
+          <div class="fr">
+            <label>Preferred Days</label>
+            <input type="text" id="req-days" placeholder="e.g. Monday, Wednesday, Saturday"/>
+          </div>
+          <div class="fr">
+            <label>Preferred Time</label>
+            <input type="text" id="req-time" placeholder="e.g. After school (4pm–6pm)"/>
+          </div>
+          <div class="fr">
+            <label>Tutor Gender Preference</label>
+            <select id="req-gender">
+              <option value="">No preference</option>
+              <option value="female">Female tutor preferred</option>
+              <option value="male">Male tutor preferred</option>
+            </select>
+          </div>
+          <div class="fr">
+            <label>Special Notes</label>
+            <textarea id="req-notes" rows="3" placeholder="Any special requirements, learning difficulties, or KCSE target grades..."></textarea>
+          </div>
+          <button class="btn btn-p" style="width:100%;padding:14px;" onclick="submitKERequest()">Submit Request →</button>
+        </div>
+      </div>
+
+      <!-- SESSIONS SECTION -->
+      <div id="sec-sessions" class="hidden">
+        <h2 style="font-family:var(--fd);font-size:1.4rem;margin-bottom:20px;">Sessions</h2>
+        <div id="sessions-panel"></div>
+      </div>
+
+      <!-- TERMS SECTION -->
+      <div id="sec-terms" class="hidden">
+        <h2 style="font-family:var(--fd);font-size:1.4rem;margin-bottom:8px;">🇰🇪 Kenya School Terms 2025</h2>
+        <p style="font-size:13px;color:var(--g600);margin-bottom:24px;">Based on the Ministry of Education, Kenya academic calendar.</p>
+        <div class="card" style="max-width:600px;">
+          <div class="term-item">
+            <div>
+              <div class="term-name">Term 1</div>
+              <div class="term-dates">January — April 2025</div>
+            </div>
+            <span class="term-badge current">● Current</span>
+          </div>
+          <div class="term-item">
+            <div>
+              <div class="term-name">Term 2</div>
+              <div class="term-dates">May — August 2025</div>
+            </div>
+            <span class="term-badge upcoming">Upcoming</span>
+          </div>
+          <div class="term-item">
+            <div>
+              <div class="term-name">Term 3</div>
+              <div class="term-dates">September — November 2025</div>
+            </div>
+            <span class="term-badge upcoming">Upcoming</span>
+          </div>
+        </div>
+        <div class="card" style="max-width:600px;margin-top:20px;">
+          <div class="panel-title">Key Exam Dates</div>
+          <div class="term-item"><div><div class="term-name">KCPE Examinations</div><div class="term-dates">October–November 2025 (Grade 6 exit)</div></div></div>
+          <div class="term-item"><div><div class="term-name">KCSE Examinations</div><div class="term-dates">October–November 2025 (Form 4)</div></div></div>
+          <div class="term-item"><div><div class="term-name">JSS Assessment</div><div class="term-dates">November 2025 (Grade 9 / JSS 3)</div></div></div>
+        </div>
+      </div>
+
+      <!-- SUBJECTS & PRICING SECTION -->
+      <div id="sec-subjects" class="hidden">
+        <h2 style="font-family:var(--fd);font-size:1.4rem;margin-bottom:8px;">📚 Subject Prices — KSh</h2>
+        <p style="font-size:13px;color:var(--g600);margin-bottom:24px;">All prices in Kenyan Shillings per month per subject. Basic plan rates shown.</p>
+        <div class="card" style="max-width:680px;">
+          <div style="font-weight:700;font-size:13px;margin-bottom:16px;color:var(--g600);">SECONDARY (Form 1–4 / KCSE)</div>
+          <div class="subj-grid" id="secondary-prices"></div>
+          <div style="margin-top:24px;font-weight:700;font-size:13px;margin-bottom:16px;color:var(--g600);">PRIMARY (CBC Grades 1–6)</div>
+          <div class="subj-grid" id="primary-prices"></div>
+        </div>
+        <p style="margin-top:16px;font-size:12px;color:var(--g600);">Premium (exam prep) pricing is 1.5× the basic rate. Group sessions from KSh 2,200/student.</p>
+      </div>
+
+      <!-- PAYMENTS SECTION -->
+      <div id="sec-payments" class="hidden">
+        <h2 style="font-family:var(--fd);font-size:1.4rem;margin-bottom:8px;">💳 Payments — KSh</h2>
+        <p style="font-size:13px;color:var(--g600);margin-bottom:24px;">Record your M-Pesa or bank payment below. Our team confirms within 24 hours.</p>
+        <div id="payment-history"></div>
+        <div class="card" style="max-width:520px;margin-top:20px;">
+          <div class="panel-title">Record a New Payment</div>
+          <div class="fr">
+            <label>Amount Paid (KSh)</label>
+            <input type="number" id="pay-amount" placeholder="e.g. 5500"/>
+          </div>
+          <div class="fr">
+            <label>Month Covered</label>
+            <input type="text" id="pay-month" placeholder="e.g. June 2025"/>
+          </div>
+          <div class="fr">
+            <label>M-Pesa Reference / Transaction Code</label>
+            <input type="text" id="pay-ref" placeholder="e.g. QK7E8X2RTY"/>
+          </div>
+          <button class="btn btn-p" style="width:100%;padding:13px;" onclick="recordKEPayment()">Submit Payment Record</button>
+        </div>
+      </div>
+
+      <!-- PROFILE SECTION -->
+      <div id="sec-profile" class="hidden">
+        <h2 style="font-family:var(--fd);font-size:1.4rem;margin-bottom:20px;">My Profile</h2>
+        <div class="card" style="max-width:520px;">
+          <div id="profile-content"></div>
+          <div style="margin-top:20px;">
+            <div class="fr"><label>Full Name</label><input type="text" id="prof-name" placeholder="Full name"/></div>
+            <div class="fr"><label>Phone (M-Pesa number)</label><input type="tel" id="prof-phone" placeholder="+254 7XX XXX XXX"/></div>
+            <div class="fr"><label>County</label>
+              <select id="prof-county">
+                <option value="">Select county</option>
+                <option>Nairobi</option><option>Mombasa</option><option>Kisumu</option>
+                <option>Nakuru</option><option>Eldoret / Uasin Gishu</option>
+                <option>Thika / Kiambu</option><option>Nyeri</option><option>Meru</option>
+                <option>Other Kenya</option>
+              </select>
+            </div>
+            <button class="btn btn-p" style="padding:12px 28px;" onclick="saveProfile()">Save Changes</button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+  <!-- Mobile bottom nav -->
+  <div class="mob-nav-bottom show" id="mob-bottom-nav">
+    <button class="mob-nav-btn active" id="mbn-overview" onclick="showSection('overview',null);setMobNav('overview')"><span>📊</span>Overview</button>
+    <button class="mob-nav-btn" id="mbn-tutor" onclick="showSection('tutor',null);setMobNav('tutor')"><span>🎓</span>Tutor</button>
+    <button class="mob-nav-btn" id="mbn-request" onclick="showSection('request',null);setMobNav('request')"><span>➕</span>Request</button>
+    <button class="mob-nav-btn" id="mbn-sessions" onclick="showSection('sessions',null);setMobNav('sessions')"><span>📅</span>Sessions</button>
+    <button class="mob-nav-btn" id="mbn-payments" onclick="showSection('payments',null);setMobNav('payments')"><span>💳</span>Payments</button>
+  </div>
+</div>
+
+
+<script>
+// ──────────────────────────────────────────
+// CONFIG
+// ──────────────────────────────────────────
+var SUPA_URL = 'https://kzojxmhveaxpvpwvwxcq.supabase.co';
+var SUPA_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt6b2p4bWh2ZWF4cHZwd3Z3eGNxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzUyNDAxNjIsImV4cCI6MjA5MDgxNjE2Mn0.5F7IyIccF4MFQcFfldi3C5MwiwE6fIEXqH_H4_G5qBM';
+
+var KE = {
+  code:      'ke',
+  name:      'Kenya',
+  currency:  'KES',
+  symbol:    'KSh',
+  rateToNGN: 10.5,
+  curriculum:'CBC',
+  examBoards:['KCPE','KCSE'],
+  prefix:    '+254',
+  whatsapp:  '2348060446001',
+  flag:      '🇰🇪'
+};
+
+var SECONDARY_PRICES = [
+  {name:'Mathematics', price:5000}, {name:'English', price:4500},
+  {name:'Kiswahili', price:4000},   {name:'Physics', price:5500},
+  {name:'Chemistry', price:5500},   {name:'Biology', price:5000},
+  {name:'History & Govt', price:4000}, {name:'Geography', price:4000},
+  {name:'Business Studies', price:4500}, {name:'Computer Studies', price:4500}
+];
+var PRIMARY_PRICES = [
+  {name:'Mathematics', price:4000}, {name:'English', price:3500},
+  {name:'Kiswahili', price:3000},   {name:'Science', price:4000},
+  {name:'Social Studies', price:3000}, {name:'Creative Arts', price:3000}
+];
+
+var KE_REVIEWS = [
+  {text:'"Our son was preparing for the KCSE and was really struggling with Chemistry. HPS matched us with a brilliant tutor in Nairobi within a day. He sat the exam with confidence."',name:'Mrs. Wanjiku Mwangi',role:'Parent · Nairobi, Kenya 🇰🇪'},
+  {text:'"My daughter was struggling with the CBC curriculum in Mombasa. HPS matched us with a tutor who understood the new assessment model well. Her grades recovered within a term."',name:'Mrs. Joyce Kamau',role:'Parent · Mombasa, Kenya 🇰🇪'},
+  {text:'"The tutor knew the new CBC strands properly — not just the old syllabus. My son finally understands integrated learning. Absolutely worth every shilling."',name:'Mr. David Ochieng',role:'Parent · Kisumu, Kenya 🇰🇪'},
+  {text:'"I needed CBC Grade 7 support for my son who joined JSS. HPS found a qualified tutor in Nakuru within 24 hours. The progress has been remarkable."',name:'Mrs. Faith Njoroge',role:'Parent · Nakuru, Kenya 🇰🇪'},
+  {text:'"My twins needed KCPE preparation in Science and Maths. HPS delivered a tutor who handled both subjects and knew the exam format inside out."',name:'Mr. Peter Mutua',role:'Parent · Machakos, Kenya 🇰🇪'},
+  {text:'"We are in Eldoret and finding a good CBC tutor locally was near impossible. HPS found us an excellent online tutor via Zoom. Best decision we made."',name:'Mrs. Grace Chebet',role:'Parent · Eldoret, Kenya 🇰🇪'}
+];
+
+// ──────────────────────────────────────────
+// STATE
+// ──────────────────────────────────────────
+var currentUser = null;
+var currentSession = null;
+var _captchaAnswer = 0;
+
+// ──────────────────────────────────────────
+// DB HELPER
+// ──────────────────────────────────────────
+async function db(path, method, body, qs) {
+  var url = SUPA_URL + '/rest/v1/' + path + (qs ? '?' + qs : '');
+  var token = (currentSession && currentSession.token) ? currentSession.token : SUPA_KEY;
+  var headers = {
+    'apikey': SUPA_KEY,
+    'Authorization': 'Bearer ' + token,
+    'Content-Type': 'application/json',
+    'Accept': 'application/json',
+    'Prefer': method === 'POST' ? 'return=representation' : 'return=minimal'
+  };
+  if (method === 'GET') delete headers['Prefer'];
+  var res = await fetch(url, {
+    method: method,
+    headers: headers,
+    body: body ? JSON.stringify(body) : undefined
+  });
+  var text = await res.text();
+  if (!res.ok) {
+    var msg = text;
+    try { msg = JSON.parse(text).message || msg; } catch(e) {}
+    throw new Error(msg);
+  }
+  if (!text) return null;
+  try { return JSON.parse(text); } catch(e) { return null; }
+}
+
+// ──────────────────────────────────────────
+// CRYPTO HELPER (same as main site)
+// ──────────────────────────────────────────
+async function sha256(str) {
+  var buf = new TextEncoder().encode(str);
+  var hash = await crypto.subtle.digest('SHA-256', buf);
+  return Array.from(new Uint8Array(hash)).map(b => b.toString(16).padStart(2,'0')).join('');
+}
+
+// ──────────────────────────────────────────
+// INIT
+// ──────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', function() {
+  initReviews();
+  initCaptcha();
+  checkSession();
+  setDashDate();
+  loadSubjectPrices();
+});
+
+function initReviews() {
+  var track = document.getElementById('ke-reviews-track');
+  if (!track) return;
+  var html = '';
+  var full = KE_REVIEWS.concat(KE_REVIEWS); // duplicate for infinite scroll
+  full.forEach(function(r) {
+    html += '<div class="rcard">' +
+      '<div class="rtop"><div class="rstars">' + ''.padStart(5).split('').map(()=>'<span class="rstar"></span>').join('') + '</div>' +
+      '<span class="rverif">✓ Verified</span></div>' +
+      '<p class="rtxt">' + r.text + '</p>' +
+      '<div class="rauth"><div class="rav">' + r.name.split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase() + '</div>' +
+      '<div><div class="rname">' + r.name + '</div><div class="rrole">' + r.role + '</div></div></div>' +
+      '</div>';
+  });
+  track.innerHTML = html;
+}
+
+function initCaptcha() {
+  var a = Math.floor(Math.random()*10)+1;
+  var b = Math.floor(Math.random()*10)+1;
+  _captchaAnswer = a + b;
+  var q = document.getElementById('captcha-q');
+  if (q) q.textContent = a + ' + ' + b;
+}
+
+function setDashDate() {
+  var el = document.getElementById('dash-date');
+  if (el) el.textContent = new Date().toLocaleDateString('en-KE', {weekday:'long',year:'numeric',month:'long',day:'numeric'});
+}
+
+function checkSession() {
+  try {
+    var rawS = localStorage.getItem('hps_ke_session');
+    var rawU = localStorage.getItem('hps_ke_user');
+    if (!rawS || !rawU) return;
+    currentSession = JSON.parse(rawS);
+    currentUser = JSON.parse(rawU);
+    if (!currentUser || !currentSession) { clearSession(); return; }
+    showDashboard();
+  } catch(e) { clearSession(); }
+}
+
+function clearSession() {
+  localStorage.removeItem('hps_ke_session');
+  localStorage.removeItem('hps_ke_user');
+  currentUser = null; currentSession = null;
+}
+
+// ──────────────────────────────────────────
+// PAGE ROUTING
+// ──────────────────────────────────────────
+function showDashboard() {
+  document.getElementById('page-landing').style.display = 'none';
+  document.getElementById('page-dashboard').style.display = 'block';
+  document.getElementById('auth-modal').classList.add('hidden');
+  loadDashboard();
+}
+
+function showLanding() {
+  document.getElementById('page-landing').style.display = 'block';
+  document.getElementById('page-dashboard').style.display = 'none';
+}
+
+function showSection(name, linkEl) {
+  var sections = ['overview','tutor','request','sessions','terms','subjects','payments','profile'];
+  sections.forEach(function(s) {
+    var el = document.getElementById('sec-'+s);
+    if (el) el.classList.toggle('hidden', s !== name);
+  });
+  // Update sidebar
+  document.querySelectorAll('.snav a').forEach(function(a){ a.classList.remove('active'); });
+  if (linkEl) linkEl.classList.add('active');
+  if (name === 'terms') loadTerms();
+  if (name === 'sessions') loadSessions();
+  if (name === 'payments') loadPayments();
+  if (name === 'tutor') loadTutorDetail();
+  if (name === 'profile') loadProfile();
+}
+
+function setMobNav(name) {
+  document.querySelectorAll('.mob-nav-btn').forEach(function(b){ b.classList.remove('active'); });
+  var el = document.getElementById('mbn-'+name);
+  if (el) el.classList.add('active');
+}
+
+// ──────────────────────────────────────────
+// AUTH MODAL
+// ──────────────────────────────────────────
+function openAuth(tab) {
+  document.getElementById('auth-modal').classList.remove('hidden');
+  switchAuthTab(tab || 'login');
+}
+
+function closeAuth() {
+  document.getElementById('auth-modal').classList.add('hidden');
+}
+
+function closeAuthOverlay(e) {
+  if (e.target === document.getElementById('auth-modal')) closeAuth();
+}
+
+function switchAuthTab(tab) {
+  document.getElementById('form-login').classList.toggle('hidden', tab !== 'login');
+  document.getElementById('form-register').classList.toggle('hidden', tab !== 'register');
+  document.getElementById('tab-login').classList.toggle('active', tab === 'login');
+  document.getElementById('tab-register').classList.toggle('active', tab === 'register');
+  clearAuthAlert();
+  if (tab === 'register') initCaptcha();
+}
+
+function showAuthAlert(msg, type) {
+  var el = document.getElementById('auth-alert');
+  if (!el) return;
+  el.className = 'al al-' + (type||'e');
+  el.textContent = msg;
+}
+
+function clearAuthAlert() {
+  var el = document.getElementById('auth-alert');
+  if (el) { el.className = ''; el.textContent = ''; }
+}
+
+// ──────────────────────────────────────────
+// LOGIN
+// ──────────────────────────────────────────
+async function doLogin() {
+  var email = (document.getElementById('login-email').value||'').trim().toLowerCase();
+  var pass = document.getElementById('login-password').value || '';
+  if (!email || !pass) { showAuthAlert('Please enter your email and password.','e'); return; }
+  try {
+    var hash = await sha256(pass);
+    var rows = await db('hps_users','GET',null,
+      'email=eq.'+encodeURIComponent(email)+'&password_hash=eq.'+encodeURIComponent(hash)+'&is_active=eq.true&select=id,email,role,full_name,phone&limit=1');
+    if (!rows || !rows.length) { showAuthAlert('Incorrect email or password.','e'); return; }
+    var user = rows[0];
+    if (user.role !== 'parent') { showAuthAlert('This portal is for parents only. Please use the correct portal.','e'); return; }
+    // Verify or set country on hps_parents
+    var parents = await db('hps_parents','GET',null,'user_id=eq.'+user.id+'&select=id,country_code,state&limit=1');
+    if (!parents || !parents.length) {
+      // First-time KE login: create parent record tagged to Kenya
+      await db('hps_parents','POST',{ user_id: user.id, state: '', country_code: 'ke', registration_path: 'ke' });
+    } else if (parents[0].country_code !== 'ke') {
+      // Parent registered on another portal — still allow login but tag
+      await db('hps_parents?user_id=eq.'+user.id,'PATCH',{ country_code: 'ke' }).catch(function(){});
+    }
+    await db('hps_users?id=eq.'+user.id,'PATCH',{ last_login: new Date().toISOString() }).catch(function(){});
+    currentUser = user;
+    currentSession = { token: SUPA_KEY, userId: user.id, role: user.role };
+    localStorage.setItem('hps_ke_session', JSON.stringify(currentSession));
+    localStorage.setItem('hps_ke_user', JSON.stringify(currentUser));
+    showDashboard();
+  } catch(err) { showAuthAlert(err.message,'e'); }
+}
+
+// ──────────────────────────────────────────
+// REGISTER
+// ──────────────────────────────────────────
+async function doRegister() {
+  var fname   = (document.getElementById('reg-fname').value||'').trim();
+  var lname   = (document.getElementById('reg-lname').value||'').trim();
+  var email   = (document.getElementById('reg-email').value||'').trim().toLowerCase();
+  var phone   = (document.getElementById('reg-phone').value||'').trim();
+  var county  = document.getElementById('reg-county').value;
+  var pass    = document.getElementById('reg-password').value || '';
+  var conf    = document.getElementById('reg-confirm').value || '';
+  var captcha = parseInt(document.getElementById('reg-captcha').value);
+  if (!fname||!lname||!email||!phone||!pass||!conf) { showAuthAlert('Please complete all fields.','e'); return; }
+  if (!county) { showAuthAlert('Please select your county.','e'); return; }
+  if (pass.length < 8) { showAuthAlert('Password must be at least 8 characters.','e'); return; }
+  if (pass !== conf) { showAuthAlert('Passwords do not match.','e'); return; }
+  if (captcha !== _captchaAnswer) { showAuthAlert('Incorrect answer to the security check.','e'); return; }
+  try {
+    var existing = await db('hps_users','GET',null,'email=eq.'+encodeURIComponent(email)+'&select=id');
+    if (existing && existing.length) { showAuthAlert('An account with this email already exists. Please sign in.','e'); return; }
+    var hash = await sha256(pass);
+    var users = await db('hps_users','POST',{
+      full_name: fname+' '+lname, email: email, phone: phone,
+      password_hash: hash, role: 'parent', is_active: true
+    });
+    if (!users || !users.length) throw new Error('Registration failed. Please try again.');
+    var user = users[0];
+    await db('hps_parents','POST',{
+      user_id: user.id, state: county, country_code: 'ke', registration_path: 'ke'
+    });
+    currentUser = user;
+    currentSession = { token: SUPA_KEY, userId: user.id, role: 'parent' };
+    localStorage.setItem('hps_ke_session', JSON.stringify(currentSession));
+    localStorage.setItem('hps_ke_user', JSON.stringify(currentUser));
+    showDashboard();
+  } catch(err) { showAuthAlert(err.message,'e'); }
+}
+
+// ──────────────────────────────────────────
+// LOGOUT
+// ──────────────────────────────────────────
+function doLogout() {
+  clearSession();
+  showLanding();
+}
+
+// ──────────────────────────────────────────
+// DASHBOARD LOAD
+// ──────────────────────────────────────────
+async function loadDashboard() {
+  if (!currentUser) return;
+  document.getElementById('dash-greeting').textContent = 'Welcome back, ' + (currentUser.full_name ? currentUser.full_name.split(' ')[0] : 'Parent') + ' 🇰🇪';
+  document.getElementById('sidebar-user-name').textContent = currentUser.full_name || currentUser.email;
+  loadOverviewStats();
+  loadTermsOverview();
+  loadNotifications();
+  loadTutorSummary();
+  loadPaymentSummary();
+}
+
+async function loadOverviewStats() {
+  document.getElementById('stat-status').textContent = 'Active';
+  document.getElementById('stat-term').textContent = 'Term 1 2025';
+  try {
+    var parents = await db('hps_parents','GET',null,'user_id=eq.'+currentUser.id+'&select=id');
+    if (!parents || !parents.length) return;
+    var pid = parents[0].id;
+    var engs = await db('hps_engagements','GET',null,'parent_id=eq.'+pid+'&status=eq.active&select=id,tutor_id,hps_tutors(full_name)&limit=1');
+    if (engs && engs.length) {
+      var t = engs[0].hps_tutors;
+      document.getElementById('stat-tutor').textContent = t ? t.full_name.split(' ')[0] : 'Assigned';
+      var sessions = await db('hps_sessions','GET',null,'engagement_id=eq.'+engs[0].id+'&status=eq.completed&select=id');
+      document.getElementById('stat-sessions').textContent = sessions ? sessions.length : 0;
+    }
+  } catch(e) {}
+}
+
+function loadTermsOverview() {
+  var el = document.getElementById('ke-terms-overview');
+  if (!el) return;
+  var terms = [
+    {name:'Term 1', dates:'January – April 2025', current:true},
+    {name:'Term 2', dates:'May – August 2025', current:false},
+    {name:'Term 3', dates:'September – November 2025', current:false}
+  ];
+  el.innerHTML = terms.map(function(t) {
+    return '<div class="term-item"><div><div class="term-name">'+t.name+'</div><div class="term-dates">'+t.dates+'</div></div>' +
+      '<span class="term-badge '+(t.current?'current':'upcoming')+'">'+(t.current?'● Current':'Upcoming')+'</span></div>';
+  }).join('');
+}
+
+async function loadTutorSummary() {
+  var el = document.getElementById('tutor-summary');
+  if (!el) return;
+  try {
+    var parents = await db('hps_parents','GET',null,'user_id=eq.'+currentUser.id+'&select=id');
+    if (!parents || !parents.length) { el.innerHTML = '<div style="color:var(--g400);font-size:13px;">No parent record found.</div>'; return; }
+    var engs = await db('hps_engagements','GET',null,'parent_id=eq.'+parents[0].id+'&status=eq.active&select=id,monthly_fee,parent_confirmed,hps_tutors(full_name,subjects,state)&limit=1');
+    if (!engs || !engs.length) {
+      el.innerHTML = '<div style="color:var(--g400);font-size:13px;line-height:1.6;">No active tutor yet.<br><a href="#" onclick="showSection(\'request\',null)" style="color:var(--ydark);font-weight:600;">Request one now →</a></div>';
+      return;
+    }
+    var e = engs[0]; var t = e.hps_tutors || {};
+    var fee = e.monthly_fee ? 'KSh ' + Math.round(e.monthly_fee * KE.rateToNGN / 1000).toFixed(0) + ',000/mo' : '—';
+    // Convert NGN to KES: monthly_fee stored in NGN, we multiply by rate
+    var feeKES = e.monthly_fee ? 'KSh ' + Math.round(e.monthly_fee * KE.rateToNGN).toLocaleString() + '/month' : '—';
+    el.innerHTML = '<div style="display:flex;align-items:center;gap:14px;margin-bottom:14px;">' +
+      '<div style="width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,#1a1408,#3a2c0a);display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;color:var(--yellow);">' +
+      (t.full_name||'T').split(' ').map(w=>w[0]).slice(0,2).join('') + '</div>' +
+      '<div><div style="font-weight:700;">' + (t.full_name||'Tutor') + '</div>' +
+      '<div style="font-size:12px;color:var(--g600);">' + (t.subjects||[]).slice(0,3).join(', ') + '</div></div></div>' +
+      '<div style="font-size:13px;color:var(--g600);">Monthly fee: <strong style="color:var(--ydark);">' + feeKES + '</strong></div>' +
+      (!e.parent_confirmed ? '<div class="al al-i" style="margin-top:14px;">Please confirm your tutor to begin sessions. <button class="btn btn-p" style="padding:6px 14px;font-size:12px;margin-left:8px;" onclick="confirmTutor(\''+e.id+'\')">Confirm</button></div>' : '<div style="font-size:12px;color:var(--green);margin-top:8px;">✓ Tutor confirmed</div>');
+  } catch(e) { el.innerHTML = '<div class="al al-e">Error loading tutor: ' + e.message + '</div>'; }
+}
+
+async function loadPaymentSummary() {
+  var el = document.getElementById('payment-summary');
+  if (!el) return;
+  try {
+    var parents = await db('hps_parents','GET',null,'user_id=eq.'+currentUser.id+'&select=id');
+    if (!parents || !parents.length) return;
+    var pays = await db('hps_payments','GET',null,'parent_id=eq.'+parents[0].id+'&order=created_at.desc&select=amount,month_covered,admin_confirmed,created_at&limit=3');
+    if (!pays || !pays.length) { el.innerHTML = '<div style="color:var(--g400);font-size:13px;">No payments recorded yet.</div>'; return; }
+    el.innerHTML = pays.map(function(p) {
+      var amtKES = 'KSh ' + Math.round(p.amount * KE.rateToNGN).toLocaleString();
+      return '<div class="term-item"><div><div class="term-name">' + amtKES + '</div><div class="term-dates">' + (p.month_covered||'—') + '</div></div>' +
+        '<span class="term-badge '+(p.admin_confirmed?'current':'upcoming')+'">'+(p.admin_confirmed?'✓ Confirmed':'Pending')+'</span></div>';
+    }).join('');
+  } catch(e) {}
+}
+
+async function loadNotifications() {
+  var listEl = document.getElementById('notif-list');
+  var badge = document.getElementById('notif-badge');
+  var overviewEl = document.getElementById('notif-overview');
+  try {
+    var rows = await db('hps_notifications','GET',null,'user_id=eq.'+currentUser.id+'&order=created_at.desc&limit=8');
+    if (!rows || !rows.length) {
+      if (overviewEl) overviewEl.innerHTML = '<div style="color:var(--g400);font-size:13px;">No announcements yet.</div>';
+      if (badge) badge.style.display = 'none';
+      return;
+    }
+    var unread = rows.filter(function(r){ return !r.is_read; });
+    if (badge) { badge.textContent = unread.length; badge.style.display = unread.length ? 'flex' : 'none'; }
+    var html = rows.map(function(r) {
+      return '<div class="notif-item"><div class="notif-title">'+r.title+'</div><div class="notif-msg">'+r.message+'</div><div class="notif-time">'+(r.created_at||'').split('T')[0]+'</div></div>';
+    }).join('');
+    if (listEl) listEl.innerHTML = html;
+    if (overviewEl) overviewEl.innerHTML = rows.slice(0,3).map(function(r) {
+      return '<div class="term-item"><div><div class="term-name">'+r.title+'</div><div class="term-dates">'+r.message.substring(0,60)+'...</div></div></div>';
+    }).join('');
+  } catch(e) {}
+}
+
+function toggleNotifDrop() {
+  var d = document.getElementById('notif-drop');
+  if (d) d.classList.toggle('open');
+}
+
+document.addEventListener('click', function(e) {
+  var d = document.getElementById('notif-drop');
+  if (d && d.classList.contains('open') && !d.closest('.notif-wrap').contains(e.target)) {
+    d.classList.remove('open');
+  }
+});
+
+async function loadTutorDetail() {
+  var el = document.getElementById('tutor-detail-panel');
+  if (!el) return;
+  el.innerHTML = '<div style="color:var(--g400);">Loading...</div>';
+  try {
+    var parents = await db('hps_parents','GET',null,'user_id=eq.'+currentUser.id+'&select=id');
+    if (!parents || !parents.length) { el.innerHTML = '<div class="al al-i">No parent record found.</div>'; return; }
+    var engs = await db('hps_engagements','GET',null,'parent_id=eq.'+parents[0].id+'&status=eq.active&select=id,monthly_fee,parent_confirmed,hps_tutors(full_name,subjects,state,degree,phone,email)&limit=1');
+    if (!engs || !engs.length) {
+      el.innerHTML = '<div class="al al-i" style="max-width:500px;">You have no active tutor yet. <a href="#" onclick="showSection(\'request\',null)" style="color:var(--ydark);font-weight:600;">Request one here →</a></div>'; return;
+    }
+    var e = engs[0]; var t = e.hps_tutors || {};
+    var feeKES = e.monthly_fee ? 'KSh ' + Math.round(e.monthly_fee * KE.rateToNGN).toLocaleString() + '/month' : '—';
+    el.innerHTML = '<div class="card" style="max-width:520px;">' +
+      '<div style="display:flex;align-items:center;gap:16px;margin-bottom:20px;">' +
+      '<div style="width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,#006600,#004400);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700;color:#fff;">' +
+      (t.full_name||'T').split(' ').map(w=>w[0]).slice(0,2).join('') + '</div>' +
+      '<div><div style="font-family:var(--fd);font-size:1.3rem;font-weight:700;">' + (t.full_name||'Your Tutor') + '</div>' +
+      '<div style="font-size:12px;color:var(--g600);">Qualified CBC Tutor · Kenya</div></div></div>' +
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;font-size:13px;">' +
+      '<div><strong>Subjects:</strong><br>' + (t.subjects||[]).join(', ') + '</div>' +
+      '<div><strong>Location:</strong><br>' + (t.state||'Kenya') + '</div>' +
+      '<div><strong>Qualification:</strong><br>' + (t.degree||'—') + '</div>' +
+      '<div><strong>Monthly Fee:</strong><br><span style="color:var(--ydark);font-weight:700;">' + feeKES + '</span></div>' +
+      '</div>' +
+      (!e.parent_confirmed ? '<div class="al al-i" style="margin-top:20px;">Confirm this tutor to start sessions. <button class="btn btn-p" style="padding:8px 18px;font-size:13px;margin-left:8px;" onclick="confirmTutor(\''+e.id+'\')">Confirm Tutor</button></div>' : '<div style="margin-top:16px;color:var(--green);font-weight:600;">✓ Tutor confirmed — sessions active</div>') +
+      '</div>';
+  } catch(e) { el.innerHTML = '<div class="al al-e">Error: ' + e.message + '</div>'; }
+}
+
+async function confirmTutor(engId) {
+  try {
+    await db('hps_engagements?id=eq.'+engId,'PATCH',{ parent_confirmed: true });
+    // Notify admin
+    var admin = await db('hps_users','GET',null,'role=eq.admin&select=id&limit=1');
+    if (admin && admin[0]) {
+      await db('hps_notifications','POST',{ user_id: admin[0].id, title:'Tutor Confirmed (KE)', message: (currentUser.full_name||'A Kenya parent') + ' has confirmed their tutor. Engagement is active.' });
+    }
+    showDashAlert('Tutor confirmed! Sessions can now begin. 🎉','s');
+    loadTutorSummary();
+    loadTutorDetail();
+  } catch(e) { showDashAlert('Error: '+e.message,'e'); }
+}
+
+async function loadSessions() {
+  var el = document.getElementById('sessions-panel');
+  if (!el) return;
+  el.innerHTML = '<div style="color:var(--g400);">Loading sessions...</div>';
+  try {
+    var parents = await db('hps_parents','GET',null,'user_id=eq.'+currentUser.id+'&select=id');
+    if (!parents || !parents.length) { el.innerHTML = '<div class="al al-i">No parent record.</div>'; return; }
+    var engs = await db('hps_engagements','GET',null,'parent_id=eq.'+parents[0].id+'&status=eq.active&select=id&limit=5');
+    if (!engs || !engs.length) { el.innerHTML = '<div class="al al-i">No active engagements. Request a tutor first.</div>'; return; }
+    var ids = engs.map(function(e){return e.id;}).join(',');
+    var sessions = await db('hps_sessions','GET',null,'engagement_id=in.('+ids+')&order=session_date.desc&limit=15&select=session_date,session_time,status,parent_confirmed');
+    if (!sessions || !sessions.length) { el.innerHTML = '<div class="al al-i">No sessions recorded yet. Your tutor will log sessions after each lesson.</div>'; return; }
+    el.innerHTML = '<div class="twrap"><table><thead><tr><th>Date</th><th>Time</th><th>Status</th><th>Your Confirmation</th></tr></thead><tbody>' +
+      sessions.map(function(s) {
+        var statusColor = s.status==='completed'?'var(--green)':s.status==='upcoming'?'var(--ydark)':'var(--g400)';
+        return '<tr><td>'+s.session_date+'</td><td>'+(s.session_time||'—')+'</td>' +
+          '<td><span style="color:'+statusColor+';font-weight:600;">'+s.status+'</span></td>' +
+          '<td>'+(s.parent_confirmed?'<span style="color:var(--green);font-weight:600;">✓ Confirmed</span>':'—')+'</td></tr>';
+      }).join('') + '</tbody></table></div>';
+  } catch(e) { el.innerHTML = '<div class="al al-e">Error: '+e.message+'</div>'; }
+}
+
+function loadTerms() {
+  // Static Kenya terms — already rendered in HTML
+}
+
+function loadSubjectPrices() {
+  var sec = document.getElementById('secondary-prices');
+  var pri = document.getElementById('primary-prices');
+  if (sec) sec.innerHTML = SECONDARY_PRICES.map(function(s) {
+    return '<div class="subj-item"><span class="subj-name">'+s.name+'</span><span class="subj-price">KSh '+s.price.toLocaleString()+'</span></div>';
+  }).join('');
+  if (pri) pri.innerHTML = PRIMARY_PRICES.map(function(s) {
+    return '<div class="subj-item"><span class="subj-name">'+s.name+'</span><span class="subj-price">KSh '+s.price.toLocaleString()+'</span></div>';
+  }).join('');
+}
+
+async function loadPayments() {
+  var el = document.getElementById('payment-history');
+  if (!el) return;
+  el.innerHTML = '<div style="color:var(--g400);">Loading...</div>';
+  try {
+    var parents = await db('hps_parents','GET',null,'user_id=eq.'+currentUser.id+'&select=id');
+    if (!parents || !parents.length) { el.innerHTML = ''; return; }
+    var pays = await db('hps_payments','GET',null,'parent_id=eq.'+parents[0].id+'&order=created_at.desc&limit=10&select=amount,month_covered,admin_confirmed,created_at,notes');
+    if (!pays || !pays.length) { el.innerHTML = '<div class="al al-i">No payments recorded yet.</div>'; return; }
+    el.innerHTML = '<div class="twrap"><table><thead><tr><th>Amount (KSh)</th><th>Month</th><th>Status</th><th>Date</th></tr></thead><tbody>' +
+      pays.map(function(p) {
+        var amtKES = 'KSh ' + Math.round(p.amount * KE.rateToNGN).toLocaleString();
+        return '<tr><td style="font-weight:700;color:var(--ydark);">'+amtKES+'</td><td>'+(p.month_covered||'—')+'</td>' +
+          '<td><span style="color:'+(p.admin_confirmed?'var(--green)':'var(--ydark)')+';font-weight:600;">'+(p.admin_confirmed?'✓ Confirmed':'Pending')+'</span></td>' +
+          '<td style="color:var(--g600);">'+(p.created_at||'').split('T')[0]+'</td></tr>';
+      }).join('') + '</tbody></table></div>';
+  } catch(e) { el.innerHTML = '<div class="al al-e">Error: '+e.message+'</div>'; }
+}
+
+async function recordKEPayment() {
+  var amtKES = parseFloat(document.getElementById('pay-amount').value);
+  var month  = (document.getElementById('pay-month').value||'').trim();
+  var ref    = (document.getElementById('pay-ref').value||'').trim();
+  if (!amtKES || !month) { showDashAlert('Please enter amount and month covered.','e'); return; }
+  try {
+    var parents = await db('hps_parents','GET',null,'user_id=eq.'+currentUser.id+'&select=id');
+    if (!parents || !parents.length) throw new Error('Parent record not found.');
+    // Convert KES to NGN for storage (all amounts stored in NGN in the DB)
+    var amtNGN = amtKES / KE.rateToNGN;
+    var engs = await db('hps_engagements','GET',null,'parent_id=eq.'+parents[0].id+'&status=eq.active&select=id&limit=1');
+    var engId = engs && engs.length ? engs[0].id : null;
+    await db('hps_payments','POST',{
+      parent_id:      parents[0].id,
+      engagement_id:  engId,
+      amount:         amtNGN,
+      month_covered:  month,
+      parent_claimed: true,
+      admin_confirmed:false,
+      country_code:   'ke',
+      notes:          'M-Pesa/Bank Ref: ' + (ref||'not provided')
+    });
+    // Notify admin
+    var admin = await db('hps_users','GET',null,'role=eq.admin&select=id&limit=1');
+    if (admin && admin[0]) {
+      await db('hps_notifications','POST',{
+        user_id: admin[0].id,
+        title: 'Payment Claimed (Kenya)',
+        message: (currentUser.full_name||'A Kenya parent') + ' has recorded a payment of KSh '+amtKES.toLocaleString()+' for '+month+'. Ref: '+(ref||'—')+'. Please confirm.'
+      });
+    }
+    showDashAlert('Payment recorded. Our team will confirm within 24 hours.','s');
+    document.getElementById('pay-amount').value = '';
+    document.getElementById('pay-month').value = '';
+    document.getElementById('pay-ref').value = '';
+    loadPayments();
+  } catch(e) { showDashAlert('Error: '+e.message,'e'); }
+}
+
+async function submitKERequest() {
+  if (!currentUser) { openAuth('login'); return; }
+  var childName = (document.getElementById('req-child-name').value||'').trim();
+  var grade     = document.getElementById('req-grade').value;
+  var subjects  = (document.getElementById('req-subjects').value||'').trim();
+  var plan      = document.getElementById('req-plan').value;
+  var county    = document.getElementById('req-county').value;
+  var days      = (document.getElementById('req-days').value||'').trim();
+  var time      = (document.getElementById('req-time').value||'').trim();
+  var gender    = document.getElementById('req-gender').value;
+  var notes     = (document.getElementById('req-notes').value||'').trim();
+  if (!childName||!grade||!subjects||!county) { showDashAlert('Please fill in the required fields: child name, grade, subjects, and county.','e'); return; }
+  try {
+    var parents = await db('hps_parents','GET',null,'user_id=eq.'+currentUser.id+'&select=id');
+    if (!parents || !parents.length) throw new Error('Parent record not found.');
+    var subjectArr = subjects.split(',').map(function(s){return s.trim();}).filter(Boolean);
+    await db('hps_tutor_requests','POST',{
+      parent_id:        parents[0].id,
+      subjects:         subjectArr,
+      preferred_gender: gender||null,
+      state:            county,
+      country_code:     'ke',
+      preferred_days:   days ? days.split(',').map(function(s){return s.trim();}).filter(Boolean) : [],
+      preferred_time:   time||null,
+      child_name:       childName,
+      class_level:      grade,
+      total_learners:   1,
+      special_notes:    '[PLAN: '+(plan||'basic').toUpperCase()+' · Kenya CBC · Match SLA: 48hr]\n\nGrade: '+grade+'\n\n'+(notes||''),
+      status:           'pending'
+    });
+    // Notify admin
+    var admin = await db('hps_users','GET',null,'role=eq.admin&select=id&limit=1');
+    if (admin && admin[0]) {
+      await db('hps_notifications','POST',{
+        user_id: admin[0].id,
+        title: '🇰🇪 New Request — Kenya',
+        message: (currentUser.full_name||'A parent') + ' in '+county+' needs a tutor for '+childName+' ('+grade+'). Subjects: '+subjectArr.slice(0,3).join(', ')+'. Plan: '+plan+'. Match within 48hr.'
+      });
+    }
+    showDashAlert('Request submitted! Our Kenya team will match you within 48 hours and contact you on WhatsApp. 🇰🇪','s');
+    document.getElementById('req-child-name').value='';
+    document.getElementById('req-subjects').value='';
+    document.getElementById('req-notes').value='';
+  } catch(e) { showDashAlert('Error: '+e.message,'e'); }
+}
+
+async function loadProfile() {
+  var el = document.getElementById('profile-content');
+  if (!el) return;
+  el.innerHTML = '<div style="font-family:var(--fd);font-size:1.1rem;font-weight:700;margin-bottom:16px;">'+currentUser.full_name+'</div>' +
+    '<div style="font-size:13px;color:var(--g600);margin-bottom:8px;">Email: '+currentUser.email+'</div>' +
+    '<div style="font-size:13px;color:var(--g600);margin-bottom:20px;"><span class="dash-country-badge">🇰🇪 Kenya Portal Account</span></div>';
+  document.getElementById('prof-name').value = currentUser.full_name || '';
+  document.getElementById('prof-phone').value = currentUser.phone || '';
+}
+
+async function saveProfile() {
+  var name  = (document.getElementById('prof-name').value||'').trim();
+  var phone = (document.getElementById('prof-phone').value||'').trim();
+  var county = document.getElementById('prof-county').value;
+  if (!name) { showDashAlert('Please enter your name.','e'); return; }
+  try {
+    await db('hps_users?id=eq.'+currentUser.id,'PATCH',{ full_name: name, phone: phone||null });
+    if (county) await db('hps_parents?user_id=eq.'+currentUser.id,'PATCH',{ state: county });
+    currentUser.full_name = name; currentUser.phone = phone;
+    localStorage.setItem('hps_ke_user', JSON.stringify(currentUser));
+    showDashAlert('Profile saved successfully.','s');
+    document.getElementById('dash-greeting').textContent = 'Welcome back, ' + name.split(' ')[0] + ' 🇰🇪';
+    document.getElementById('sidebar-user-name').textContent = name;
+  } catch(e) { showDashAlert('Error: '+e.message,'e'); }
+}
+
+// ──────────────────────────────────────────
+// HELPERS
+// ──────────────────────────────────────────
+function showDashAlert(msg, type) {
+  var el = document.getElementById('dash-alert');
+  if (!el) return;
+  el.className = 'al al-'+(type||'i');
+  el.textContent = msg;
+  setTimeout(function(){ el.className=''; el.textContent=''; }, 6000);
+}
+
+function toggleFaq(btn) {
+  var ans = btn.nextElementSibling;
+  var tog = btn.querySelector('.faqtog');
+  var open = ans.classList.contains('open');
+  document.querySelectorAll('.faqa').forEach(function(a){ a.classList.remove('open'); });
+  document.querySelectorAll('.faqtog').forEach(function(t){ t.classList.remove('open'); });
+  if (!open) { ans.classList.add('open'); tog.classList.add('open'); }
+}
+
+function openMobNav() {
+  document.getElementById('mob-nav-overlay').classList.add('open');
+  document.getElementById('mob-nav-drawer').classList.add('open');
+}
+function closeMobNav() {
+  document.getElementById('mob-nav-overlay').classList.remove('open');
+  document.getElementById('mob-nav-drawer').classList.remove('open');
+}
+</script>
+</body>
+</html>
