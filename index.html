@@ -961,11 +961,39 @@ footer::before{content:'';position:absolute;top:0;left:50%;transform:translateX(
 
     <div class="ncta">
       <button class="btn btn-o btn-sm nav-signin" onclick="openAuth('login')">Sign In</button>
-      <button class="btn btn-p btn-sm" onclick="openAuth('register')">Get Started</button>
+      <button class="btn btn-p btn-sm" onclick="openCountrySelector()">Get Started</button>
     </div>
     <button class="hamburger" onclick="openMobNav()" aria-label="Open menu"><span></span><span></span><span></span></button>
   </div>
 </nav>
+<!-- STICKY SMART CTA BAR -->
+<style>
+.sticky-cta-bar{position:fixed;top:0;left:0;right:0;z-index:998;background:rgba(8,8,8,.96);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-bottom:1px solid rgba(212,168,0,.18);transform:translateY(-100%);transition:transform .38s cubic-bezier(0.16,1,0.3,1);padding:0 40px;height:52px;display:flex;align-items:center;justify-content:space-between;gap:16px;}
+.sticky-cta-bar.visible{transform:translateY(0);}
+.sticky-cta-left{display:flex;align-items:center;gap:10px;}
+.sticky-cta-logo{font-family:var(--fd);font-size:14px;font-weight:800;color:var(--white);letter-spacing:-.02em;}
+.sticky-cta-sep{width:1px;height:18px;background:rgba(255,255,255,.15);}
+.sticky-cta-tagline{font-size:12.5px;color:rgba(255,255,255,.45);letter-spacing:.1px;white-space:nowrap;}
+.sticky-cta-right{display:flex;align-items:center;gap:10px;flex-shrink:0;}
+.sticky-cta-btn{background:var(--yellow);color:var(--black);font-family:var(--fb);font-size:12.5px;font-weight:700;padding:7px 20px;border-radius:8px;border:none;cursor:pointer;letter-spacing:.1px;transition:background .15s,transform .15s;white-space:nowrap;}
+.sticky-cta-btn:hover{background:var(--ymid);transform:translateY(-1px);}
+.sticky-cta-signin{font-size:12.5px;color:rgba(255,255,255,.5);cursor:pointer;background:none;border:none;font-family:var(--fb);transition:color .15s;padding:4px 8px;}
+.sticky-cta-signin:hover{color:rgba(255,255,255,.85);}
+@media(max-width:600px){.sticky-cta-tagline,.sticky-cta-sep,.sticky-cta-signin{display:none!important;}.sticky-cta-bar{padding:0 16px;}}
+</style>
+<div class="sticky-cta-bar" id="stickyCta">
+  <div class="sticky-cta-left">
+    <span class="sticky-cta-logo">HPS</span>
+    <span class="sticky-cta-sep"></span>
+    <span class="sticky-cta-tagline">Expert Tutors — Right at Your Door</span>
+  </div>
+  <div class="sticky-cta-right">
+    <button class="sticky-cta-signin" onclick="openAuth('login')">Sign In</button>
+    <button class="sticky-cta-btn" onclick="openCountrySelector()">Get Started →</button>
+  </div>
+</div>
+
+
 <!-- MOBILE NAV DRAWER -->
 <div class="mob-nav" id="mob-nav">
   <div class="mob-nav-overlay" onclick="closeMobNav()"></div>
@@ -998,7 +1026,7 @@ footer::before{content:'';position:absolute;top:0;left:50%;transform:translateX(
     </div>
     <div class="mob-nav-cta">
       <button class="btn btn-o" onclick="closeMobNav();openAuth('login')">Sign In</button>
-      <button class="btn btn-p" onclick="closeMobNav();openAuth('register')">Get Started</button>
+      <button class="btn btn-p" onclick="closeMobNav();openCountrySelector()">Get Started</button>
     </div>
   </div>
 </div>
@@ -1012,7 +1040,7 @@ footer::before{content:'';position:absolute;top:0;left:50%;transform:translateX(
       <h1>Expert Tutors,<br><em>Right at Your Door</em></h1>
       <p class="hdesc">Home Prep School connects your child or adult learner with a vetted, professional tutor in-home across Africa or online worldwide.</p>
       <div class="hacts">
-        <button class="btn hero-btn-primary" onclick="openAuth('register')">
+        <button class="btn hero-btn-primary" onclick="openCountrySelector()">
           <span class="hbtn-icon">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="15" height="15"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
           </span>
@@ -1039,13 +1067,98 @@ footer::before{content:'';position:absolute;top:0;left:50%;transform:translateX(
     <!-- RIGHT: transparent — background image fills this side -->
     <div class="hright">
       <div class="hero-photo-frame" style="width:min(420px,100%);height:100%;position:relative;">
-
-
+        <style>
+        .hfc{position:absolute;z-index:4;display:flex;align-items:center;gap:12px;background:rgba(255,253,244,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(212,168,0,.22);border-radius:16px;padding:12px 16px;box-shadow:0 8px 32px rgba(0,0,0,.14),0 0 0 1px rgba(255,255,255,.5);pointer-events:none;min-width:0;}
+        .hfc-a{top:22%;right:-10px;animation:hfc-float1 4.2s ease-in-out infinite;}
+        .hfc-b{bottom:30%;right:4px;animation:hfc-float2 3.8s ease-in-out infinite 1.1s;}
+        @keyframes hfc-float1{0%,100%{transform:translateY(0);}50%{transform:translateY(-7px);}}
+        @keyframes hfc-float2{0%,100%{transform:translateY(0);}50%{transform:translateY(-5px);}}
+        .hfc-dot{width:8px;height:8px;border-radius:50%;background:var(--yellow);flex-shrink:0;animation:hfc-pulse 2s infinite;}
+        @keyframes hfc-pulse{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(212,168,0,.5);}60%{opacity:.8;box-shadow:0 0 0 6px rgba(212,168,0,0);}}
+        .hfc-icon{width:32px;height:32px;border-radius:10px;background:linear-gradient(135deg,#fef3c7,#fde68a);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+        .hfc-icon svg{width:15px;height:15px;stroke:var(--ydark);fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;}
+        .hfc-lbl{font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--g400);line-height:1;}
+        .hfc-val{font-size:14px;font-weight:800;color:var(--black);letter-spacing:-.02em;line-height:1.15;margin-top:2px;}
+        .hfc-sub{font-size:10.5px;color:var(--g600);margin-top:1px;}
+        .hfc-stars{color:#f5c800;font-size:11px;letter-spacing:1px;margin-top:2px;}
+        @media(max-width:780px){.hfc{display:none!important;}}
+        </style>
+        <!-- Floating card A: Matched Tutor -->
+        <div class="hfc hfc-a">
+          <div class="hfc-icon"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
+          <div>
+            <div class="hfc-lbl">Tutor Matched</div>
+            <div class="hfc-val">Chemistry · Lagos</div>
+            <div class="hfc-sub">24 min ago · Premium plan</div>
+          </div>
+          <div class="hfc-dot" style="margin-left:4px;"></div>
+        </div>
+        <!-- Floating card B: Rating -->
+        <div class="hfc hfc-b">
+          <div class="hfc-icon"><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></div>
+          <div>
+            <div class="hfc-lbl">Average Rating</div>
+            <div class="hfc-val">4.9 / 5.0</div>
+            <div class="hfc-stars">★★★★★</div>
+          </div>
+        </div>
       </div>
     </div>
   </div>
   <div class="hero-bottom-line"></div>
 </section>
+
+<!-- STATS MARQUEE STRIP -->
+<style>
+.smq-wrap{background:#080808;padding:0;overflow:hidden;border-top:1px solid rgba(212,168,0,.12);border-bottom:1px solid rgba(212,168,0,.12);position:relative;}
+.smq-wrap::before,.smq-wrap::after{content:'';position:absolute;top:0;bottom:0;width:80px;z-index:2;pointer-events:none;}
+.smq-wrap::before{left:0;background:linear-gradient(to right,#080808,transparent);}
+.smq-wrap::after{right:0;background:linear-gradient(to left,#080808,transparent);}
+.smq-track{display:flex;align-items:center;gap:0;white-space:nowrap;animation:smq-scroll 32s linear infinite;}
+.smq-track:hover{animation-play-state:paused;}
+@keyframes smq-scroll{from{transform:translateX(0);}to{transform:translateX(-50%);}}
+.smq-item{display:inline-flex;align-items:center;gap:10px;padding:13px 28px;font-size:12.5px;font-weight:600;color:rgba(255,255,255,.55);letter-spacing:.15px;white-space:nowrap;}
+.smq-item strong{color:var(--yellow);font-weight:800;}
+.smq-sep{display:inline-block;width:4px;height:4px;border-radius:50%;background:rgba(212,168,0,.4);flex-shrink:0;}
+</style>
+<div class="smq-wrap" aria-hidden="true">
+  <div class="smq-track">
+    <span class="smq-item"><strong>1,200+</strong> Families Served</span>
+    <span class="smq-sep"></span>
+    <span class="smq-item"><strong>94%</strong> Improve by a Grade</span>
+    <span class="smq-sep"></span>
+    <span class="smq-item"><strong>4.9 ★</strong> Average Rating</span>
+    <span class="smq-sep"></span>
+    <span class="smq-item">Match in <strong>&lt; 24 Hours</strong></span>
+    <span class="smq-sep"></span>
+    <span class="smq-item"><strong>500+</strong> Expert Tutors</span>
+    <span class="smq-sep"></span>
+    <span class="smq-item"><strong>9 Countries</strong> &amp; Growing</span>
+    <span class="smq-sep"></span>
+    <span class="smq-item"><strong>7,000+</strong> Sessions Delivered</span>
+    <span class="smq-sep"></span>
+    <span class="smq-item">In-home <strong>&amp; Online</strong></span>
+    <span class="smq-sep"></span>
+    <!-- Duplicate for seamless loop -->
+    <span class="smq-item"><strong>1,200+</strong> Families Served</span>
+    <span class="smq-sep"></span>
+    <span class="smq-item"><strong>94%</strong> Improve by a Grade</span>
+    <span class="smq-sep"></span>
+    <span class="smq-item"><strong>4.9 ★</strong> Average Rating</span>
+    <span class="smq-sep"></span>
+    <span class="smq-item">Match in <strong>&lt; 24 Hours</strong></span>
+    <span class="smq-sep"></span>
+    <span class="smq-item"><strong>500+</strong> Expert Tutors</span>
+    <span class="smq-sep"></span>
+    <span class="smq-item"><strong>9 Countries</strong> &amp; Growing</span>
+    <span class="smq-sep"></span>
+    <span class="smq-item"><strong>7,000+</strong> Sessions Delivered</span>
+    <span class="smq-sep"></span>
+    <span class="smq-item">In-home <strong>&amp; Online</strong></span>
+    <span class="smq-sep"></span>
+  </div>
+</div>
+
 
 <section id="forwhom" class="sec" style="background:var(--white);">
   <div class="si">
@@ -1214,11 +1327,59 @@ footer::before{content:'';position:absolute;top:0;left:50%;transform:translateX(
       <div class="stit">From Request to First Session</div>
       <p class="ssub">Our smart matching system handles the heavy lifting. You confirm and begin.</p>
     </div>
-    <div class="sgrid">
-      <div class="sc"><div class="sc-icon"><svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></div><div class="snum">01</div><div class="stitle">Submit Your Request</div></div>
-      <div class="sc"><div class="sc-icon"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg></div><div class="snum">02</div><div class="stitle">Smart Matching</div></div>
-      <div class="sc"><div class="sc-icon"><svg viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div><div class="snum">03</div><div class="stitle">Confirm and Begin</div></div>
-
+    <style>
+    .hiw-tl{display:grid;grid-template-columns:repeat(3,1fr);gap:0;position:relative;margin-bottom:12px;}
+    .hiw-tl::before{content:'';position:absolute;top:36px;left:calc(16.67% + 16px);right:calc(16.67% + 16px);height:1px;background:linear-gradient(90deg,var(--yellow) 0%,rgba(212,168,0,.3) 50%,var(--yellow) 100%);z-index:0;}
+    .hiw-step{display:flex;flex-direction:column;align-items:center;text-align:center;padding:0 20px;position:relative;z-index:1;}
+    .hiw-step-num-wrap{width:72px;height:72px;border-radius:50%;background:var(--white);border:2px solid var(--yellow);display:flex;flex-direction:column;align-items:center;justify-content:center;margin-bottom:20px;box-shadow:0 0 0 6px rgba(212,168,0,.08),var(--sh2);position:relative;}
+    .hiw-step-num{font-family:var(--fd);font-size:22px;font-weight:900;color:var(--black);letter-spacing:-.04em;line-height:1;}
+    .hiw-step-icon{font-size:9px;text-transform:uppercase;letter-spacing:1.5px;font-weight:700;color:var(--ydark);opacity:.7;margin-top:1px;}
+    .hiw-step-title{font-family:var(--fd);font-size:1.05rem;font-weight:800;color:var(--black);margin-bottom:9px;letter-spacing:-.02em;}
+    .hiw-step-desc{font-size:13px;color:var(--g600);line-height:1.6;max-width:210px;}
+    .hiw-result{margin:28px auto 0;max-width:500px;background:linear-gradient(135deg,#0d0b06,#1a1407);border:1px solid rgba(212,168,0,.22);border-radius:16px;padding:18px 28px;display:flex;align-items:center;justify-content:center;gap:14px;text-align:center;}
+    .hiw-result-icon{width:36px;height:36px;border-radius:50%;background:rgba(212,168,0,.12);border:1px solid rgba(212,168,0,.3);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+    .hiw-result-icon svg{width:16px;height:16px;stroke:var(--yellow);fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;}
+    .hiw-result-text{font-size:13px;color:rgba(255,255,255,.65);line-height:1.5;}
+    .hiw-result-text strong{color:var(--yellow);font-weight:700;}
+    @media(max-width:680px){
+      .hiw-tl{grid-template-columns:1fr;gap:24px;}
+      .hiw-tl::before{display:none;}
+      .hiw-step{flex-direction:row;text-align:left;gap:16px;padding:0;}
+      .hiw-step-num-wrap{flex-shrink:0;width:56px;height:56px;margin-bottom:0;}
+      .hiw-step-num{font-size:18px;}
+      .hiw-step-desc{max-width:none;}
+      .hiw-result{flex-direction:column;gap:10px;padding:16px 20px;}
+    }
+    </style>
+    <div class="hiw-tl">
+      <div class="hiw-step">
+        <div class="hiw-step-num-wrap">
+          <div class="hiw-step-num">01</div>
+          <div class="hiw-step-icon">Start</div>
+        </div>
+        <div class="hiw-step-title">Submit Your Request</div>
+        <p class="hiw-step-desc">Tell us your subject, schedule, and location. Takes under 3 minutes — no commitment required.</p>
+      </div>
+      <div class="hiw-step">
+        <div class="hiw-step-num-wrap" style="background:var(--yellow);border-color:var(--ydark);">
+          <div class="hiw-step-num" style="color:var(--black);">02</div>
+          <div class="hiw-step-icon" style="color:var(--black);opacity:.6;">Match</div>
+        </div>
+        <div class="hiw-step-title">Smart Matching</div>
+        <p class="hiw-step-desc">Our system shortlists verified tutors by subject, location, and learning style — you review and confirm.</p>
+      </div>
+      <div class="hiw-step">
+        <div class="hiw-step-num-wrap">
+          <div class="hiw-step-num">03</div>
+          <div class="hiw-step-icon">Begin</div>
+        </div>
+        <div class="hiw-step-title">Confirm &amp; Begin</div>
+        <p class="hiw-step-desc">Your tutor is introduced, sessions are scheduled, and learning begins — all tracked in your portal.</p>
+      </div>
+    </div>
+    <div class="hiw-result">
+      <div class="hiw-result-icon"><svg viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></div>
+      <div class="hiw-result-text">First session typically starts within <strong>48 hours</strong> of submitting your request</div>
     </div>
 
     <style>
@@ -1920,11 +2081,67 @@ footer::before{content:'';position:absolute;top:0;left:50%;transform:translateX(
 
 <div class="mobcta" style="flex-wrap:wrap;gap:8px;">
   <button class="hero-btn-ghost" style="flex:1;font-size:13px;padding:11px 16px;justify-content:center;min-width:120px;" onclick="openAuth('login')">Sign In</button>
-  <button class="hero-btn-primary" style="flex:1;font-size:13px;padding:11px 16px;justify-content:center;min-width:120px;" onclick="openAuth('register')">Get Started</button>
+  <button class="hero-btn-primary" style="flex:1;font-size:13px;padding:11px 16px;justify-content:center;min-width:120px;" onclick="openCountrySelector()">Get Started</button>
 
 </div>
 
 </div><!-- /landing -->
+
+<!-- COUNTRY SELECTOR MODAL -->
+<style>
+.csm-ov{position:fixed;inset:0;z-index:3000;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(4,3,2,.82);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);}
+.csm-ov.hidden{display:none;}
+.csm-box{background:linear-gradient(160deg,#0f0c06 0%,#1a1407 55%,#0d0a05 100%);border:1px solid rgba(212,168,0,.18);border-radius:28px;padding:clamp(32px,5vw,52px) clamp(24px,5vw,52px);max-width:640px;width:100%;text-align:center;position:relative;box-shadow:0 40px 100px rgba(0,0,0,.6),0 0 0 1px rgba(212,168,0,.08);animation:csm-in .38s cubic-bezier(0.16,1,0.3,1);}
+@keyframes csm-in{from{opacity:0;transform:translateY(24px) scale(.97);}to{opacity:1;transform:none;}}
+.csm-close{position:absolute;top:16px;right:16px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);width:32px;height:32px;border-radius:50%;cursor:pointer;color:rgba(255,255,255,.5);font-size:18px;display:flex;align-items:center;justify-content:center;transition:all .2s;line-height:1;}
+.csm-close:hover{background:rgba(255,255,255,.14);color:rgba(255,255,255,.9);}
+.csm-eyebrow{font-size:9.5px;font-weight:800;letter-spacing:2.5px;text-transform:uppercase;color:var(--yellow);opacity:.8;margin-bottom:14px;display:flex;align-items:center;justify-content:center;gap:10px;}
+.csm-eyebrow::before,.csm-eyebrow::after{content:'';display:inline-block;width:24px;height:1px;background:rgba(212,168,0,.45);}
+.csm-title{font-family:var(--fd);font-size:clamp(1.5rem,3.5vw,2rem);font-weight:800;color:var(--white);letter-spacing:-.04em;margin-bottom:10px;line-height:1.1;}
+.csm-sub{font-size:13.5px;color:rgba(255,255,255,.38);max-width:380px;margin:0 auto 32px;line-height:1.6;}
+.csm-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:24px;}
+@media(max-width:520px){.csm-grid{grid-template-columns:1fr;gap:10px;}}
+.csm-card{display:flex;flex-direction:column;align-items:center;text-align:center;padding:22px 16px 20px;background:rgba(255,253,244,.04);border:1px solid rgba(255,255,255,.08);border-radius:18px;cursor:pointer;text-decoration:none;transition:all .25s cubic-bezier(0.16,1,0.3,1);position:relative;overflow:hidden;}
+.csm-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,rgba(212,168,0,.6),var(--yellow),rgba(212,168,0,.6),transparent);opacity:0;transition:opacity .25s;}
+.csm-card:hover{background:rgba(212,168,0,.07);border-color:rgba(212,168,0,.35);transform:translateY(-5px);box-shadow:0 20px 50px rgba(0,0,0,.35);}
+.csm-card:hover::before{opacity:1;}
+.csm-flag{font-size:40px;line-height:1;margin-bottom:12px;display:block;}
+.csm-country{font-family:var(--fd);font-size:1.05rem;font-weight:800;color:var(--white);letter-spacing:-.02em;margin-bottom:6px;}
+.csm-tags{font-size:10.5px;color:rgba(255,255,255,.35);line-height:1.5;margin-bottom:14px;}
+.csm-pill{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;color:var(--yellow);background:rgba(212,168,0,.1);border:1px solid rgba(212,168,0,.22);padding:5px 14px;border-radius:20px;transition:gap .2s;}
+.csm-card:hover .csm-pill{gap:8px;}
+.csm-note{font-size:11.5px;color:rgba(255,255,255,.22);line-height:1.5;max-width:360px;margin:0 auto;}
+</style>
+
+<div id="country-sel-modal" class="csm-ov hidden" onclick="if(event.target===this)closeCountrySel()">
+  <div class="csm-box">
+    <button class="csm-close" onclick="closeCountrySel()">&#215;</button>
+    <div class="csm-eyebrow">Select Your Region</div>
+    <h2 class="csm-title">Where are you based?</h2>
+    <p class="csm-sub">We'll connect you with tutors, curricula, and availability tailored to your country.</p>
+    <div class="csm-grid">
+      <a href="https://www.homeprepschool.com/ke/" class="csm-card">
+        <span class="csm-flag">&#127472;&#127466;</span>
+        <div class="csm-country">Kenya</div>
+        <div class="csm-tags">KCSE &middot; CBC &middot; IGCSE &middot; IB<br>Nairobi, Mombasa &amp; nationwide</div>
+        <span class="csm-pill">Kenya Site &rarr;</span>
+      </a>
+      <a href="https://www.homeprepschool.com/ug/" class="csm-card">
+        <span class="csm-flag">&#127482;&#127468;</span>
+        <div class="csm-country">Uganda</div>
+        <div class="csm-tags">UCE &middot; UACE &middot; PLE &middot; IGCSE<br>Kampala, Entebbe &amp; nationwide</div>
+        <span class="csm-pill">Uganda Site &rarr;</span>
+      </a>
+      <button class="csm-card" onclick="closeCountrySel();openAuth('register')">
+        <span class="csm-flag">&#127758;</span>
+        <div class="csm-country">Nigeria &amp; Worldwide</div>
+        <div class="csm-tags">In-home across Africa<br>Online sessions globally</div>
+        <span class="csm-pill">Continue Here &rarr;</span>
+      </button>
+    </div>
+    <p class="csm-note">All regions share the same expert tutor network — just localised for your curriculum and timezone.</p>
+  </div>
+</div>
 
 <!-- AUTH MODAL -->
 <div id="auth-modal" class="mov hidden" onclick="closeAuthOv(event)">
@@ -7637,6 +7854,127 @@ function togglePromiseColl(hdr){
   cls.addEventListener('click',toggle);
   go.addEventListener('click',send);
   txt.addEventListener('keydown',function(e){if(e.key==='Enter') send();});
+})();
+
+// ── COUNTRY SELECTOR ──────────────────────────────────────────
+function openCountrySelector() {
+  var m = document.getElementById('country-sel-modal');
+  if (m) { m.classList.remove('hidden'); document.body.style.overflow='hidden'; }
+}
+function closeCountrySel() {
+  var m = document.getElementById('country-sel-modal');
+  if (m) { m.classList.add('hidden'); document.body.style.overflow=''; }
+}
+
+// ── STICKY CTA BAR ─────────────────────────────────────────────
+(function() {
+  var bar = document.getElementById('stickyCta');
+  var heroH = 0;
+  function calcHero() {
+    var hero = document.querySelector('.hero-s');
+    heroH = hero ? (hero.offsetTop + hero.offsetHeight - 80) : 500;
+  }
+  function onScroll() {
+    if (!bar) return;
+    if (window.scrollY > heroH) bar.classList.add('visible');
+    else bar.classList.remove('visible');
+  }
+  window.addEventListener('load', function(){ calcHero(); onScroll(); });
+  window.addEventListener('scroll', onScroll, {passive:true});
+  window.addEventListener('resize', function(){ calcHero(); onScroll(); });
+})();
+
+// ── SCROLL REVEAL ANIMATIONS ───────────────────────────────────
+(function() {
+  var css = document.createElement('style');
+  css.textContent = [
+    '.arev{opacity:0;transform:translateY(32px);transition:opacity .65s cubic-bezier(0.16,1,0.3,1),transform .65s cubic-bezier(0.16,1,0.3,1);}',
+    '.arev.in{opacity:1;transform:none;}',
+    '.arev-d1{transition-delay:.08s;}',
+    '.arev-d2{transition-delay:.16s;}',
+    '.arev-d3{transition-delay:.24s;}',
+    '.arev-d4{transition-delay:.32s;}',
+    '.arev-d5{transition-delay:.40s;}',
+  ].join('');
+  document.head.appendChild(css);
+
+  var targets = [
+    {sel:'.shd',delay:0},
+    {sel:'.ac',delay:1},
+    {sel:'.sc',delay:1},
+    {sel:'.hiw-step',delay:1},
+    {sel:'.trust-card',delay:1},
+    {sel:'.rcard',delay:0},
+    {sel:'.faq-item',delay:0},
+    {sel:'.outcomes-row',delay:0},
+    {sel:'.placedat',delay:0},
+    {sel:'.hiw-result',delay:0},
+  ];
+
+  var delays = ['','arev-d1','arev-d2','arev-d3','arev-d4','arev-d5'];
+
+  targets.forEach(function(t) {
+    var els = document.querySelectorAll(t.sel);
+    els.forEach(function(el, i) {
+      el.classList.add('arev');
+      if (t.delay && i > 0) el.classList.add(delays[Math.min(i, delays.length-1)]);
+    });
+  });
+
+  var io = new IntersectionObserver(function(entries) {
+    entries.forEach(function(e) {
+      if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+    });
+  }, {threshold:0.12, rootMargin:'0px 0px -30px 0px'});
+
+  document.querySelectorAll('.arev').forEach(function(el){ io.observe(el); });
+})();
+
+// ── ANIMATED NUMBER COUNTERS ───────────────────────────────────
+(function() {
+  function easeOut(t){ return 1 - Math.pow(1-t, 3); }
+  function animCount(el, target, suffix, duration) {
+    var start = null;
+    var isFloat = target % 1 !== 0;
+    function step(ts) {
+      if (!start) start = ts;
+      var prog = Math.min((ts - start) / duration, 1);
+      var val = easeOut(prog) * target;
+      el.textContent = (isFloat ? val.toFixed(1) : Math.floor(val)) + suffix;
+      if (prog < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+
+  var countersDone = false;
+  function initCounters() {
+    if (countersDone) return;
+    var targets = [
+      {sel:'.trust-card .num', extract: function(t){
+        var m = t.textContent.match(/([\d,\.]+)/); return m ? parseFloat(m[1].replace(',','')) : null;
+      }},
+    ];
+    var nums = document.querySelectorAll('.trust-card .num');
+    var anyVisible = false;
+    nums.forEach(function(el) {
+      var rect = el.getBoundingClientRect();
+      if (rect.top < window.innerHeight) anyVisible = true;
+    });
+    if (!anyVisible) return;
+    countersDone = true;
+    nums.forEach(function(el) {
+      var txt = el.textContent;
+      var m = txt.match(/^([\d,\.]+)(\D*)$/);
+      if (!m) return;
+      var num = parseFloat(m[1].replace(',',''));
+      var suf = m[2] || '';
+      if (isNaN(num)) return;
+      animCount(el, num, suf, 1600);
+    });
+  }
+
+  window.addEventListener('scroll', initCounters, {passive:true});
+  window.addEventListener('load', function(){ setTimeout(initCounters, 400); });
 })();
 </script>
 <!-- HPS-CHATBOT-END -->
