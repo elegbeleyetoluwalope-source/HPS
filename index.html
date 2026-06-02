@@ -73,21 +73,34 @@ td{padding:13px 16px;border-bottom:1px solid var(--g100);color:var(--g800);verti
 tr:last-child td{border-bottom:none;}
 tr:hover td{background:var(--g50);}
 .twrap{overflow-x:auto;border:1px solid var(--g200);border-radius:14px;}
-/* NAV */
-nav{position:relative;top:0;left:0;right:0;z-index:1000;transition:all .3s;}
-nav{transition:transform .3s ease,background .3s;}
-nav.scrolled{background:rgba(14,11,5,.92);backdrop-filter:blur(20px);border-bottom:1px solid rgba(212,168,0,.15);box-shadow:0 2px 24px rgba(0,0,0,.3);}
-nav.scrolled .nlinks a{color:rgba(255,255,255,.7);}
+/* ── LIQUID CRYSTAL FLOATING NAV ── */
+nav{position:fixed;top:18px;left:50%;transform:translateX(-50%);width:min(96vw,1060px);z-index:900;border-radius:100px;
+  background:rgba(10,8,4,.72);backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%);
+  box-shadow:0 0 0 1px rgba(212,168,0,.12),inset 0 1px 0 rgba(255,255,255,.07),0 2px 4px rgba(0,0,0,.28),0 8px 28px rgba(0,0,0,.4),0 28px 56px rgba(0,0,0,.16);
+  transition:background .4s ease,box-shadow .4s ease,top .4s ease;}
+nav::before{content:'';position:absolute;inset:0;border-radius:100px;padding:1px;
+  background:linear-gradient(var(--nav-ang,135deg),rgba(255,210,60,.38) 0%,rgba(255,255,255,.06) 28%,rgba(160,100,255,.08) 58%,rgba(255,210,60,.22) 100%);
+  -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
+  -webkit-mask-composite:destination-out;mask-composite:exclude;pointer-events:none;transition:background .6s;}
+nav::after{content:'';position:absolute;top:1px;left:12%;right:12%;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.14) 30%,rgba(255,215,60,.22) 50%,rgba(255,255,255,.14) 70%,transparent);
+  border-radius:50%;pointer-events:none;}
+nav.scrolled{background:rgba(10,8,4,.9);top:10px;
+  box-shadow:0 0 0 1px rgba(212,168,0,.22),inset 0 1px 0 rgba(255,255,255,.09),0 4px 8px rgba(0,0,0,.38),0 14px 36px rgba(0,0,0,.52),0 36px 72px rgba(0,0,0,.2);}
+nav.scrolled .nlinks a{color:rgba(255,255,255,.75);}
 nav.scrolled .nlinks a:hover{color:var(--yellow);}
 nav.scrolled .hamburger span{background:rgba(255,255,255,.8);}
 nav.scrolled .nav-signin{color:rgba(255,255,255,.75);border-color:rgba(212,168,0,.3);}
 nav.scrolled .nav-signin:hover{background:rgba(212,168,0,.1);color:var(--yellow);border-color:var(--yellow);}
-.ni{max-width:1200px;margin:0 auto;padding:0 40px;height:72px;display:flex;align-items:center;justify-content:space-between;}
-.nlinks{display:flex;align-items:center;gap:28px;list-style:none;}
-.nlinks a{text-decoration:none;color:var(--g800);font-size:13.5px;font-weight:500;transition:color .2s;}
-.nlinks a:hover{color:var(--ydark);}
+.ni{padding:0 20px 0 26px;height:64px;display:flex;align-items:center;justify-content:space-between;gap:0;}
+.nlinks{display:flex;align-items:center;gap:24px;list-style:none;}
+.nlinks a{text-decoration:none;color:rgba(255,255,255,.6);font-size:13px;font-weight:500;transition:color .2s;letter-spacing:.01em;}
+.nlinks a:hover{color:var(--yellow);}
 .ncta{display:flex;align-items:center;gap:10px;}
-@media(max-width:900px){.nlinks{display:none;}.ni{padding:0 24px;}}
+/* Nav sign-in button: ghost on dark */
+.nav-signin{background:rgba(255,255,255,.07)!important;border-color:rgba(255,255,255,.15)!important;color:rgba(255,255,255,.7)!important;}
+.nav-signin:hover{background:rgba(255,255,255,.13)!important;color:#fff!important;}
+@media(max-width:900px){.nlinks{display:none;}.ni{padding:0 16px;}}
 /* MOBILE NAV */
 .hamburger{display:none;flex-direction:column;justify-content:center;gap:5px;background:none;border:none;cursor:pointer;padding:6px;border-radius:6px;}
 .hamburger span{width:22px;height:2px;background:var(--g800);border-radius:2px;display:block;transition:all .25s var(--ease);}
@@ -103,7 +116,7 @@ nav.scrolled .nav-signin:hover{background:rgba(212,168,0,.1);color:var(--yellow)
 /* HERO */
 .hero-s{
   position:relative;
-  padding:0;margin:0;
+  padding:92px 0 0;margin:0;
   overflow:hidden;
   background: #fffdf4;
 }
@@ -1100,6 +1113,162 @@ footer::before{content:'';position:absolute;top:0;left:50%;transform:translateX(
   <div class="hero-bottom-line"></div>
 </section>
 
+<!-- ── CINEMATIC SCROLL SEQUENCE ── -->
+<style>
+.cin-section{position:relative;display:grid;grid-template-columns:1fr 1fr;background:#0a0804;}
+.cin-sticky{position:sticky;top:0;height:100vh;display:flex;align-items:center;justify-content:center;overflow:hidden;background:linear-gradient(160deg,#0d0a06 0%,#1c1408 55%,#0a0804 100%);}
+/* ambient glow behind device */
+.cin-sticky::before{content:'';position:absolute;width:440px;height:440px;background:radial-gradient(ellipse,rgba(212,168,0,.12) 0%,transparent 72%);top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none;}
+.cin-device{width:320px;max-width:90%;background:linear-gradient(150deg,#1a1307 0%,#0f0c06 100%);border:1px solid rgba(212,168,0,.2);border-radius:24px;padding:28px 24px 32px;
+  box-shadow:0 0 0 1px rgba(212,168,0,.06),inset 0 1px 0 rgba(255,255,255,.06),0 4px 0 rgba(0,0,0,.5),0 40px 100px rgba(0,0,0,.7);
+  transition:transform .5s cubic-bezier(0.16,1,0.3,1),box-shadow .5s;position:relative;z-index:2;}
+.cin-device::before{content:'';position:absolute;top:0;left:20%;right:20%;height:1px;background:linear-gradient(90deg,transparent,rgba(212,168,0,.6),var(--yellow),rgba(212,168,0,.6),transparent);border-radius:0 0 50% 50%;}
+.cin-step{animation:cin-step-in .45s cubic-bezier(0.16,1,0.3,1);}
+.cin-step.hidden{display:none;}
+@keyframes cin-step-in{from{opacity:0;transform:translateY(14px) scale(.97);}to{opacity:1;transform:none;}}
+.cin-step-eyebrow{font-size:9px;font-weight:800;letter-spacing:2.5px;text-transform:uppercase;color:var(--yellow);opacity:.7;margin-bottom:12px;display:flex;align-items:center;gap:8px;}
+.cin-step-eyebrow::after{content:'';flex:1;height:1px;background:rgba(212,168,0,.25);}
+.cin-step-title{font-family:var(--fd);font-size:1.2rem;font-weight:800;color:#fff;letter-spacing:-.03em;margin-bottom:20px;line-height:1.2;}
+/* Step 1: Request form */
+.cin-mock-card{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px;}
+.cin-mock-row{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;}
+.cin-mock-label{color:rgba(255,255,255,.35);font-weight:500;}
+.cin-mock-val{color:rgba(255,255,255,.85);font-weight:700;}
+.cin-mock-progress{height:4px;background:rgba(255,255,255,.07);border-radius:100px;overflow:hidden;margin-top:4px;}
+.cin-mock-bar{height:100%;background:linear-gradient(90deg,var(--yellow),#e8b000);border-radius:100px;transition:width 1.2s cubic-bezier(0.16,1,0.3,1);}
+/* Step 2: Tutor card */
+.cin-tutor-card{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:16px;display:flex;align-items:center;gap:14px;}
+.cin-avatar{width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,var(--yellow),#c99600);display:flex;align-items:center;justify-content:center;font-family:var(--fd);font-size:1.3rem;font-weight:900;color:#080808;flex-shrink:0;box-shadow:0 2px 0 #7a5c00,0 4px 14px rgba(212,168,0,.4);}
+.cin-tutor-info{flex:1;}
+.cin-tutor-name{font-weight:800;color:#fff;font-size:14px;margin-bottom:2px;}
+.cin-tutor-sub{font-size:11px;color:rgba(255,255,255,.38);margin-bottom:6px;}
+.cin-stars{font-size:11px;color:var(--yellow);}
+.cin-stars span{color:rgba(255,255,255,.5);font-size:10.5px;margin-left:3px;}
+.cin-match-badge{background:rgba(212,168,0,.12);border:1px solid rgba(212,168,0,.3);color:var(--yellow);font-size:10.5px;font-weight:800;padding:5px 10px;border-radius:20px;letter-spacing:.2px;white-space:nowrap;flex-shrink:0;}
+/* Step 3: Calendar */
+.cin-cal-card{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:18px 16px;text-align:center;}
+.cin-cal-date{font-family:var(--fd);font-size:1.1rem;font-weight:800;color:#fff;margin-bottom:6px;}
+.cin-cal-time{font-size:12px;color:rgba(255,255,255,.4);margin-bottom:14px;}
+.cin-cal-confirm{display:inline-flex;align-items:center;gap:6px;background:rgba(212,168,0,.1);border:1px solid rgba(212,168,0,.28);color:var(--yellow);font-size:12px;font-weight:700;padding:7px 18px;border-radius:20px;}
+/* Step 4: Progress */
+.cin-progress-card{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:16px;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+.cin-prog-item{text-align:center;padding:12px 8px;background:rgba(212,168,0,.05);border:1px solid rgba(212,168,0,.1);border-radius:10px;}
+.cin-prog-item span{display:block;font-size:9.5px;color:rgba(255,255,255,.35);font-weight:600;letter-spacing:.5px;text-transform:uppercase;margin-bottom:6px;}
+.cin-prog-item strong{font-family:var(--fd);font-size:1.3rem;font-weight:900;color:var(--yellow);}
+/* Panels (right column) */
+.cin-panels{display:flex;flex-direction:column;}
+.cin-panel{height:100vh;display:flex;align-items:center;padding:0 clamp(32px,6vw,80px);border-bottom:1px solid rgba(255,255,255,.04);}
+.cin-panel:last-child{border-bottom:none;}
+.cin-panel-inner{max-width:420px;}
+.cin-panel-num{font-family:var(--fd);font-size:clamp(3.5rem,8vw,6rem);font-weight:900;color:rgba(212,168,0,.08);line-height:1;margin-bottom:12px;letter-spacing:-.04em;}
+.cin-panel-title{font-family:var(--fd);font-size:clamp(1.5rem,2.8vw,2rem);font-weight:800;color:#fff;letter-spacing:-.04em;line-height:1.15;margin-bottom:16px;}
+.cin-panel-body{font-size:15px;color:rgba(255,255,255,.4);line-height:1.75;max-width:360px;}
+/* Progress dots */
+.cin-dots{position:absolute;bottom:32px;left:50%;transform:translateX(-50%);display:flex;gap:8px;z-index:5;}
+.cin-dot{width:6px;height:6px;border-radius:50%;background:rgba(212,168,0,.25);transition:all .3s;}
+.cin-dot.active{background:var(--yellow);width:20px;border-radius:100px;}
+/* Mobile: stack vertically */
+@media(max-width:768px){
+  .cin-section{grid-template-columns:1fr;}
+  .cin-sticky{position:relative;height:auto;padding:60px 20px 40px;}
+  .cin-device{width:100%;max-width:360px;}
+  .cin-panel{height:auto;min-height:60vh;padding:40px 24px;}
+  .cin-panel-num{font-size:3rem;}
+}
+</style>
+<section class="cin-section">
+  <!-- LEFT: sticky device mockup -->
+  <div class="cin-sticky">
+    <div class="cin-device" id="cinDevice">
+      <!-- Step 1 -->
+      <div class="cin-step" id="cinStep1">
+        <div class="cin-step-eyebrow">Step 01</div>
+        <div class="cin-step-title">Share Your Needs</div>
+        <div class="cin-mock-card">
+          <div class="cin-mock-row"><span class="cin-mock-label">Subject</span><span class="cin-mock-val">Mathematics</span></div>
+          <div class="cin-mock-row"><span class="cin-mock-label">Level</span><span class="cin-mock-val">WAEC &middot; SS3</span></div>
+          <div class="cin-mock-row"><span class="cin-mock-label">Location</span><span class="cin-mock-val">Lagos, Nigeria</span></div>
+          <div class="cin-mock-progress"><div class="cin-mock-bar" id="cinBar" style="width:25%"></div></div>
+        </div>
+      </div>
+      <!-- Step 2 -->
+      <div class="cin-step hidden" id="cinStep2">
+        <div class="cin-step-eyebrow">Step 02</div>
+        <div class="cin-step-title">We Find Your Tutor</div>
+        <div class="cin-tutor-card">
+          <div class="cin-avatar">A</div>
+          <div class="cin-tutor-info">
+            <div class="cin-tutor-name">Adebayo O.</div>
+            <div class="cin-tutor-sub">Mathematics &middot; 6 yrs experience</div>
+            <div class="cin-stars">&#9733;&#9733;&#9733;&#9733;&#9733; <span>4.97</span></div>
+          </div>
+          <div class="cin-match-badge">98% Match</div>
+        </div>
+      </div>
+      <!-- Step 3 -->
+      <div class="cin-step hidden" id="cinStep3">
+        <div class="cin-step-eyebrow">Step 03</div>
+        <div class="cin-step-title">Session Confirmed</div>
+        <div class="cin-cal-card">
+          <div class="cin-cal-date">Saturday, 14 June 2025</div>
+          <div class="cin-cal-time">10:00 AM &middot; In-Home Visit</div>
+          <div class="cin-cal-confirm">&#10003; Confirmed &amp; Ready</div>
+        </div>
+      </div>
+      <!-- Step 4 -->
+      <div class="cin-step hidden" id="cinStep4">
+        <div class="cin-step-eyebrow">Step 04</div>
+        <div class="cin-step-title">Watch Them Grow</div>
+        <div class="cin-progress-card">
+          <div class="cin-prog-item"><span>Sessions</span><strong>12</strong></div>
+          <div class="cin-prog-item"><span>Avg Score</span><strong>+23%</strong></div>
+          <div class="cin-prog-item"><span>Streak</span><strong>8 wks</strong></div>
+        </div>
+      </div>
+    </div>
+    <!-- Progress dots -->
+    <div class="cin-dots" id="cinDots">
+      <div class="cin-dot active" data-s="1"></div>
+      <div class="cin-dot" data-s="2"></div>
+      <div class="cin-dot" data-s="3"></div>
+      <div class="cin-dot" data-s="4"></div>
+    </div>
+  </div>
+  <!-- RIGHT: scrollable panels -->
+  <div class="cin-panels">
+    <div class="cin-panel" data-step="1">
+      <div class="cin-panel-inner">
+        <div class="cin-panel-num">01</div>
+        <h3 class="cin-panel-title">Tell us exactly what your child needs</h3>
+        <p class="cin-panel-body">Subject, level, schedule, and location &mdash; we gather everything upfront so there&rsquo;s no back-and-forth later.</p>
+      </div>
+    </div>
+    <div class="cin-panel" data-step="2">
+      <div class="cin-panel-inner">
+        <div class="cin-panel-num">02</div>
+        <h3 class="cin-panel-title">We hand-match you to the right tutor</h3>
+        <p class="cin-panel-body">No algorithm guesswork. Our team personally reviews every placement for curriculum fit, personality, and proven track record.</p>
+      </div>
+    </div>
+    <div class="cin-panel" data-step="3">
+      <div class="cin-panel-inner">
+        <div class="cin-panel-num">03</div>
+        <h3 class="cin-panel-title">Your first session is confirmed within 24 hrs</h3>
+        <p class="cin-panel-body">We handle scheduling, reminders, and logistics. You just open the door.</p>
+      </div>
+    </div>
+    <div class="cin-panel" data-step="4">
+      <div class="cin-panel-inner">
+        <div class="cin-panel-num">04</div>
+        <h3 class="cin-panel-title">Track results every step of the way</h3>
+        <p class="cin-panel-body">Session notes, progress reports, and direct tutor access &mdash; all in your parent portal.</p>
+        <button class="btn btn-p" style="margin-top:28px;box-shadow:0 2px 0 #7a5c00,0 6px 20px rgba(212,168,0,.38),inset 0 1px 0 rgba(255,255,255,.3);" onclick="openCountrySelector()">Get Started &rarr;</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+
 <!-- STATS MARQUEE STRIP -->
 <style>
 .smq-wrap{background:#080808;padding:0;overflow:hidden;border-top:1px solid rgba(212,168,0,.12);border-bottom:1px solid rgba(212,168,0,.12);position:relative;}
@@ -2083,8 +2252,9 @@ footer::before{content:'';position:absolute;top:0;left:50%;transform:translateX(
 <style>
 .csm-ov{position:fixed;inset:0;z-index:3000;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(4,3,2,.82);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);}
 .csm-ov.hidden{display:none;}
-.csm-box{background:linear-gradient(160deg,#0f0c06 0%,#1a1407 55%,#0d0a05 100%);border:1px solid rgba(212,168,0,.18);border-radius:28px;padding:clamp(32px,5vw,52px) clamp(24px,5vw,52px);max-width:640px;width:100%;text-align:center;position:relative;box-shadow:0 40px 100px rgba(0,0,0,.6),0 0 0 1px rgba(212,168,0,.08);animation:csm-in .38s cubic-bezier(0.16,1,0.3,1);}
-@keyframes csm-in{from{opacity:0;transform:translateY(24px) scale(.97);}to{opacity:1;transform:none;}}
+.csm-box{background:linear-gradient(160deg,#0f0c06 0%,#1a1407 55%,#0d0a05 100%);border:1px solid rgba(212,168,0,.18);border-radius:28px;padding:clamp(32px,5vw,52px) clamp(24px,5vw,52px);max-width:640px;width:100%;text-align:center;position:relative;box-shadow:0 0 0 1px rgba(212,168,0,.07),inset 0 1px 0 rgba(255,255,255,.06),0 4px 0 rgba(0,0,0,.5),0 32px 80px rgba(0,0,0,.75),0 8px 32px rgba(0,0,0,.6);animation:csm-in .38s cubic-bezier(0.16,1,0.3,1);}
+@keyframes csm-in{from{opacity:0;transform:perspective(900px) translateY(28px) scale(.96) rotateX(1.6deg);}to{opacity:1;transform:perspective(900px) translateY(0) scale(1) rotateX(0);}}
+/* also add layered 3D shadow on .csm-box */
 .csm-close{position:absolute;top:16px;right:16px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);width:32px;height:32px;border-radius:50%;cursor:pointer;color:rgba(255,255,255,.5);font-size:18px;display:flex;align-items:center;justify-content:center;transition:all .2s;line-height:1;}
 .csm-close:hover{background:rgba(255,255,255,.14);color:rgba(255,255,255,.9);}
 .csm-eyebrow{font-size:9.5px;font-weight:800;letter-spacing:2.5px;text-transform:uppercase;color:var(--yellow);opacity:.8;margin-bottom:14px;display:flex;align-items:center;justify-content:center;gap:10px;}
@@ -7979,8 +8149,69 @@ function closeCountrySel() {
   window.addEventListener('scroll', initCounters, {passive:true});
   window.addEventListener('load', function(){ setTimeout(initCounters, 400); });
 })();
+
+// ── LIQUID CRYSTAL NAV SHIMMER ──
+(function(){
+  var nav = document.querySelector('nav');
+  if(!nav) return;
+  var ticking = false;
+  window.addEventListener('scroll', function(){
+    if(!ticking){
+      requestAnimationFrame(function(){
+        var sy = window.scrollY;
+        // Subtle shimmer angle shift based on scroll
+        var angle = 135 + (sy * 0.04) % 60;
+        nav.style.setProperty('--nav-ang', angle + 'deg');
+        ticking = false;
+      });
+      ticking = true;
+    }
+  });
+})();
+
+// ── CINEMATIC SCROLL SEQUENCE ──
+(function(){
+  var panels = document.querySelectorAll('.cin-panel');
+  var steps  = document.querySelectorAll('.cin-step');
+  var dots   = document.querySelectorAll('.cin-dot');
+  var device = document.getElementById('cinDevice');
+  if(!panels.length || !device) return;
+  var current = 1;
+
+  function showStep(n){
+    if(n === current) return;
+    // exit animation on device
+    device.style.transform = 'scale(0.94) translateY(12px)';
+    device.style.opacity = '0.6';
+    setTimeout(function(){
+      steps.forEach(function(s){ s.classList.add('hidden'); });
+      var el = document.getElementById('cinStep'+n);
+      if(el) el.classList.remove('hidden');
+      dots.forEach(function(d){ d.classList.toggle('active', parseInt(d.dataset.s)===n); });
+      // entrance animation
+      device.style.transform = 'scale(0.96) translateY(8px)';
+      device.style.opacity = '1';
+      requestAnimationFrame(function(){
+        device.style.transform = 'scale(1) translateY(0)';
+      });
+      current = n;
+    }, 180);
+  }
+  device.style.transition = 'transform .45s cubic-bezier(0.16,1,0.3,1), opacity .22s';
+
+  var obs = new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      if(e.isIntersecting){
+        showStep(parseInt(e.target.dataset.step));
+      }
+    });
+  }, { threshold: 0.5 });
+
+  panels.forEach(function(p){ obs.observe(p); });
+})();
+
 </script>
 <!-- HPS-CHATBOT-END -->
 
-<script src="https://replit-cdn.com/replit-pill/replit-pill.global.js" data-repl-id="4de39cac-6a81-42d2-badd-27d83c0e24bc"></script></body>
+</body>
 </html>
