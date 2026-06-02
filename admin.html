@@ -842,6 +842,496 @@ footer::before{content:'';position:absolute;top:0;left:50%;transform:translateX(
 }
 @keyframes hpsLdUp{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:translateY(0);}}
 @keyframes hpsLdFill{0%{width:0;}55%{width:65%;}100%{width:100%;}}
+
+/* ══════════════════════════════════════════════════════
+   3D SYSTEM — Global perspective + depth
+══════════════════════════════════════════════════════ */
+:root{
+  --perspective:1200px;
+  --glass-bg:rgba(8,8,8,.78);
+  --glass-border:rgba(212,168,0,.22);
+}
+
+/* 3D cards on hover */
+.sc,.rcard,.card,.scard{
+  transform-style:preserve-3d;
+  transition:transform .35s cubic-bezier(0.16,1,0.3,1),
+             box-shadow .35s cubic-bezier(0.16,1,0.3,1),
+             border-color .2s;
+}
+.sc:hover{
+  transform:perspective(var(--perspective)) translateY(-6px) rotateX(2.5deg);
+  box-shadow:0 20px 60px rgba(0,0,0,.14), 0 0 0 1px rgba(212,168,0,.25);
+}
+.rcard:hover{
+  transform:perspective(var(--perspective)) translateY(-5px) rotateX(1.5deg);
+  box-shadow:0 16px 48px rgba(180,130,0,.18), 0 4px 16px rgba(0,0,0,.08);
+}
+.scard:hover{
+  transform:perspective(var(--perspective)) translateY(-5px) rotateX(2deg);
+  box-shadow:0 16px 48px rgba(0,0,0,.12);
+}
+
+/* Step cards 3D bar shine */
+.sc::after{
+  content:'';
+  position:absolute;
+  top:0;left:0;right:0;bottom:0;
+  border-radius:18px;
+  background:linear-gradient(145deg,rgba(255,255,255,.07) 0%,transparent 60%);
+  pointer-events:none;
+}
+
+/* Stat bar 3D bevel */
+.stbar{
+  transform:perspective(1800px) rotateX(1.2deg);
+  transform-origin:center bottom;
+  box-shadow:0 8px 48px rgba(0,0,0,.35),
+             0 2px 0 rgba(212,168,0,.3),
+             inset 0 1px 0 rgba(255,255,255,.04);
+}
+
+/* Hero card already had 3D, enhance it */
+.hcard{
+  box-shadow:0 32px 80px rgba(0,0,0,.22), 0 4px 0 #7a5800,
+             inset 0 1px 0 rgba(255,255,255,.08);
+}
+
+/* ══════════════════════════════════════════════════════
+   3D MOBILE NAV DRAWER — glassy dark
+══════════════════════════════════════════════════════ */
+.mob-nav-drawer{
+  background:linear-gradient(160deg,rgba(12,10,6,.97) 0%,rgba(20,16,6,.98) 100%)!important;
+  backdrop-filter:blur(32px) saturate(1.4)!important;
+  -webkit-backdrop-filter:blur(32px) saturate(1.4)!important;
+  border-left:1px solid rgba(212,168,0,.18)!important;
+  box-shadow:-8px 0 48px rgba(0,0,0,.55),
+             inset 1px 0 0 rgba(212,168,0,.08)!important;
+  transform-style:preserve-3d;
+}
+.mob-nav-drawer a{
+  color:rgba(255,255,255,.78)!important;
+  border-radius:12px!important;
+  padding:14px 16px!important;
+  position:relative;
+  overflow:hidden;
+  transform:perspective(600px) translateZ(0);
+  transition:color .2s, background .2s, transform .2s!important;
+  border:1px solid transparent;
+}
+.mob-nav-drawer a::before{
+  content:'';
+  position:absolute;
+  inset:0;
+  background:linear-gradient(90deg,rgba(212,168,0,.06),transparent);
+  border-radius:12px;
+  opacity:0;
+  transition:opacity .2s;
+}
+.mob-nav-drawer a:hover{
+  background:rgba(212,168,0,.08)!important;
+  color:var(--yellow)!important;
+  transform:perspective(600px) translateZ(8px)!important;
+  border-color:rgba(212,168,0,.18)!important;
+}
+.mob-nav-drawer a:hover::before{opacity:1;}
+
+/* Drawer section label */
+.mob-nav-section-lbl{
+  font-size:9.5px;font-weight:700;
+  color:rgba(212,168,0,.5);
+  text-transform:uppercase;letter-spacing:1.8px;
+  padding:12px 16px 4px;
+  font-family:var(--fb);
+}
+
+/* Drawer region cards — 3D flag cards */
+.mob-drawer-region{
+  display:flex;gap:8px;padding:8px 4px 4px;
+}
+.mob-drawer-region-card{
+  flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;
+  padding:14px 8px;
+  border-radius:14px;
+  text-decoration:none;
+  font-size:12px;font-weight:700;
+  position:relative;
+  overflow:hidden;
+  transform:perspective(600px) translateZ(0);
+  transition:transform .25s var(--ease), box-shadow .25s;
+  border:1.5px solid transparent;
+}
+.mob-drawer-region-card::after{
+  content:'';
+  position:absolute;top:0;left:0;right:0;bottom:0;
+  background:linear-gradient(145deg,rgba(255,255,255,.08) 0%,transparent 55%);
+  border-radius:14px;
+  pointer-events:none;
+}
+.mob-drawer-region-card:hover{
+  transform:perspective(600px) translateZ(14px) translateY(-2px)!important;
+}
+.mob-drawer-region-card.kenya{
+  background:linear-gradient(135deg,rgba(0,120,0,.18),rgba(0,80,0,.25));
+  border-color:rgba(0,150,0,.3);
+  color:#4ade80;
+}
+.mob-drawer-region-card.kenya:hover{
+  box-shadow:0 8px 28px rgba(0,150,0,.25);
+  border-color:rgba(0,200,0,.5);
+}
+.mob-drawer-region-card.uganda{
+  background:linear-gradient(135deg,rgba(200,0,0,.18),rgba(140,0,0,.25));
+  border-color:rgba(200,0,0,.3);
+  color:#f87171;
+}
+.mob-drawer-region-card.uganda:hover{
+  box-shadow:0 8px 28px rgba(200,0,0,.25);
+  border-color:rgba(200,0,0,.5);
+}
+.mob-drawer-region-flag{font-size:24px;line-height:1;}
+.mob-drawer-region-name{font-size:11px;font-weight:700;letter-spacing:.3px;}
+
+/* Drawer CTA buttons */
+.mob-nav-cta .btn{
+  position:relative;overflow:hidden;
+  transform:perspective(600px) translateZ(0);
+  transition:transform .2s var(--ease), box-shadow .2s!important;
+}
+.mob-nav-cta .btn:hover{
+  transform:perspective(600px) translateZ(10px) translateY(-2px)!important;
+}
+.mob-nav-close{
+  background:rgba(212,168,0,.12)!important;
+  border:1px solid rgba(212,168,0,.2)!important;
+  color:rgba(255,255,255,.7)!important;
+  width:36px!important;height:36px!important;
+  transition:all .2s!important;
+}
+.mob-nav-close:hover{
+  background:rgba(212,168,0,.22)!important;
+  color:var(--yellow)!important;
+}
+
+/* HPS logo in drawer */
+.mob-nav-brand{
+  display:flex;align-items:center;gap:10px;
+  padding:4px 4px 16px;
+  border-bottom:1px solid rgba(212,168,0,.12);
+  margin-bottom:8px;
+}
+.mob-nav-brand-icon{
+  width:36px;height:36px;border-radius:10px;
+  background:linear-gradient(135deg,#1a1407,#0f0c05);
+  border:1px solid rgba(212,168,0,.3);
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Playfair Display',Georgia,serif;
+  font-size:11px;font-weight:900;color:var(--yellow);
+  box-shadow:0 4px 12px rgba(0,0,0,.4),inset 0 1px 0 rgba(212,168,0,.15);
+}
+.mob-nav-brand-text{
+  font-family:'Playfair Display',Georgia,serif;
+  font-size:14px;font-weight:700;
+  color:rgba(255,255,255,.9);
+  letter-spacing:-.01em;
+  line-height:1.2;
+}
+.mob-nav-brand-sub{
+  font-size:9px;font-weight:600;
+  color:rgba(212,168,0,.6);
+  letter-spacing:1.5px;
+  text-transform:uppercase;
+}
+
+/* ══════════════════════════════════════════════════════
+   GLOBE BUTTON — 3D glassy globe for mobile nav
+══════════════════════════════════════════════════════ */
+.nav-globe-btn{
+  display:none; /* shown only on mobile via media query */
+  align-items:center;justify-content:center;
+  width:38px;height:38px;border-radius:50%;
+  border:1.5px solid rgba(212,168,0,.3);
+  background:rgba(255,253,244,.08);
+  backdrop-filter:blur(12px);
+  cursor:pointer;
+  position:relative;
+  transition:all .2s var(--ease);
+  transform:perspective(400px) translateZ(0);
+  box-shadow:0 2px 12px rgba(0,0,0,.1),inset 0 1px 0 rgba(255,255,255,.12);
+}
+.nav-globe-btn:hover{
+  border-color:var(--ydark);
+  background:rgba(212,168,0,.12);
+  transform:perspective(400px) translateZ(8px) scale(1.06);
+  box-shadow:0 6px 20px rgba(180,130,0,.25);
+}
+nav.scrolled .nav-globe-btn{
+  border-color:rgba(212,168,0,.35);
+  background:rgba(212,168,0,.08);
+}
+nav.scrolled .nav-globe-btn:hover{
+  background:rgba(212,168,0,.18);
+}
+@media(max-width:900px){
+  .nav-globe-btn{display:flex;}
+  .nav-signin{display:none!important;}
+}
+
+/* Globe dropdown */
+.globe-drop{
+  position:absolute;
+  top:52px;right:0;
+  width:220px;
+  background:linear-gradient(145deg,rgba(12,10,6,.97),rgba(22,18,8,.98));
+  border:1px solid rgba(212,168,0,.22);
+  border-radius:16px;
+  padding:8px;
+  box-shadow:0 16px 48px rgba(0,0,0,.45),
+             inset 0 1px 0 rgba(255,255,255,.04);
+  backdrop-filter:blur(24px);
+  display:none;
+  z-index:2000;
+  transform:perspective(800px) rotateX(-4deg);
+  transform-origin:top center;
+  animation:dropDown .22s var(--ease) both;
+}
+.globe-drop.open{display:block;}
+@keyframes dropDown{
+  from{opacity:0;transform:perspective(800px) rotateX(-8deg) translateY(-8px);}
+  to{opacity:1;transform:perspective(800px) rotateX(0deg) translateY(0);}
+}
+.globe-drop-lbl{
+  font-size:10px;font-weight:700;
+  color:rgba(212,168,0,.6);
+  letter-spacing:1.5px;text-transform:uppercase;
+  padding:6px 10px 10px;font-family:var(--fb);
+}
+.globe-drop-item{
+  display:flex;align-items:center;gap:10px;
+  padding:12px 12px;border-radius:10px;
+  text-decoration:none;cursor:pointer;
+  transition:background .15s, transform .15s;
+  position:relative;overflow:hidden;
+}
+.globe-drop-item:hover{
+  background:rgba(212,168,0,.1);
+  transform:translateX(4px);
+}
+.globe-drop-item .gd-flag{font-size:20px;flex-shrink:0;}
+.globe-drop-item .gd-info{}
+.globe-drop-item .gd-name{font-size:13px;font-weight:700;color:rgba(255,255,255,.9);}
+.globe-drop-item .gd-sub{font-size:10.5px;color:rgba(255,255,255,.4);margin-top:1px;}
+.globe-drop-divider{height:1px;background:rgba(212,168,0,.1);margin:4px 0;}
+
+/* ══════════════════════════════════════════════════════
+   3D REGION SELECT MODAL — "Get Started" first screen
+══════════════════════════════════════════════════════ */
+#region-select-modal{
+  position:fixed;inset:0;z-index:3000;
+  display:none;
+  align-items:center;justify-content:center;
+  padding:20px;
+}
+#region-select-modal.open{display:flex;}
+
+/* Animated background */
+.rsm-backdrop{
+  position:absolute;inset:0;
+  background:radial-gradient(ellipse at 30% 40%,rgba(180,130,0,.18) 0%,transparent 55%),
+             radial-gradient(ellipse at 80% 70%,rgba(100,70,0,.15) 0%,transparent 50%),
+             rgba(6,5,3,.88);
+  backdrop-filter:blur(20px);
+}
+.rsm-particles{
+  position:absolute;inset:0;overflow:hidden;pointer-events:none;
+}
+.rsm-particle{
+  position:absolute;
+  width:2px;height:2px;
+  border-radius:50%;
+  background:var(--yellow);
+  opacity:0;
+  animation:rsm-float linear infinite;
+}
+@keyframes rsm-float{
+  0%{opacity:0;transform:translateY(0) scale(0);}
+  10%{opacity:.6;}
+  90%{opacity:.2;}
+  100%{opacity:0;transform:translateY(-120px) scale(1.5);}
+}
+
+.rsm-box{
+  position:relative;z-index:2;
+  width:100%;max-width:520px;
+  background:linear-gradient(160deg,rgba(14,12,6,.98) 0%,rgba(22,17,6,.98) 100%);
+  border:1px solid rgba(212,168,0,.25);
+  border-radius:28px;
+  padding:40px 32px 36px;
+  box-shadow:0 32px 100px rgba(0,0,0,.6),
+             0 0 0 1px rgba(212,168,0,.08),
+             inset 0 1px 0 rgba(255,255,255,.04);
+  transform-style:preserve-3d;
+  animation:rsm-enter .5s cubic-bezier(0.16,1,0.3,1) both;
+  overflow:hidden;
+}
+@keyframes rsm-enter{
+  from{opacity:0;transform:perspective(1000px) translateY(32px) rotateX(6deg);}
+  to{opacity:1;transform:perspective(1000px) translateY(0) rotateX(0deg);}
+}
+.rsm-box::before{
+  content:'';
+  position:absolute;top:-80px;right:-80px;
+  width:280px;height:280px;border-radius:50%;
+  background:radial-gradient(circle,rgba(212,168,0,.1) 0%,transparent 70%);
+  pointer-events:none;
+}
+.rsm-close{
+  position:absolute;top:18px;right:20px;
+  width:32px;height:32px;border-radius:50%;
+  background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);
+  color:rgba(255,255,255,.5);font-size:18px;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;
+  transition:all .2s;font-family:sans-serif;line-height:1;
+}
+.rsm-close:hover{background:rgba(212,168,0,.12);color:var(--yellow);border-color:rgba(212,168,0,.3);}
+.rsm-eyebrow{
+  display:inline-flex;align-items:center;gap:7px;
+  font-size:10px;font-weight:700;letter-spacing:1.8px;text-transform:uppercase;
+  color:rgba(212,168,0,.7);margin-bottom:14px;font-family:var(--fb);
+}
+.rsm-eyebrow::before{content:'';width:16px;height:1px;background:rgba(212,168,0,.4);}
+.rsm-title{
+  font-family:'Playfair Display',Georgia,serif;
+  font-size:clamp(1.6rem,4vw,2.1rem);font-weight:800;
+  color:#fffdf4;margin-bottom:8px;letter-spacing:-.025em;line-height:1.1;
+}
+.rsm-sub{
+  font-size:13.5px;color:rgba(255,255,255,.5);
+  margin-bottom:32px;line-height:1.65;font-family:var(--fb);
+}
+.rsm-cards{
+  display:grid;grid-template-columns:1fr 1fr;gap:12px;
+  margin-bottom:16px;
+}
+@media(max-width:380px){.rsm-cards{grid-template-columns:1fr;}}
+.rsm-card{
+  position:relative;
+  padding:22px 18px;
+  border-radius:18px;
+  border:1.5px solid rgba(255,255,255,.1);
+  cursor:pointer;
+  text-decoration:none;
+  display:flex;flex-direction:column;align-items:center;gap:10px;
+  text-align:center;
+  overflow:hidden;
+  transform-style:preserve-3d;
+  transform:perspective(600px) translateZ(0);
+  transition:transform .3s var(--ease), box-shadow .3s, border-color .3s;
+}
+.rsm-card::after{
+  content:'';
+  position:absolute;inset:0;
+  background:linear-gradient(145deg,rgba(255,255,255,.07) 0%,transparent 60%);
+  pointer-events:none;
+  border-radius:18px;
+}
+.rsm-card:hover{
+  transform:perspective(600px) translateZ(16px) translateY(-4px);
+}
+.rsm-card-ken{
+  background:linear-gradient(145deg,rgba(0,100,0,.28),rgba(0,60,0,.35));
+  border-color:rgba(0,180,0,.3);
+}
+.rsm-card-ken:hover{
+  border-color:rgba(0,220,0,.5);
+  box-shadow:0 16px 48px rgba(0,150,0,.25);
+}
+.rsm-card-uga{
+  background:linear-gradient(145deg,rgba(180,0,0,.28),rgba(120,0,0,.35));
+  border-color:rgba(220,0,0,.3);
+}
+.rsm-card-uga:hover{
+  border-color:rgba(255,50,50,.5);
+  box-shadow:0 16px 48px rgba(200,0,0,.25);
+}
+.rsm-card-flag{font-size:36px;line-height:1;filter:drop-shadow(0 4px 12px rgba(0,0,0,.4));}
+.rsm-card-name{
+  font-size:15px;font-weight:800;letter-spacing:.01em;
+  color:#fff;font-family:var(--fb);
+}
+.rsm-card-sub{font-size:11px;color:rgba(255,255,255,.55);line-height:1.4;}
+.rsm-card-arrow{
+  width:28px;height:28px;border-radius:50%;
+  background:rgba(255,255,255,.1);
+  display:flex;align-items:center;justify-content:center;
+  transition:background .2s, transform .2s;
+  margin-top:2px;
+}
+.rsm-card:hover .rsm-card-arrow{
+  background:rgba(255,255,255,.2);
+  transform:translateX(3px);
+}
+.rsm-card-arrow svg{width:12px;height:12px;stroke:#fff;fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;}
+
+/* Pulse animation on cards */
+.rsm-card-ken::before{
+  content:'';position:absolute;inset:0;border-radius:18px;
+  background:radial-gradient(ellipse at 50% 0%,rgba(0,220,0,.12),transparent 60%);
+  pointer-events:none;
+}
+.rsm-card-uga::before{
+  content:'';position:absolute;inset:0;border-radius:18px;
+  background:radial-gradient(ellipse at 50% 0%,rgba(255,80,80,.12),transparent 60%);
+  pointer-events:none;
+}
+
+/* Continue here button */
+.rsm-continue{
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  width:100%;padding:14px 20px;
+  background:rgba(212,168,0,.08);
+  border:1.5px solid rgba(212,168,0,.2);
+  border-radius:14px;
+  color:rgba(255,255,255,.7);
+  font-size:13px;font-weight:600;
+  cursor:pointer;
+  font-family:var(--fb);
+  transition:all .2s var(--ease);
+  transform:perspective(600px) translateZ(0);
+}
+.rsm-continue:hover{
+  background:rgba(212,168,0,.14);
+  border-color:rgba(212,168,0,.4);
+  color:var(--yellow);
+  transform:perspective(600px) translateZ(8px);
+}
+.rsm-continue svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;}
+
+/* Floating orbs */
+.rsm-orb{
+  position:absolute;border-radius:50%;pointer-events:none;
+  animation:rsm-orb-float ease-in-out infinite;
+}
+.rsm-orb-1{
+  width:200px;height:200px;
+  background:radial-gradient(circle,rgba(212,168,0,.09),transparent 70%);
+  top:-60px;left:-60px;
+  animation-duration:8s;
+}
+.rsm-orb-2{
+  width:150px;height:150px;
+  background:radial-gradient(circle,rgba(180,130,0,.07),transparent 70%);
+  bottom:-40px;right:-40px;
+  animation-duration:11s;animation-delay:-4s;
+}
+@keyframes rsm-orb-float{
+  0%,100%{transform:translate(0,0);}
+  50%{transform:translate(12px,-16px);}
+}
+
+/* Remove hero bottom line */
+.hero-bottom-line{display:none!important;}
+
 </style>
 </head>
 <body>
@@ -882,7 +1372,38 @@ footer::before{content:'';position:absolute;top:0;left:50%;transform:translateX(
     </ul>
     <div class="ncta">
       <button class="btn btn-o btn-sm nav-signin" onclick="openAuth('login')">Sign In</button>
-      <button class="btn btn-p btn-sm" onclick="openAuth('register')">Get Started</button>
+      <button class="btn btn-p btn-sm" onclick="openGetStarted()">Get Started</button>
+      <!-- Globe button — mobile only, replaces Sign In -->
+      <div style="position:relative;">
+        <button class="nav-globe-btn" id="nav-globe-btn" onclick="toggleGlobeDrop(event)" aria-label="Select region">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="18" height="18" style="stroke:var(--ydark);"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+        </button>
+        <div class="globe-drop" id="globe-drop">
+          <div class="globe-drop-lbl">Choose your region</div>
+          <a href="kenya.html" class="globe-drop-item">
+            <span class="gd-flag">&#127472;&#127466;</span>
+            <div class="gd-info">
+              <div class="gd-name">Kenya</div>
+              <div class="gd-sub">East Africa · Nairobi & beyond</div>
+            </div>
+          </a>
+          <a href="uganda.html" class="globe-drop-item">
+            <span class="gd-flag">&#127482;&#127468;</span>
+            <div class="gd-info">
+              <div class="gd-name">Uganda</div>
+              <div class="gd-sub">East Africa · Kampala & beyond</div>
+            </div>
+          </a>
+          <div class="globe-drop-divider"></div>
+          <div class="globe-drop-item" onclick="toggleGlobeDrop();openGetStarted()">
+            <span class="gd-flag">&#127758;</span>
+            <div class="gd-info">
+              <div class="gd-name">International</div>
+              <div class="gd-sub">Nigeria, Ghana, UK, Canada &amp; more</div>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
     <button class="hamburger" onclick="openMobNav()" aria-label="Open menu"><span></span><span></span><span></span></button>
   </div>
@@ -891,20 +1412,55 @@ footer::before{content:'';position:absolute;top:0;left:50%;transform:translateX(
 <div class="mob-nav" id="mob-nav">
   <div class="mob-nav-overlay" onclick="closeMobNav()"></div>
   <div class="mob-nav-drawer">
-    <button class="mob-nav-close" onclick="closeMobNav()">×</button>
-    <a href="#howitworks" onclick="closeMobNav()">How It Works</a>
-    <a href="#forwhom" onclick="closeMobNav()">Who We Serve</a>
-    <a href="#subjects" onclick="closeMobNav()">Subjects</a>
-    <a href="#testimonials" onclick="closeMobNav()">Reviews</a>
-    <a href="#faq" onclick="closeMobNav()">FAQ</a>
-    <a href="#apply" onclick="closeMobNav()">Join as Tutor</a>
-    <div style="display:flex;gap:8px;padding:10px 4px 4px;">
-      <a href="kenya.html" style="flex:1;display:flex;align-items:center;justify-content:center;gap:5px;background:#f0faf0;border:1.5px solid rgba(0,102,0,.2);color:#006600;font-size:13px;font-weight:700;padding:10px 12px;border-radius:10px;text-decoration:none;">&#127472;&#127466; Kenya</a>
-      <a href="uganda.html" style="flex:1;display:flex;align-items:center;justify-content:center;gap:5px;background:#fff8f8;border:1.5px solid rgba(204,0,0,.2);color:#cc0000;font-size:13px;font-weight:700;padding:10px 12px;border-radius:10px;text-decoration:none;">&#127482;&#127468; Uganda</a>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;">
+      <div class="mob-nav-brand">
+        <div class="mob-nav-brand-icon">HPS</div>
+        <div>
+          <div class="mob-nav-brand-text">Home Prep</div>
+          <div class="mob-nav-brand-sub">School</div>
+        </div>
+      </div>
+      <button class="mob-nav-close" onclick="closeMobNav()">&#215;</button>
+    </div>
+    <div class="mob-nav-section-lbl">Navigation</div>
+    <a href="#howitworks" onclick="closeMobNav()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="15" height="15" style="opacity:.6;flex-shrink:0;margin-right:6px;display:inline-block;vertical-align:middle;"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      How It Works
+    </a>
+    <a href="#forwhom" onclick="closeMobNav()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="15" height="15" style="opacity:.6;flex-shrink:0;margin-right:6px;display:inline-block;vertical-align:middle;"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      Who We Serve
+    </a>
+    <a href="#subjects" onclick="closeMobNav()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="15" height="15" style="opacity:.6;flex-shrink:0;margin-right:6px;display:inline-block;vertical-align:middle;"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+      Subjects
+    </a>
+    <a href="#testimonials" onclick="closeMobNav()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="15" height="15" style="opacity:.6;flex-shrink:0;margin-right:6px;display:inline-block;vertical-align:middle;"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+      Reviews
+    </a>
+    <a href="#faq" onclick="closeMobNav()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="15" height="15" style="opacity:.6;flex-shrink:0;margin-right:6px;display:inline-block;vertical-align:middle;"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      FAQ
+    </a>
+    <a href="#apply" onclick="closeMobNav()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="15" height="15" style="opacity:.6;flex-shrink:0;margin-right:6px;display:inline-block;vertical-align:middle;"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+      Join as Tutor
+    </a>
+    <div class="mob-nav-section-lbl" style="margin-top:8px;">Your Region</div>
+    <div class="mob-drawer-region">
+      <a href="kenya.html" class="mob-drawer-region-card kenya">
+        <span class="mob-drawer-region-flag">&#127472;&#127466;</span>
+        <span class="mob-drawer-region-name">Kenya</span>
+      </a>
+      <a href="uganda.html" class="mob-drawer-region-card uganda">
+        <span class="mob-drawer-region-flag">&#127482;&#127468;</span>
+        <span class="mob-drawer-region-name">Uganda</span>
+      </a>
     </div>
     <div class="mob-nav-cta">
-      <button class="btn btn-o" onclick="closeMobNav();openAuth('login')">Sign In</button>
-      <button class="btn btn-p" onclick="closeMobNav();openAuth('register')">Get Started</button>
+      <button class="btn btn-o" style="color:rgba(255,255,255,.8);border-color:rgba(212,168,0,.3);" onclick="closeMobNav();openAuth('login')">Sign In</button>
+      <button class="btn btn-p" onclick="closeMobNav();openGetStarted()">Get Started</button>
     </div>
   </div>
 </div>
@@ -918,7 +1474,7 @@ footer::before{content:'';position:absolute;top:0;left:50%;transform:translateX(
       <h1>Expert Tutors,<br><em>Right at Your Door</em></h1>
       <p class="hdesc">Home Prep School connects your child or adult learner with a vetted, professional tutor in-home across Africa or online worldwide.</p>
       <div class="hacts">
-        <button class="btn hero-btn-primary" onclick="openAuth('register')">
+        <button class="btn hero-btn-primary" onclick="openGetStarted()">
           <span class="hbtn-icon">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="15" height="15"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
           </span>
@@ -953,7 +1509,7 @@ footer::before{content:'';position:absolute;top:0;left:50%;transform:translateX(
       </div>
     </div>
   </div>
-  <div class="hero-bottom-line"></div>
+
 </section>
 
 <section id="forwhom" class="sec" style="background:var(--white);">
@@ -1893,7 +2449,7 @@ footer::before{content:'';position:absolute;top:0;left:50%;transform:translateX(
 
 <div class="mobcta" style="flex-wrap:wrap;gap:8px;">
   <button class="hero-btn-ghost" style="flex:1;font-size:13px;padding:11px 16px;justify-content:center;min-width:120px;" onclick="openAuth('login')">Sign In</button>
-  <button class="hero-btn-primary" style="flex:1;font-size:13px;padding:11px 16px;justify-content:center;min-width:120px;" onclick="openAuth('register')">Get Started</button>
+  <button class="hero-btn-primary" style="flex:1;font-size:13px;padding:11px 16px;justify-content:center;min-width:120px;" onclick="openGetStarted()">Get Started</button>
   <div style="display:flex;gap:8px;width:100%;padding-top:4px;">
     <a href="kenya.html" style="flex:1;display:flex;align-items:center;justify-content:center;gap:5px;background:#f0faf0;border:1.5px solid rgba(0,102,0,.25);color:#006600;font-size:12.5px;font-weight:700;padding:9px 12px;border-radius:10px;text-decoration:none;">&#127472;&#127466; Kenya</a>
     <a href="uganda.html" style="flex:1;display:flex;align-items:center;justify-content:center;gap:5px;background:#fff8f8;border:1.5px solid rgba(204,0,0,.25);color:#cc0000;font-size:12.5px;font-weight:700;padding:9px 12px;border-radius:10px;text-decoration:none;">&#127482;&#127468; Uganda</a>
@@ -1952,6 +2508,51 @@ footer::before{content:'';position:absolute;top:0;left:50%;transform:translateX(
       <p style="font-size:13px;color:var(--g600);line-height:1.8;">Welcome to Home Prep School! A confirmation email has been sent to your inbox.<br><br>Please sign in with the email and password you just registered with to access your portal.</p>
       <button class="btn btn-p" style="margin-top:20px;" onclick="goToLoginAfterReg()">Sign In to My Portal</button>
     </div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════
+     3D REGION SELECT MODAL — shown before Get Started
+══════════════════════════════════════════════════ -->
+<div id="region-select-modal" onclick="closeRegionSelectOv(event)">
+  <div class="rsm-backdrop"></div>
+  <div class="rsm-particles" id="rsm-particles"></div>
+  <div class="rsm-box" id="rsm-box">
+    <div class="rsm-orb rsm-orb-1"></div>
+    <div class="rsm-orb rsm-orb-2"></div>
+    <button class="rsm-close" onclick="closeRegionSelect()">&#215;</button>
+    <div class="rsm-eyebrow">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="12" height="12"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+      Select Your Region
+    </div>
+    <div class="rsm-title">Where are<br><em style="font-style:italic;color:var(--ydark);">you based?</em></div>
+    <p class="rsm-sub">We tailor your experience — tutors, curriculum, and pricing — to your location.</p>
+    <div class="rsm-cards">
+      <a href="kenya.html" class="rsm-card rsm-card-ken" id="rsm-ken">
+        <span class="rsm-card-flag">&#127472;&#127466;</span>
+        <div class="rsm-card-name">Kenya</div>
+        <div class="rsm-card-sub">Nairobi, Mombasa<br>&amp; all regions</div>
+        <div class="rsm-card-arrow">
+          <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+        </div>
+      </a>
+      <a href="uganda.html" class="rsm-card rsm-card-uga" id="rsm-uga">
+        <span class="rsm-card-flag">&#127482;&#127468;</span>
+        <div class="rsm-card-name">Uganda</div>
+        <div class="rsm-card-sub">Kampala, Entebbe<br>&amp; all regions</div>
+        <div class="rsm-card-arrow">
+          <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+        </div>
+      </a>
+    </div>
+    <button class="rsm-continue" onclick="closeRegionSelect();openAuth('register')">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+      Continue with International / Nigeria / Other
+    </button>
+    <p style="font-size:11px;color:rgba(255,255,255,.3);text-align:center;margin-top:14px;font-family:var(--fb);">
+      You can always change this later in your account settings.
+    </p>
   </div>
 </div>
 
@@ -7619,6 +8220,74 @@ function togglePromiseColl(hdr){
   go.addEventListener('click',send);
   txt.addEventListener('keydown',function(e){if(e.key==='Enter') send();});
 })();
+
+// ════════════════════════════════════════════════════════
+// REGION SELECT MODAL
+// ════════════════════════════════════════════════════════
+function openGetStarted() {
+  var m = document.getElementById('region-select-modal');
+  if (!m) { openAuth('register'); return; }
+  m.classList.add('open');
+  document.body.style.overflow = 'hidden';
+  rsmSpawnParticles();
+}
+function closeRegionSelect() {
+  var m = document.getElementById('region-select-modal');
+  if (m) m.classList.remove('open');
+  document.body.style.overflow = '';
+}
+function closeRegionSelectOv(e) {
+  if (e.target === e.currentTarget || e.target.classList.contains('rsm-backdrop')) {
+    closeRegionSelect();
+  }
+}
+function rsmSpawnParticles() {
+  var container = document.getElementById('rsm-particles');
+  if (!container) return;
+  container.innerHTML = '';
+  for (var i = 0; i < 22; i++) {
+    var p = document.createElement('div');
+    p.className = 'rsm-particle';
+    p.style.left = Math.random() * 100 + '%';
+    p.style.bottom = (Math.random() * 30) + '%';
+    p.style.animationDuration = (4 + Math.random() * 8) + 's';
+    p.style.animationDelay = (Math.random() * 6) + 's';
+    p.style.width = p.style.height = (1 + Math.random() * 2.5) + 'px';
+    p.style.opacity = 0;
+    container.appendChild(p);
+  }
+}
+// 3D tilt on region select cards
+(function() {
+  document.addEventListener('mousemove', function(e) {
+    var box = document.getElementById('rsm-box');
+    if (!box || !document.getElementById('region-select-modal').classList.contains('open')) return;
+    var rect = box.getBoundingClientRect();
+    var cx = rect.left + rect.width / 2;
+    var cy = rect.top + rect.height / 2;
+    var rx = (e.clientY - cy) / rect.height * 4;
+    var ry = (e.clientX - cx) / rect.width * -4;
+    box.style.transform = 'perspective(1000px) rotateX(' + rx + 'deg) rotateY(' + ry + 'deg)';
+  });
+})();
+
+// ════════════════════════════════════════════════════════
+// GLOBE DROPDOWN
+// ════════════════════════════════════════════════════════
+function toggleGlobeDrop(e) {
+  if (e) e.stopPropagation();
+  var drop = document.getElementById('globe-drop');
+  if (!drop) return;
+  drop.classList.toggle('open');
+}
+document.addEventListener('click', function(e) {
+  var drop = document.getElementById('globe-drop');
+  var btn = document.getElementById('nav-globe-btn');
+  if (drop && btn && !btn.contains(e.target) && !drop.contains(e.target)) {
+    drop.classList.remove('open');
+  }
+});
+
 </script>
 <!-- HPS-CHATBOT-END -->
 
