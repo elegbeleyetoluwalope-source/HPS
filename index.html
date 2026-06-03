@@ -592,42 +592,15 @@ footer::before{content:'';position:absolute;top:0;left:50%;transform:translateX(
 .mobcta{display:none;position:fixed;bottom:0;left:0;right:0;background:rgba(14,11,5,.96);backdrop-filter:blur(16px);border-top:1px solid rgba(212,168,0,.2);padding:14px 20px;z-index:900;gap:10px;}
 @media(max-width:900px){.mobcta{display:flex;}}
 /* MODALS */
-/* ── ULTRA-PREMIUM 3D AUTH MODAL ── */
-.mov{position:fixed;inset:0;z-index:2000;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(4,3,2,.88);backdrop-filter:blur(28px);-webkit-backdrop-filter:blur(28px);perspective:1400px;}
-.mbox{background:linear-gradient(160deg,#0d0a06 0%,#1c1408 50%,#0d0a06 100%);border:1px solid rgba(212,168,0,.18);border-radius:24px;padding:38px 34px;width:100%;max-width:460px;max-height:90vh;overflow-y:auto;position:relative;
-  box-shadow:0 0 0 1px rgba(212,168,0,.06),inset 0 1px 0 rgba(255,255,255,.06),0 4px 0 rgba(0,0,0,.5),0 32px 80px rgba(0,0,0,.75),0 8px 32px rgba(0,0,0,.6);
-  animation:mbox-in .44s cubic-bezier(0.16,1,0.3,1);}
-.mbox::before{content:'';position:absolute;top:0;left:15%;right:15%;height:1px;background:linear-gradient(90deg,transparent,rgba(212,168,0,.7),var(--yellow),rgba(212,168,0,.7),transparent);border-radius:0 0 50% 50%;}
-.mbox::after{content:'';position:absolute;inset:0;border-radius:24px;background:radial-gradient(ellipse at 50% 0%,rgba(212,168,0,.05) 0%,transparent 65%);pointer-events:none;}
-@keyframes mbox-in{from{opacity:0;transform:perspective(900px) translateY(26px) scale(.96) rotateX(1.8deg);}to{opacity:1;transform:perspective(900px) translateY(0) scale(1) rotateX(0);}}
-.mclose{position:absolute;top:14px;right:14px;width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);font-size:17px;cursor:pointer;color:rgba(255,255,255,.45);display:flex;align-items:center;justify-content:center;line-height:1;transition:all .2s;z-index:2;}
-.mclose:hover{background:rgba(255,255,255,.14);color:rgba(255,255,255,.9);}
-.mtit{font-family:var(--fd);font-size:1.65rem;font-weight:800;margin-bottom:6px;text-align:center;letter-spacing:-.03em;color:var(--white);}
-.msub{font-size:13px;color:rgba(255,255,255,.38);margin-bottom:24px;text-align:center;line-height:1.6;}
-.tabsw{display:flex;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:4px;margin-bottom:24px;}
-.tabbtn{flex:1;padding:9px;border:none;background:none;border-radius:9px;font-family:var(--fb);font-size:13px;font-weight:600;cursor:pointer;transition:all .22s;color:rgba(255,255,255,.38);}
-.tabbtn.active{background:rgba(212,168,0,.14);border:1px solid rgba(212,168,0,.24);box-shadow:0 1px 8px rgba(0,0,0,.3);color:var(--yellow);}
-/* Dark inputs inside modal */
-.mbox input,.mbox select,.mbox textarea{background:rgba(255,255,255,.05);border:1.5px solid rgba(255,255,255,.1);color:var(--white);border-radius:10px;}
-.mbox input::placeholder,.mbox textarea::placeholder{color:rgba(255,255,255,.22);}
-.mbox input:focus,.mbox select:focus,.mbox textarea:focus{border-color:var(--yellow);box-shadow:0 0 0 3px rgba(212,168,0,.14);background:rgba(212,168,0,.04);}
-.mbox label{color:rgba(255,255,255,.45);}
-.mbox select{color:rgba(255,255,255,.65);}
-.mbox select option{background:#1c1408;color:#fff;}
-/* 3D gold submit button */
-.mbox .btn-p{background:linear-gradient(135deg,#f5c800 0%,#e8b000 50%,#c99600 100%);color:#080808;font-weight:800;letter-spacing:.1px;
-  box-shadow:0 2px 0 #7a5c00,0 6px 20px rgba(212,168,0,.38),inset 0 1px 0 rgba(255,255,255,.32);
-  transform:translateY(0);transition:all .15s cubic-bezier(0.16,1,0.3,1);}
-.mbox .btn-p:hover{transform:translateY(-2px);box-shadow:0 4px 0 #7a5c00,0 12px 30px rgba(212,168,0,.48),inset 0 1px 0 rgba(255,255,255,.32);}
-.mbox .btn-p:active{transform:translateY(1px);box-shadow:0 1px 0 #7a5c00,0 4px 12px rgba(212,168,0,.28);}
-/* Forgot pwd & inline links */
-.mbox a,.mbox [onclick]{color:var(--yellow);}
-/* Mobile — bottom sheet */
-@media(max-width:520px){
-  .mov{padding:0;align-items:flex-end;}
-  .mbox{border-radius:24px 24px 0 0;max-width:100%;max-height:88vh;padding:28px 20px 32px;border-bottom:none;}
-  @keyframes mbox-in{from{opacity:1;transform:translateY(100%);}to{opacity:1;transform:translateY(0);}}
-}
+.mov{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:2000;display:flex;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(4px);}
+.mbox{background:var(--white);border-radius:20px;padding:32px 24px;width:100%;max-width:460px;max-height:92vh;overflow-y:auto;position:relative;box-shadow:var(--sh3);}
+.mclose{position:absolute;top:16px;right:18px;width:30px;height:30px;border-radius:50%;background:var(--g100);border:none;font-size:18px;cursor:pointer;color:var(--g600);display:flex;align-items:center;justify-content:center;line-height:1;transition:background .2s;}
+.mclose:hover{background:var(--g200);}
+.mtit{font-family:var(--fd);font-size:1.65rem;font-weight:800;margin-bottom:6px;text-align:center;letter-spacing:-.02em;}
+.msub{font-size:13px;color:var(--g600);margin-bottom:28px;text-align:center;}
+.tabsw{display:flex;background:var(--g100);border-radius:10px;padding:4px;margin-bottom:28px;}
+.tabbtn{flex:1;padding:9px;border:none;background:none;border-radius:8px;font-family:var(--fb);font-size:13px;font-weight:600;cursor:pointer;transition:all .2s;color:var(--g600);}
+.tabbtn.active{background:var(--white);box-shadow:0 1px 6px rgba(0,0,0,.09);color:var(--black);}
 .portal{display:none;background:var(--g50);}
 .portal.active{display:flex;height:100vh;height:100dvh;position:fixed;inset:0;z-index:1500;overflow:hidden;}
 .sidebar{width:248px;background:linear-gradient(180deg,#0f0d07 0%,#0a0804 100%);border-right:1px solid rgba(212,168,0,.12);height:100vh;height:-webkit-fill-available;position:sticky;top:0;display:flex;flex-direction:column;flex-shrink:0;overflow-y:auto;-webkit-overflow-scrolling:touch;}
@@ -869,6 +842,543 @@ footer::before{content:'';position:absolute;top:0;left:50%;transform:translateX(
 }
 @keyframes hpsLdUp{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:translateY(0);}}
 @keyframes hpsLdFill{0%{width:0;}55%{width:65%;}100%{width:100%;}}
+
+/* ══════════════════════════════════════════════════════
+   3D SYSTEM — Global perspective + depth
+══════════════════════════════════════════════════════ */
+:root{
+  --perspective:1200px;
+  --glass-bg:rgba(8,8,8,.78);
+  --glass-border:rgba(212,168,0,.22);
+}
+
+/* 3D cards on hover */
+.sc,.rcard,.card,.scard{
+  transform-style:preserve-3d;
+  transition:transform .35s cubic-bezier(0.16,1,0.3,1),
+             box-shadow .35s cubic-bezier(0.16,1,0.3,1),
+             border-color .2s;
+}
+.sc:hover{
+  transform:perspective(var(--perspective)) translateY(-6px) rotateX(2.5deg);
+  box-shadow:0 20px 60px rgba(0,0,0,.14), 0 0 0 1px rgba(212,168,0,.25);
+}
+.rcard:hover{
+  transform:perspective(var(--perspective)) translateY(-5px) rotateX(1.5deg);
+  box-shadow:0 16px 48px rgba(180,130,0,.18), 0 4px 16px rgba(0,0,0,.08);
+}
+.scard:hover{
+  transform:perspective(var(--perspective)) translateY(-5px) rotateX(2deg);
+  box-shadow:0 16px 48px rgba(0,0,0,.12);
+}
+
+/* Step cards 3D bar shine */
+.sc::after{
+  content:'';
+  position:absolute;
+  top:0;left:0;right:0;bottom:0;
+  border-radius:18px;
+  background:linear-gradient(145deg,rgba(255,255,255,.07) 0%,transparent 60%);
+  pointer-events:none;
+}
+
+/* Stat bar 3D bevel */
+.stbar{
+  transform:perspective(1800px) rotateX(1.2deg);
+  transform-origin:center bottom;
+  box-shadow:0 8px 48px rgba(0,0,0,.35),
+             0 2px 0 rgba(212,168,0,.3),
+             inset 0 1px 0 rgba(255,255,255,.04);
+}
+
+/* Hero card already had 3D, enhance it */
+.hcard{
+  box-shadow:0 32px 80px rgba(0,0,0,.22), 0 4px 0 #7a5800,
+             inset 0 1px 0 rgba(255,255,255,.08);
+}
+
+/* ══════════════════════════════════════════════════════
+   3D MOBILE NAV DRAWER — glassy dark
+══════════════════════════════════════════════════════ */
+.mob-nav-drawer{
+  background:linear-gradient(160deg,rgba(12,10,6,.97) 0%,rgba(20,16,6,.98) 100%)!important;
+  backdrop-filter:blur(32px) saturate(1.4)!important;
+  -webkit-backdrop-filter:blur(32px) saturate(1.4)!important;
+  border-left:1px solid rgba(212,168,0,.18)!important;
+  box-shadow:-8px 0 48px rgba(0,0,0,.55),
+             inset 1px 0 0 rgba(212,168,0,.08)!important;
+  transform-style:preserve-3d;
+}
+.mob-nav-drawer a{
+  color:rgba(255,255,255,.78)!important;
+  border-radius:12px!important;
+  padding:14px 16px!important;
+  position:relative;
+  overflow:hidden;
+  transform:perspective(600px) translateZ(0);
+  transition:color .2s, background .2s, transform .2s!important;
+  border:1px solid transparent;
+}
+.mob-nav-drawer a::before{
+  content:'';
+  position:absolute;
+  inset:0;
+  background:linear-gradient(90deg,rgba(212,168,0,.06),transparent);
+  border-radius:12px;
+  opacity:0;
+  transition:opacity .2s;
+}
+.mob-nav-drawer a:hover{
+  background:rgba(212,168,0,.08)!important;
+  color:var(--yellow)!important;
+  transform:perspective(600px) translateZ(8px)!important;
+  border-color:rgba(212,168,0,.18)!important;
+}
+.mob-nav-drawer a:hover::before{opacity:1;}
+
+/* Drawer section label */
+.mob-nav-section-lbl{
+  font-size:9.5px;font-weight:700;
+  color:rgba(212,168,0,.5);
+  text-transform:uppercase;letter-spacing:1.8px;
+  padding:12px 16px 4px;
+  font-family:var(--fb);
+}
+
+/* Drawer region cards — 3D flag cards */
+.mob-drawer-region{
+  display:flex;gap:8px;padding:8px 4px 4px;
+}
+.mob-drawer-region-card{
+  flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;
+  padding:14px 8px;
+  border-radius:14px;
+  text-decoration:none;
+  font-size:12px;font-weight:700;
+  position:relative;
+  overflow:hidden;
+  transform:perspective(600px) translateZ(0);
+  transition:transform .25s var(--ease), box-shadow .25s;
+  border:1.5px solid transparent;
+}
+.mob-drawer-region-card::after{
+  content:'';
+  position:absolute;top:0;left:0;right:0;bottom:0;
+  background:linear-gradient(145deg,rgba(255,255,255,.08) 0%,transparent 55%);
+  border-radius:14px;
+  pointer-events:none;
+}
+.mob-drawer-region-card:hover{
+  transform:perspective(600px) translateZ(14px) translateY(-2px)!important;
+}
+.mob-drawer-region-card.kenya{
+  background:linear-gradient(135deg,rgba(0,120,0,.18),rgba(0,80,0,.25));
+  border-color:rgba(0,150,0,.3);
+  color:#4ade80;
+}
+.mob-drawer-region-card.kenya:hover{
+  box-shadow:0 8px 28px rgba(0,150,0,.25);
+  border-color:rgba(0,200,0,.5);
+}
+.mob-drawer-region-card.uganda{
+  background:linear-gradient(135deg,rgba(200,0,0,.18),rgba(140,0,0,.25));
+  border-color:rgba(200,0,0,.3);
+  color:#f87171;
+}
+.mob-drawer-region-card.uganda:hover{
+  box-shadow:0 8px 28px rgba(200,0,0,.25);
+  border-color:rgba(200,0,0,.5);
+}
+.mob-drawer-region-flag{font-size:24px;line-height:1;}
+.mob-drawer-region-name{font-size:11px;font-weight:700;letter-spacing:.3px;}
+
+/* Drawer CTA buttons */
+.mob-nav-cta .btn{
+  position:relative;overflow:hidden;
+  transform:perspective(600px) translateZ(0);
+  transition:transform .2s var(--ease), box-shadow .2s!important;
+}
+.mob-nav-cta .btn:hover{
+  transform:perspective(600px) translateZ(10px) translateY(-2px)!important;
+}
+.mob-nav-close{
+  background:rgba(212,168,0,.12)!important;
+  border:1px solid rgba(212,168,0,.2)!important;
+  color:rgba(255,255,255,.7)!important;
+  width:36px!important;height:36px!important;
+  transition:all .2s!important;
+}
+.mob-nav-close:hover{
+  background:rgba(212,168,0,.22)!important;
+  color:var(--yellow)!important;
+}
+
+/* HPS logo in drawer */
+.mob-nav-brand{
+  display:flex;align-items:center;gap:10px;
+  padding:4px 4px 16px;
+  border-bottom:1px solid rgba(212,168,0,.12);
+  margin-bottom:8px;
+}
+.mob-nav-brand-icon{
+  width:36px;height:36px;border-radius:10px;
+  background:linear-gradient(135deg,#1a1407,#0f0c05);
+  border:1px solid rgba(212,168,0,.3);
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Playfair Display',Georgia,serif;
+  font-size:11px;font-weight:900;color:var(--yellow);
+  box-shadow:0 4px 12px rgba(0,0,0,.4),inset 0 1px 0 rgba(212,168,0,.15);
+}
+.mob-nav-brand-text{
+  font-family:'Playfair Display',Georgia,serif;
+  font-size:14px;font-weight:700;
+  color:rgba(255,255,255,.9);
+  letter-spacing:-.01em;
+  line-height:1.2;
+}
+.mob-nav-brand-sub{
+  font-size:9px;font-weight:600;
+  color:rgba(212,168,0,.6);
+  letter-spacing:1.5px;
+  text-transform:uppercase;
+}
+
+/* ══════════════════════════════════════════════════════
+   GLOBE BUTTON — 3D glassy globe for mobile nav
+══════════════════════════════════════════════════════ */
+.nav-globe-btn{
+  display:none; /* shown only on mobile via media query */
+  align-items:center;justify-content:center;
+  width:38px;height:38px;border-radius:50%;
+  border:1.5px solid rgba(212,168,0,.3);
+  background:rgba(255,253,244,.08);
+  backdrop-filter:blur(12px);
+  cursor:pointer;
+  position:relative;
+  transition:all .2s var(--ease);
+  transform:perspective(400px) translateZ(0);
+  box-shadow:0 2px 12px rgba(0,0,0,.1),inset 0 1px 0 rgba(255,255,255,.12);
+}
+.nav-globe-btn:hover{
+  border-color:var(--ydark);
+  background:rgba(212,168,0,.12);
+  transform:perspective(400px) translateZ(8px) scale(1.06);
+  box-shadow:0 6px 20px rgba(180,130,0,.25);
+}
+nav.scrolled .nav-globe-btn{
+  border-color:rgba(212,168,0,.35);
+  background:rgba(212,168,0,.08);
+}
+nav.scrolled .nav-globe-btn:hover{
+  background:rgba(212,168,0,.18);
+}
+@media(max-width:900px){
+  .nav-globe-btn{display:flex;}
+  .nav-signin{display:none!important;}
+}
+
+/* Globe dropdown */
+.globe-drop{
+  position:absolute;
+  top:52px;right:0;
+  width:220px;
+  background:linear-gradient(145deg,rgba(12,10,6,.97),rgba(22,18,8,.98));
+  border:1px solid rgba(212,168,0,.22);
+  border-radius:16px;
+  padding:8px;
+  box-shadow:0 16px 48px rgba(0,0,0,.45),
+             inset 0 1px 0 rgba(255,255,255,.04);
+  backdrop-filter:blur(24px);
+  display:none;
+  z-index:2000;
+  transform:perspective(800px) rotateX(-4deg);
+  transform-origin:top center;
+  animation:dropDown .22s var(--ease) both;
+}
+.globe-drop.open{display:block;}
+@keyframes dropDown{
+  from{opacity:0;transform:perspective(800px) rotateX(-8deg) translateY(-8px);}
+  to{opacity:1;transform:perspective(800px) rotateX(0deg) translateY(0);}
+}
+.globe-drop-lbl{
+  font-size:10px;font-weight:700;
+  color:rgba(212,168,0,.6);
+  letter-spacing:1.5px;text-transform:uppercase;
+  padding:6px 10px 10px;font-family:var(--fb);
+}
+.globe-drop-item{
+  display:flex;align-items:center;gap:10px;
+  padding:12px 12px;border-radius:10px;
+  text-decoration:none;cursor:pointer;
+  transition:background .15s, transform .15s;
+  position:relative;overflow:hidden;
+}
+.globe-drop-item:hover{
+  background:rgba(212,168,0,.1);
+  transform:translateX(4px);
+}
+.globe-drop-item .gd-flag{font-size:20px;flex-shrink:0;}
+.globe-drop-item .gd-info{}
+.globe-drop-item .gd-name{font-size:13px;font-weight:700;color:rgba(255,255,255,.9);}
+.globe-drop-item .gd-sub{font-size:10.5px;color:rgba(255,255,255,.4);margin-top:1px;}
+.globe-drop-divider{height:1px;background:rgba(212,168,0,.1);margin:4px 0;}
+
+/* ══════════════════════════════════════════════════════
+   3D REGION SELECT MODAL — "Get Started" first screen
+══════════════════════════════════════════════════════ */
+#region-select-modal{
+  position:fixed;inset:0;z-index:3000;
+  display:none;
+  align-items:center;justify-content:center;
+  padding:20px;
+}
+#region-select-modal.open{display:flex;}
+
+/* Animated background */
+.rsm-backdrop{
+  position:absolute;inset:0;
+  background:radial-gradient(ellipse at 30% 40%,rgba(180,130,0,.18) 0%,transparent 55%),
+             radial-gradient(ellipse at 80% 70%,rgba(100,70,0,.15) 0%,transparent 50%),
+             rgba(6,5,3,.88);
+  backdrop-filter:blur(20px);
+}
+.rsm-particles{
+  position:absolute;inset:0;overflow:hidden;pointer-events:none;
+}
+.rsm-particle{
+  position:absolute;
+  width:2px;height:2px;
+  border-radius:50%;
+  background:var(--yellow);
+  opacity:0;
+  animation:rsm-float linear infinite;
+}
+@keyframes rsm-float{
+  0%{opacity:0;transform:translateY(0) scale(0);}
+  10%{opacity:.6;}
+  90%{opacity:.2;}
+  100%{opacity:0;transform:translateY(-120px) scale(1.5);}
+}
+
+.rsm-box{
+  position:relative;z-index:2;
+  width:100%;max-width:520px;
+  background:linear-gradient(160deg,rgba(14,12,6,.98) 0%,rgba(22,17,6,.98) 100%);
+  border:1px solid rgba(212,168,0,.25);
+  border-radius:28px;
+  padding:40px 32px 36px;
+  box-shadow:0 32px 100px rgba(0,0,0,.6),
+             0 0 0 1px rgba(212,168,0,.08),
+             inset 0 1px 0 rgba(255,255,255,.04);
+  transform-style:preserve-3d;
+  animation:rsm-enter .5s cubic-bezier(0.16,1,0.3,1) both;
+  overflow:hidden;
+}
+@keyframes rsm-enter{
+  from{opacity:0;transform:perspective(1000px) translateY(32px) rotateX(6deg);}
+  to{opacity:1;transform:perspective(1000px) translateY(0) rotateX(0deg);}
+}
+.rsm-box::before{
+  content:'';
+  position:absolute;top:-80px;right:-80px;
+  width:280px;height:280px;border-radius:50%;
+  background:radial-gradient(circle,rgba(212,168,0,.1) 0%,transparent 70%);
+  pointer-events:none;
+}
+.rsm-close{
+  position:absolute;top:18px;right:20px;
+  width:32px;height:32px;border-radius:50%;
+  background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);
+  color:rgba(255,255,255,.5);font-size:18px;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;
+  transition:all .2s;font-family:sans-serif;line-height:1;
+}
+.rsm-close:hover{background:rgba(212,168,0,.12);color:var(--yellow);border-color:rgba(212,168,0,.3);}
+.rsm-eyebrow{
+  display:inline-flex;align-items:center;gap:7px;
+  font-size:10px;font-weight:700;letter-spacing:1.8px;text-transform:uppercase;
+  color:rgba(212,168,0,.7);margin-bottom:14px;font-family:var(--fb);
+}
+.rsm-eyebrow::before{content:'';width:16px;height:1px;background:rgba(212,168,0,.4);}
+.rsm-title{
+  font-family:'Playfair Display',Georgia,serif;
+  font-size:clamp(1.6rem,4vw,2.1rem);font-weight:800;
+  color:#fffdf4;margin-bottom:8px;letter-spacing:-.025em;line-height:1.1;
+}
+.rsm-sub{
+  font-size:13.5px;color:rgba(255,255,255,.5);
+  margin-bottom:32px;line-height:1.65;font-family:var(--fb);
+}
+.rsm-cards{
+  display:grid;grid-template-columns:1fr 1fr;gap:12px;
+  margin-bottom:16px;
+}
+@media(max-width:380px){.rsm-cards{grid-template-columns:1fr;}}
+.rsm-card{
+  position:relative;
+  padding:22px 18px;
+  border-radius:18px;
+  border:1.5px solid rgba(255,255,255,.1);
+  cursor:pointer;
+  text-decoration:none;
+  display:flex;flex-direction:column;align-items:center;gap:10px;
+  text-align:center;
+  overflow:hidden;
+  transform-style:preserve-3d;
+  transform:perspective(600px) translateZ(0);
+  transition:transform .3s var(--ease), box-shadow .3s, border-color .3s;
+}
+.rsm-card::after{
+  content:'';
+  position:absolute;inset:0;
+  background:linear-gradient(145deg,rgba(255,255,255,.07) 0%,transparent 60%);
+  pointer-events:none;
+  border-radius:18px;
+}
+.rsm-card:hover{
+  transform:perspective(600px) translateZ(16px) translateY(-4px);
+}
+.rsm-card-ken{
+  background:linear-gradient(145deg,rgba(0,100,0,.28),rgba(0,60,0,.35));
+  border-color:rgba(0,180,0,.3);
+}
+.rsm-card-ken:hover{
+  border-color:rgba(0,220,0,.5);
+  box-shadow:0 16px 48px rgba(0,150,0,.25);
+}
+.rsm-card-uga{
+  background:linear-gradient(145deg,rgba(180,0,0,.28),rgba(120,0,0,.35));
+  border-color:rgba(220,0,0,.3);
+}
+.rsm-card-uga:hover{
+  border-color:rgba(255,50,50,.5);
+  box-shadow:0 16px 48px rgba(200,0,0,.25);
+}
+.rsm-card-flag{font-size:36px;line-height:1;filter:drop-shadow(0 4px 12px rgba(0,0,0,.4));}
+.rsm-card-name{
+  font-size:15px;font-weight:800;letter-spacing:.01em;
+  color:#fff;font-family:var(--fb);
+}
+.rsm-card-sub{font-size:11px;color:rgba(255,255,255,.55);line-height:1.4;}
+.rsm-card-arrow{
+  width:28px;height:28px;border-radius:50%;
+  background:rgba(255,255,255,.1);
+  display:flex;align-items:center;justify-content:center;
+  transition:background .2s, transform .2s;
+  margin-top:2px;
+}
+.rsm-card:hover .rsm-card-arrow{
+  background:rgba(255,255,255,.2);
+  transform:translateX(3px);
+}
+.rsm-card-arrow svg{width:12px;height:12px;stroke:#fff;fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;}
+
+/* Pulse animation on cards */
+.rsm-card-ken::before{
+  content:'';position:absolute;inset:0;border-radius:18px;
+  background:radial-gradient(ellipse at 50% 0%,rgba(0,220,0,.12),transparent 60%);
+  pointer-events:none;
+}
+.rsm-card-uga::before{
+  content:'';position:absolute;inset:0;border-radius:18px;
+  background:radial-gradient(ellipse at 50% 0%,rgba(255,80,80,.12),transparent 60%);
+  pointer-events:none;
+}
+
+/* Continue here button */
+.rsm-continue{
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  width:100%;padding:14px 20px;
+  background:rgba(212,168,0,.08);
+  border:1.5px solid rgba(212,168,0,.2);
+  border-radius:14px;
+  color:rgba(255,255,255,.7);
+  font-size:13px;font-weight:600;
+  cursor:pointer;
+  font-family:var(--fb);
+  transition:all .2s var(--ease);
+  transform:perspective(600px) translateZ(0);
+}
+.rsm-continue:hover{
+  background:rgba(212,168,0,.14);
+  border-color:rgba(212,168,0,.4);
+  color:var(--yellow);
+  transform:perspective(600px) translateZ(8px);
+}
+.rsm-continue svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;}
+
+/* Floating orbs */
+.rsm-orb{
+  position:absolute;border-radius:50%;pointer-events:none;
+  animation:rsm-orb-float ease-in-out infinite;
+}
+.rsm-orb-1{
+  width:200px;height:200px;
+  background:radial-gradient(circle,rgba(212,168,0,.09),transparent 70%);
+  top:-60px;left:-60px;
+  animation-duration:8s;
+}
+.rsm-orb-2{
+  width:150px;height:150px;
+  background:radial-gradient(circle,rgba(180,130,0,.07),transparent 70%);
+  bottom:-40px;right:-40px;
+  animation-duration:11s;animation-delay:-4s;
+}
+@keyframes rsm-orb-float{
+  0%,100%{transform:translate(0,0);}
+  50%{transform:translate(12px,-16px);}
+}
+
+/* Remove hero bottom line & ticker strip */
+.hero-bottom-line{display:none!important;}
+.tkwrap,.tkin{display:none!important;}
+
+
+/* ── FIX 1: Stop hero badge floating animation ── */
+.hfloat-badge{animation:none!important;}
+.hfloat{animation:none!important;}
+
+/* ── FIX 2: Auth modal overlay = white background ── */
+.mov{
+  background:rgba(255,255,255,.97)!important;
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+}
+.mbox{
+  box-shadow:0 8px 48px rgba(0,0,0,.12),0 2px 12px rgba(0,0,0,.06)!important;
+  border:1px solid rgba(0,0,0,.07);
+}
+
+/* ── FIX 3: Steps (Simple Process) — horizontal scroll on mobile, 
+   same card proportions as desktop ── */
+@media(max-width:768px){
+  .sgrid{
+    grid-template-columns:none!important;
+    display:flex!important;
+    flex-wrap:nowrap!important;
+    overflow-x:auto!important;
+    -webkit-overflow-scrolling:touch;
+    scroll-snap-type:x mandatory;
+    gap:14px!important;
+    padding-bottom:12px!important;
+    /* hide scrollbar */
+    scrollbar-width:none;
+  }
+  .sgrid::-webkit-scrollbar{display:none;}
+  .sgrid .sc{
+    flex:0 0 240px!important;
+    min-width:240px!important;
+    scroll-snap-align:start;
+    padding:24px 18px!important;
+    border-radius:16px!important;
+  }
+  .snum{font-size:2.4rem!important;margin-bottom:12px!important;}
+  .stitle{font-size:14px!important;font-weight:700;margin-bottom:8px!important;}
+  .sdesc{font-size:13px!important;line-height:1.65!important;}
+  .sc-icon{width:38px!important;height:38px!important;border-radius:10px!important;margin-bottom:14px!important;}
+  .sc-icon svg{width:16px!important;height:16px!important;}
+}
+
 </style>
 </head>
 <body>
@@ -907,153 +1417,97 @@ footer::before{content:'';position:absolute;top:0;left:50%;transform:translateX(
       <li><a href="#faq">FAQ</a></li>
       <li><a href="#apply">Join as Tutor</a></li>
     </ul>
-
-    <!-- ── REGION SELECTOR (desktop only) ── -->
-    <style>
-    .rgn-wrap{position:relative;}
-    .rgn-btn{display:inline-flex;align-items:center;gap:6px;background:none;border:1.5px solid rgba(0,0,0,.15);color:var(--g800);font-family:var(--fb);font-size:13px;font-weight:500;padding:7px 14px;border-radius:24px;cursor:pointer;transition:all .2s var(--ease);}
-    .rgn-btn:hover{background:var(--g50);border-color:rgba(0,0,0,.28);}
-    .rgn-globe-ic{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
-    .rgn-caret{font-size:9px;opacity:.4;transition:transform .22s;margin-left:1px;}
-    .rgn-wrap:hover .rgn-caret,.rgn-wrap.ropen .rgn-caret{transform:rotate(180deg);}
-    .rgn-drop{position:absolute;top:calc(100% + 10px);right:0;width:318px;background:var(--white);border:1px solid var(--g200);border-radius:18px;box-shadow:0 16px 48px rgba(0,0,0,.13),0 4px 14px rgba(0,0,0,.06);opacity:0;visibility:hidden;transform:translateY(-8px);transition:opacity .22s var(--ease),transform .22s var(--ease),visibility .22s;z-index:2000;overflow:hidden;}
-    .rgn-wrap:hover .rgn-drop,.rgn-wrap.ropen .rgn-drop{opacity:1;visibility:visible;transform:translateY(0);}
-    .rgn-drop-hd{padding:13px 16px 9px;border-bottom:1px solid var(--g100);}
-    .rgn-drop-hd-lbl{font-size:9.5px;font-weight:800;color:var(--g400);letter-spacing:1.5px;text-transform:uppercase;}
-    .rgn-sites{padding:10px 10px 8px;}
-    .rgn-sc{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:11px;text-decoration:none;transition:background .15s,border-color .15s;border:1px solid transparent;margin-bottom:6px;}
-    .rgn-sc:last-child{margin-bottom:0;}
-    .rgn-sc:hover{background:var(--g50);border-color:var(--g200);}
-    .rgn-sc-flag{font-size:22px;flex-shrink:0;line-height:1;}
-    .rgn-sc-info{flex:1;min-width:0;}
-    .rgn-sc-name{font-size:13.5px;font-weight:700;color:var(--black);display:block;letter-spacing:-.01em;}
-    .rgn-sc-curric{font-size:10.5px;color:var(--g600);display:block;margin-top:2px;line-height:1.3;}
-    .rgn-sc-pill{font-size:9.5px;font-weight:800;color:var(--ydark);background:rgba(212,168,0,.11);border:1px solid rgba(212,168,0,.26);padding:3px 9px;border-radius:12px;align-self:center;flex-shrink:0;letter-spacing:.2px;white-space:nowrap;}
-    .rgn-also{padding:8px 14px 14px;border-top:1px solid var(--g100);}
-    .rgn-also-lbl{font-size:9.5px;font-weight:800;color:var(--g400);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:9px;}
-    .rgn-also-row{display:flex;flex-wrap:wrap;gap:5px;}
-    .rgn-chip{display:inline-flex;align-items:center;gap:4px;padding:4px 9px;border-radius:20px;background:var(--g50);border:1px solid var(--g200);font-size:11.5px;color:var(--g600);font-weight:500;}
-    nav.scrolled .rgn-btn{color:rgba(255,255,255,.7);border-color:rgba(212,168,0,.28);}
-    nav.scrolled .rgn-btn:hover{background:rgba(212,168,0,.09);border-color:rgba(212,168,0,.55);color:var(--yellow);}
-    nav.scrolled .rgn-drop{background:rgba(11,9,3,.97);border-color:rgba(212,168,0,.18);}
-    nav.scrolled .rgn-drop-hd{border-bottom-color:rgba(212,168,0,.11);}
-    nav.scrolled .rgn-drop-hd-lbl{color:rgba(255,255,255,.28);}
-    nav.scrolled .rgn-sc:hover{background:rgba(212,168,0,.06);border-color:rgba(212,168,0,.18);}
-    nav.scrolled .rgn-sc-name{color:var(--white);}
-    nav.scrolled .rgn-sc-curric{color:rgba(255,255,255,.4);}
-    nav.scrolled .rgn-also{border-top-color:rgba(212,168,0,.11);}
-    nav.scrolled .rgn-also-lbl{color:rgba(255,255,255,.27);}
-    nav.scrolled .rgn-chip{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.1);color:rgba(255,255,255,.42);}
-    @media(max-width:900px){.rgn-wrap{display:none;}}
-    </style>
-    <div class="rgn-wrap" id="rgnWrap">
-      <button class="rgn-btn" onclick="document.getElementById('rgnWrap').classList.toggle('ropen')" onblur="setTimeout(function(){document.getElementById('rgnWrap').classList.remove('ropen')},200)">
-        <svg class="rgn-globe-ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-        Regions <span class="rgn-caret">▾</span>
-      </button>
-      <div class="rgn-drop">
-        <div class="rgn-drop-hd"><div class="rgn-drop-hd-lbl">Dedicated Country Sites</div></div>
-        <div class="rgn-sites">
-          <a href="https://www.homeprepschool.com/ke/" class="rgn-sc">
-            <span class="rgn-sc-flag">🇰🇪</span>
-            <div class="rgn-sc-info">
-              <span class="rgn-sc-name">Kenya</span>
-              <span class="rgn-sc-curric">KCSE &middot; CBC &middot; IGCSE &middot; In-home Nairobi &amp; nationwide</span>
+    <div class="ncta">
+      <button class="btn btn-o btn-sm nav-signin" onclick="openAuth('login')">Sign In</button>
+      <button class="btn btn-p btn-sm" onclick="openGetStarted()">Get Started</button>
+      <!-- Globe button — mobile only, replaces Sign In -->
+      <div style="position:relative;">
+        <button class="nav-globe-btn" id="nav-globe-btn" onclick="toggleGlobeDrop(event)" aria-label="Select region">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="18" height="18" style="stroke:var(--ydark);"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+        </button>
+        <div class="globe-drop" id="globe-drop">
+          <div class="globe-drop-lbl">Choose your region</div>
+          <a href="kenya.html" class="globe-drop-item">
+            <span class="gd-flag">&#127472;&#127466;</span>
+            <div class="gd-info">
+              <div class="gd-name">Kenya</div>
+              <div class="gd-sub">East Africa · Nairobi & beyond</div>
             </div>
-            <span class="rgn-sc-pill">KE Site ›</span>
           </a>
-          <a href="https://www.homeprepschool.com/ug/" class="rgn-sc">
-            <span class="rgn-sc-flag">🇺🇬</span>
-            <div class="rgn-sc-info">
-              <span class="rgn-sc-name">Uganda</span>
-              <span class="rgn-sc-curric">UCE &middot; UACE &middot; PLE &middot; In-home Kampala &amp; nationwide</span>
+          <a href="uganda.html" class="globe-drop-item">
+            <span class="gd-flag">&#127482;&#127468;</span>
+            <div class="gd-info">
+              <div class="gd-name">Uganda</div>
+              <div class="gd-sub">East Africa · Kampala & beyond</div>
             </div>
-            <span class="rgn-sc-pill">UG Site ›</span>
           </a>
-        </div>
-        <div class="rgn-also">
-          <div class="rgn-also-lbl">Also Serving</div>
-          <div class="rgn-also-row">
-            <span class="rgn-chip">🇳🇬 Nigeria</span>
-            <span class="rgn-chip">🇬🇭 Ghana</span>
-            <span class="rgn-chip">🇿🇦 South Africa</span>
-            <span class="rgn-chip">🇬🇧 UK</span>
-            <span class="rgn-chip">🇺🇸 USA</span>
-            <span class="rgn-chip">🇨🇦 Canada</span>
-            <span class="rgn-chip">🇦🇺 Australia</span>
+          <div class="globe-drop-divider"></div>
+          <div class="globe-drop-item" onclick="toggleGlobeDrop();openGetStarted()">
+            <span class="gd-flag">&#127758;</span>
+            <div class="gd-info">
+              <div class="gd-name">International</div>
+              <div class="gd-sub">Nigeria, Ghana, UK, Canada &amp; more</div>
+            </div>
           </div>
         </div>
       </div>
-    </div>
-
-    <div class="ncta">
-      <button class="btn btn-o btn-sm nav-signin" onclick="openAuth('login')">Sign In</button>
-      <button class="btn btn-p btn-sm" onclick="openCountrySelector()">Get Started</button>
     </div>
     <button class="hamburger" onclick="openMobNav()" aria-label="Open menu"><span></span><span></span><span></span></button>
   </div>
 </nav>
-<!-- STICKY SMART CTA BAR -->
-<style>
-.sticky-cta-bar{position:fixed;top:0;left:0;right:0;z-index:998;background:rgba(8,8,8,.96);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-bottom:1px solid rgba(212,168,0,.18);transform:translateY(-100%);transition:transform .38s cubic-bezier(0.16,1,0.3,1);padding:0 40px;height:52px;display:flex;align-items:center;justify-content:space-between;gap:16px;}
-.sticky-cta-bar.visible{transform:translateY(0);}
-.sticky-cta-left{display:flex;align-items:center;gap:10px;}
-.sticky-cta-logo{font-family:var(--fd);font-size:14px;font-weight:800;color:var(--white);letter-spacing:-.02em;}
-.sticky-cta-sep{width:1px;height:18px;background:rgba(255,255,255,.15);}
-.sticky-cta-tagline{font-size:12.5px;color:rgba(255,255,255,.45);letter-spacing:.1px;white-space:nowrap;}
-.sticky-cta-right{display:flex;align-items:center;gap:10px;flex-shrink:0;}
-.sticky-cta-btn{background:var(--yellow);color:var(--black);font-family:var(--fb);font-size:12.5px;font-weight:700;padding:7px 20px;border-radius:8px;border:none;cursor:pointer;letter-spacing:.1px;transition:background .15s,transform .15s;white-space:nowrap;}
-.sticky-cta-btn:hover{background:var(--ymid);transform:translateY(-1px);}
-.sticky-cta-signin{font-size:12.5px;color:rgba(255,255,255,.5);cursor:pointer;background:none;border:none;font-family:var(--fb);transition:color .15s;padding:4px 8px;}
-.sticky-cta-signin:hover{color:rgba(255,255,255,.85);}
-@media(max-width:600px){.sticky-cta-tagline,.sticky-cta-sep,.sticky-cta-signin{display:none!important;}.sticky-cta-bar{padding:0 16px;}}
-</style>
-<div class="sticky-cta-bar" id="stickyCta">
-  <div class="sticky-cta-left">
-    <span class="sticky-cta-logo">HPS</span>
-    <span class="sticky-cta-sep"></span>
-    <span class="sticky-cta-tagline">Expert Tutors — Right at Your Door</span>
-  </div>
-  <div class="sticky-cta-right">
-    <button class="sticky-cta-signin" onclick="openAuth('login')">Sign In</button>
-    <button class="sticky-cta-btn" onclick="openCountrySelector()">Get Started →</button>
-  </div>
-</div>
-
-
 <!-- MOBILE NAV DRAWER -->
 <div class="mob-nav" id="mob-nav">
   <div class="mob-nav-overlay" onclick="closeMobNav()"></div>
   <div class="mob-nav-drawer">
-    <button class="mob-nav-close" onclick="closeMobNav()">×</button>
-    <a href="#howitworks" onclick="closeMobNav()">How It Works</a>
-    <a href="#forwhom" onclick="closeMobNav()">Who We Serve</a>
-    <a href="#subjects" onclick="closeMobNav()">Subjects</a>
-    <a href="#testimonials" onclick="closeMobNav()">Reviews</a>
-    <a href="#faq" onclick="closeMobNav()">FAQ</a>
-    <a href="#apply" onclick="closeMobNav()">Join as Tutor</a>
-    <div style="margin-top:6px;padding-top:14px;border-top:1px solid var(--g100);">
-      <div style="font-size:9.5px;text-transform:uppercase;letter-spacing:1.5px;font-weight:800;color:var(--g400);margin-bottom:10px;padding:0 2px;">Country Sites</div>
-      <div style="display:flex;gap:8px;">
-        <a href="https://www.homeprepschool.com/ke/" style="flex:1;display:flex;align-items:center;gap:9px;background:var(--white);border:1.5px solid var(--g200);padding:11px 12px;border-radius:12px;text-decoration:none;transition:border-color .2s;">
-          <span style="font-size:22px;line-height:1;flex-shrink:0;">&#127472;&#127466;</span>
-          <div style="line-height:1.25;">
-            <div style="font-size:13.5px;font-weight:700;color:var(--black);">Kenya</div>
-            <div style="font-size:10px;color:var(--g500);margin-top:1px;">KCSE &middot; CBC &middot; IGCSE</div>
-          </div>
-        </a>
-        <a href="https://www.homeprepschool.com/ug/" style="flex:1;display:flex;align-items:center;gap:9px;background:var(--white);border:1.5px solid var(--g200);padding:11px 12px;border-radius:12px;text-decoration:none;transition:border-color .2s;">
-          <span style="font-size:22px;line-height:1;flex-shrink:0;">&#127482;&#127468;</span>
-          <div style="line-height:1.25;">
-            <div style="font-size:13.5px;font-weight:700;color:var(--black);">Uganda</div>
-            <div style="font-size:10px;color:var(--g500);margin-top:1px;">UCE &middot; UACE &middot; PLE</div>
-          </div>
-        </a>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;">
+      <div class="mob-nav-brand">
+        <div class="mob-nav-brand-icon">HPS</div>
+        <div>
+          <div class="mob-nav-brand-text">Home Prep</div>
+          <div class="mob-nav-brand-sub">School</div>
+        </div>
       </div>
+      <button class="mob-nav-close" onclick="closeMobNav()">&#215;</button>
+    </div>
+    <div class="mob-nav-section-lbl">Navigation</div>
+    <a href="#howitworks" onclick="closeMobNav()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="15" height="15" style="opacity:.6;flex-shrink:0;margin-right:6px;display:inline-block;vertical-align:middle;"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      How It Works
+    </a>
+    <a href="#forwhom" onclick="closeMobNav()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="15" height="15" style="opacity:.6;flex-shrink:0;margin-right:6px;display:inline-block;vertical-align:middle;"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      Who We Serve
+    </a>
+    <a href="#subjects" onclick="closeMobNav()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="15" height="15" style="opacity:.6;flex-shrink:0;margin-right:6px;display:inline-block;vertical-align:middle;"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+      Subjects
+    </a>
+    <a href="#testimonials" onclick="closeMobNav()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="15" height="15" style="opacity:.6;flex-shrink:0;margin-right:6px;display:inline-block;vertical-align:middle;"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+      Reviews
+    </a>
+    <a href="#faq" onclick="closeMobNav()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="15" height="15" style="opacity:.6;flex-shrink:0;margin-right:6px;display:inline-block;vertical-align:middle;"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      FAQ
+    </a>
+    <a href="#apply" onclick="closeMobNav()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="15" height="15" style="opacity:.6;flex-shrink:0;margin-right:6px;display:inline-block;vertical-align:middle;"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+      Join as Tutor
+    </a>
+    <div class="mob-nav-section-lbl" style="margin-top:8px;">Your Region</div>
+    <div class="mob-drawer-region">
+      <a href="kenya.html" class="mob-drawer-region-card kenya">
+        <span class="mob-drawer-region-flag">&#127472;&#127466;</span>
+        <span class="mob-drawer-region-name">Kenya</span>
+      </a>
+      <a href="uganda.html" class="mob-drawer-region-card uganda">
+        <span class="mob-drawer-region-flag">&#127482;&#127468;</span>
+        <span class="mob-drawer-region-name">Uganda</span>
+      </a>
     </div>
     <div class="mob-nav-cta">
-      <button class="btn btn-o" onclick="closeMobNav();openAuth('login')">Sign In</button>
-      <button class="btn btn-p" onclick="closeMobNav();openCountrySelector()">Get Started</button>
+      <button class="btn btn-o" style="color:rgba(255,255,255,.8);border-color:rgba(212,168,0,.3);" onclick="closeMobNav();openAuth('login')">Sign In</button>
+      <button class="btn btn-p" onclick="closeMobNav();openGetStarted()">Get Started</button>
     </div>
   </div>
 </div>
@@ -1067,7 +1521,7 @@ footer::before{content:'';position:absolute;top:0;left:50%;transform:translateX(
       <h1>Expert Tutors,<br><em>Right at Your Door</em></h1>
       <p class="hdesc">Home Prep School connects your child or adult learner with a vetted, professional tutor in-home across Africa or online worldwide.</p>
       <div class="hacts">
-        <button class="btn hero-btn-primary" onclick="openCountrySelector()">
+        <button class="btn hero-btn-primary" onclick="openGetStarted()">
           <span class="hbtn-icon">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="15" height="15"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
           </span>
@@ -1080,7 +1534,10 @@ footer::before{content:'';position:absolute;top:0;left:50%;transform:translateX(
           Apply as a Tutor
         </button>
       </div>
-      
+      <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;">
+        <a href="kenya.html" style="display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,.92);border:1.5px solid rgba(0,0,0,.1);color:#0a0a0a;font-size:12.5px;font-weight:700;padding:7px 16px;border-radius:30px;text-decoration:none;box-shadow:0 1px 4px rgba(0,0,0,.08);transition:border-color .2s,background .2s;" onmouseover="this.style.borderColor='#006600';this.style.background='#f0fff0'" onmouseout="this.style.borderColor='rgba(0,0,0,.1)';this.style.background='rgba(255,255,255,.92)'">&#127472;&#127466; Kenya</a>
+        <a href="uganda.html" style="display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,.92);border:1.5px solid rgba(0,0,0,.1);color:#0a0a0a;font-size:12.5px;font-weight:700;padding:7px 16px;border-radius:30px;text-decoration:none;box-shadow:0 1px 4px rgba(0,0,0,.08);transition:border-color .2s,background .2s;" onmouseover="this.style.borderColor='#cc0000';this.style.background='#fff8f8'" onmouseout="this.style.borderColor='rgba(0,0,0,.1)';this.style.background='rgba(255,255,255,.92)'">&#127482;&#127468; Uganda</a>
+      </div>
       <div class="htrust">
         <div class="havs">
           <div class="hav hav-photo"><img src="data:image/webp;base64,UklGRrYjAABXRUJQVlA4IKojAADQgwCdASoQAbAAPlEijkWjoaETKmYAOAUEsbRlu64D/Pz1WK8wBUv5n2G9C0TfKfiN8u52fC/5Hr83EPOsXjFVtmmH5Mecfmt+Mfv3owZW/T/8HzK/m/4x/n/5H0o8NfmVqL/mH9f/3P9y74Tw67h+g17tfevB11qvFHsCcQnQK/TPq0f6XmE+svYT/X3/vqktOOzipZltXVPGuOqLgGS4BN95b5pEOMb6auScXl7fLyMmywYF0uulplIf2ljyMfkQDEwAD8lqRvRmmC5OWhcdjZsz2NIAvf+PQ607HVuBZdDenpvnxT+AFtaMwrn4x+BalvxIVal61TvzUCKBWCIE+gqG7d9U59rVm71Gl8B37260gtihis1sBXzUvGcvVeXdq0beHKdVhXzP7DWR4BB0DtQHgMeJlraHrRZZlrMAx5CET68DjuKYzyh0ryflH7cpuRMViOvXDOa6WVvSXbw5CGbfX3iNMHYxidsX7gQYXRhd4G2ldGEUpMbxh7xPkFt3mWk8AMccKqosU/gygbsyujlu/7Ks6TVNGKE6ofTUGPMOy9om8giJI0glUzKweJvdLuR0zXwYkXggv/e2pZHESBGlgsEzvGWArR8SVieIW1j17eRqN7T+pu1lMQpqewzZeEEVpDsyKI+3qj2iG6cimsKO54JXb2fnTbmT7pMJE+rcvGTfIWMvkf6q+SnEro9cEifGo69sxHA9ETKvZpjBgSHho98qwAiYR9DqG0EpBFjMt9Zq6tApcLMfcr1ktEfSipvf9spVG+FyjfCksrwxj5AdG8fFQPzreXij50Uhn2OISd/05XZ2Of6H67o1UNhTKZIZx//9Q6ALHc77mAaWRX8WqFJit8cm0LZie8IhgkbRAVOfB144WVDEFeCS/xXTqOXcxWERxWfoMW8rU2t0ZmpgTtcRacJ5mOuSAaFqUti6n3QFEAV6SToS4vruqspuI4MP1TZ3OAhOqtnKWH0jpRNv++G6CZHyfZuTUDP8Mg6L/8r021ZD65ZO9t4Y723Zev5I0JobCTv4rp508C/6SKeu2ufbcNSczmyjMDrfb4xQUqmtBITdcpYZviTVzlYJZVUotqscOJ0yCI4mlAgdJd0k2FnoWdt2p6X7ejiKtC13xKvlHpOwtPYx4rHKwkpUzwF00X0MjTgWdArEjdjKI4PG3eL3kd9S7wE625os4HcqWSDnghE/vaOa9ffUaLf2RRK2aHwmIjjlaT/nIKfR8Qx7PJdEKjdLTqRO0HcUBRTTu+b9YwCumzyN2JS83uW3VkVett9esXuI7C2Z98Wg5mFn7TGOnzFWaPvRscY7UqBjTxalvycpo8rL+Le3TAIJZ8qIJCryu4CQD/Bic+rUdVQ8zh7siQ7gsrKBMlhnsYLW9ul8hve3BNrqSMjOenL+eN+AgngAAP7+vhZ/5/kUMpSZxZ3TF2VVPuO8OYi3fTxiWj6RCO0m3qR3B9pCKZpOUnBKVPitPw8j8dx/Oh/kuJGLJOqX9zhO/hns3Cyu3EO9t4yrmFwXrkTkhk2Hhq47tSAXY47DJa0u0v2c2pfGzrdp31H155vcYFOWI2El2rHRlo95qaA2Bdry/VFW4kyKoE0ALAuk70fFhsEwpEOJMQXACJdyR9T1EXg0/diQd4MIGjyxj26GJNo6s2idE65qWZFjBl9qnTaUludK84UlfiTiJm6kD4pIHyUUaClkupsHQU/g93Q1cT78HmZt8zzZr2tU19w1T3pUiLsHSdTqdc8Fm3tQrNZCwCjM1SjasGLosTiODq9QhhkqKxL6HVQOlkjvzaR1VpFOpGsWD5XZThUqcONR2GrIBcYBTl/zNs3HMInNpTF+hUfXQ23sXG8MXwCklztFD7rfl+YBoJTcXEUUgPHdiO0VqNahcqfqR8wca0qDLbKvIHG9XHZd3+MFfauOqzDqyTIGQYZBc9vC+gQJDE07uSyzAHTzw4Gx1ubO87DFdQF0tTPp2lJqdK7n4XVIzvHmztcEd1PqgXFUyL/X/r5qmdBExdKjBjiGvGXgpVWVVJOsbSgaqEi9kBdDQTex/1YLrFoXr2mV2DfT0LyFSEYsrqk0XaZXLvzblihqT8yinYSs6xdz/ahlqg+iFEwutt7Q6UJLKLrg12tXobHrgSwlltYvvHOZP0D+5zAcnFXwxYyznXyb/ojpM8nwa2fWvq2xPFoqeyyb8EbNQDKkI/zIRbLSUUIq0CH2dOE5aFSkqgW2YngpMbN3mnUJU1Kov+qHWTsSqfNCnm7S8kcLk9yDO5Uk+L8uU6clk86Qphg+yxEA3yvnBvgVtB84XKZF4zcfQQQn4fH7Vhm9zmaN1NKXL2cJEZinnxQ+1qo17HKmczk8D0gPWlANLXtQNPpQ2kokjV4ktQtLzmESD+sF+BC8RpryZJRg3aJVQVV+TFY1DHRlStzq3AckUlXW0Nft1BOqlkAtjiFjxpLDtT5pOOGGo++V4tgaZ8HLsgUyIpiYAz3lbNqU4EJ8avxuO2ONAtFG008tiAlalaCjTnCj5ijBZBxtESb4Ybaqp9kGK1/Ik6pDp0r0U7nLIldbsbPAkSkYIGVimGGzISsfG3BRx0OkaopOzlfEJciYOIqbfMS3Idx93m2JkoxrQC5+qOaWXB4EvsITk4YcerYfrCS6tnxBIfOGPEy7oGyxtl+WtyM991XQSuGyTl/9ewQUAeVOvSD6l0n85Q1Ox2VR54uzpAINWlmzaYynoC0BUtTXcwgy8B8AA5EVGsITaGu16ofXhOQ28QHoIEtv+yJZMH1hCOac7A+rMQaMDoMXwsDkZfsCJcWqpfkZADh9c/Cv6zKrLWWsEZscQpHEM6MKm+HsDcKURte5PDb1UXr34DzTec2m8KCtnNOWX8uyexhE3TZnDXmHnv6MfJTeXQWTImv2BAewEogdvAKJi0am8kjs4Qk2tCzuQ5mNhPIeEiPEQxC6+TqHto7H4wykqvqQAvRTpFYLdEE9qoZeivCb9bdsxZ053y+hL/doR1v6CtRUjKu8NZNMnfOam6bIYdOl/XtpXl5BNxcj8SKsw17fB9o/9C2Le5HPSoZGymKLOb/2oH/7z+KgnzCirY6XDU1Kp5AzSilBqbSdi/HHrDmoaXdW/QnmoyInZ1SjZIavOgvGwUj/hizVfjJr4j0TMtMc9pyNRnLyo6YSRCe1NpUJIySKhGaklWno91bqp8+BTDC2fg8SJWi+jRzJrjfUd0c0md2QKrbCOgExvNVPBo3J+/utGBpg3KEUGpuVTLbdtcwT/0ksoXMdYXbkXWuNJh5dYBNKzmI+OBjYdpU7xVyqCr5dmGL3zvXDRR3mLS7txKwkj+uN1RqvOkioQpbUajkv3why7Ltql1epGt0Lft9/wQa0IsOtcyaBgxioLg+ElDrBedNR8nPalh6SbzQ7aDuq+embnHgTLPofnsSogOpHcu2iaPYYxLgRXVCSstW6kwWtgfI0w3MKqmcIwHgae4zhD/a6hq5oigLPvS56l0CXIzYs7Do20pVl/KNuaG/Ox/YI+Q4hj0l16FgPtFecOzEHY1rZi/7//BdwpB2jSZ3PE9rvZ/2+Z3q44xdwwGW+WbJn5tQp3yR6tc+Drlzorx7Rfvi3/mxTD2exg0xh+xf7hFR2uX7ilaFu3JPN1kMKXnd0MJvx9H0Zd0pB2dDNAxGvX0dv/wQ7aGAWo1YwpL7WHuKmrp6TXnFhlXfYSfTMgnvex14B42b40Uwrg4WP278B27mz9fpuc3WIFDh6QEW82sI9Evj1E1CcOLP9JT7atrUQ2cqDn+Nh6/WAgwPUo7y/Jj34/dGiEwIB0eVLSGXjULSi76sXgNnro4+tBHR1Xy4JQP4PTdw17LnlJug16EMTDmnHJcer84ikKxnz0xILay81UUCOMPnLvccqc+yaZKGXknrB4r+CoLJ52Rqxs+UV3ZLXtzvurqM0yOkTgeHAIc02IwCSICLbhIPlDLHcs1MPrKp+trFMZ2okEauPw10oHE2toHizexAU27Bs1PcYjXjd6HaqDTxt3z2fqB6/H0x3gAbLxh6iK+V7WnmgCtu/cLmpSi2elsLfIkF4M5mWcbQ972FFjVzSDwH0iY+zyPVOErwf8ZoBjCP7zhRlBGGST7P8EJBBNkOxD712oVOIpV4CBl8nrpUprYqZQ5n0O4DgkFZDKVRq2cDY+OStHwFhp3MKpEaR6d/TwKLZSFnAvi295ob9oBXYGlb3nGoj/y0UgBRnD60opD6NMyijXoA6Vzz5+h9riS7uqPUpIDLSp52H7cne681iBl69C38Zj1jcu5D1Usxj5iTTzBWM3z2FsQ861QR8fOS5cvR0QgHCMZvQvm4/dzzGdjXqZlVbSl3cG11qqC3NW3zA0gr7pjc9lbAwTbrEgog4ML2IveMQcmzJ/jPTLubuA7Y60nbGIRwW5NDvId+/POAmzvaXVHO7Xa+EYMa9oNvBjXxPUULCKDq3y0gMwZTBt3WVZQBegQPe9QE3G37B8M3Mnls5Rqb+aZy8V1e3nTAAq8hw8dJKY6f98CJdA+9OM/lf+uuLPBbTPCrlbcQX7bE5gQCB6aAmYJeSFQxujnTN6iVBhMPVZWoartd3j85glVSguTGhe7tPx4MK17dJWCae5fDvV2a1eXDnRRotLHvbKymEbJZMUQf2Obrb14WWoJNguNB3BANzGfqD+AgezjdURzUR1h/T+QGu/sTczIyqaZbGbzbjRHZDYTpMk0y9wN59WyN+MXAFkA4kUXOTZ7ni7IZoJUtgzQCiJ4bKveN0cCPR7tmqjW1X3VwEBXWVt265sWglpbtgAOKZYygClXb66F7V2FRZvEr/j2CWsw/9a3GHCCFapx4vyBKZcJw+vxbwmb68/O/yoflalv3lc6yO8dnEcN4KPykmHPYb6wGNHPFvIprvb7ep4YBqIPBWaAs27uyysOpe32yH9nn1JuCJS+y4a9zcq8pLfio3OPkDuXNwYOMUWpm2QMM6QwNsC0TEAsPvNy/Xk2jpz4xlKfnLbTz4RKdctBX4+VcWOynyhvFHjRr8pX7ix3u/9MdRrR9w6nNjJzdizBQbzjuD+RI85sirwaawj/q02ycL9+gq0dJHzbxdWiTK+NyV6LJY3YGmfWsdrVN+tr2RA79ZUOUm5V1XP1oyqAhmfZC/v4gWuPFY8y0VgvUb4cu21UOxRvdmi6PTdJbn+mwIV3sgoSo574gs61FrTVSuq95M7oYl11p/swg9ii21gFUHbyEH85KObn77s12HssvX2daX1GjWREWpn7gj4MPefzahp2gNQ3c1aU2jj0M9rZAFwr5EnqA4VH3WDZgyb772I77eYXoTSqeJHLrOlcndBv7AA+XVyQd2hFeFi/OR4IXdUkOYScRITjg9A/xE/5IBPhQiYJhXYre5UnyfthU03t5BMB527q7+RYzMNzYyyj/efHfaSZrk+3rztVJdCOGWdx/+TLaU0r5FgTh8XjiEJvSjtK+AQwB87UVWh8Q+Gl3oKcmp24T08qPRaDEzPpob7FSI6RsJDKtxjCwZt1s/iTPcLkL9h1SCANz3Gm1voeg0DNYHgp/i6nxoEMC2HTrOzL+PM9t8F0n639rRWmJAMoQH1khRY+L04+1kVSn65ohcaKNTrlr6hHpOoAkqzFJWXtQ9GOTj1xMg62h8Qkvfe5x8P7K/P8G/pmPyRWMR8VoA4jkURDM7KsEhBdDd+zRXLUPAL3ozItS1yjckYgvOtrD4w9wqDGF4CFZYzXnQYH/9JLfnMzqU2uxlK+nP0T+ZJ+bYMGUZDTQ4HfHU6rcZgNp9YH4vC+QvtDz+20m5F3stsZiTTGK8uHzylRq/jKgnLiaCjvy48TQrt75x/9LR+fin+MUAcpCqOp+FJAXiBL5u/Fs/2MSzrRWM3OzDGSm33Rp4r+dkPU1ztpIgeTaRjF51yQcrqNCbxwOfJNBQilaMGzy3aLLsfIj+LRlFdgi3Ry80UiMIcJyNWkxXkZ2Pe/MJP09mOwyMAE4e0ltXus8EZBnmWJm7Uk/RBCbkEZhf2DYmK9HE59UQSzQWLBAx5TtIk9lM6MtRbYfRAAMquao0kd4k6IMZ/xrcoT6QtAREihrP8hGXh/ffSGmJ+n6Wo0+t0Nqc/PzN89SjfK6H4VFs8xjSXyv8eXlfk7xMXvH0Zz5/CfPL7/x1u+HytEK6Ruu+zSaGlLoNHHjK/db6kJo1m5+eNNw9LJiJqHBm48+gjn5NGOVcvIxcnrz5DVKuNookXKk50i6ksGILmbJN4a8YVfwz28iP3zP/jxxrVQVRwBqGiG5kgzkbgUgGdA45X50cv2+H77UIKDyQc5MnAnZrSOQeOcBAW5J88utbbgzw+K9YEIGmNik8JuwURYplMs1yqQ6V1KYD8OdFOFjHsmQkIGODkFglifu5qk0mijCI/ma1BcxhHkEt4M8nHfgXJxuJBavZBfiiwsS9/TWFS7z7i76ZTjfRMO9caVkowwnIQgMut2fJ7Jdr8DgU507G5L0o3mEJXI3fizi2aYDECtJhq5W/s2pTYi10ZBvJkMowmrGas5AI4wWJO8b1lljmBhMHLFbSpJ2hh6x4qfIURkTIdF7US1K/F3MSwuy12+Ig4erhcynHi0VqbjINAE7M1eou1nnm76OeJjptrQmblyXn6OSJDsad5/5CsuSZ/FUjyh/UX9BBTUh88Ap3NVE0ztH1G/EIJWp02/RFtEavQvsIn+LEa4vl8wvyASuSTS/7mXfGWv9QsyQ8dsU57chvkq+rTIZ5qZM4farlYG1K645dLrKx59rArFwWVDlKIPRBz6gjm9i49+tuMNIiWyB4ReXPPYVcJLFU5diA+z4lqfMEOA5tbY/64Z2WpoVmHVp2VIRhYt7H2kEBywK+Y3T6e7PP6Z8cwUdM1oZ8hvak+GSILZ0IibdVWoWzhuWcQhzVD60/Wnx9HL8GbWrWV994XmO8PyG4EcWvqolfYwOyzHdikz4XkrqBqBZMY+ijxsTUlFevn+SPMiars4eR2ZdQyM5KL6C2ENQsUB62wxNs3d7suF8U1Xirv2eOPegOlCB3GFrzuwV6Cc9V7ExDDkjoVdIK4tTeIQHKopO42db1lvagLavmi7P09ShUmIgE9uBMEYIxgVFKhL2cBExWg7Xo/fgfcUAEzwus5VBPoVD0R/X/0aZP7yxTLA+iTUzzTQw72XFVyWakF4tmSxX7/M4SKa+vRWma6N90MFlBq1I1RzwapKP436jsdjpmkqBAcLZ+3UJ+XtGuhfeA6fj7zcI5yKS7Du3uRVrkFRTh4QZqvnO2aokBVfdVMWVk/M7h15Y+fiLJiDSCj+iAB+j1s8mCUvh8IEzi/9BK3Jhwh8QHGprMemwHKkXqyOQfYFe63AUzQFR5aHZbWYDv1eMRqFc6YG9GYoJzfr1RhZMh4n0nr49s7NhLSOdlVuWcenr7e3TPUhSbb3zMqKSDfmklis+Affwfk4ctb841SJDPZIBMG3QHd7hn00PS5RUT1ELLcYfRav1WwlgFpOcmdLQi7a67mmoMw+uSwt5zwLl5xs83feKECbA8XEUNj8Vf+NMQ7zkdmPY65Aj7m+OPkSNVp50VlNc9A44xG+vZLMxZp23ELmSUl4syV0vHwDWqHP6ygZ++1Vq+UAAB/KGxQzz1jo3C1XrTZa3pO8lNY/JZ6S3zp70pSXpRjNLREcwYiWQ2cS9OfKoS5vVddxj08lsktlReWTDciXKOh4+6ORiZFE1luiBC1uOHrBHp4BXkzIYQ8AIDIg8/eYX+H3dS3U0EY6SWr2oxEOVpr27SeupI0gVRkSSsgIqnshwm1g69LrDe5Zn0dBs7qGlKKRyMlU/I2iKwqUgMtj2FP6HZllv/OtfpJm47I7vQLGZ7174PCivfk+WjU3M8Ich8RpvdahlIl3Gh+0TXvWKmIYhIpCMulJNUydyWBAklBNwDsvMxqNNRnBikJ1x7u7K8ebPPi93cLrBfUy5t+K5fOYVULDRESWJk3flJUUc672NjV4agbrioXux0HeolB1MaCV0QDMbHOBF4bwA6AuhHMxGpzEg4Jn04ym3cRHTEn4e2coNvBuw3xrZ3B2cFkgHvtRiOd15JbfLT+lcuhMzEDfGIAeie0em9LRSo2sslF+MCVMbizfqWg+v0Gs12W6juZbc51uy1dXAah8PkucA+28gwwhJ8KsnSNXbI3441cigAQCAN6We8h5C37xApScn0sFT1kfeqQ57KeXK22G8W6U9CE9rRgCl7d9pUybudJRASCV0BJZtlCZIwNwsSclj+d+W45sikxlJ0n0T+V8GiCaxF8oNqV4BVcwGqlapy9916o5Pm46LkO0ntmIpK8fdIqG9oQj6+l3+wvbjPdeg8AaXPZm2hiMC/4gn6jUEcC3seuzdztgoPQuuWr4KQR7IxpmlJNX/Myy6CiSSBiFT21IQ7LdO1osoq0366bnANrFpk7bqgHyUFetX5n/Gw+yZBHY7xsXERGbDzx5CbCiiVewamLkkwOn4YyoZncg/WSWEpahbYQJZQvrlwenDUrPexsQiv369cQFdzEzG0SzMZ/q/GgKVFewXldqYF73RG65QA9gO0AJCD/Y9Xua5pC6DJDpXuWE+ttEoWmlLbO469CW484COkhAWDktDw+rgc5hxM6WV3fPjPE6gfk5z8J92kAB00jR7hoGWyNZaqVpmJXzwb/0WV4xavhYLjqDX5wCd/ryg5i7DgbdqTDMtgFKi8kX8i5wrd2aRHDripQQiYZaOyNyn9GOt0z4gp6nIAAjrVRxm74XqhGc/t3VNWW2ZU6+1ygNYcbxzL6rpZb6oUMWtLO3BFSS0ki7b2tMlGtGPZ6K/CMtwz6z4W1XbNjza2MPHkJS1AsXLROffHJ7pd51vBe99nF0/3TDJr4bkuRsr5tZJadzaKrP7orgXyOM2EWWKejmePQ95bshaZVvPJl5VJxeqgJq33/gYO4qJ2chzzX/M9QQfDUQjL26KIw4IqIFBp4f5S18b/9njJ5iIV7/mDnsO6CyYwWTaUCKW9J1VHVT/6FXShr9clGq9BdVW6cFJYTlu4TE+JcsMYOR7R2QppH9eMPCTHm2HU9MmopX58Wds/Alh3aCS1MknoL+EwlY3YLc3YILFi+rbqOSVYOsa453YA+OoFW4r1Nxy0lrz65EXUsZ1AVgvu+5ZCg2DaNTkRp8ruVvoeJFYutHfCRigUuo0wYsK+lH1dpgwTQFdg768bPUXQa25GuTjG0tggmgRR/CDq8IGAOLTkhUKkXBLlzQCBF6VbhmCkHPgJdziktupqO5CAqzdmNKe146G9bdnJ+/jh19OGJNkDdtthVFuaI91u0hEmdAYw3z7GUj/fAMFnAhSrRU50vyfF0l5E02UcYb4TWKJuE4e7Mu8you4cdaaFAlTqwwPKYEkTb8VryoANdhlIqp+e8aWGjWH2YPneJ/JeDYs+8/Vl8xT4TcCUe0UAAhkz41rITFjPLUnahIUM7SL9kArM+e8JQAIYe1SLT6hSe3RcKFDaqS2tS31hbSB41TQ2HvZeJz5NAoCJjHaFyg0Bzt4No3sqGD+4vu+a7BOMphMWSp2SR62/qkzIMhG/4kx9FYx/RR7fF8cnBTmWV6Z1UwJW/9ADFKKFquWACRmGbk1GgaPg7D4bfv90SG+nKWIoJ3rKt3hnUY3wla3TtBoYftSAeEMgpaigPrfr71g1JqkgaoAJG7Vw8HMlM5H0cEkjxFx2hMgY0KVnk/Rk+AqcG43VrUcQow/INAiKqF1+SJdwR0d2WvgmnuWeQaHXF7GNlOu8Ff0lltXgC2UOZxSL/onGTiNMRr8HgYYvxsLf5M/g429my/Cb5FKk/rUAGAvbnwE9wbLnav2XVJNa/7L98utCwo4TYoAeOdDyGjAJQLlrQuKuDh/BsXXUMThPPNzp/fqFU9U1Ak9t/md60ttFa8ffvwhJ/5EJUDhHFePUSjHc+SCQikyE3urV9aaj9Q8NdnvTNqTf6xGQNV1qeCrJbf2L8SVHRjvHRg84H9bj5b6XmoEJ1kAxnsK7ub3T/NJdBVRNgWJnswZGgsRnl2WBdnOCqduYgPqrPWLY96AH8Y4wPVTo0c4+tkRs2Jcy39xTr+FLntl9QBZQ+K7IXeJiA8k4kxBV/OcJ0KyC6Jl4cO8FQTD4PdTyV7opCFSvpPBJ6OXOoA6325GE1RhqCYST2x0CkTvkQ5NDhKtS8B97Xpg/fAJ790vQl+lkFPwW0qK08BWVT+u9aQn4ff9cnSZ3zUlGXpWuHV8FuP5cz5oZSVm8J39EGz5by9jOokHoeFuaufqHIUPYdR81Wou4d5Q9hMPbmHAHOpNy40PLiv4pBK7TUemFNrplC2H5ARZl/Mezyam7lpn29vYR4J5zCBpkog/kI4dGITw5t0Ej8r9s/v7/lKsVwQ4WU12zwpwf7jTti6EXbyOXNQyRWpIAqf7zwd16SImNn6K6CP0EqC+Qgvu+TjonXSDX/N1ui6S249krn/FPf80Q0yZoXA+1qJ5rAkbk3t8ZwCulcpk5N9BMMwM7sDJjrJZY5UYFw9GnOxxQ+KQvVwrT61y2Vv5LuJ40OhU0Uh56PR03RtPKhfLzE2ZRK7ztnxiD3LTJ6sRaRPese/J3IUYfjaLUTEvCtpmtJudZ/2TckFRldxlf/4g5d34s4wDFo5kLEk8bNJ0sLbFvA1b4P6ywx0+fWUBsTTKjJhIq2YDJfze3cW6pai3mnGXrF6Rdlg6kx6yzvS/ZG6zN4QoeI+BLlvHD32Qrqn4cdz9tkPNV8eUw2rCs+bu914ce96xzn1nA+X5MQnmT/Z/ttCluqIet85n+UbuDt2UDwZNO6M7NxWaM7TKBPeAT0ua3RMeqP9ij+ZTHt81o5udwp97js8scHAcNaM+pkPrONPRNGbRiUp9rQn4MKFWf98AiVzBUSHBDIFrL2e9GOokPWbs0DLONi3q/2QLRGxSLYIN1/vYEcbXpR0R1VaOYO3M+4m9gty+qhWlzOmNwddA3k7sNP8eItbqIqDhx9GS0w4N72WqeqaveoVYLRMHq61ZE5mvGNS0jjGHChBop36XUWGBF35kA1LDFawa3zzSIpDNn/jV+cCpoZSqvdPqD73aFUAyUdfDIJc1E8H0/3x7X9W9WURzJfU/iD+zr4qM6b35y1Nyum5DuXQwijh7u5V5ZDrcmKgU/GVvSMmDBPUkkfupvlJDyLi/cBvvV0jIUnqI6nIkgZPHFZsvysklVUS/+7rzkpN0AREfSgkBYbq1lmE/d5fKgRafxnKaUW7fxkxr4Vn5VVv4pvutLJv0d4FmhUYzhpDGahYLD3W3zxbCz/dIFDynXGCBsUtafj5JSho+orsJyBR3imOme0pl77wLvy1GfOxNnTvIDABK6D90jbiFKykr4FuutfAKDtC/fNSWPYoPH0pvBvRBRdyvdp45Gsvep0drx3RheMpYCyZIfUrc80Vx8IaewIB22BUhphRqcQpCBpTciK7pYY2VwS958vmsZexopfSCsvauy7mNFQpIpdtc2G5IaWAQ4sD0bdqTQ9gJu5WzF3v4jv7ba3ZjLEtQ7QJqHwvm8IjtePYAanXyuEtblpt6c5Pv/U//p85FWks4HVs7Xiw6Y6tTLdAvmUInlz7ij/ad/NJewsRdwz6gYdL6wojOwpiq+Wq/xLUx/YUPHosO3jsh2OZf8bgPlPLj8QXgedP7LD+CeOKW4i3+JjTbHeRgu20xLe8gMrucJuW3RtaYqXQ9xe82pzuLBDmWT+jMUHt5785stz3Jz3CUsDgxxp+ULPMruIPcuVuA0uKxZDu9c2F59fKHJLWOjkkv8OqFRY5F8ktogyLeSw/Yjyo92xzAWHC8bMMHCTcpKEsSDrktjnrY2KcRcaTG8XnyjpfFQuNzpMFQfsW71ZSv8vqU5hgBrrZBLVu+BISkdOce3GDqZy8WeRrmIL3p5LDBFlzki45uIe2LdQsc9SrqLTM4wsYT+usw9Y3TNND8QgpCwLKqcXfd0SMApluZk1+zzNT6c6AAJzz4iq0iCmtZxpJ6yPTZwsndSa25JqBE0XkEwUMBkkfimLsZ9G0W9AqDg2DOhaMusgHKB6xA6EzOp5Wm0cCfDfDA3rjF2dwKR+KSrjOh+m8TiNp3Iw7PgqkADBFZQ9k4rD6465KBQ5C1ypHqeJ9MjOpDNPgkfsIOK7P6wssgA" alt="Parent" style="width:100%;height:100%;object-fit:cover;object-position:center top;border-radius:50%;"/></div>
@@ -1094,63 +1551,13 @@ footer::before{content:'';position:absolute;top:0;left:50%;transform:translateX(
     <!-- RIGHT: transparent — background image fills this side -->
     <div class="hright">
       <div class="hero-photo-frame" style="width:min(420px,100%);height:100%;position:relative;">
-              </div>
+
+
+      </div>
     </div>
   </div>
-  <div class="hero-bottom-line"></div>
+
 </section>
-
-<!-- STATS MARQUEE STRIP -->
-<style>
-.smq-wrap{background:#080808;padding:0;overflow:hidden;border-top:1px solid rgba(212,168,0,.12);border-bottom:1px solid rgba(212,168,0,.12);position:relative;}
-.smq-wrap::before,.smq-wrap::after{content:'';position:absolute;top:0;bottom:0;width:80px;z-index:2;pointer-events:none;}
-.smq-wrap::before{left:0;background:linear-gradient(to right,#080808,transparent);}
-.smq-wrap::after{right:0;background:linear-gradient(to left,#080808,transparent);}
-.smq-track{display:flex;align-items:center;gap:0;white-space:nowrap;animation:smq-scroll 32s linear infinite;}
-.smq-track:hover{animation-play-state:paused;}
-@keyframes smq-scroll{from{transform:translateX(0);}to{transform:translateX(-50%);}}
-.smq-item{display:inline-flex;align-items:center;gap:10px;padding:13px 28px;font-size:12.5px;font-weight:600;color:rgba(255,255,255,.55);letter-spacing:.15px;white-space:nowrap;}
-.smq-item strong{color:var(--yellow);font-weight:800;}
-.smq-sep{display:inline-block;width:4px;height:4px;border-radius:50%;background:rgba(212,168,0,.4);flex-shrink:0;}
-</style>
-<div class="smq-wrap" aria-hidden="true">
-  <div class="smq-track">
-    <span class="smq-item"><strong>1,200+</strong> Families Served</span>
-    <span class="smq-sep"></span>
-    <span class="smq-item"><strong>94%</strong> Improve by a Grade</span>
-    <span class="smq-sep"></span>
-    <span class="smq-item"><strong>4.9 ★</strong> Average Rating</span>
-    <span class="smq-sep"></span>
-    <span class="smq-item">Match in <strong>&lt; 24 Hours</strong></span>
-    <span class="smq-sep"></span>
-    <span class="smq-item"><strong>500+</strong> Expert Tutors</span>
-    <span class="smq-sep"></span>
-    <span class="smq-item"><strong>9 Countries</strong> &amp; Growing</span>
-    <span class="smq-sep"></span>
-    <span class="smq-item"><strong>7,000+</strong> Sessions Delivered</span>
-    <span class="smq-sep"></span>
-    <span class="smq-item">In-home <strong>&amp; Online</strong></span>
-    <span class="smq-sep"></span>
-    <!-- Duplicate for seamless loop -->
-    <span class="smq-item"><strong>1,200+</strong> Families Served</span>
-    <span class="smq-sep"></span>
-    <span class="smq-item"><strong>94%</strong> Improve by a Grade</span>
-    <span class="smq-sep"></span>
-    <span class="smq-item"><strong>4.9 ★</strong> Average Rating</span>
-    <span class="smq-sep"></span>
-    <span class="smq-item">Match in <strong>&lt; 24 Hours</strong></span>
-    <span class="smq-sep"></span>
-    <span class="smq-item"><strong>500+</strong> Expert Tutors</span>
-    <span class="smq-sep"></span>
-    <span class="smq-item"><strong>9 Countries</strong> &amp; Growing</span>
-    <span class="smq-sep"></span>
-    <span class="smq-item"><strong>7,000+</strong> Sessions Delivered</span>
-    <span class="smq-sep"></span>
-    <span class="smq-item">In-home <strong>&amp; Online</strong></span>
-    <span class="smq-sep"></span>
-  </div>
-</div>
-
 
 <section id="forwhom" class="sec" style="background:var(--white);">
   <div class="si">
@@ -1311,6 +1718,61 @@ footer::before{content:'';position:absolute;top:0;left:50%;transform:translateX(
   </div>
 </div>
 
+<!-- INTERNATIONAL REACH -->
+<style>
+/* ── COUNTRY NAME MARQUEE ── */
+.marquee-scene{overflow:hidden;position:relative;margin-bottom:16px;}
+.marquee-scene::before,.marquee-scene::after{content:'';position:absolute;top:0;bottom:0;width:120px;z-index:10;pointer-events:none;}
+.marquee-scene::before{left:0;background:linear-gradient(90deg,#0f0d07,transparent);}
+.marquee-scene::after{right:0;background:linear-gradient(-90deg,#0f0d07,transparent);}
+.marquee-track{display:flex;align-items:center;gap:0;animation:marqueeroll 32s linear infinite;width:max-content;}
+.marquee-track:hover{animation-play-state:paused;}
+@keyframes marqueeroll{0%{transform:translateX(0);}100%{transform:translateX(-50%);}}
+.marquee-item{display:inline-flex;align-items:center;padding:0 40px;font-size:13px;font-weight:700;color:rgba(212,168,0,.6);letter-spacing:1.5px;text-transform:uppercase;white-space:nowrap;position:relative;transition:color .2s;}.marquee-item:hover{color:var(--yellow);}
+.marquee-item::after{content:'·';position:absolute;right:-4px;color:rgba(255,255,255,.2);font-size:18px;}
+</style>
+
+<section id="countries" class="sec" style="background:linear-gradient(160deg,#0d0b06 0%,#1a1407 50%,#0a0804 100%);padding:32px 40px;position:relative;overflow:hidden;">
+  <div class="si">
+    <div class="shd" style="margin-bottom:20px;">
+      <div class="sey" style="color:var(--yellow);margin-bottom:6px;">Global Reach</div>
+      <div class="stit" style="color:var(--white);font-size:clamp(1.3rem,2.5vw,1.8rem);margin-bottom:6px;">Now Operating in 9 Countries</div>
+      <p class="ssub" style="color:rgba(255,255,255,.5);font-size:13px;margin-bottom:0;">In-home tutoring across Africa. Online tutoring available worldwide.</p>
+    </div>
+
+
+    <!-- Country name marquee -->
+    <div class="marquee-scene">
+      <div class="marquee-track">
+        <span class="marquee-item">Nigeria</span>
+        <span class="marquee-item">Kenya</span>
+        <span class="marquee-item">Ghana</span>
+        <span class="marquee-item">South Africa</span>
+        <span class="marquee-item">Uganda</span>
+        <span class="marquee-item">Canada</span>
+        <span class="marquee-item">USA</span>
+        <span class="marquee-item">United Kingdom</span>
+        <span class="marquee-item">Australia</span>
+        <!-- duplicate for seamless loop -->
+        <span class="marquee-item">Nigeria</span>
+        <span class="marquee-item">Kenya</span>
+        <span class="marquee-item">Ghana</span>
+        <span class="marquee-item">South Africa</span>
+        <span class="marquee-item">Uganda</span>
+        <span class="marquee-item">Canada</span>
+        <span class="marquee-item">USA</span>
+        <span class="marquee-item">United Kingdom</span>
+        <span class="marquee-item">Australia</span>
+      </div>
+    </div>
+
+        </div>
+
+    <p style="text-align:center;font-size:12px;color:rgba(212,168,0,.4);margin-top:8px;letter-spacing:.6px;">In-home across Africa &nbsp;·&nbsp; Online globally across all 9 countries</p>
+
+  </div>
+</section>
+
 <!-- HOW IT WORKS -->
 <section id="howitworks" class="sec" style="background:var(--g50);">
   <div class="si">
@@ -1319,59 +1781,11 @@ footer::before{content:'';position:absolute;top:0;left:50%;transform:translateX(
       <div class="stit">From Request to First Session</div>
       <p class="ssub">Our smart matching system handles the heavy lifting. You confirm and begin.</p>
     </div>
-    <style>
-    .hiw-tl{display:grid;grid-template-columns:repeat(3,1fr);gap:0;position:relative;margin-bottom:12px;}
-    .hiw-tl::before{content:'';position:absolute;top:36px;left:calc(16.67% + 16px);right:calc(16.67% + 16px);height:1px;background:linear-gradient(90deg,var(--yellow) 0%,rgba(212,168,0,.3) 50%,var(--yellow) 100%);z-index:0;}
-    .hiw-step{display:flex;flex-direction:column;align-items:center;text-align:center;padding:0 20px;position:relative;z-index:1;}
-    .hiw-step-num-wrap{width:72px;height:72px;border-radius:50%;background:var(--white);border:2px solid var(--yellow);display:flex;flex-direction:column;align-items:center;justify-content:center;margin-bottom:20px;box-shadow:0 0 0 6px rgba(212,168,0,.08),var(--sh2);position:relative;}
-    .hiw-step-num{font-family:var(--fd);font-size:22px;font-weight:900;color:var(--black);letter-spacing:-.04em;line-height:1;}
-    .hiw-step-icon{font-size:9px;text-transform:uppercase;letter-spacing:1.5px;font-weight:700;color:var(--ydark);opacity:.7;margin-top:1px;}
-    .hiw-step-title{font-family:var(--fd);font-size:1.05rem;font-weight:800;color:var(--black);margin-bottom:9px;letter-spacing:-.02em;}
-    .hiw-step-desc{font-size:13px;color:var(--g600);line-height:1.6;max-width:210px;}
-    .hiw-result{margin:28px auto 0;max-width:500px;background:linear-gradient(135deg,#0d0b06,#1a1407);border:1px solid rgba(212,168,0,.22);border-radius:16px;padding:18px 28px;display:flex;align-items:center;justify-content:center;gap:14px;text-align:center;}
-    .hiw-result-icon{width:36px;height:36px;border-radius:50%;background:rgba(212,168,0,.12);border:1px solid rgba(212,168,0,.3);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
-    .hiw-result-icon svg{width:16px;height:16px;stroke:var(--yellow);fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;}
-    .hiw-result-text{font-size:13px;color:rgba(255,255,255,.65);line-height:1.5;}
-    .hiw-result-text strong{color:var(--yellow);font-weight:700;}
-    @media(max-width:680px){
-      .hiw-tl{grid-template-columns:1fr;gap:24px;}
-      .hiw-tl::before{display:none;}
-      .hiw-step{flex-direction:row;text-align:left;gap:16px;padding:0;}
-      .hiw-step-num-wrap{flex-shrink:0;width:56px;height:56px;margin-bottom:0;}
-      .hiw-step-num{font-size:18px;}
-      .hiw-step-desc{max-width:none;}
-      .hiw-result{flex-direction:column;gap:10px;padding:16px 20px;}
-    }
-    </style>
-    <div class="hiw-tl">
-      <div class="hiw-step">
-        <div class="hiw-step-num-wrap">
-          <div class="hiw-step-num">01</div>
-          <div class="hiw-step-icon">Start</div>
-        </div>
-        <div class="hiw-step-title">Submit Your Request</div>
-        <p class="hiw-step-desc">Tell us your subject, schedule, and location. Takes under 3 minutes — no commitment required.</p>
-      </div>
-      <div class="hiw-step">
-        <div class="hiw-step-num-wrap" style="background:var(--yellow);border-color:var(--ydark);">
-          <div class="hiw-step-num" style="color:var(--black);">02</div>
-          <div class="hiw-step-icon" style="color:var(--black);opacity:.6;">Match</div>
-        </div>
-        <div class="hiw-step-title">Smart Matching</div>
-        <p class="hiw-step-desc">Our system shortlists verified tutors by subject, location, and learning style — you review and confirm.</p>
-      </div>
-      <div class="hiw-step">
-        <div class="hiw-step-num-wrap">
-          <div class="hiw-step-num">03</div>
-          <div class="hiw-step-icon">Begin</div>
-        </div>
-        <div class="hiw-step-title">Confirm &amp; Begin</div>
-        <p class="hiw-step-desc">Your tutor is introduced, sessions are scheduled, and learning begins — all tracked in your portal.</p>
-      </div>
-    </div>
-    <div class="hiw-result">
-      <div class="hiw-result-icon"><svg viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></div>
-      <div class="hiw-result-text">First session typically starts within <strong>48 hours</strong> of submitting your request</div>
+    <div class="sgrid">
+      <div class="sc"><div class="sc-icon"><svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></div><div class="snum">01</div><div class="stitle">Submit Your Request</div></div>
+      <div class="sc"><div class="sc-icon"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg></div><div class="snum">02</div><div class="stitle">Smart Matching</div></div>
+      <div class="sc"><div class="sc-icon"><svg viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div><div class="snum">03</div><div class="stitle">Confirm and Begin</div></div>
+
     </div>
 
     <style>
@@ -1997,6 +2411,15 @@ footer::before{content:'';position:absolute;top:0;left:50%;transform:translateX(
   </div>
 </section>
 
+<!-- MOBILE COUNTRY BUTTONS — shown below trust section on mobile only -->
+<div style="display:none;padding:16px 20px 0;" id="mob-country-row">
+  <div style="font-size:11.5px;font-weight:700;text-align:center;color:#6b5500;margin-bottom:10px;letter-spacing:.3px;">Visit your country page</div>
+  <div style="display:flex;gap:10px;">
+    <a href="kenya.html" style="flex:1;display:flex;align-items:center;justify-content:center;gap:6px;background:#f0faf0;border:1.5px solid rgba(0,102,0,.25);color:#006600;font-size:13.5px;font-weight:700;padding:11px 12px;border-radius:12px;text-decoration:none;">&#127472;&#127466; Kenya</a>
+    <a href="uganda.html" style="flex:1;display:flex;align-items:center;justify-content:center;gap:6px;background:#fff8f8;border:1.5px solid rgba(204,0,0,.25);color:#cc0000;font-size:13.5px;font-weight:700;padding:11px 12px;border-radius:12px;text-decoration:none;">&#127482;&#127468; Uganda</a>
+  </div>
+</div>
+<style>@media(max-width:900px){#mob-country-row{display:block!important;}}</style>
 
 
 
@@ -2066,92 +2489,31 @@ footer::before{content:'';position:absolute;top:0;left:50%;transform:translateX(
     </div>
     <div class="fbot">
       <span>&copy; 2026 Home Prep School. All rights reserved.</span>
-      <span style="display:flex;align-items:center;gap:16px;"><span style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;"><span style="opacity:.35;">🌍</span><span>Nigeria &middot; Kenya &middot; Uganda &middot; Ghana &middot; South Africa &middot; UK &middot; US &middot; CA &middot; AU</span></span><span style="opacity:.4;">|</span><span style="color:rgba(255,255,255,.3);font-size:11px;">Powered by <strong style="color:rgba(255,255,255,.45);">AutomateIn</strong></span></span>
+      <span style="display:flex;align-items:center;gap:16px;"><span>Lagos, Nigeria &bull; Nairobi, Kenya &bull; International</span><span style="opacity:.4;">|</span><span style="color:rgba(255,255,255,.3);font-size:11px;">Powered by <strong style="color:rgba(255,255,255,.45);">AutomateIn</strong></span></span>
     </div>
   </div>
 </footer>
 
 <div class="mobcta" style="flex-wrap:wrap;gap:8px;">
   <button class="hero-btn-ghost" style="flex:1;font-size:13px;padding:11px 16px;justify-content:center;min-width:120px;" onclick="openAuth('login')">Sign In</button>
-  <button class="hero-btn-primary" style="flex:1;font-size:13px;padding:11px 16px;justify-content:center;min-width:120px;" onclick="openCountrySelector()">Get Started</button>
-
+  <button class="hero-btn-primary" style="flex:1;font-size:13px;padding:11px 16px;justify-content:center;min-width:120px;" onclick="openGetStarted()">Get Started</button>
+  <div style="display:flex;gap:8px;width:100%;padding-top:4px;">
+    <a href="kenya.html" style="flex:1;display:flex;align-items:center;justify-content:center;gap:5px;background:#f0faf0;border:1.5px solid rgba(0,102,0,.25);color:#006600;font-size:12.5px;font-weight:700;padding:9px 12px;border-radius:10px;text-decoration:none;">&#127472;&#127466; Kenya</a>
+    <a href="uganda.html" style="flex:1;display:flex;align-items:center;justify-content:center;gap:5px;background:#fff8f8;border:1.5px solid rgba(204,0,0,.25);color:#cc0000;font-size:12.5px;font-weight:700;padding:9px 12px;border-radius:10px;text-decoration:none;">&#127482;&#127468; Uganda</a>
+  </div>
 </div>
 
 </div><!-- /landing -->
-
-<!-- COUNTRY SELECTOR MODAL -->
-<style>
-.csm-ov{position:fixed;inset:0;z-index:3000;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(4,3,2,.82);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);}
-.csm-ov.hidden{display:none;}
-.csm-box{background:linear-gradient(160deg,#0f0c06 0%,#1a1407 55%,#0d0a05 100%);border:1px solid rgba(212,168,0,.18);border-radius:28px;padding:clamp(32px,5vw,52px) clamp(24px,5vw,52px);max-width:640px;width:100%;text-align:center;position:relative;box-shadow:0 40px 100px rgba(0,0,0,.6),0 0 0 1px rgba(212,168,0,.08);animation:csm-in .38s cubic-bezier(0.16,1,0.3,1);}
-@keyframes csm-in{from{opacity:0;transform:translateY(24px) scale(.97);}to{opacity:1;transform:none;}}
-.csm-close{position:absolute;top:16px;right:16px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);width:32px;height:32px;border-radius:50%;cursor:pointer;color:rgba(255,255,255,.5);font-size:18px;display:flex;align-items:center;justify-content:center;transition:all .2s;line-height:1;}
-.csm-close:hover{background:rgba(255,255,255,.14);color:rgba(255,255,255,.9);}
-.csm-eyebrow{font-size:9.5px;font-weight:800;letter-spacing:2.5px;text-transform:uppercase;color:var(--yellow);opacity:.8;margin-bottom:14px;display:flex;align-items:center;justify-content:center;gap:10px;}
-.csm-eyebrow::before,.csm-eyebrow::after{content:'';display:inline-block;width:24px;height:1px;background:rgba(212,168,0,.45);}
-.csm-title{font-family:var(--fd);font-size:clamp(1.5rem,3.5vw,2rem);font-weight:800;color:var(--white);letter-spacing:-.04em;margin-bottom:10px;line-height:1.1;}
-.csm-sub{font-size:13.5px;color:rgba(255,255,255,.38);max-width:380px;margin:0 auto 32px;line-height:1.6;}
-.csm-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:24px;}
-@media(max-width:520px){.csm-grid{grid-template-columns:1fr;gap:10px;}}
-.csm-card{display:flex;flex-direction:column;align-items:center;text-align:center;padding:22px 16px 20px;background:rgba(255,253,244,.04);border:1px solid rgba(255,255,255,.08);border-radius:18px;cursor:pointer;text-decoration:none;transition:all .25s cubic-bezier(0.16,1,0.3,1);position:relative;overflow:hidden;}
-.csm-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,rgba(212,168,0,.6),var(--yellow),rgba(212,168,0,.6),transparent);opacity:0;transition:opacity .25s;}
-.csm-card:hover{background:rgba(212,168,0,.07);border-color:rgba(212,168,0,.35);transform:translateY(-5px);box-shadow:0 20px 50px rgba(0,0,0,.35);}
-.csm-card:hover::before{opacity:1;}
-.csm-flag{font-size:40px;line-height:1;margin-bottom:12px;display:block;}
-.csm-country{font-family:var(--fd);font-size:1.05rem;font-weight:800;color:var(--white);letter-spacing:-.02em;margin-bottom:6px;}
-.csm-tags{font-size:10.5px;color:rgba(255,255,255,.35);line-height:1.5;margin-bottom:14px;}
-.csm-pill{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;color:var(--yellow);background:rgba(212,168,0,.1);border:1px solid rgba(212,168,0,.22);padding:5px 14px;border-radius:20px;transition:gap .2s;}
-.csm-card:hover .csm-pill{gap:8px;}
-.csm-note{font-size:11.5px;color:rgba(255,255,255,.22);line-height:1.5;max-width:360px;margin:0 auto;}
-</style>
-
-<div id="country-sel-modal" class="csm-ov hidden" onclick="if(event.target===this)closeCountrySel()">
-  <div class="csm-box">
-    <button class="csm-close" onclick="closeCountrySel()">&#215;</button>
-    <div class="csm-eyebrow">Select Your Region</div>
-    <h2 class="csm-title">Where are you based?</h2>
-    <p class="csm-sub">We'll connect you with tutors, curricula, and availability tailored to your country.</p>
-    <div class="csm-grid">
-      <a href="https://www.homeprepschool.com/ke/" class="csm-card">
-        <span class="csm-flag">&#127472;&#127466;</span>
-        <div class="csm-country">Kenya</div>
-        <div class="csm-tags">KCSE &middot; CBC &middot; IGCSE &middot; IB<br>Nairobi, Mombasa &amp; nationwide</div>
-        <span class="csm-pill">Kenya Site &rarr;</span>
-      </a>
-      <a href="https://www.homeprepschool.com/ug/" class="csm-card">
-        <span class="csm-flag">&#127482;&#127468;</span>
-        <div class="csm-country">Uganda</div>
-        <div class="csm-tags">UCE &middot; UACE &middot; PLE &middot; IGCSE<br>Kampala, Entebbe &amp; nationwide</div>
-        <span class="csm-pill">Uganda Site &rarr;</span>
-      </a>
-      <button class="csm-card" onclick="closeCountrySel();openAuth('register')">
-        <span class="csm-flag">&#127758;</span>
-        <div class="csm-country">Nigeria &amp; Worldwide</div>
-        <div class="csm-tags">In-home across Africa<br>Online sessions globally</div>
-        <span class="csm-pill">Continue Here &rarr;</span>
-      </button>
-    </div>
-    <p class="csm-note">All regions share the same expert tutor network — just localised for your curriculum and timezone.</p>
-  </div>
-</div>
 
 <!-- AUTH MODAL -->
 <div id="auth-modal" class="mov hidden" onclick="closeAuthOv(event)">
   <div class="mbox">
     <button class="mclose" onclick="closeAuth()">&#215;</button>
-    <div style="text-align:center;margin-bottom:22px;">
-      <div style="display:inline-flex;align-items:center;gap:10px;">
-        <div style="width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,#f5c800,#c99600);display:flex;align-items:center;justify-content:center;box-shadow:0 2px 0 #7a5c00,0 4px 14px rgba(212,168,0,.4),inset 0 1px 0 rgba(255,255,255,.3);">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#080808" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
-        </div>
-        <div style="text-align:left;">
-          <div style="font-family:var(--fd);font-size:14px;font-weight:900;color:var(--white);letter-spacing:-.02em;line-height:1.1;">Home Prep School</div>
-          <div style="font-size:9px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:rgba(212,168,0,.6);line-height:1;">Premium Tutoring</div>
-        </div>
-      </div>
+    <div style="text-align:center;margin-bottom:20px;">
+      <svg width="140" height="36" viewBox="0 0 140 36" xmlns="http://www.w3.org/2000/svg"><rect x="0" y="2" width="28" height="28" rx="7" fill="#080808"/><text x="14" y="20" font-family="Georgia,serif" font-size="13" font-weight="900" fill="#F5C800" text-anchor="middle">HPS</text><text x="36" y="14" font-family="'Playfair Display',Georgia,serif" font-size="12" font-weight="900" fill="#080808" dominant-baseline="middle">Home Prep</text><text x="36" y="26" font-family="'DM Sans',system-ui,sans-serif" font-size="8.5" font-weight="600" fill="#B89500" letter-spacing="1.5" dominant-baseline="middle">SCHOOL</text></svg>
     </div>
-    <div class="mtit">Welcome</div>
-    <p class="msub">Sign in or create your parent account to get started.</p>
+    <div class="mtit">Welcome Back</div>
+    <p class="msub">Sign in or create your parent account.</p>
     <div class="tabsw">
       <button class="tabbtn active" id="tab-login" onclick="switchTab('login')">Sign In</button>
       <button class="tabbtn" id="tab-reg" onclick="switchTab('register')">Create Account</button>
@@ -2171,7 +2533,12 @@ footer::before{content:'';position:absolute;top:0;left:50%;transform:translateX(
       </div>
       <div class="fr"><label>Email Address</label><input type="email" id="reg-email" placeholder="you@email.com" oninput="document.getElementById('auth-alert').innerHTML=''"/></div>
       <div class="fr"><label>Phone Number</label><input type="tel" id="reg-phone" placeholder="08012345678" oninput="document.getElementById('auth-alert').innerHTML=''"/></div>
-            <div class="fr"><label>Country</label><select id="reg-country" onchange="populateRegions('reg-country','reg-state','reg-zip-wrap')"><option value="">Select country</option><option value="NG">Nigeria</option><option value="KE">Kenya</option><option value="GH">Ghana</option><option value="ZA">South Africa</option><option value="UG">Uganda</option><option value="CA">Canada</option><option value="US">United States</option><option value="GB">United Kingdom</option><option value="AU">Australia</option></select></div>
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px;padding:10px 14px;background:#fffbea;border:1px solid rgba(212,168,0,.3);border-radius:10px;font-size:12px;flex-wrap:wrap;">
+        <span style="color:#6b5500;font-weight:600;flex-shrink:0;">Based in Kenya or Uganda?</span>
+        <a href="kenya.html" style="display:inline-flex;align-items:center;gap:4px;color:#006600;font-weight:700;text-decoration:none;padding:4px 12px;background:rgba(0,102,0,.08);border-radius:20px;font-size:12px;">&#127472;&#127466; Kenya page</a>
+        <a href="uganda.html" style="display:inline-flex;align-items:center;gap:4px;color:#cc0000;font-weight:700;text-decoration:none;padding:4px 12px;background:rgba(204,0,0,.08);border-radius:20px;font-size:12px;">&#127482;&#127468; Uganda page</a>
+      </div>
+      <div class="fr"><label>Country</label><select id="reg-country" onchange="populateRegions('reg-country','reg-state','reg-zip-wrap')"><option value="">Select country</option><option value="NG">Nigeria</option><option value="KE">Kenya</option><option value="GH">Ghana</option><option value="ZA">South Africa</option><option value="UG">Uganda</option><option value="CA">Canada</option><option value="US">United States</option><option value="GB">United Kingdom</option><option value="AU">Australia</option></select></div>
       <div class="fr"><label>State / Region</label><select id="reg-state"><option value="">Select country first</option></select></div>
       <div class="fr hidden" id="reg-zip-wrap"><label>Zip / Postal Code <span style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--g400);">(optional)</span></label><input type="text" id="reg-zip" placeholder="e.g. 100001"/></div>
       <div class="fr"><label>Password</label><input type="password" id="reg-password" placeholder="Minimum 8 characters" oninput="document.getElementById('auth-alert').innerHTML=''"/></div>
@@ -2182,15 +2549,57 @@ footer::before{content:'';position:absolute;top:0;left:50%;transform:translateX(
       </div>
       <button class="btn btn-p" style="width:100%;" onclick="handleRegister(this)">Create Account</button>
     </div>
-    <div id="reg-success" class="hidden" style="text-align:center;padding:28px 8px 8px;">
-      <div style="width:72px;height:72px;border-radius:50%;background:linear-gradient(135deg,#f5c800,#c99600);display:flex;align-items:center;justify-content:center;margin:0 auto 20px;box-shadow:0 3px 0 #7a5c00,0 10px 32px rgba(212,168,0,.45),inset 0 1px 0 rgba(255,255,255,.3);position:relative;">
-        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#080808" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-        <div style="position:absolute;inset:-6px;border-radius:50%;border:1px solid rgba(212,168,0,.25);animation:csm-ring 2s ease-in-out infinite;"></div>
-      </div>
-      <div style="font-family:var(--fd);font-size:1.5rem;font-weight:900;margin-bottom:10px;color:var(--white);letter-spacing:-.03em;">You&rsquo;re In!</div>
-      <p style="font-size:13px;color:rgba(255,255,255,.45);line-height:1.75;max-width:300px;margin:0 auto 24px;">Welcome to Home Prep School. A confirmation email is on its way.<br>Sign in below to access your portal.</p>
-      <button class="btn btn-p" style="width:100%;box-shadow:0 2px 0 #7a5c00,0 6px 20px rgba(212,168,0,.38),inset 0 1px 0 rgba(255,255,255,.3);" onclick="goToLoginAfterReg()">Sign In to My Portal →</button>
+    <div id="reg-success" class="hidden" style="text-align:center;padding:32px 16px;">
+      <div style="width:52px;height:52px;border-radius:50%;background:var(--ypale);display:flex;align-items:center;justify-content:center;margin:0 auto 18px;font-size:22px;font-weight:700;color:var(--ydark);">&#10003;</div>
+      <div style="font-family:var(--fd);font-size:1.3rem;font-weight:700;margin-bottom:10px;">Account Created!</div>
+      <p style="font-size:13px;color:var(--g600);line-height:1.8;">Welcome to Home Prep School! A confirmation email has been sent to your inbox.<br><br>Please sign in with the email and password you just registered with to access your portal.</p>
+      <button class="btn btn-p" style="margin-top:20px;" onclick="goToLoginAfterReg()">Sign In to My Portal</button>
     </div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════
+     3D REGION SELECT MODAL — shown before Get Started
+══════════════════════════════════════════════════ -->
+<div id="region-select-modal" onclick="closeRegionSelectOv(event)">
+  <div class="rsm-backdrop"></div>
+  <div class="rsm-particles" id="rsm-particles"></div>
+  <div class="rsm-box" id="rsm-box">
+    <div class="rsm-orb rsm-orb-1"></div>
+    <div class="rsm-orb rsm-orb-2"></div>
+    <button class="rsm-close" onclick="closeRegionSelect()">&#215;</button>
+    <div class="rsm-eyebrow">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="12" height="12"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+      Select Your Region
+    </div>
+    <div class="rsm-title">Where are<br><em style="font-style:italic;color:var(--ydark);">you based?</em></div>
+    <p class="rsm-sub">We tailor your experience — tutors, curriculum, and pricing — to your location.</p>
+    <div class="rsm-cards">
+      <a href="kenya.html" class="rsm-card rsm-card-ken" id="rsm-ken">
+        <span class="rsm-card-flag">&#127472;&#127466;</span>
+        <div class="rsm-card-name">Kenya</div>
+        <div class="rsm-card-sub">Nairobi, Mombasa<br>&amp; all regions</div>
+        <div class="rsm-card-arrow">
+          <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+        </div>
+      </a>
+      <a href="uganda.html" class="rsm-card rsm-card-uga" id="rsm-uga">
+        <span class="rsm-card-flag">&#127482;&#127468;</span>
+        <div class="rsm-card-name">Uganda</div>
+        <div class="rsm-card-sub">Kampala, Entebbe<br>&amp; all regions</div>
+        <div class="rsm-card-arrow">
+          <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+        </div>
+      </a>
+    </div>
+    <button class="rsm-continue" onclick="closeRegionSelect();openAuth('register')">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+      Continue with International / Nigeria / Other
+    </button>
+    <p style="font-size:11px;color:rgba(255,255,255,.3);text-align:center;margin-top:14px;font-family:var(--fb);">
+      You can always change this later in your account settings.
+    </p>
   </div>
 </div>
 
@@ -7859,128 +8268,75 @@ function togglePromiseColl(hdr){
   txt.addEventListener('keydown',function(e){if(e.key==='Enter') send();});
 })();
 
-// ── COUNTRY SELECTOR ──────────────────────────────────────────
-function openCountrySelector() {
-  var m = document.getElementById('country-sel-modal');
-  if (m) { m.classList.remove('hidden'); document.body.style.overflow='hidden'; }
+// ════════════════════════════════════════════════════════
+// REGION SELECT MODAL
+// ════════════════════════════════════════════════════════
+function openGetStarted() {
+  var m = document.getElementById('region-select-modal');
+  if (!m) { openAuth('register'); return; }
+  m.classList.add('open');
+  document.body.style.overflow = 'hidden';
+  rsmSpawnParticles();
 }
-function closeCountrySel() {
-  var m = document.getElementById('country-sel-modal');
-  if (m) { m.classList.add('hidden'); document.body.style.overflow=''; }
+function closeRegionSelect() {
+  var m = document.getElementById('region-select-modal');
+  if (m) m.classList.remove('open');
+  document.body.style.overflow = '';
 }
-
-// ── STICKY CTA BAR ─────────────────────────────────────────────
-(function() {
-  var bar = document.getElementById('stickyCta');
-  var heroH = 0;
-  function calcHero() {
-    var hero = document.querySelector('.hero-s');
-    heroH = hero ? (hero.offsetTop + hero.offsetHeight - 80) : 500;
+function closeRegionSelectOv(e) {
+  if (e.target === e.currentTarget || e.target.classList.contains('rsm-backdrop')) {
+    closeRegionSelect();
   }
-  function onScroll() {
-    if (!bar) return;
-    if (window.scrollY > heroH) bar.classList.add('visible');
-    else bar.classList.remove('visible');
+}
+function rsmSpawnParticles() {
+  var container = document.getElementById('rsm-particles');
+  if (!container) return;
+  container.innerHTML = '';
+  for (var i = 0; i < 22; i++) {
+    var p = document.createElement('div');
+    p.className = 'rsm-particle';
+    p.style.left = Math.random() * 100 + '%';
+    p.style.bottom = (Math.random() * 30) + '%';
+    p.style.animationDuration = (4 + Math.random() * 8) + 's';
+    p.style.animationDelay = (Math.random() * 6) + 's';
+    p.style.width = p.style.height = (1 + Math.random() * 2.5) + 'px';
+    p.style.opacity = 0;
+    container.appendChild(p);
   }
-  window.addEventListener('load', function(){ calcHero(); onScroll(); });
-  window.addEventListener('scroll', onScroll, {passive:true});
-  window.addEventListener('resize', function(){ calcHero(); onScroll(); });
-})();
-
-// ── SCROLL REVEAL ANIMATIONS ───────────────────────────────────
+}
+// 3D tilt on region select cards
 (function() {
-  var css = document.createElement('style');
-  css.textContent = [
-    '.arev{opacity:0;transform:translateY(32px);transition:opacity .65s cubic-bezier(0.16,1,0.3,1),transform .65s cubic-bezier(0.16,1,0.3,1);}',
-    '.arev.in{opacity:1;transform:none;}',
-    '.arev-d1{transition-delay:.08s;}',
-    '.arev-d2{transition-delay:.16s;}',
-    '.arev-d3{transition-delay:.24s;}',
-    '.arev-d4{transition-delay:.32s;}',
-    '.arev-d5{transition-delay:.40s;}',
-  ].join('');
-  document.head.appendChild(css);
-
-  var targets = [
-    {sel:'.shd',delay:0},
-    {sel:'.ac',delay:1},
-    {sel:'.sc',delay:1},
-    {sel:'.hiw-step',delay:1},
-    {sel:'.trust-card',delay:1},
-    {sel:'.rcard',delay:0},
-    {sel:'.faq-item',delay:0},
-    {sel:'.outcomes-row',delay:0},
-    {sel:'.placedat',delay:0},
-    {sel:'.hiw-result',delay:0},
-  ];
-
-  var delays = ['','arev-d1','arev-d2','arev-d3','arev-d4','arev-d5'];
-
-  targets.forEach(function(t) {
-    var els = document.querySelectorAll(t.sel);
-    els.forEach(function(el, i) {
-      el.classList.add('arev');
-      if (t.delay && i > 0) el.classList.add(delays[Math.min(i, delays.length-1)]);
-    });
+  document.addEventListener('mousemove', function(e) {
+    var box = document.getElementById('rsm-box');
+    if (!box || !document.getElementById('region-select-modal').classList.contains('open')) return;
+    var rect = box.getBoundingClientRect();
+    var cx = rect.left + rect.width / 2;
+    var cy = rect.top + rect.height / 2;
+    var rx = (e.clientY - cy) / rect.height * 4;
+    var ry = (e.clientX - cx) / rect.width * -4;
+    box.style.transform = 'perspective(1000px) rotateX(' + rx + 'deg) rotateY(' + ry + 'deg)';
   });
-
-  var io = new IntersectionObserver(function(entries) {
-    entries.forEach(function(e) {
-      if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
-    });
-  }, {threshold:0.12, rootMargin:'0px 0px -30px 0px'});
-
-  document.querySelectorAll('.arev').forEach(function(el){ io.observe(el); });
 })();
 
-// ── ANIMATED NUMBER COUNTERS ───────────────────────────────────
-(function() {
-  function easeOut(t){ return 1 - Math.pow(1-t, 3); }
-  function animCount(el, target, suffix, duration) {
-    var start = null;
-    var isFloat = target % 1 !== 0;
-    function step(ts) {
-      if (!start) start = ts;
-      var prog = Math.min((ts - start) / duration, 1);
-      var val = easeOut(prog) * target;
-      el.textContent = (isFloat ? val.toFixed(1) : Math.floor(val)) + suffix;
-      if (prog < 1) requestAnimationFrame(step);
-    }
-    requestAnimationFrame(step);
+// ════════════════════════════════════════════════════════
+// GLOBE DROPDOWN
+// ════════════════════════════════════════════════════════
+function toggleGlobeDrop(e) {
+  if (e) e.stopPropagation();
+  var drop = document.getElementById('globe-drop');
+  if (!drop) return;
+  drop.classList.toggle('open');
+}
+document.addEventListener('click', function(e) {
+  var drop = document.getElementById('globe-drop');
+  var btn = document.getElementById('nav-globe-btn');
+  if (drop && btn && !btn.contains(e.target) && !drop.contains(e.target)) {
+    drop.classList.remove('open');
   }
+});
 
-  var countersDone = false;
-  function initCounters() {
-    if (countersDone) return;
-    var targets = [
-      {sel:'.trust-card .num', extract: function(t){
-        var m = t.textContent.match(/([\d,\.]+)/); return m ? parseFloat(m[1].replace(',','')) : null;
-      }},
-    ];
-    var nums = document.querySelectorAll('.trust-card .num');
-    var anyVisible = false;
-    nums.forEach(function(el) {
-      var rect = el.getBoundingClientRect();
-      if (rect.top < window.innerHeight) anyVisible = true;
-    });
-    if (!anyVisible) return;
-    countersDone = true;
-    nums.forEach(function(el) {
-      var txt = el.textContent;
-      var m = txt.match(/^([\d,\.]+)(\D*)$/);
-      if (!m) return;
-      var num = parseFloat(m[1].replace(',',''));
-      var suf = m[2] || '';
-      if (isNaN(num)) return;
-      animCount(el, num, suf, 1600);
-    });
-  }
-
-  window.addEventListener('scroll', initCounters, {passive:true});
-  window.addEventListener('load', function(){ setTimeout(initCounters, 400); });
-})();
 </script>
 <!-- HPS-CHATBOT-END -->
 
-<script src="https://replit-cdn.com/replit-pill/replit-pill.global.js" data-repl-id="4de39cac-6a81-42d2-badd-27d83c0e24bc"></script></body>
+</body>
 </html>
