@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -1338,16 +1337,508 @@ nav.scrolled .nav-globe-btn:hover{
 .hfloat-badge{animation:none!important;}
 .hfloat{animation:none!important;}
 
-/* ── FIX 2: Auth modal overlay = white background ── */
+/* ══════════════════════════════════════════════════════
+   PREMIUM 3D AUTH SYSTEM — All login / sign-up surfaces
+══════════════════════════════════════════════════════ */
+
+/* OVERLAY — cinematic dark glass */
 .mov{
-  background:rgba(255,255,255,.97)!important;
-  backdrop-filter:none!important;
-  -webkit-backdrop-filter:none!important;
+  background:rgba(5,4,2,.88)!important;
+  backdrop-filter:blur(32px) saturate(1.8)!important;
+  -webkit-backdrop-filter:blur(32px) saturate(1.8)!important;
+  background-image:radial-gradient(ellipse at 50% 40%,rgba(212,168,0,.06) 0%,transparent 70%)!important;
 }
+
+/* MODAL BOX — premium dark 3D card */
 .mbox{
-  box-shadow:0 8px 48px rgba(0,0,0,.12),0 2px 12px rgba(0,0,0,.06)!important;
-  border:1px solid rgba(0,0,0,.07);
+  background:linear-gradient(160deg,rgba(14,12,6,.99) 0%,rgba(22,18,7,.99) 55%,rgba(18,14,5,.99) 100%)!important;
+  border:1px solid rgba(212,168,0,.28)!important;
+  border-radius:28px!important;
+  padding:40px 36px!important;
+  box-shadow:
+    0 48px 140px rgba(0,0,0,.75),
+    0 0 0 1px rgba(212,168,0,.07),
+    inset 0 1px 0 rgba(255,255,255,.055),
+    inset 0 -1px 0 rgba(0,0,0,.35)!important;
+  transform-style:preserve-3d;
+  transition:transform .12s ease,box-shadow .12s ease!important;
+  animation:mbox-enter .45s cubic-bezier(0.16,1,0.3,1) both!important;
+  position:relative;
+  overflow:hidden!important;
 }
+@keyframes mbox-enter{
+  from{opacity:0;transform:perspective(1000px) translateY(28px) rotateX(5deg);}
+  to{opacity:1;transform:perspective(1000px) translateY(0) rotateX(0deg);}
+}
+
+/* Top gold shimmer bar */
+.mbox::before{
+  content:'';
+  position:absolute;top:0;left:18px;right:18px;
+  height:1px;
+  background:linear-gradient(90deg,transparent,rgba(212,168,0,.55),rgba(255,230,80,.75),rgba(212,168,0,.55),transparent);
+  border-radius:1px;pointer-events:none;z-index:10;
+}
+/* Ambient glow orb top-right */
+.mbox::after{
+  content:'';
+  position:absolute;top:-70px;right:-70px;
+  width:260px;height:260px;border-radius:50%;
+  background:radial-gradient(circle,rgba(212,168,0,.09) 0%,transparent 70%);
+  pointer-events:none;z-index:0;
+}
+
+/* Close button 3D */
+.mclose{
+  background:rgba(255,255,255,.07)!important;
+  border:1px solid rgba(255,255,255,.12)!important;
+  color:rgba(255,255,255,.5)!important;
+  transition:all .2s!important;z-index:20;
+}
+.mclose:hover{
+  background:rgba(212,168,0,.18)!important;
+  border-color:rgba(212,168,0,.45)!important;
+  color:var(--yellow)!important;
+  transform:rotate(90deg)!important;
+}
+
+/* Title gradient */
+.mtit{
+  color:#fffdf4!important;
+  background:linear-gradient(130deg,#fffdf4 30%,#D4A800)!important;
+  -webkit-background-clip:text!important;
+  -webkit-text-fill-color:transparent!important;
+  background-clip:text!important;
+}
+.msub{color:rgba(255,255,255,.42)!important;}
+
+/* Tab switcher — 3D pill */
+.tabsw{
+  background:rgba(255,255,255,.05)!important;
+  border:1px solid rgba(212,168,0,.2)!important;
+  border-radius:14px!important;
+  padding:5px!important;
+  margin-bottom:28px!important;
+  box-shadow:inset 0 2px 6px rgba(0,0,0,.35)!important;
+}
+.tabbtn{
+  color:rgba(255,255,255,.42)!important;
+  border-radius:10px!important;
+  font-weight:600!important;
+  transition:all .22s!important;
+  position:relative;overflow:hidden;
+}
+.tabbtn.active{
+  background:linear-gradient(135deg,#c9960a 0%,#e8b800 50%,#b38200 100%)!important;
+  color:#080808!important;
+  font-weight:800!important;
+  box-shadow:0 2px 0 #7a5800,0 4px 18px rgba(180,130,0,.45)!important;
+}
+
+/* Labels */
+.mbox label{color:rgba(255,255,255,.52)!important;letter-spacing:.5px;}
+
+/* 3D Input fields */
+.mbox input,.mbox select,.mbox textarea{
+  background:rgba(255,255,255,.06)!important;
+  border:1.5px solid rgba(212,168,0,.2)!important;
+  color:#fffdf4!important;
+  border-radius:12px!important;
+  padding:13px 16px!important;
+  box-shadow:inset 0 2px 8px rgba(0,0,0,.35),0 1px 0 rgba(255,255,255,.04)!important;
+  transition:border-color .2s,box-shadow .2s,background .2s!important;
+}
+.mbox input::placeholder,.mbox textarea::placeholder{color:rgba(255,255,255,.22)!important;}
+.mbox input:focus,.mbox select:focus,.mbox textarea:focus{
+  border-color:rgba(212,168,0,.65)!important;
+  background:rgba(255,255,255,.09)!important;
+  box-shadow:inset 0 2px 8px rgba(0,0,0,.3),0 0 0 3px rgba(212,168,0,.14),0 0 24px rgba(212,168,0,.09)!important;
+}
+.mbox select option{background:#1a1507;color:#fffdf4;}
+
+/* 3D Primary button (gold) */
+.mbox .btn-p{
+  background:linear-gradient(135deg,#c9960a 0%,#e8b800 50%,#b38200 100%)!important;
+  color:#080808!important;
+  font-weight:800!important;
+  border-radius:14px!important;
+  padding:15px 28px!important;
+  border:none!important;
+  box-shadow:0 2px 0 #7a5800,0 6px 28px rgba(180,130,0,.45)!important;
+  position:relative;overflow:hidden;
+  transition:all .2s var(--ease)!important;
+  letter-spacing:.3px;
+}
+.mbox .btn-p::before{
+  content:'';position:absolute;top:0;left:-100%;width:60%;height:100%;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.3),transparent);
+  transition:left .5s ease;
+}
+.mbox .btn-p:hover::before{left:160%;}
+.mbox .btn-p:hover{
+  transform:translateY(-2px)!important;
+  box-shadow:0 2px 0 #7a5800,0 12px 40px rgba(180,130,0,.58)!important;
+}
+.mbox .btn-p:active{
+  transform:translateY(1px)!important;
+  box-shadow:0 1px 0 #7a5800,0 3px 10px rgba(180,130,0,.3)!important;
+}
+
+/* 3D Dark button (admin access) */
+.mbox .btn-d{
+  background:linear-gradient(135deg,rgba(212,168,0,.14),rgba(180,130,0,.09))!important;
+  border:1.5px solid rgba(212,168,0,.38)!important;
+  color:var(--yellow)!important;
+  font-weight:700!important;
+  border-radius:14px!important;
+  padding:14px 28px!important;
+  box-shadow:0 2px 12px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.04)!important;
+  transition:all .22s var(--ease)!important;
+  position:relative;overflow:hidden;
+}
+.mbox .btn-d::before{
+  content:'';position:absolute;top:0;left:-100%;width:60%;height:100%;
+  background:linear-gradient(90deg,transparent,rgba(212,168,0,.15),transparent);
+  transition:left .5s ease;
+}
+.mbox .btn-d:hover::before{left:160%;}
+.mbox .btn-d:hover{
+  background:linear-gradient(135deg,rgba(212,168,0,.26),rgba(180,130,0,.18))!important;
+  border-color:rgba(212,168,0,.65)!important;
+  transform:translateY(-2px)!important;
+  box-shadow:0 2px 0 rgba(120,88,0,.6),0 10px 32px rgba(180,130,0,.35)!important;
+}
+
+/* Links & clickable text in modal */
+.mbox a{color:rgba(212,168,0,.75)!important;transition:color .2s!important;}
+.mbox a:hover{color:var(--yellow)!important;}
+.mbox p span[onclick]{color:rgba(212,168,0,.75)!important;transition:color .2s!important;}
+.mbox p span[onclick]:hover{color:var(--yellow)!important;}
+
+/* Kenya/Uganda link pill inside register form */
+.mbox [style*="fffbea"]{
+  background:rgba(212,168,0,.08)!important;
+  border-color:rgba(212,168,0,.28)!important;
+}
+.mbox [style*="fffbea"] span{color:rgba(255,220,80,.75)!important;}
+.mbox [href="kenya.html"]{
+  background:rgba(0,120,0,.15)!important;
+  border:1px solid rgba(0,180,0,.25)!important;
+  color:#4ade80!important;
+  border-radius:20px!important;
+  padding:5px 13px!important;
+  font-size:12px!important;
+  font-weight:700!important;
+  text-decoration:none!important;
+  transition:all .2s!important;
+}
+.mbox [href="kenya.html"]:hover{background:rgba(0,150,0,.25)!important;border-color:rgba(0,200,0,.45)!important;}
+.mbox [href="uganda.html"]{
+  background:rgba(180,0,0,.15)!important;
+  border:1px solid rgba(220,0,0,.25)!important;
+  color:#f87171!important;
+  border-radius:20px!important;
+  padding:5px 13px!important;
+  font-size:12px!important;
+  font-weight:700!important;
+  text-decoration:none!important;
+  transition:all .2s!important;
+}
+.mbox [href="uganda.html"]:hover{background:rgba(200,0,0,.25)!important;border-color:rgba(255,80,80,.45)!important;}
+
+/* Alert boxes in modal */
+.mbox .al-e{background:rgba(185,28,28,.14)!important;border-color:rgba(185,28,28,.4)!important;color:#fca5a5!important;}
+.mbox .al-s{background:rgba(22,101,52,.14)!important;border-color:rgba(22,101,52,.4)!important;color:#86efac!important;}
+.mbox .al-i{background:rgba(30,64,175,.14)!important;border-color:rgba(30,64,175,.4)!important;color:#93c5fd!important;}
+
+/* Success screens */
+.mbox #reg-success,#tutor-success,#pwr-success{color:rgba(255,255,255,.8)!important;}
+#reg-success>div[style*="font-family"],
+#pwr-success>div[style*="font-family"],
+#tutor-success>div[style*="font-family"]{
+  color:#fffdf4!important;
+  background:linear-gradient(130deg,#fffdf4 30%,#D4A800)!important;
+  -webkit-background-clip:text!important;
+  -webkit-text-fill-color:transparent!important;
+  background-clip:text!important;
+}
+#reg-success>p,#pwr-success>p,#tutor-success>p{color:rgba(255,255,255,.5)!important;}
+
+/* Temporary password display */
+#pwr-tmppass{
+  background:rgba(212,168,0,.1)!important;
+  border-color:rgba(212,168,0,.35)!important;
+  color:var(--yellow)!important;
+}
+
+/* Password reset lock icon bg */
+#pwd-reset-modal .mbox>div>div[style*="border-radius:50%"]{
+  background:rgba(212,168,0,.14)!important;
+}
+
+/* Success check circles */
+.mbox [style*="background:var(--ypale)"][style*="border-radius:50%"]{
+  background:rgba(212,168,0,.15)!important;
+}
+
+/* Admin modal red accent */
+#admin-ov .mbox{border-color:rgba(220,40,40,.3)!important;}
+#admin-ov .mbox::before{
+  background:linear-gradient(90deg,transparent,rgba(220,60,60,.45),rgba(255,140,140,.55),rgba(220,60,60,.45),transparent)!important;
+}
+
+/* Restricted access text */
+#admin-ov .mbox>div[style*="color:var(--g400)"]{color:rgba(255,100,100,.5)!important;letter-spacing:1.5px;}
+
+/* Tutor photo upload & ID drop zone */
+.mbox [id="t-photo-drop"],.mbox [id="t-id-drop"]{
+  background:rgba(255,255,255,.04)!important;
+  border-color:rgba(212,168,0,.25)!important;
+  border-radius:14px!important;
+  transition:all .2s!important;
+}
+.mbox [id="t-photo-drop"]:hover,.mbox [id="t-id-drop"]:hover{
+  background:rgba(212,168,0,.06)!important;
+  border-color:rgba(212,168,0,.5)!important;
+}
+.mbox [id="t-photo-label"],.mbox [id="t-id-label"]{color:rgba(255,255,255,.38)!important;}
+
+/* ID notice banner */
+.mbox [style*="background:var(--ypale)"][style*="border:1px solid rgba(212,168,0"]{
+  background:rgba(212,168,0,.09)!important;
+  border-color:rgba(212,168,0,.28)!important;
+  color:rgba(212,168,0,.8)!important;
+}
+
+/* Captcha wrap */
+#reg-captcha-label,.mbox #reg-captcha-label{color:rgba(255,255,255,.52)!important;}
+
+/* ── MOBCTA Kenya / Uganda — 3D premium ── */
+.mobcta [href="kenya.html"]{
+  background:linear-gradient(135deg,rgba(0,100,0,.22),rgba(0,60,0,.3))!important;
+  border:1.5px solid rgba(0,160,0,.35)!important;
+  color:#4ade80!important;
+  border-radius:12px!important;
+  box-shadow:0 4px 14px rgba(0,120,0,.2),inset 0 1px 0 rgba(255,255,255,.06)!important;
+  transform:perspective(600px) translateZ(0);
+  transition:all .22s var(--ease)!important;
+  position:relative;overflow:hidden;
+}
+.mobcta [href="kenya.html"]::after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(145deg,rgba(255,255,255,.08) 0%,transparent 55%);
+  border-radius:12px;pointer-events:none;
+}
+.mobcta [href="kenya.html"]:hover{
+  transform:perspective(600px) translateZ(12px) translateY(-2px)!important;
+  box-shadow:0 8px 24px rgba(0,150,0,.3),inset 0 1px 0 rgba(255,255,255,.08)!important;
+  border-color:rgba(0,220,0,.5)!important;
+}
+.mobcta [href="uganda.html"]{
+  background:linear-gradient(135deg,rgba(180,0,0,.22),rgba(120,0,0,.3))!important;
+  border:1.5px solid rgba(200,0,0,.35)!important;
+  color:#f87171!important;
+  border-radius:12px!important;
+  box-shadow:0 4px 14px rgba(180,0,0,.2),inset 0 1px 0 rgba(255,255,255,.06)!important;
+  transform:perspective(600px) translateZ(0);
+  transition:all .22s var(--ease)!important;
+  position:relative;overflow:hidden;
+}
+.mobcta [href="uganda.html"]::after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(145deg,rgba(255,255,255,.08) 0%,transparent 55%);
+  border-radius:12px;pointer-events:none;
+}
+.mobcta [href="uganda.html"]:hover{
+  transform:perspective(600px) translateZ(12px) translateY(-2px)!important;
+  box-shadow:0 8px 24px rgba(200,0,0,.3),inset 0 1px 0 rgba(255,255,255,.08)!important;
+  border-color:rgba(255,80,80,.5)!important;
+}
+
+/* ══════════════════════════════════════════════════════
+   FLOATING LABEL FORM SYSTEM — live, animated, premium
+══════════════════════════════════════════════════════ */
+.fl-group{position:relative;margin-bottom:20px;}
+.fl-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+@media(max-width:480px){.fl-row{grid-template-columns:1fr;}}
+
+.fl-input{
+  width:100%;padding:22px 16px 8px;
+  background:rgba(255,255,255,.06);
+  border:1.5px solid rgba(212,168,0,.18);
+  border-radius:13px;color:#fffdf4;
+  font-size:14px;font-family:var(--fb);
+  outline:none;-webkit-appearance:none;appearance:none;
+  transition:border-color .22s,box-shadow .22s,background .22s;
+  box-shadow:inset 0 2px 8px rgba(0,0,0,.28),0 1px 0 rgba(255,255,255,.03);
+}
+.fl-input::placeholder{color:transparent;}
+.fl-input:focus{
+  border-color:rgba(212,168,0,.6);
+  background:rgba(255,255,255,.09);
+  box-shadow:inset 0 2px 8px rgba(0,0,0,.22),0 0 0 3px rgba(212,168,0,.12),0 0 20px rgba(212,168,0,.07);
+}
+.fl-input.fl-invalid{border-color:rgba(239,68,68,.55)!important;box-shadow:inset 0 2px 8px rgba(0,0,0,.22),0 0 0 3px rgba(239,68,68,.1)!important;}
+.fl-input.fl-valid{border-color:rgba(34,197,94,.45)!important;}
+
+/* Floating label */
+.fl-label{
+  position:absolute;left:16px;top:50%;
+  transform:translateY(-50%);
+  font-size:11px;font-weight:700;
+  color:rgba(255,255,255,.32);
+  letter-spacing:.5px;text-transform:uppercase;
+  pointer-events:none;white-space:nowrap;
+  transition:all .22s cubic-bezier(0.16,1,0.3,1);
+}
+/* Float up: focus or has value */
+.fl-input:focus+.fl-label,
+.fl-input:not(:placeholder-shown)+.fl-label{
+  top:11px;transform:translateY(0);
+  font-size:8.5px;letter-spacing:.9px;
+  color:rgba(212,168,0,.62);
+}
+/* Selects: always floated since they always have a selection */
+.fl-label-up{
+  top:11px!important;transform:translateY(0)!important;
+  font-size:8.5px!important;letter-spacing:.9px!important;
+  color:rgba(212,168,0,.62)!important;
+}
+.fl-select{padding-top:20px!important;cursor:pointer;}
+.fl-select option{background:#1a1507;color:#fffdf4;}
+
+/* Eye toggle */
+.fl-eye{
+  position:absolute;right:14px;top:50%;transform:translateY(-50%);
+  background:none;border:none;cursor:pointer;padding:5px;
+  color:rgba(255,255,255,.28);transition:color .2s;
+  display:flex;align-items:center;border-radius:6px;
+}
+.fl-eye:hover{color:rgba(212,168,0,.65);}
+.fl-eye svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+.fl-input.has-eye{padding-right:46px;}
+
+/* Validation icon (right side, next to eye) */
+.fl-vicon{
+  position:absolute;right:44px;top:50%;transform:translateY(-50%);
+  width:16px;height:16px;opacity:0;transition:opacity .2s;pointer-events:none;
+}
+.fl-input.fl-valid~.fl-vicon{opacity:1;}
+.fl-input.fl-invalid~.fl-vicon{opacity:0;}
+
+/* Password strength */
+.pwd-strength-wrap{
+  display:none;align-items:center;gap:10px;
+  margin:-10px 0 18px;padding:0 2px;
+}
+.pwd-strength-wrap.show{display:flex;animation:fadeup .3s var(--ease) both;}
+.pwd-bars{display:flex;gap:4px;flex:1;}
+.pwd-bar{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.1);transition:background .3s,transform .2s;}
+.pwd-bar.lit{transform:scaleY(1.5);}
+.pwd-bar.w{background:#ef4444;}
+.pwd-bar.m{background:#f97316;}
+.pwd-bar.s{background:#eab308;}
+.pwd-bar.vs{background:#22c55e;}
+.pwd-label{font-size:10px;font-weight:700;letter-spacing:.4px;color:rgba(255,255,255,.3);transition:color .3s;min-width:48px;text-align:right;}
+
+/* Auth primary button */
+.auth-btn-primary{
+  width:100%;padding:15px 24px;
+  background:linear-gradient(135deg,#c9960a 0%,#e8b800 50%,#b38200 100%);
+  color:#080808;font-weight:800;font-size:14px;font-family:var(--fb);
+  border:none;border-radius:14px;cursor:pointer;letter-spacing:.3px;
+  box-shadow:0 2px 0 #7a5800,0 6px 28px rgba(180,130,0,.42);
+  position:relative;overflow:hidden;
+  transition:all .22s var(--ease);
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  margin-top:6px;
+}
+.auth-btn-primary::before{
+  content:'';position:absolute;top:0;left:-100%;width:60%;height:100%;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.28),transparent);
+  transition:left .5s ease;
+}
+.auth-btn-primary:hover::before{left:160%;}
+.auth-btn-primary:hover{transform:translateY(-2px);box-shadow:0 2px 0 #7a5800,0 12px 40px rgba(180,130,0,.55);}
+.auth-btn-primary:active{transform:translateY(1px);box-shadow:0 1px 0 #7a5800,0 3px 10px rgba(180,130,0,.3);}
+.auth-btn-primary svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;transition:transform .2s;}
+.auth-btn-primary:hover svg{transform:translateX(3px);}
+.auth-btn-primary:disabled{opacity:.65;pointer-events:none;}
+
+/* Foot links */
+.auth-foot{font-size:12px;text-align:center;margin-top:14px;color:rgba(255,255,255,.28);}
+.auth-foot span,.auth-foot a{color:rgba(212,168,0,.6)!important;cursor:pointer;font-weight:600;transition:color .2s;text-decoration:none;}
+.auth-foot span:hover,.auth-foot a:hover{color:var(--yellow)!important;}
+
+/* Subtle region redirect note */
+.auth-region-note{
+  display:flex;align-items:center;gap:6px;
+  font-size:11px;color:rgba(255,255,255,.2);
+  margin-bottom:16px;line-height:1.5;font-family:var(--fb);
+}
+.auth-region-note svg{width:11px;height:11px;stroke:rgba(255,255,255,.22);fill:none;stroke-width:1.8;flex-shrink:0;}
+.auth-region-note a{color:rgba(212,168,0,.42)!important;text-decoration:none;transition:color .2s!important;font-weight:500;}
+.auth-region-note a:hover{color:rgba(212,168,0,.75)!important;}
+
+/* Panel slide transitions */
+.auth-panels-wrap{position:relative;}
+@keyframes slideInR{from{opacity:0;transform:translateX(22px);}to{opacity:1;transform:translateX(0);}}
+@keyframes slideInL{from{opacity:0;transform:translateX(-22px);}to{opacity:1;transform:translateX(0);}}
+.panel-slide-r{animation:slideInR .3s cubic-bezier(0.16,1,0.3,1) both;}
+.panel-slide-l{animation:slideInL .3s cubic-bezier(0.16,1,0.3,1) both;}
+
+/* Staggered field entrance */
+@keyframes fieldUp{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+#form-login .fl-group:nth-child(1){animation:fieldUp .32s .05s var(--ease) both;}
+#form-login .fl-group:nth-child(2){animation:fieldUp .32s .10s var(--ease) both;}
+#form-login .auth-btn-primary{animation:fieldUp .32s .14s var(--ease) both;}
+#form-login .auth-foot{animation:fieldUp .32s .18s var(--ease) both;}
+#form-register .fl-row{animation:fieldUp .32s .04s var(--ease) both;}
+#form-register .fl-group:nth-child(2){animation:fieldUp .32s .08s var(--ease) both;}
+#form-register .fl-group:nth-child(3){animation:fieldUp .32s .12s var(--ease) both;}
+#form-register .fl-group:nth-child(4){animation:fieldUp .32s .16s var(--ease) both;}
+#form-register .fl-group:nth-child(5){animation:fieldUp .32s .20s var(--ease) both;}
+#form-register .fl-group:nth-child(6){animation:fieldUp .32s .24s var(--ease) both;}
+#form-register .fl-group:nth-child(7){animation:fieldUp .32s .28s var(--ease) both;}
+#form-register .auth-btn-primary{animation:fieldUp .32s .32s var(--ease) both;}
+
+/* Mobile responsive */
+@media(max-width:520px){
+  .mbox{padding:28px 16px!important;border-radius:22px!important;}
+  .fl-input{font-size:16px!important;} /* prevent iOS zoom */
+}
+
+/* ── ENHANCED REGION SELECT MODAL ── */
+#region-select-modal{
+  background:rgba(4,3,1,.9)!important;
+  backdrop-filter:blur(36px) saturate(1.9)!important;
+  -webkit-backdrop-filter:blur(36px) saturate(1.9)!important;
+}
+.rsm-box{
+  box-shadow:
+    0 56px 160px rgba(0,0,0,.8),
+    0 0 0 1px rgba(212,168,0,.1),
+    inset 0 1px 0 rgba(255,255,255,.06),
+    inset 0 -1px 0 rgba(0,0,0,.4)!important;
+}
+/* Extra bottom orb */
+.rsm-box::after{
+  content:'';
+  position:absolute;bottom:-80px;left:-60px;
+  width:220px;height:220px;border-radius:50%;
+  background:radial-gradient(circle,rgba(212,168,0,.07) 0%,transparent 70%);
+  pointer-events:none;
+}
+/* Region cards more dramatic 3D lift */
+.rsm-card:hover{
+  transform:perspective(600px) translateZ(20px) translateY(-6px)!important;
+  box-shadow:0 20px 56px rgba(0,0,0,.5)!important;
+}
+.rsm-card-ken:hover{box-shadow:0 20px 56px rgba(0,120,0,.35)!important;}
+.rsm-card-uga:hover{box-shadow:0 20px 56px rgba(180,0,0,.35)!important;}
+
+/* rsm particles gold tint */
+.rsm-particle{background:var(--yellow)!important;}
 
 /* ── FIX 3: Steps (Simple Process) — horizontal scroll on mobile, 
    same card proportions as desktop ── */
@@ -2508,53 +2999,174 @@ nav.scrolled .nav-globe-btn:hover{
 <!-- AUTH MODAL -->
 <div id="auth-modal" class="mov hidden" onclick="closeAuthOv(event)">
   <div class="mbox">
+    <!-- ambient orbs -->
+    <div style="position:absolute;top:-55px;left:-55px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(212,168,0,.09) 0%,transparent 70%);pointer-events:none;z-index:0;animation:rsm-orb-float 9s ease-in-out infinite;"></div>
+    <div style="position:absolute;bottom:-50px;right:-40px;width:170px;height:170px;border-radius:50%;background:radial-gradient(circle,rgba(180,130,0,.07) 0%,transparent 70%);pointer-events:none;z-index:0;animation:rsm-orb-float 12s ease-in-out infinite;animation-delay:-5s;"></div>
     <button class="mclose" onclick="closeAuth()">&#215;</button>
-    <div style="text-align:center;margin-bottom:20px;">
-      <svg width="140" height="36" viewBox="0 0 140 36" xmlns="http://www.w3.org/2000/svg"><rect x="0" y="2" width="28" height="28" rx="7" fill="#080808"/><text x="14" y="20" font-family="Georgia,serif" font-size="13" font-weight="900" fill="#F5C800" text-anchor="middle">HPS</text><text x="36" y="14" font-family="'Playfair Display',Georgia,serif" font-size="12" font-weight="900" fill="#080808" dominant-baseline="middle">Home Prep</text><text x="36" y="26" font-family="'DM Sans',system-ui,sans-serif" font-size="8.5" font-weight="600" fill="#B89500" letter-spacing="1.5" dominant-baseline="middle">SCHOOL</text></svg>
+
+    <!-- Logo -->
+    <div style="text-align:center;margin-bottom:18px;position:relative;z-index:2;">
+      <svg width="140" height="36" viewBox="0 0 140 36" xmlns="http://www.w3.org/2000/svg"><rect x="0" y="2" width="28" height="28" rx="7" fill="#F5C800"/><text x="14" y="20" font-family="Georgia,serif" font-size="13" font-weight="900" fill="#080808" text-anchor="middle">HPS</text><text x="36" y="14" font-family="'Playfair Display',Georgia,serif" font-size="12" font-weight="900" fill="#fffdf4" dominant-baseline="middle">Home Prep</text><text x="36" y="26" font-family="'DM Sans',system-ui,sans-serif" font-size="8.5" font-weight="600" fill="#D4A800" letter-spacing="1.5" dominant-baseline="middle">SCHOOL</text></svg>
     </div>
-    <div class="mtit">Welcome Back</div>
-    <p class="msub">Sign in or create your parent account.</p>
-    <div class="tabsw">
+
+    <div class="mtit" style="position:relative;z-index:2;" id="auth-title">Welcome Back</div>
+    <p class="msub" style="position:relative;z-index:2;" id="auth-sub">Sign in to your account.</p>
+
+    <!-- Tab switcher -->
+    <div class="tabsw" style="position:relative;z-index:2;">
       <button class="tabbtn active" id="tab-login" onclick="switchTab('login')">Sign In</button>
       <button class="tabbtn" id="tab-reg" onclick="switchTab('register')">Create Account</button>
     </div>
-    <div id="auth-alert"></div>
-    <div id="form-login">
-      <div class="fr"><label>Email Address</label><input type="email" id="login-email" placeholder="parent@email.com" oninput="document.getElementById('auth-alert').innerHTML=''"/></div>
-      <div class="fr"><label>Password</label><input type="password" id="login-password" placeholder="Your password" oninput="document.getElementById('auth-alert').innerHTML=''"/></div>
-      <button class="btn btn-p" style="width:100%;" onclick="handleLogin(this)">Sign In</button>
-      <p style="font-size:12px;text-align:center;margin-top:12px;"><span style="color:var(--ydark);cursor:pointer;font-weight:600;" onclick="openPwdReset()">Forgot password?</span></p>
-      
-    </div>
-    <div id="form-register" class="hidden">
-      <div class="fg">
-        <div class="fr"><label>First Name</label><input type="text" id="reg-fname" placeholder="Adeola"/></div>
-        <div class="fr"><label>Last Name</label><input type="text" id="reg-lname" placeholder="Bello"/></div>
+
+    <div class="auth-panels-wrap" style="position:relative;z-index:2;">
+      <div id="auth-alert"></div>
+
+      <!-- ── SIGN IN PANEL ── -->
+      <div id="form-login">
+
+        <div class="fl-group">
+          <input type="email" id="login-email" class="fl-input" placeholder=" "
+            oninput="document.getElementById('auth-alert').innerHTML='';flValidateEmail(this)"/>
+          <label class="fl-label" for="login-email">Email Address</label>
+        </div>
+
+        <div class="fl-group">
+          <input type="password" id="login-password" class="fl-input has-eye" placeholder=" "
+            oninput="document.getElementById('auth-alert').innerHTML=''"/>
+          <label class="fl-label" for="login-password">Password</label>
+          <button type="button" class="fl-eye" onclick="flTogglePwd('login-password',this)" tabindex="-1" aria-label="Show password">
+            <svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+
+        <button class="auth-btn-primary" onclick="handleLogin(this)">
+          <span>Sign In</span>
+          <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+
+        <p class="auth-foot">
+          <span onclick="openPwdReset()">Forgot your password?</span>
+        </p>
+
       </div>
-      <div class="fr"><label>Email Address</label><input type="email" id="reg-email" placeholder="you@email.com" oninput="document.getElementById('auth-alert').innerHTML=''"/></div>
-      <div class="fr"><label>Phone Number</label><input type="tel" id="reg-phone" placeholder="08012345678" oninput="document.getElementById('auth-alert').innerHTML=''"/></div>
-      <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px;padding:10px 14px;background:#fffbea;border:1px solid rgba(212,168,0,.3);border-radius:10px;font-size:12px;flex-wrap:wrap;">
-        <span style="color:#6b5500;font-weight:600;flex-shrink:0;">Based in Kenya or Uganda?</span>
-        <a href="kenya.html" style="display:inline-flex;align-items:center;gap:4px;color:#006600;font-weight:700;text-decoration:none;padding:4px 12px;background:rgba(0,102,0,.08);border-radius:20px;font-size:12px;">&#127472;&#127466; Kenya page</a>
-        <a href="uganda.html" style="display:inline-flex;align-items:center;gap:4px;color:#cc0000;font-weight:700;text-decoration:none;padding:4px 12px;background:rgba(204,0,0,.08);border-radius:20px;font-size:12px;">&#127482;&#127468; Uganda page</a>
+
+      <!-- ── CREATE ACCOUNT PANEL ── -->
+      <div id="form-register" class="hidden">
+
+        <div class="fl-row">
+          <div class="fl-group">
+            <input type="text" id="reg-fname" class="fl-input" placeholder=" "/>
+            <label class="fl-label" for="reg-fname">First Name</label>
+          </div>
+          <div class="fl-group">
+            <input type="text" id="reg-lname" class="fl-input" placeholder=" "/>
+            <label class="fl-label" for="reg-lname">Last Name</label>
+          </div>
+        </div>
+
+        <div class="fl-group">
+          <input type="email" id="reg-email" class="fl-input" placeholder=" "
+            oninput="document.getElementById('auth-alert').innerHTML='';flValidateEmail(this)"/>
+          <label class="fl-label" for="reg-email">Email Address</label>
+        </div>
+
+        <div class="fl-group">
+          <input type="tel" id="reg-phone" class="fl-input" placeholder=" "
+            oninput="document.getElementById('auth-alert').innerHTML=''"/>
+          <label class="fl-label" for="reg-phone">Phone Number</label>
+        </div>
+
+        <div class="fl-group">
+          <select id="reg-country" class="fl-input fl-select" onchange="populateRegions('reg-country','reg-state','reg-zip-wrap');flMarkSelectFilled(this)">
+            <option value=""> </option>
+            <option value="NG">Nigeria</option>
+            <option value="GH">Ghana</option>
+            <option value="ZA">South Africa</option>
+            <option value="CA">Canada</option>
+            <option value="US">United States</option>
+            <option value="GB">United Kingdom</option>
+            <option value="AU">Australia</option>
+            <option value="OTHER">Other</option>
+          </select>
+          <label class="fl-label fl-label-up" for="reg-country">Country</label>
+        </div>
+
+        <div class="fl-group">
+          <select id="reg-state" class="fl-input fl-select" onchange="flMarkSelectFilled(this)">
+            <option value=""> </option>
+          </select>
+          <label class="fl-label fl-label-up" for="reg-state">State / Region</label>
+        </div>
+
+        <div id="reg-zip-wrap" class="fl-group hidden">
+          <input type="text" id="reg-zip" class="fl-input" placeholder=" "/>
+          <label class="fl-label" for="reg-zip">Zip / Postal Code <span style="font-weight:400;text-transform:none;letter-spacing:0;font-size:9px;opacity:.7;">(optional)</span></label>
+        </div>
+
+        <div class="fl-group">
+          <input type="password" id="reg-password" class="fl-input has-eye" placeholder=" "
+            oninput="document.getElementById('auth-alert').innerHTML='';flCheckPwdStrength(this.value)"/>
+          <label class="fl-label" for="reg-password">Password</label>
+          <button type="button" class="fl-eye" onclick="flTogglePwd('reg-password',this)" tabindex="-1" aria-label="Show password">
+            <svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+
+        <!-- Password strength bar -->
+        <div class="pwd-strength-wrap" id="reg-pwd-strength">
+          <div class="pwd-bars">
+            <div class="pwd-bar" id="pb1"></div>
+            <div class="pwd-bar" id="pb2"></div>
+            <div class="pwd-bar" id="pb3"></div>
+            <div class="pwd-bar" id="pb4"></div>
+          </div>
+          <span class="pwd-label" id="pwd-str-label"></span>
+        </div>
+
+        <div class="fl-group">
+          <input type="password" id="reg-confirm" class="fl-input has-eye" placeholder=" "
+            oninput="document.getElementById('auth-alert').innerHTML='';flCheckConfirm(this)"/>
+          <label class="fl-label" for="reg-confirm">Confirm Password</label>
+          <button type="button" class="fl-eye" onclick="flTogglePwd('reg-confirm',this)" tabindex="-1" aria-label="Show password">
+            <svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+
+        <div class="fl-group" id="reg-captcha-wrap">
+          <input type="number" id="reg-captcha" class="fl-input" placeholder=" "
+            oninput="document.getElementById('auth-alert').innerHTML=''"/>
+          <label class="fl-label" id="reg-captcha-label" for="reg-captcha">Security: <span id="reg-cap-q"></span></label>
+        </div>
+
+        <!-- Subtle region redirect — not a banner, just a whisper -->
+        <p class="auth-region-note">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+          Kenya or Uganda? <a href="#" onclick="closeAuth();openGetStarted();return false;">Use your dedicated portal</a>
+        </p>
+
+        <button class="auth-btn-primary" onclick="handleRegister(this)">
+          <span>Create Account</span>
+          <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+
+        <p class="auth-foot">
+          Already registered? <span onclick="switchTab('login')">Sign in</span>
+        </p>
+
       </div>
-      <div class="fr"><label>Country</label><select id="reg-country" onchange="populateRegions('reg-country','reg-state','reg-zip-wrap')"><option value="">Select country</option><option value="NG">Nigeria</option><option value="KE">Kenya</option><option value="GH">Ghana</option><option value="ZA">South Africa</option><option value="UG">Uganda</option><option value="CA">Canada</option><option value="US">United States</option><option value="GB">United Kingdom</option><option value="AU">Australia</option></select></div>
-      <div class="fr"><label>State / Region</label><select id="reg-state"><option value="">Select country first</option></select></div>
-      <div class="fr hidden" id="reg-zip-wrap"><label>Zip / Postal Code <span style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--g400);">(optional)</span></label><input type="text" id="reg-zip" placeholder="e.g. 100001"/></div>
-      <div class="fr"><label>Password</label><input type="password" id="reg-password" placeholder="Minimum 8 characters" oninput="document.getElementById('auth-alert').innerHTML=''"/></div>
-      <div class="fr"><label>Confirm Password</label><input type="password" id="reg-confirm" placeholder="Re-enter your password" oninput="document.getElementById('auth-alert').innerHTML=''"/></div>
-      <div class="fr" id="reg-captcha-wrap">
-        <label id="reg-captcha-label">Security Check: What is <span id="reg-cap-q"></span>?</label>
-        <input type="number" id="reg-captcha" placeholder="Enter answer" oninput="document.getElementById('auth-alert').innerHTML=''"/>
+
+      <!-- Success -->
+      <div id="reg-success" class="hidden" style="text-align:center;padding:32px 16px;">
+        <div style="width:52px;height:52px;border-radius:50%;background:rgba(212,168,0,.14);border:1px solid rgba(212,168,0,.3);display:flex;align-items:center;justify-content:center;margin:0 auto 18px;font-size:22px;font-weight:700;color:var(--yellow);">&#10003;</div>
+        <div style="font-family:var(--fd);font-size:1.3rem;font-weight:700;margin-bottom:10px;color:#fffdf4;">Account Created!</div>
+        <p style="font-size:13px;color:rgba(255,255,255,.45);line-height:1.8;">Welcome to Home Prep School. Please sign in with your new credentials to access your portal.</p>
+        <button class="auth-btn-primary" style="margin-top:20px;max-width:260px;margin-left:auto;margin-right:auto;" onclick="goToLoginAfterReg()">
+          <span>Sign In to My Portal</span>
+          <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
       </div>
-      <button class="btn btn-p" style="width:100%;" onclick="handleRegister(this)">Create Account</button>
-    </div>
-    <div id="reg-success" class="hidden" style="text-align:center;padding:32px 16px;">
-      <div style="width:52px;height:52px;border-radius:50%;background:var(--ypale);display:flex;align-items:center;justify-content:center;margin:0 auto 18px;font-size:22px;font-weight:700;color:var(--ydark);">&#10003;</div>
-      <div style="font-family:var(--fd);font-size:1.3rem;font-weight:700;margin-bottom:10px;">Account Created!</div>
-      <p style="font-size:13px;color:var(--g600);line-height:1.8;">Welcome to Home Prep School! A confirmation email has been sent to your inbox.<br><br>Please sign in with the email and password you just registered with to access your portal.</p>
-      <button class="btn btn-p" style="margin-top:20px;" onclick="goToLoginAfterReg()">Sign In to My Portal</button>
-    </div>
+
+    </div><!-- /auth-panels-wrap -->
   </div>
 </div>
 
@@ -2606,6 +3218,8 @@ nav.scrolled .nav-globe-btn:hover{
 <!-- TUTOR MODAL -->
 <div id="tutor-modal" class="mov hidden" onclick="closeTutorOv(event)">
   <div class="mbox" style="max-width:560px;">
+    <div style="position:absolute;top:-60px;right:-60px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(212,168,0,.09) 0%,transparent 70%);pointer-events:none;z-index:0;animation:rsm-orb-float 10s ease-in-out infinite;"></div>
+    <div style="position:absolute;bottom:-50px;left:-50px;width:180px;height:180px;border-radius:50%;background:radial-gradient(circle,rgba(180,130,0,.06) 0%,transparent 70%);pointer-events:none;z-index:0;animation:rsm-orb-float 14s ease-in-out infinite;animation-delay:-7s;"></div>
     <button class="mclose" onclick="closeTutorApply()">&#215;</button>
     <div class="mtit">Tutor Application</div>
     <p class="msub">Complete the form. Our team reviews all applications within 48 hours.</p>
@@ -2697,6 +3311,8 @@ nav.scrolled .nav-globe-btn:hover{
 <!-- ADMIN LOGIN (hidden — press Ctrl+Shift+A to open) -->
 <div id="admin-ov" class="mov hidden" onclick="closeAdminOv(event)">
   <div class="mbox" style="max-width:400px;">
+    <div style="position:absolute;top:-50px;right:-50px;width:180px;height:180px;border-radius:50%;background:radial-gradient(circle,rgba(220,60,60,.08) 0%,transparent 70%);pointer-events:none;z-index:0;animation:rsm-orb-float 10s ease-in-out infinite;"></div>
+    <div style="position:absolute;bottom:-40px;left:-40px;width:150px;height:150px;border-radius:50%;background:radial-gradient(circle,rgba(212,168,0,.07) 0%,transparent 70%);pointer-events:none;z-index:0;animation:rsm-orb-float 13s ease-in-out infinite;animation-delay:-6s;"></div>
     <button class="mclose" onclick="closeAdminLogin()">&#215;</button>
     <div style="font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--g400);text-align:center;margin-bottom:12px;">Restricted Access</div>
     <div class="mtit" style="text-align:center;">Admin Portal</div>
@@ -2712,6 +3328,7 @@ nav.scrolled .nav-globe-btn:hover{
 <!-- PASSWORD RESET MODAL -->
 <div id="pwd-reset-modal" class="mov hidden" onclick="closePwdReset(event)">
   <div class="mbox" style="max-width:420px;">
+    <div style="position:absolute;top:-50px;right:-50px;width:190px;height:190px;border-radius:50%;background:radial-gradient(circle,rgba(212,168,0,.09) 0%,transparent 70%);pointer-events:none;z-index:0;animation:rsm-orb-float 8s ease-in-out infinite;"></div>
     <button class="mclose" onclick="document.getElementById('pwd-reset-modal').classList.add('hidden')">&#215;</button>
     <div style="text-align:center;margin-bottom:20px;">
       <div style="width:48px;height:48px;border-radius:50%;background:var(--ypale);display:flex;align-items:center;justify-content:center;margin:0 auto;font-size:22px;">&#128274;</div>
@@ -8266,6 +8883,46 @@ function togglePromiseColl(hdr){
   cls.addEventListener('click',toggle);
   go.addEventListener('click',send);
   txt.addEventListener('keydown',function(e){if(e.key==='Enter') send();});
+})();
+
+// ════════════════════════════════════════════════════════
+// 3D TILT — AUTH MODAL (.mbox)
+// ════════════════════════════════════════════════════════
+(function() {
+  document.addEventListener('mousemove', function(e) {
+    var modal = document.getElementById('auth-modal');
+    if (!modal || modal.classList.contains('hidden')) return;
+    var box = modal.querySelector('.mbox');
+    if (!box) return;
+    var rect = box.getBoundingClientRect();
+    var cx = rect.left + rect.width / 2;
+    var cy = rect.top + rect.height / 2;
+    var rx = (e.clientY - cy) / rect.height * 3.5;
+    var ry = (e.clientX - cx) / rect.width * -3.5;
+    box.style.transform = 'perspective(1100px) rotateX(' + rx + 'deg) rotateY(' + ry + 'deg)';
+  });
+  // Reset on mouse leave
+  document.addEventListener('mouseleave', function() {
+    var modal = document.getElementById('auth-modal');
+    if (!modal || modal.classList.contains('hidden')) return;
+    var box = modal.querySelector('.mbox');
+    if (box) box.style.transform = 'perspective(1100px) rotateX(0deg) rotateY(0deg)';
+  });
+  // Also tilt admin modal & pwd reset on mousemove
+  ['admin-ov','pwd-reset-modal','tutor-modal'].forEach(function(id) {
+    document.addEventListener('mousemove', function(e) {
+      var modal = document.getElementById(id);
+      if (!modal || modal.classList.contains('hidden')) return;
+      var box = modal.querySelector('.mbox');
+      if (!box) return;
+      var rect = box.getBoundingClientRect();
+      var cx = rect.left + rect.width / 2;
+      var cy = rect.top + rect.height / 2;
+      var rx = (e.clientY - cy) / rect.height * 2.5;
+      var ry = (e.clientX - cx) / rect.width * -2.5;
+      box.style.transform = 'perspective(1100px) rotateX(' + rx + 'deg) rotateY(' + ry + 'deg)';
+    });
+  });
 })();
 
 // ════════════════════════════════════════════════════════
