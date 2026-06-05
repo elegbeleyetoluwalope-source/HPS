@@ -1504,6 +1504,34 @@ footer{background:linear-gradient(180deg,#0d0b06,#090704);border-top:1px solid r
 // CONFIG
 // ──────────────────────────────────────────
 var SUPA_URL = 'https://kzojxmhveaxpvpwvwxcq.supabase.co';
+// ── Magic link auto-login handler ──
+(function() {
+  var params = new URLSearchParams(window.location.search);
+  var magic = params.get('magic');
+  if (!magic) return;
+  window.history.replaceState({}, '', window.location.pathname + window.location.hash);
+  fetch('https://283d104c-5a28-4a1c-9e45-e179d0599459-00-1kj4sf8pkd7es.spock.replit.dev/api/magic-link/verify?token=' + encodeURIComponent(magic))
+    .then(function(r) { return r.json(); })
+    .then(function(data) {
+      if (data && data.userId) {
+        var user = { id: data.userId, email: data.email, role: data.role, full_name: data.fullName };
+        var session = { token: SUPA_KEY, userId: data.userId, role: data.role };
+        localStorage.setItem('hps_ke_session', JSON.stringify(session));
+        localStorage.setItem('hps_ke_user', JSON.stringify(user));
+        currentUser = user;
+        currentSession = session;
+        function tryShow() {
+          if (typeof showDashboard === 'function') { showDashboard(data.role); }
+          else { setTimeout(tryShow, 100); }
+        }
+        tryShow();
+      } else {
+        alert(data.error || 'This link is invalid or has expired. Please log in normally.');
+      }
+    })
+    .catch(function(e) { console.warn('Magic link verify failed:', e.message); });
+})();
+
 var SUPA_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt6b2p4bWh2ZWF4cHZwd3Z3eGNxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzUyNDAxNjIsImV4cCI6MjA5MDgxNjE2Mn0.5F7IyIccF4MFQcFfldi3C5MwiwE6fIEXqH_H4_G5qBM';
 
 var KE = {
@@ -1801,6 +1829,10 @@ async function doRegister() {
       title: 'Welcome to Home Prep School 🇰🇪',
       message: 'Your Kenya parent account is ready! Submit a tutor request to get matched with a CBC/KCPE/KCSE qualified tutor.'
     }).catch(function(){});
+    // Welcome email with magic link
+    generateMagicLink(user.id, user.email, 'parent', user.full_name).then(function(magicLink) {
+      return sendEmail(user.email, 'Welcome to Home Prep School Kenya!', emailTpl('Welcome, '+fname+'!','Your Kenya account is ready. Click below to go to your portal — <strong>this link works once only</strong>.<br><br>Login email: <strong>'+email+'</strong>','Go to My Portal',magicLink));
+    }).catch(function(){});
     showDashboard();
   } catch(err) { showAuthAlert(err.message,'e'); }
 }
@@ -1808,6 +1840,96 @@ async function doRegister() {
 // ──────────────────────────────────────────
 // LOGOUT
 // ──────────────────────────────────────────
+// ================================================================
+// EMAIL — Resend via HPS API
+// ================================================================
+function emailTpl(heading, bodyHtml, btnText, btnUrl) {
+  return '<div style="font-family:DM Sans,Arial,sans-serif;max-width:600px;margin:0 auto;background:#ffffff;border-radius:12px;overflow:hidden;border:1px solid #e4e4e0;">' +
+    '<div style="background:#080808;padding:24px 32px;text-align:center;">' +
+      '<span style="font-family:Georgia,serif;font-size:22px;font-weight:900;color:#F5C800;letter-spacing:-.5px;">Home Prep School</span>' +
+    '</div>' +
+    '<div style="padding:36px 32px;">' +
+      '<h2 style="font-family:Georgia,serif;font-size:22px;font-weight:800;color:#080808;margin:0 0 16px;">'+heading+'</h2>' +
+      '<div style="font-size:15px;color:#5a5a5a;line-height:1.8;margin-bottom:28px;">'+bodyHtml+'</div>' +
+      (btnText && btnUrl ? '<a href="'+btnUrl+'" style="display:inline-block;background:#F5C800;color:#080808;font-weight:700;font-size:14px;padding:13px 28px;border-radius:8px;text-decoration:none;letter-spacing:.2px;">'+btnText+' \u2192</a>' : '') +
+    '</div>' +
+    '<div style="background:#f9f9f7;border-top:1px solid #e4e4e0;padding:20px 32px;text-align:center;font-size:12px;color:#999;">' +
+      'Home Prep School &middot; Africa &amp; International Home Tutoring Network<br>' +
+      '<a href="https://homeprepschool.com" style="color:#B89500;text-decoration:none;">homeprepschool.com</a>' +
+    '</div>' +
+  '</div>';
+}
+
+async function sendEmail(toEmail, subject, htmlBody) {
+  if (!toEmail) return;
+  try {
+    var res = await fetch('https://283d104c-5a28-4a1c-9e45-e179d0599459-00-1kj4sf8pkd7es.spock.replit.dev/api/send-email', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ to: toEmail, subject: subject, html: htmlBody })
+    });
+    var data = await res.json();
+    console.log('Email sent to', toEmail, data);
+  } catch(e) {
+    console.warn('Email send failed:', e && (e.message || JSON.stringify(e)));
+  }
+}
+
+async function generateMagicLink(userId, email, role, fullName) {
+  try {
+    var res = await fetch('https://283d104c-5a28-4a1c-9e45-e179d0599459-00-1kj4sf8pkd7es.spock.replit.dev/api/magic-link/generate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ userId: String(userId), email: email, role: role, fullName: fullName })
+    });
+    var data = await res.json();
+    return data.link || 'https://homeprepschool.com';
+  } catch(e) {
+    return 'https://homeprepschool.com';
+  }
+}
+
+async function emailTutorApproved(tutorEmail, tutorName, magicLink) {
+  await sendEmail(tutorEmail, 'Your HPS Tutor Application is Approved! \uD83C\uDF89',
+    emailTpl('Congratulations, '+tutorName.split(' ')[0]+'!',
+      'Your application to teach on <strong>Home Prep School</strong> has been approved.<br><br>' +
+      '<strong>Your login details:</strong><br>Email: <code>'+tutorEmail+'</code><br>' +
+      'Default Password: <code>HPS@Tutor2026</code><br><br>' +
+      'Click below to log in directly — <strong>this link works once only</strong>. After that, use your email and password.',
+      'Log In to Your Portal', magicLink || 'https://homeprepschool.com'));
+}
+
+async function emailTutorAssigned(parentEmail, parentName, tutorName) {
+  await sendEmail(parentEmail, 'Your Tutor Has Been Assigned — ' + tutorName,
+    emailTpl('Great news, '+parentName.split(' ')[0]+'!',
+      'We have assigned <strong>'+tutorName+'</strong> to your tutoring request.<br><br>' +
+      'Please log in to your parent portal to view the tutor profile and confirm the engagement.',
+      'View My Tutor', 'https://homeprepschool.com'));
+}
+
+async function emailPaymentConfirmed(parentEmail, parentName, amount, month) {
+  await sendEmail(parentEmail, 'Payment Confirmed — ' + month,
+    emailTpl('Payment Confirmed!',
+      'Hi '+parentName.split(' ')[0]+', your payment of <strong>'+parseFloat(amount||0).toLocaleString()+'</strong> for <strong>'+month+'</strong> has been confirmed.<br><br>Thank you. Your tutor has been notified.',
+      'View My Portal', 'https://homeprepschool.com'));
+}
+
+async function emailPasswordReset(userEmail, tmpPass) {
+  await sendEmail(userEmail, 'Your HPS Temporary Password',
+    emailTpl('Password Reset',
+      'A temporary password has been generated for your Home Prep School account.<br><br>' +
+      '<strong>Temporary Password:</strong> <span style="background:#FFF5C0;padding:3px 10px 8px;border-radius:4px;font-family:monospace;font-size:13px;">'+tmpPass+'</span><br><br>' +
+      'Log in and go to your Profile page to set a permanent password.',
+      'Log In Now', 'https://homeprepschool.com'));
+}
+
+async function emailNewReport(adminEmail, parentName, details) {
+  await sendEmail(adminEmail, 'New Confidential Tutor Report Filed',
+    emailTpl('New Report from ' + parentName,
+      'A confidential report has been filed by <strong>'+parentName+'</strong>.<br><br>Please log in to the admin portal to review and take action.',
+      'View Report', 'https://homeprepschool.com'));
+}
+
 function doLogout() {
   clearSession();
   showLanding();
