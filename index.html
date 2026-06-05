@@ -7197,9 +7197,7 @@ function showPortal(role) {
 //  4. Account → API Keys → copy Public Key
 //  Fill the three constants below:
 // ================================================================
-var EJS_SERVICE  = 'service_kd9js5a';
-var EJS_TEMPLATE = 'template_fu6s1pi';
-var EJS_KEY      = '5oC3Z7WChX1CpIU15';
+// EmailJS removed — using Resend via HPS API
 
 function emailTpl(heading, bodyHtml, btnText, btnUrl) {
   return '<div style="font-family:DM Sans,Arial,sans-serif;max-width:600px;margin:0 auto;background:#ffffff;border-radius:12px;overflow:hidden;border:1px solid #e4e4e0;">' +
@@ -7225,27 +7223,15 @@ function emailTpl(heading, bodyHtml, btnText, btnUrl) {
 async function sendEmail(toEmail, subject, htmlBody) {
   if (!toEmail) return;
   try {
-    // EmailJS requires its SDK — load on first call if not already present
-    if (!window.emailjs) {
-      await new Promise(function(resolve, reject) {
-        var s = document.createElement('script');
-        s.src = 'https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js';
-        s.onload = resolve; s.onerror = reject;
-        document.head.appendChild(s);
-      });
-    }
-    // Always init (idempotent) — ensures key is set even if SDK was cached
-    window.emailjs.init({ publicKey: EJS_KEY });
-    var toName = toEmail.split('@')[0];
-    var result = await window.emailjs.send(EJS_SERVICE, EJS_TEMPLATE, {
-      to_name:     toName,
-      to_email:    toEmail,
-      subject:     subject,
-      message_html: htmlBody
+    var res = await fetch('https://283d104c-5a28-4a1c-9e45-e179d0599459-00-1kj4sf8pkd7es.spock.replit.dev/api/send-email', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ to: toEmail, subject: subject, html: htmlBody })
     });
-    console.log('Email sent to', toEmail, result);
+    var data = await res.json();
+    console.log('Email sent to', toEmail, data);
   } catch(e) {
-    console.warn('Email send failed:', e && (e.text || e.message || JSON.stringify(e)));
+    console.warn('Email send failed:', e && (e.message || JSON.stringify(e)));
   }
 }
 
