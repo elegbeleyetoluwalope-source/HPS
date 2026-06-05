@@ -1353,10 +1353,11 @@ nav.scrolled .nav-globe-btn:hover{
 .mbox{
   background:linear-gradient(160deg,rgba(14,12,6,.99) 0%,rgba(22,18,7,.99) 55%,rgba(18,14,5,.99) 100%)!important;
   border:1px solid rgba(212,168,0,.28)!important;
-  border-radius:28px!important;
-  padding:40px 36px!important;
+  border-radius:24px!important;
+  padding:32px 28px!important;
+  max-width:400px!important;
   box-shadow:
-    0 48px 140px rgba(0,0,0,.75),
+    0 32px 100px rgba(0,0,0,.7),
     0 0 0 1px rgba(212,168,0,.07),
     inset 0 1px 0 rgba(255,255,255,.055),
     inset 0 -1px 0 rgba(0,0,0,.35)!important;
@@ -1409,8 +1410,10 @@ nav.scrolled .nav-globe-btn:hover{
   -webkit-background-clip:text!important;
   -webkit-text-fill-color:transparent!important;
   background-clip:text!important;
+  font-size:1.45rem!important;
+  margin-bottom:4px!important;
 }
-.msub{color:rgba(255,255,255,.42)!important;}
+.msub{color:rgba(255,255,255,.42)!important;font-size:12.5px!important;margin-bottom:20px!important;}
 
 /* Tab switcher — 3D pill */
 .tabsw{
@@ -1435,11 +1438,12 @@ nav.scrolled .nav-globe-btn:hover{
   box-shadow:0 2px 0 #7a5800,0 4px 18px rgba(180,130,0,.45)!important;
 }
 
-/* Labels */
-.mbox label{color:rgba(255,255,255,.52)!important;letter-spacing:.5px;}
+/* Labels — only non-floating labels (not .fl-label which has its own system) */
+.mbox label:not(.fl-label){color:rgba(255,255,255,.52)!important;letter-spacing:.5px;}
 
-/* 3D Input fields */
-.mbox input,.mbox select,.mbox textarea{
+/* 3D Input fields — only non-fl-input fields (tutor modal, request forms, etc.)
+   fl-input has its own complete styling system and must NOT be overridden here */
+.mbox input:not(.fl-input),.mbox textarea:not(.fl-input){
   background:rgba(255,255,255,.06)!important;
   border:1.5px solid rgba(212,168,0,.2)!important;
   color:#fffdf4!important;
@@ -1448,8 +1452,22 @@ nav.scrolled .nav-globe-btn:hover{
   box-shadow:inset 0 2px 8px rgba(0,0,0,.35),0 1px 0 rgba(255,255,255,.04)!important;
   transition:border-color .2s,box-shadow .2s,background .2s!important;
 }
-.mbox input::placeholder,.mbox textarea::placeholder{color:rgba(255,255,255,.22)!important;}
-.mbox input:focus,.mbox select:focus,.mbox textarea:focus{
+.mbox select:not(.fl-input){
+  background:rgba(255,255,255,.06)!important;
+  border:1.5px solid rgba(212,168,0,.2)!important;
+  color:#fffdf4!important;
+  border-radius:12px!important;
+  padding:13px 16px!important;
+  box-shadow:inset 0 2px 8px rgba(0,0,0,.35),0 1px 0 rgba(255,255,255,.04)!important;
+  transition:border-color .2s,box-shadow .2s,background .2s!important;
+}
+.mbox input:not(.fl-input)::placeholder,.mbox textarea:not(.fl-input)::placeholder{color:rgba(255,255,255,.22)!important;}
+.mbox input:not(.fl-input):focus,.mbox textarea:not(.fl-input):focus{
+  border-color:rgba(212,168,0,.65)!important;
+  background:rgba(255,255,255,.09)!important;
+  box-shadow:inset 0 2px 8px rgba(0,0,0,.3),0 0 0 3px rgba(212,168,0,.14),0 0 24px rgba(212,168,0,.09)!important;
+}
+.mbox select:not(.fl-input):focus{
   border-color:rgba(212,168,0,.65)!important;
   background:rgba(255,255,255,.09)!important;
   box-shadow:inset 0 2px 8px rgba(0,0,0,.3),0 0 0 3px rgba(212,168,0,.14),0 0 24px rgba(212,168,0,.09)!important;
@@ -1521,7 +1539,7 @@ nav.scrolled .nav-globe-btn:hover{
   border-color:rgba(212,168,0,.28)!important;
 }
 .mbox [style*="fffbea"] span{color:rgba(255,220,80,.75)!important;}
-.mbox [href="kenya.html"]{
+.mbox [href="https://www.homeprepschool.com/ke/"]{
   background:rgba(0,120,0,.15)!important;
   border:1px solid rgba(0,180,0,.25)!important;
   color:#4ade80!important;
@@ -1532,8 +1550,8 @@ nav.scrolled .nav-globe-btn:hover{
   text-decoration:none!important;
   transition:all .2s!important;
 }
-.mbox [href="kenya.html"]:hover{background:rgba(0,150,0,.25)!important;border-color:rgba(0,200,0,.45)!important;}
-.mbox [href="uganda.html"]{
+.mbox [href="https://www.homeprepschool.com/ke/"]:hover{background:rgba(0,150,0,.25)!important;border-color:rgba(0,200,0,.45)!important;}
+.mbox [href="https://www.homeprepschool.com/ug/"]{
   background:rgba(180,0,0,.15)!important;
   border:1px solid rgba(220,0,0,.25)!important;
   color:#f87171!important;
@@ -1544,7 +1562,7 @@ nav.scrolled .nav-globe-btn:hover{
   text-decoration:none!important;
   transition:all .2s!important;
 }
-.mbox [href="uganda.html"]:hover{background:rgba(200,0,0,.25)!important;border-color:rgba(255,80,80,.45)!important;}
+.mbox [href="https://www.homeprepschool.com/ug/"]:hover{background:rgba(200,0,0,.25)!important;border-color:rgba(255,80,80,.45)!important;}
 
 /* Alert boxes in modal */
 .mbox .al-e{background:rgba(185,28,28,.14)!important;border-color:rgba(185,28,28,.4)!important;color:#fca5a5!important;}
@@ -1614,7 +1632,7 @@ nav.scrolled .nav-globe-btn:hover{
 #reg-captcha-label,.mbox #reg-captcha-label{color:rgba(255,255,255,.52)!important;}
 
 /* ── MOBCTA Kenya / Uganda — 3D premium ── */
-.mobcta [href="kenya.html"]{
+.mobcta [href="https://www.homeprepschool.com/ke/"]{
   background:linear-gradient(135deg,rgba(0,100,0,.22),rgba(0,60,0,.3))!important;
   border:1.5px solid rgba(0,160,0,.35)!important;
   color:#4ade80!important;
@@ -1624,17 +1642,17 @@ nav.scrolled .nav-globe-btn:hover{
   transition:all .22s var(--ease)!important;
   position:relative;overflow:hidden;
 }
-.mobcta [href="kenya.html"]::after{
+.mobcta [href="https://www.homeprepschool.com/ke/"]::after{
   content:'';position:absolute;inset:0;
   background:linear-gradient(145deg,rgba(255,255,255,.08) 0%,transparent 55%);
   border-radius:12px;pointer-events:none;
 }
-.mobcta [href="kenya.html"]:hover{
+.mobcta [href="https://www.homeprepschool.com/ke/"]:hover{
   transform:perspective(600px) translateZ(12px) translateY(-2px)!important;
   box-shadow:0 8px 24px rgba(0,150,0,.3),inset 0 1px 0 rgba(255,255,255,.08)!important;
   border-color:rgba(0,220,0,.5)!important;
 }
-.mobcta [href="uganda.html"]{
+.mobcta [href="https://www.homeprepschool.com/ug/"]{
   background:linear-gradient(135deg,rgba(180,0,0,.22),rgba(120,0,0,.3))!important;
   border:1.5px solid rgba(200,0,0,.35)!important;
   color:#f87171!important;
@@ -1644,33 +1662,165 @@ nav.scrolled .nav-globe-btn:hover{
   transition:all .22s var(--ease)!important;
   position:relative;overflow:hidden;
 }
-.mobcta [href="uganda.html"]::after{
+.mobcta [href="https://www.homeprepschool.com/ug/"]::after{
   content:'';position:absolute;inset:0;
   background:linear-gradient(145deg,rgba(255,255,255,.08) 0%,transparent 55%);
   border-radius:12px;pointer-events:none;
 }
-.mobcta [href="uganda.html"]:hover{
+.mobcta [href="https://www.homeprepschool.com/ug/"]:hover{
   transform:perspective(600px) translateZ(12px) translateY(-2px)!important;
   box-shadow:0 8px 24px rgba(200,0,0,.3),inset 0 1px 0 rgba(255,255,255,.08)!important;
   border-color:rgba(255,80,80,.5)!important;
 }
 
+/* ── HERO REGION HINT + LIGHT STRIKE ── */
+.hero-region-hint{
+  margin-top:14px;
+  font-size:11.5px;
+  color:var(--g600);
+  font-family:var(--fb);
+  font-weight:400;
+  letter-spacing:.01em;
+  line-height:1.4;
+  position:relative;
+  display:inline-block;
+}
+/* The shimmer sweep container */
+.hero-region-hint-inner{
+  position:relative;
+  display:inline-block;
+  overflow:hidden;
+  border-radius:4px;
+  padding:2px 5px 2px 3px;
+}
+/* Repeating light strike sweep */
+.hero-region-hint-inner::after{
+  content:'';
+  position:absolute;
+  top:0;
+  left:-120%;
+  width:55%;
+  height:100%;
+  background:linear-gradient(
+    105deg,
+    transparent 20%,
+    rgba(212,168,0,.22) 45%,
+    rgba(255,230,80,.55) 50%,
+    rgba(212,168,0,.22) 55%,
+    transparent 80%
+  );
+  animation:hero-light-strike 3.2s cubic-bezier(0.4,0,0.6,1) infinite;
+  pointer-events:none;
+}
+@keyframes hero-light-strike{
+  0%   { left:-120%; opacity:0; }
+  8%   { opacity:1; }
+  55%  { left:160%; opacity:1; }
+  56%  { opacity:0; }
+  100% { left:160%; opacity:0; }
+}
+.hero-region-link{
+  color:var(--g800);
+  text-decoration:none;
+  font-weight:600;
+  border-bottom:1px solid rgba(0,0,0,.14);
+  padding-bottom:1px;
+  transition:color .18s, border-color .18s;
+}
+.hero-region-link:hover{
+  color:var(--ydark);
+  border-color:var(--ydark);
+}
+@media(max-width:780px){
+  .hero-region-hint{font-size:10.5px;margin-top:10px;}
+}
+
+/* ── MOBCTA — tighter, more premium ── */
+.mobcta{
+  padding:10px 16px!important;
+  gap:7px!important;
+}
+.mobcta .hero-btn-ghost,
+.mobcta .hero-btn-primary{
+  font-size:12px!important;
+  padding:9px 14px!important;
+  border-radius:10px!important;
+  height:38px!important;
+  min-height:0!important;
+}
+
+/* ── MOBCTA REGION HINT ── */
+.mobcta-region-hint{
+  width:100%;
+  text-align:center;
+  font-size:10.5px;
+  color:rgba(255,255,255,.28);
+  font-family:var(--fb);
+  font-weight:400;
+  padding-top:0;
+  letter-spacing:.01em;
+  line-height:1.3;
+  margin:0;
+}
+.mobcta-region-hint a{
+  color:rgba(255,255,255,.48);
+  text-decoration:none;
+  font-weight:500;
+  transition:color .18s;
+}
+.mobcta-region-hint a:hover{
+  color:var(--yellow);
+}
+
+/* ── AUTH REGION NOTE — refined ── */
+.auth-region-note{
+  display:flex;align-items:center;gap:6px;
+  font-size:11.5px;
+  color:rgba(255,255,255,.38);
+  font-family:var(--fb);
+  font-weight:400;
+  margin:0 0 18px;
+  line-height:1.5;
+}
+.auth-region-note svg{
+  width:11px;height:11px;
+  stroke:rgba(212,168,0,.55);stroke-width:1.8;fill:none;
+  flex-shrink:0;
+}
+.auth-region-note a{
+  color:rgba(212,168,0,.75);
+  text-decoration:none;
+  font-weight:500;
+  transition:color .18s;
+  border-bottom:1px solid rgba(212,168,0,.2);
+  padding-bottom:1px;
+}
+.auth-region-note a:hover{
+  color:var(--yellow);
+  border-color:var(--yellow);
+}
+
 /* ══════════════════════════════════════════════════════
    FLOATING LABEL FORM SYSTEM — live, animated, premium
 ══════════════════════════════════════════════════════ */
-.fl-group{position:relative;margin-bottom:20px;}
+.fl-group{position:relative;margin-bottom:14px;}
 .fl-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
 @media(max-width:480px){.fl-row{grid-template-columns:1fr;}}
 
 .fl-input{
-  width:100%;padding:22px 16px 8px;
+  width:100%;
+  padding:22px 16px 8px;
   background:rgba(255,255,255,.06);
   border:1.5px solid rgba(212,168,0,.18);
-  border-radius:13px;color:#fffdf4;
+  border-radius:13px;
+  color:#fffdf4;
   font-size:14px;font-family:var(--fb);
   outline:none;-webkit-appearance:none;appearance:none;
   transition:border-color .22s,box-shadow .22s,background .22s;
   box-shadow:inset 0 2px 8px rgba(0,0,0,.28),0 1px 0 rgba(255,255,255,.03);
+  /* total height: 22+14(line-height)+8 = ~50px, giving label room */
+  line-height:1.2;
+  height:52px;
 }
 .fl-input::placeholder{color:transparent;}
 .fl-input:focus{
@@ -1683,33 +1833,53 @@ nav.scrolled .nav-globe-btn:hover{
 
 /* Floating label */
 .fl-label{
-  position:absolute;left:16px;top:50%;
+  position:absolute;left:16px;
+  top:50%;
   transform:translateY(-50%);
   font-size:11px;font-weight:700;
-  color:rgba(255,255,255,.32);
+  color:rgba(255,255,255,.38);
   letter-spacing:.5px;text-transform:uppercase;
-  pointer-events:none;white-space:nowrap;
-  transition:all .22s cubic-bezier(0.16,1,0.3,1);
+  pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  max-width:calc(100% - 32px);
+  transition:top .2s cubic-bezier(0.16,1,0.3,1),
+             font-size .2s cubic-bezier(0.16,1,0.3,1),
+             color .2s,
+             transform .2s cubic-bezier(0.16,1,0.3,1);
+  z-index:1;
 }
-/* Float up: focus or has value */
-.fl-input:focus+.fl-label,
-.fl-input:not(:placeholder-shown)+.fl-label{
-  top:11px;transform:translateY(0);
-  font-size:8.5px;letter-spacing:.9px;
-  color:rgba(212,168,0,.62);
+/* Float up: focus or has value — inputs */
+.fl-input:focus + .fl-label,
+.fl-input:not(:placeholder-shown) + .fl-label {
+  top:10px;
+  transform:translateY(0);
+  font-size:8.5px;
+  letter-spacing:.9px;
+  color:rgba(212,168,0,.7);
 }
-/* Selects: always floated since they always have a selection */
+/* Selects: always floated */
 .fl-label-up{
-  top:11px!important;transform:translateY(0)!important;
-  font-size:8.5px!important;letter-spacing:.9px!important;
-  color:rgba(212,168,0,.62)!important;
+  top:10px !important;
+  transform:translateY(0) !important;
+  font-size:8.5px !important;
+  letter-spacing:.9px !important;
+  color:rgba(212,168,0,.7) !important;
 }
-.fl-select{padding-top:20px!important;cursor:pointer;}
+.fl-select{
+  padding-top:20px !important;
+  padding-bottom:8px !important;
+  cursor:pointer;
+  /* ensure the value text doesn't overlap the floated label */
+  line-height:1.2;
+}
 .fl-select option{background:#1a1507;color:#fffdf4;}
 
-/* Eye toggle */
+/* Eye toggle — positioned at bottom half of input where the text sits */
 .fl-eye{
-  position:absolute;right:14px;top:50%;transform:translateY(-50%);
+  position:absolute;
+  right:14px;
+  bottom:0;
+  height:30px; /* bottom 30px of the 52px input = text zone */
+  transform:none;
   background:none;border:none;cursor:pointer;padding:5px;
   color:rgba(255,255,255,.28);transition:color .2s;
   display:flex;align-items:center;border-radius:6px;
@@ -1728,18 +1898,20 @@ nav.scrolled .nav-globe-btn:hover{
 
 /* Password strength */
 .pwd-strength-wrap{
-  display:none;align-items:center;gap:10px;
-  margin:-10px 0 18px;padding:0 2px;
+  display:flex;align-items:center;gap:10px;
+  height:0;overflow:hidden;
+  margin:0;padding:0 2px;
+  opacity:0;
+  transition:height .25s var(--ease), opacity .25s, margin .25s;
 }
-.pwd-strength-wrap.show{display:flex;animation:fadeup .3s var(--ease) both;}
+.pwd-strength-wrap.show{
+  height:22px;
+  opacity:1;
+  margin:-4px 0 10px;
+}
 .pwd-bars{display:flex;gap:4px;flex:1;}
-.pwd-bar{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.1);transition:background .3s,transform .2s;}
-.pwd-bar.lit{transform:scaleY(1.5);}
-.pwd-bar.w{background:#ef4444;}
-.pwd-bar.m{background:#f97316;}
-.pwd-bar.s{background:#eab308;}
-.pwd-bar.vs{background:#22c55e;}
-.pwd-label{font-size:10px;font-weight:700;letter-spacing:.4px;color:rgba(255,255,255,.3);transition:color .3s;min-width:48px;text-align:right;}
+.pwd-bar{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.1);transition:background .3s;}
+.pwd-label{font-size:10px;font-weight:700;letter-spacing:.4px;color:rgba(255,255,255,.35);transition:color .3s;min-width:48px;text-align:right;}
 
 /* Auth primary button */
 .auth-btn-primary{
@@ -1918,14 +2090,14 @@ nav.scrolled .nav-globe-btn:hover{
         </button>
         <div class="globe-drop" id="globe-drop">
           <div class="globe-drop-lbl">Choose your region</div>
-          <a href="kenya.html" class="globe-drop-item">
+          <a href="https://www.homeprepschool.com/ke/" class="globe-drop-item">
             <span class="gd-flag">&#127472;&#127466;</span>
             <div class="gd-info">
               <div class="gd-name">Kenya</div>
               <div class="gd-sub">East Africa · Nairobi & beyond</div>
             </div>
           </a>
-          <a href="uganda.html" class="globe-drop-item">
+          <a href="https://www.homeprepschool.com/ug/" class="globe-drop-item">
             <span class="gd-flag">&#127482;&#127468;</span>
             <div class="gd-info">
               <div class="gd-name">Uganda</div>
@@ -1987,11 +2159,11 @@ nav.scrolled .nav-globe-btn:hover{
     </a>
     <div class="mob-nav-section-lbl" style="margin-top:8px;">Your Region</div>
     <div class="mob-drawer-region">
-      <a href="kenya.html" class="mob-drawer-region-card kenya">
+      <a href="https://www.homeprepschool.com/ke/" class="mob-drawer-region-card kenya">
         <span class="mob-drawer-region-flag">&#127472;&#127466;</span>
         <span class="mob-drawer-region-name">Kenya</span>
       </a>
-      <a href="uganda.html" class="mob-drawer-region-card uganda">
+      <a href="https://www.homeprepschool.com/ug/" class="mob-drawer-region-card uganda">
         <span class="mob-drawer-region-flag">&#127482;&#127468;</span>
         <span class="mob-drawer-region-name">Uganda</span>
       </a>
@@ -2025,10 +2197,7 @@ nav.scrolled .nav-globe-btn:hover{
           Apply as a Tutor
         </button>
       </div>
-      <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;">
-        <a href="kenya.html" style="display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,.92);border:1.5px solid rgba(0,0,0,.1);color:#0a0a0a;font-size:12.5px;font-weight:700;padding:7px 16px;border-radius:30px;text-decoration:none;box-shadow:0 1px 4px rgba(0,0,0,.08);transition:border-color .2s,background .2s;" onmouseover="this.style.borderColor='#006600';this.style.background='#f0fff0'" onmouseout="this.style.borderColor='rgba(0,0,0,.1)';this.style.background='rgba(255,255,255,.92)'">&#127472;&#127466; Kenya</a>
-        <a href="uganda.html" style="display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,.92);border:1.5px solid rgba(0,0,0,.1);color:#0a0a0a;font-size:12.5px;font-weight:700;padding:7px 16px;border-radius:30px;text-decoration:none;box-shadow:0 1px 4px rgba(0,0,0,.08);transition:border-color .2s,background .2s;" onmouseover="this.style.borderColor='#cc0000';this.style.background='#fff8f8'" onmouseout="this.style.borderColor='rgba(0,0,0,.1)';this.style.background='rgba(255,255,255,.92)'">&#127482;&#127468; Uganda</a>
-      </div>
+      <p class="hero-region-hint"><span class="hero-region-hint-inner">Also serving <a href="https://www.homeprepschool.com/ke/" class="hero-region-link">&#127472;&#127466; Kenya</a> &amp; <a href="https://www.homeprepschool.com/ug/" class="hero-region-link">&#127482;&#127468; Uganda</a> via dedicated portals</span></p>
       <div class="htrust">
         <div class="havs">
           <div class="hav hav-photo"><img src="data:image/webp;base64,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" alt="Parent" style="width:100%;height:100%;object-fit:cover;object-position:center top;border-radius:50%;"/></div>
@@ -2902,14 +3071,8 @@ nav.scrolled .nav-globe-btn:hover{
   </div>
 </section>
 
-<!-- MOBILE COUNTRY BUTTONS — shown below trust section on mobile only -->
-<div style="display:none;padding:16px 20px 0;" id="mob-country-row">
-  <div style="font-size:11.5px;font-weight:700;text-align:center;color:#6b5500;margin-bottom:10px;letter-spacing:.3px;">Visit your country page</div>
-  <div style="display:flex;gap:10px;">
-    <a href="kenya.html" style="flex:1;display:flex;align-items:center;justify-content:center;gap:6px;background:#f0faf0;border:1.5px solid rgba(0,102,0,.25);color:#006600;font-size:13.5px;font-weight:700;padding:11px 12px;border-radius:12px;text-decoration:none;">&#127472;&#127466; Kenya</a>
-    <a href="uganda.html" style="flex:1;display:flex;align-items:center;justify-content:center;gap:6px;background:#fff8f8;border:1.5px solid rgba(204,0,0,.25);color:#cc0000;font-size:13.5px;font-weight:700;padding:11px 12px;border-radius:12px;text-decoration:none;">&#127482;&#127468; Uganda</a>
-  </div>
-</div>
+<!-- MOBILE COUNTRY HINT — shown below trust section on mobile only -->
+<p id="mob-country-row" style="display:none;padding:10px 20px 0;text-align:center;font-size:11px;color:var(--g600);font-family:var(--fb);">Dedicated portals: <a href="https://www.homeprepschool.com/ke/" style="color:var(--g800);font-weight:600;text-decoration:none;border-bottom:1px solid rgba(0,0,0,.12);">&#127472;&#127466; Kenya</a> &nbsp;&middot;&nbsp; <a href="https://www.homeprepschool.com/ug/" style="color:var(--g800);font-weight:600;text-decoration:none;border-bottom:1px solid rgba(0,0,0,.12);">&#127482;&#127468; Uganda</a></p>
 <style>@media(max-width:900px){#mob-country-row{display:block!important;}}</style>
 
 
@@ -2988,10 +3151,7 @@ nav.scrolled .nav-globe-btn:hover{
 <div class="mobcta" style="flex-wrap:wrap;gap:8px;">
   <button class="hero-btn-ghost" style="flex:1;font-size:13px;padding:11px 16px;justify-content:center;min-width:120px;" onclick="openAuth('login')">Sign In</button>
   <button class="hero-btn-primary" style="flex:1;font-size:13px;padding:11px 16px;justify-content:center;min-width:120px;" onclick="openGetStarted()">Get Started</button>
-  <div style="display:flex;gap:8px;width:100%;padding-top:4px;">
-    <a href="kenya.html" style="flex:1;display:flex;align-items:center;justify-content:center;gap:5px;background:#f0faf0;border:1.5px solid rgba(0,102,0,.25);color:#006600;font-size:12.5px;font-weight:700;padding:9px 12px;border-radius:10px;text-decoration:none;">&#127472;&#127466; Kenya</a>
-    <a href="uganda.html" style="flex:1;display:flex;align-items:center;justify-content:center;gap:5px;background:#fff8f8;border:1.5px solid rgba(204,0,0,.25);color:#cc0000;font-size:12.5px;font-weight:700;padding:9px 12px;border-radius:10px;text-decoration:none;">&#127482;&#127468; Uganda</a>
-  </div>
+  <p class="mobcta-region-hint">Dedicated portals: <a href="https://www.homeprepschool.com/ke/">&#127472;&#127466; Kenya</a> &nbsp;&middot;&nbsp; <a href="https://www.homeprepschool.com/ug/">&#127482;&#127468; Uganda</a></p>
 </div>
 
 </div><!-- /landing -->
@@ -3005,7 +3165,7 @@ nav.scrolled .nav-globe-btn:hover{
     <button class="mclose" onclick="closeAuth()">&#215;</button>
 
     <!-- Logo -->
-    <div style="text-align:center;margin-bottom:18px;position:relative;z-index:2;">
+    <div style="text-align:center;margin-bottom:12px;position:relative;z-index:2;">
       <svg width="140" height="36" viewBox="0 0 140 36" xmlns="http://www.w3.org/2000/svg"><rect x="0" y="2" width="28" height="28" rx="7" fill="#F5C800"/><text x="14" y="20" font-family="Georgia,serif" font-size="13" font-weight="900" fill="#080808" text-anchor="middle">HPS</text><text x="36" y="14" font-family="'Playfair Display',Georgia,serif" font-size="12" font-weight="900" fill="#fffdf4" dominant-baseline="middle">Home Prep</text><text x="36" y="26" font-family="'DM Sans',system-ui,sans-serif" font-size="8.5" font-weight="600" fill="#D4A800" letter-spacing="1.5" dominant-baseline="middle">SCHOOL</text></svg>
     </div>
 
@@ -3133,15 +3293,15 @@ nav.scrolled .nav-globe-btn:hover{
         </div>
 
         <div class="fl-group" id="reg-captcha-wrap">
-          <input type="number" id="reg-captcha" class="fl-input" placeholder=" "
+          <input type="text" inputmode="numeric" pattern="[0-9]*" id="reg-captcha" class="fl-input" placeholder=" "
             oninput="document.getElementById('auth-alert').innerHTML=''"/>
-          <label class="fl-label" id="reg-captcha-label" for="reg-captcha">Security: <span id="reg-cap-q"></span></label>
+          <label class="fl-label" for="reg-captcha" id="reg-captcha-label">Security Check: <span id="reg-cap-q"></span></label>
         </div>
 
         <!-- Subtle region redirect — not a banner, just a whisper -->
         <p class="auth-region-note">
           <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-          Kenya or Uganda? <a href="#" onclick="closeAuth();openGetStarted();return false;">Use your dedicated portal</a>
+          Based in &#127472;&#127466; Kenya or &#127482;&#127468; Uganda? <a href="#" onclick="closeAuth();openGetStarted();return false;">Access your dedicated portal →</a>
         </p>
 
         <button class="auth-btn-primary" onclick="handleRegister(this)">
@@ -3188,7 +3348,7 @@ nav.scrolled .nav-globe-btn:hover{
     <div class="rsm-title">Where are<br><em style="font-style:italic;color:var(--ydark);">you based?</em></div>
     <p class="rsm-sub">We tailor your experience — tutors, curriculum, and pricing — to your location.</p>
     <div class="rsm-cards">
-      <a href="kenya.html" class="rsm-card rsm-card-ken" id="rsm-ken">
+      <a href="https://www.homeprepschool.com/ke/" class="rsm-card rsm-card-ken" id="rsm-ken">
         <span class="rsm-card-flag">&#127472;&#127466;</span>
         <div class="rsm-card-name">Kenya</div>
         <div class="rsm-card-sub">Nairobi, Mombasa<br>&amp; all regions</div>
@@ -3196,7 +3356,7 @@ nav.scrolled .nav-globe-btn:hover{
           <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
         </div>
       </a>
-      <a href="uganda.html" class="rsm-card rsm-card-uga" id="rsm-uga">
+      <a href="https://www.homeprepschool.com/ug/" class="rsm-card rsm-card-uga" id="rsm-uga">
         <span class="rsm-card-flag">&#127482;&#127468;</span>
         <div class="rsm-card-name">Uganda</div>
         <div class="rsm-card-sub">Kampala, Entebbe<br>&amp; all regions</div>
@@ -8974,6 +9134,80 @@ function rsmSpawnParticles() {
     box.style.transform = 'perspective(1000px) rotateX(' + rx + 'deg) rotateY(' + ry + 'deg)';
   });
 })();
+
+// ════════════════════════════════════════════════════════
+// FLOATING LABEL HELPERS — complete implementation
+// ════════════════════════════════════════════════════════
+
+// Selects: label is permanently floated via fl-label-up class.
+// This function is a no-op but kept so onchange="" doesn't throw.
+function flMarkSelectFilled(el) { /* label pinned by fl-label-up class */ }
+
+// Real-time email validation with visual feedback
+function flValidateEmail(el) {
+  if (!el) return;
+  var val = el.value;
+  if (!val) { el.classList.remove('fl-invalid','fl-valid'); return; }
+  var ok = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(val);
+  el.classList.toggle('fl-valid', ok);
+  el.classList.toggle('fl-invalid', !ok);
+}
+
+// Toggle password visibility with icon swap
+function flTogglePwd(inputId, btn) {
+  var inp = document.getElementById(inputId);
+  if (!inp) return;
+  var nowText = inp.type !== 'text';
+  inp.type = nowText ? 'text' : 'password';
+  if (btn) {
+    btn.setAttribute('aria-label', nowText ? 'Hide password' : 'Show password');
+    var svg = btn.querySelector('svg');
+    if (svg) {
+      svg.innerHTML = nowText
+        ? '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/>'
+        : '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>';
+    }
+  }
+}
+
+// Password strength meter — shows/hides bar, colours each segment
+function flCheckPwdStrength(val) {
+  var wrap = document.getElementById('reg-pwd-strength');
+  var lbl  = document.getElementById('pwd-str-label');
+  if (!wrap) return;
+  if (!val || val.length === 0) {
+    wrap.classList.remove('show');
+    ['pb1','pb2','pb3','pb4'].forEach(function(id){
+      var b = document.getElementById(id); if(b) b.style.background = '';
+    });
+    if (lbl) { lbl.textContent = ''; lbl.style.color = ''; }
+    return;
+  }
+  wrap.classList.add('show');
+  var score = 0;
+  if (val.length >= 8)          score++;
+  if (/[A-Z]/.test(val))        score++;
+  if (/[0-9]/.test(val))        score++;
+  if (/[^A-Za-z0-9]/.test(val)) score++;
+  var colors = {1:'#ef4444', 2:'#f97316', 3:'#eab308', 4:'#22c55e'};
+  var names  = {1:'Weak', 2:'Fair', 3:'Good', 4:'Strong'};
+  var c = colors[score] || '#ef4444';
+  ['pb1','pb2','pb3','pb4'].forEach(function(id, i) {
+    var b = document.getElementById(id);
+    if (b) b.style.background = i < score ? c : 'rgba(255,255,255,.1)';
+  });
+  if (lbl) { lbl.textContent = names[score] || ''; lbl.style.color = c; }
+}
+
+// Confirm password — live match check
+function flCheckConfirm(el) {
+  if (!el) return;
+  var pw = document.getElementById('reg-password');
+  if (!pw || !el.value) { if(el) el.classList.remove('fl-invalid','fl-valid'); return; }
+  var match = el.value === pw.value;
+  el.classList.toggle('fl-valid', match);
+  el.classList.toggle('fl-invalid', !match);
+}
 
 // ════════════════════════════════════════════════════════
 // GLOBE DROPDOWN
