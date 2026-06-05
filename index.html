@@ -4684,6 +4684,19 @@ async function submitTutorApplication(d) {
     id_document_number: d.id_document_number || null,
     status: 'pending'
   });
+  // Confirmation email to tutor applicant
+  sendEmail(d.email, 'Application Received \u2014 Home Prep School',
+    emailTpl('Thank you, ' + d.fname + '!',
+      'We have received your tutor application for <strong>Home Prep School</strong>.<br><br>' +
+      'Our team will review your application and get back to you within <strong>48 hours</strong>.<br><br>' +
+      '<strong>What happens next:</strong><br>' +
+      '&bull; Our team reviews your qualifications and experience<br>' +
+      '&bull; You\'ll receive an approval or follow-up email<br>' +
+      '&bull; Once approved, you\'ll get login details to your tutor portal<br><br>' +
+      'Questions? Email us at info@homeprepschool.com.',
+      'Visit Our Website', 'https://homeprepschool.com'
+    )
+  ).catch(function(){});
 }
 
 // ================================================================
