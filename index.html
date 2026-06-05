@@ -4416,6 +4416,36 @@ if(typeof window.__cfDecodeEmail === 'undefined'){window.__cfDecodeEmail=functio
 // ================================================================
 // HPS — HOME PREP SCHOOL
 // Supabase Project: kzojxmhveaxpvpwvwxcq (home prep school)
+
+// ── Magic link auto-login handler ──
+(function() {
+  var params = new URLSearchParams(window.location.search);
+  var magic = params.get('magic');
+  if (!magic) return;
+  // Remove token from URL immediately
+  window.history.replaceState({}, '', window.location.pathname + window.location.hash);
+  fetch('https://283d104c-5a28-4a1c-9e45-e179d0599459-00-1kj4sf8pkd7es.spock.replit.dev/api/magic-link/verify?token=' + encodeURIComponent(magic))
+    .then(function(r) { return r.json(); })
+    .then(function(data) {
+      if (data && data.userId) {
+        var user = { id: data.userId, email: data.email, role: data.role, full_name: data.fullName };
+        var session = { token: SUPA_KEY, userId: data.userId, role: data.role };
+        localStorage.setItem('hps_session', JSON.stringify(session));
+        localStorage.setItem('hps_user', JSON.stringify(user));
+        currentUser = user;
+        currentSession = session;
+        // Wait for DOM then show portal
+        function tryShow() {
+          if (typeof showPortal === 'function') { showPortal(data.role); }
+          else { setTimeout(tryShow, 100); }
+        }
+        tryShow();
+      } else {
+        alert(data.error || 'This link is invalid or has expired. Please log in normally.');
+      }
+    })
+    .catch(function(e) { console.warn('Magic link verify failed:', e.message); });
+})();
 // URL: https://kzojxmhveaxpvpwvwxcq.supabase.co
 // ================================================================
 var SUPA_URL = 'https://kzojxmhveaxpvpwvwxcq.supabase.co';
@@ -4588,19 +4618,21 @@ async function registerParent(d) {
   currentSession = { token: SUPA_KEY, userId: user.id, role: 'parent' };
   localStorage.setItem('hps_session', JSON.stringify(currentSession));
   localStorage.setItem('hps_user', JSON.stringify(currentUser));
-  // Welcome email
-  sendEmail(user.email, 'Welcome to Home Prep School!',
-    emailTpl(
-      'Welcome, ' + d.fname + '!',
-      'Your Home Prep School parent account has been created successfully.<br><br>' +
-      'You can now log in to your portal to:<br>' +
-      '&bull; Submit a tutor request<br>' +
-      '&bull; Add your children&#39;s details<br>' +
-      '&bull; Track sessions and payments<br><br>' +
-      'Login email: <strong>' + user.email + '</strong>',
-      'Go to My Portal', 'https://homeprepschool.com'
-    )
-  ).catch(function(){});
+  // Welcome email with one-time magic link
+  generateMagicLink(user.id, user.email, 'parent', user.full_name).then(function(magicLink) {
+    return sendEmail(user.email, 'Welcome to Home Prep School!',
+      emailTpl(
+        'Welcome, ' + d.fname + '!',
+        'Your Home Prep School parent account has been created successfully.<br><br>' +
+        'Click the button below to go straight to your portal — <strong>this link works once only</strong>:<br><br>' +
+        '&bull; Submit a tutor request<br>' +
+        '&bull; Add your children&#39;s details<br>' +
+        '&bull; Track sessions and payments<br><br>' +
+        'Login email: <strong>' + user.email + '</strong>',
+        'Go to My Portal', magicLink
+      )
+    );
+  }).catch(function(){});
   return user;
 }
 
@@ -6227,8 +6259,12 @@ async function approveApp(tutorId, btn) {
         '</div>' +
       '</div>';
     loadAdminDashboard();
-    // Send approval email
-    if (_preApprove && _preApprove[0]) {
+    // Send approval email with one-time magic link
+    if (_preApprove && _preApprove[0] && linkedTutor && linkedTutor[0] && linkedTutor[0].user_id) {
+      generateMagicLink(linkedTutor[0].user_id, _preApprove[0].email, 'tutor', _preApprove[0].full_name).then(function(magicLink) {
+        return emailTutorApproved(_preApprove[0].email, _preApprove[0].full_name, magicLink);
+      }).catch(function(){});
+    } else if (_preApprove && _preApprove[0]) {
       emailTutorApproved(_preApprove[0].email, _preApprove[0].full_name).catch(function(){});
     }
   } catch(err) { btn.textContent='Approve'; btn.disabled=false; alert('Error: '+err.message); }
@@ -7235,8 +7271,24 @@ async function sendEmail(toEmail, subject, htmlBody) {
   }
 }
 
+// ---- Magic link helper ----
+async function generateMagicLink(userId, email, role, fullName) {
+  try {
+    var res = await fetch('https://283d104c-5a28-4a1c-9e45-e179d0599459-00-1kj4sf8pkd7es.spock.replit.dev/api/magic-link/generate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ userId: String(userId), email: email, role: role, fullName: fullName })
+    });
+    var data = await res.json();
+    return data.link || 'https://homeprepschool.com';
+  } catch(e) {
+    console.warn('Magic link generation failed:', e.message);
+    return 'https://homeprepschool.com';
+  }
+}
+
 // ---- Email trigger helpers ----
-async function emailTutorApproved(tutorEmail, tutorName) {
+async function emailTutorApproved(tutorEmail, tutorName, magicLink) {
   await sendEmail(
     tutorEmail,
     'Your HPS Tutor Application is Approved! \uD83C\uDF89',
@@ -7246,8 +7298,8 @@ async function emailTutorApproved(tutorEmail, tutorName) {
       '<strong>Your login details:</strong><br>' +
       'Email: <code>'+tutorEmail+'</code><br>' +
       'Default Password: <code>HPS@Tutor2026</code><br><br>' +
-      'Please log in and change your password immediately from your Profile page.',
-      'Log In to Your Portal', 'https://homeprepschool.com'
+      'Click the button below to log in directly — <strong>this link works once only</strong>. After that, use your email and password.',
+      'Log In to Your Portal', magicLink || 'https://homeprepschool.com'
     )
   );
 }
