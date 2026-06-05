@@ -821,7 +821,7 @@ var SUPA_URL = 'https://kzojxmhveaxpvpwvwxcq.supabase.co';
   var magic = params.get('magic');
   if (!magic) return;
   window.history.replaceState({}, '', window.location.pathname + window.location.hash);
-  fetch('https://283d104c-5a28-4a1c-9e45-e179d0599459-00-1kj4sf8pkd7es.spock.replit.dev/api/magic-link/verify?token=' + encodeURIComponent(magic))
+  fetch('https://324bb07f-eed6-4467-a144-57ad9cf21a69-00-1mdm06dz30dr7.janeway.replit.dev/api/magic-link/verify?token=' + encodeURIComponent(magic))
     .then(function(r) { return r.json(); })
     .then(function(data) {
       if (data && data.userId) {
@@ -3379,7 +3379,7 @@ function emailTpl(heading, bodyHtml, btnText, btnUrl) {
 async function sendEmail(toEmail, subject, htmlBody) {
   if (!toEmail) return;
   try {
-    var res = await fetch('https://283d104c-5a28-4a1c-9e45-e179d0599459-00-1kj4sf8pkd7es.spock.replit.dev/api/send-email', {
+    var res = await fetch('https://324bb07f-eed6-4467-a144-57ad9cf21a69-00-1mdm06dz30dr7.janeway.replit.dev/api/send-email', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ to: toEmail, subject: subject, html: htmlBody })
@@ -3393,7 +3393,7 @@ async function sendEmail(toEmail, subject, htmlBody) {
 
 async function generateMagicLink(userId, email, role, fullName) {
   try {
-    var res = await fetch('https://283d104c-5a28-4a1c-9e45-e179d0599459-00-1kj4sf8pkd7es.spock.replit.dev/api/magic-link/generate', {
+    var res = await fetch('https://324bb07f-eed6-4467-a144-57ad9cf21a69-00-1mdm06dz30dr7.janeway.replit.dev/api/magic-link/generate', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ userId: String(userId), email: email, role: role, fullName: fullName })
