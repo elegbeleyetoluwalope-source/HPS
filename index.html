@@ -3496,20 +3496,45 @@ nav.scrolled .nav-globe-btn:hover{
       <div style="width:48px;height:48px;border-radius:50%;background:var(--ypale);display:flex;align-items:center;justify-content:center;margin:0 auto;font-size:22px;">&#128274;</div>
     </div>
     <div class="mtit" style="text-align:center;">Reset Password</div>
-    <p class="msub" style="text-align:center;">Enter your registered email address. We'll generate a temporary password for you.</p>
+    <p class="msub" style="text-align:center;">Enter your registered email address. We'll send you a secure link to set a new password.</p>
     <div id="pwr-alert"></div>
     <div id="pwr-form">
       <div class="fr"><label>Email Address</label><input type="email" id="pwr-email" placeholder="you@email.com" oninput="document.getElementById('pwr-alert').innerHTML=''"/></div>
-      <button class="btn btn-p" style="width:100%;" onclick="doPasswordReset(this)">Reset My Password</button>
+      <button class="btn btn-p" style="width:100%;" onclick="doPasswordReset(this)">Send Reset Link</button>
       <p style="font-size:12px;text-align:center;margin-top:14px;color:var(--g400);">Remembered it? <span style="color:var(--ydark);cursor:pointer;font-weight:600;" onclick="document.getElementById('pwd-reset-modal').classList.add('hidden');openAuth('login');">Sign In</span></p>
     </div>
     <div id="pwr-success" class="hidden" style="text-align:center;padding:24px 16px;">
       <div style="width:52px;height:52px;border-radius:50%;background:#D1FAE5;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;font-size:22px;">&#10003;</div>
-      <div style="font-family:var(--fd);font-size:1.2rem;font-weight:700;margin-bottom:10px;">Temporary Password Sent</div>
-      <p style="font-size:13px;color:var(--g600);line-height:1.8;margin-bottom:16px;">Your temporary password is:</p>
-      <div style="background:var(--ypale);border:1px solid rgba(212,168,0,.3);border-radius:10px;padding:14px 20px;font-family:monospace;font-size:1.1rem;font-weight:700;letter-spacing:.05em;margin-bottom:16px;" id="pwr-tmppass"></div>
-      <p style="font-size:12px;color:var(--g400);margin-bottom:20px;">A copy has been sent to your email. Please log in and change your password immediately.</p>
+      <div style="font-family:var(--fd);font-size:1.2rem;font-weight:700;margin-bottom:10px;">Check Your Email</div>
+      <p style="font-size:13px;color:var(--g600);line-height:1.8;margin-bottom:20px;">We've sent a password reset link to your email address. It's valid for 30 minutes and can only be used once.</p>
       <button class="btn btn-p" style="width:100%;" onclick="document.getElementById('pwd-reset-modal').classList.add('hidden');openAuth('login');">Go to Sign In</button>
+    </div>
+  </div>
+</div>
+
+<!-- SET NEW PASSWORD MODAL (opened via emailed reset link) -->
+<div id="set-pwd-modal" class="mov hidden">
+  <div class="mbox" style="max-width:420px;">
+    <div style="text-align:center;margin-bottom:20px;">
+      <div style="width:48px;height:48px;border-radius:50%;background:var(--ypale);display:flex;align-items:center;justify-content:center;margin:0 auto;font-size:22px;">&#128274;</div>
+    </div>
+    <div class="mtit" style="text-align:center;">Set New Password</div>
+    <p class="msub" style="text-align:center;" id="spw-subtitle">Choose a new password for your account.</p>
+    <div id="spw-alert"></div>
+    <div id="spw-form">
+      <div class="fr"><label>New Password</label><input type="password" id="spw-pass1" placeholder="At least 8 characters" oninput="document.getElementById('spw-alert').innerHTML=''"/></div>
+      <div class="fr"><label>Confirm New Password</label><input type="password" id="spw-pass2" placeholder="Re-enter password" oninput="document.getElementById('spw-alert').innerHTML=''"/></div>
+      <button class="btn btn-p" style="width:100%;" onclick="doSetNewPassword(this)">Set New Password</button>
+    </div>
+    <div id="spw-invalid" class="hidden" style="text-align:center;padding:12px 4px;">
+      <p style="font-size:13px;color:var(--g600);line-height:1.8;margin-bottom:16px;" id="spw-invalid-msg">This link is invalid.</p>
+      <button class="btn btn-p" style="width:100%;" onclick="document.getElementById('set-pwd-modal').classList.add('hidden');openPwdReset();">Request New Link</button>
+    </div>
+    <div id="spw-success" class="hidden" style="text-align:center;padding:24px 16px;">
+      <div style="width:52px;height:52px;border-radius:50%;background:#D1FAE5;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;font-size:22px;">&#10003;</div>
+      <div style="font-family:var(--fd);font-size:1.2rem;font-weight:700;margin-bottom:10px;">Password Updated</div>
+      <p style="font-size:13px;color:var(--g600);line-height:1.8;margin-bottom:20px;">Your password has been changed. Please log in with your new password.</p>
+      <button class="btn btn-p" style="width:100%;" onclick="document.getElementById('set-pwd-modal').classList.add('hidden');openAuth('login');">Go to Sign In</button>
     </div>
   </div>
 </div>
@@ -4449,7 +4474,39 @@ if(typeof window.__cfDecodeEmail === 'undefined'){window.__cfDecodeEmail=functio
     })
     .catch(function(e) { console.warn('Magic link verify failed:', e.message); });
 })();
-// URL: https://kzojxmhveaxpvpwvwxcq.supabase.co
+
+// ── Password reset link handler ──
+(function() {
+  var params = new URLSearchParams(window.location.search);
+  var resetToken = params.get('reset');
+  if (!resetToken) return;
+  // Remove token from URL immediately
+  window.history.replaceState({}, '', window.location.pathname + window.location.hash);
+  window._hpsResetToken = resetToken;
+  var _hpsAnonKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt6b2p4bWh2ZWF4cHZwd3Z3eGNxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzUyNDAxNjIsImV4cCI6MjA5MDgxNjE2Mn0.5F7IyIccF4MFQcFfldi3C5MwiwE6fIEXqH_H4_G5qBM';
+  function openSetPwd() {
+    var modal = document.getElementById('set-pwd-modal');
+    if (!modal) { setTimeout(openSetPwd, 100); return; }
+    document.getElementById('spw-form').classList.remove('hidden');
+    document.getElementById('spw-invalid').classList.add('hidden');
+    document.getElementById('spw-success').classList.add('hidden');
+    document.getElementById('spw-alert').innerHTML = '';
+    modal.classList.remove('hidden');
+  }
+  fetch('https://kzojxmhveaxpvpwvwxcq.supabase.co/functions/v1/password-reset-verify?token=' + encodeURIComponent(resetToken), {
+    headers: { 'apikey': _hpsAnonKey, 'Authorization': 'Bearer ' + _hpsAnonKey }
+  })
+    .then(function(r) { return r.json(); })
+    .then(function(data) {
+      openSetPwd();
+      if (!data || !data.valid) {
+        document.getElementById('spw-form').classList.add('hidden');
+        document.getElementById('spw-invalid').classList.remove('hidden');
+        document.getElementById('spw-invalid-msg').textContent = (data && data.error) || 'This link is invalid or has expired.';
+      }
+    })
+    .catch(function(e) { console.warn('Password reset verify failed:', e.message); });
+})();
 // ================================================================
 var SUPA_URL = 'https://kzojxmhveaxpvpwvwxcq.supabase.co';
 var SUPA_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt6b2p4bWh2ZWF4cHZwd3Z3eGNxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzUyNDAxNjIsImV4cCI6MjA5MDgxNjE2Mn0.5F7IyIccF4MFQcFfldi3C5MwiwE6fIEXqH_H4_G5qBM';
@@ -7161,26 +7218,47 @@ async function doPasswordReset(btn) {
   var email = document.getElementById('pwr-email').value.trim();
   if (!email) { showAl('pwr-alert','Please enter your email address.','e'); return; }
   if (!btn) btn = document.querySelector('#pwd-reset-modal .btn-p');
-  btn.textContent = 'Processing...'; btn.disabled = true;
+  btn.textContent = 'Sending...'; btn.disabled = true;
   try {
     var rows = await db('hps_users','GET',null,'email=eq.'+encodeURIComponent(email)+'&is_active=eq.true&select=id,role');
     if (!rows || rows.length === 0) throw new Error('No active account found with that email.');
     if (rows[0].role === 'admin') throw new Error('Admin accounts cannot use self-service reset.');
-    var chars = 'ABCDEFGHJKMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789';
-    var tmpPass = 'HPS@' + Array.from({length:8}, function(){return chars[Math.floor(Math.random()*chars.length)];}).join('');
-    var hash = await sha256(tmpPass);
-    await db('hps_users?id=eq.'+rows[0].id,'PATCH',{password_hash: hash});
-    await db('hps_notifications','POST',{
-      user_id: rows[0].id, title: 'Password Reset',
-      message: 'Your temporary password is: '+tmpPass+'. Log in and change it immediately from your profile page.'
+    // Generate a single-use, time-limited reset token server-side (no password is created or shown here)
+    var genRes = await fetch('https://kzojxmhveaxpvpwvwxcq.supabase.co/functions/v1/password-reset-generate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'apikey': SUPA_KEY, 'Authorization': 'Bearer ' + SUPA_KEY },
+      body: JSON.stringify({ userId: rows[0].id, email: email })
     });
-    document.getElementById('pwr-tmppass').textContent = tmpPass;
+    var genData = await genRes.json();
+    if (!genData || !genData.link) throw new Error('Could not generate reset link. Please try again.');
     document.getElementById('pwr-form').classList.add('hidden');
     document.getElementById('pwr-success').classList.remove('hidden');
-    // Send email with temp password
-    emailPasswordReset(email, tmpPass).catch(function(){});
+    // Email the reset link (never the password itself)
+    emailPasswordReset(email, genData.link).catch(function(){});
   } catch(err) { showAl('pwr-alert', err.message, 'e'); }
-  finally { btn.textContent = 'Reset My Password'; btn.disabled = false; }
+  finally { btn.textContent = 'Send Reset Link'; btn.disabled = false; }
+}
+
+async function doSetNewPassword(btn) {
+  var p1 = document.getElementById('spw-pass1').value;
+  var p2 = document.getElementById('spw-pass2').value;
+  if (!p1 || p1.length < 8) { showAl('spw-alert','Password must be at least 8 characters.','e'); return; }
+  if (p1 !== p2) { showAl('spw-alert','Passwords do not match.','e'); return; }
+  if (!btn) btn = document.querySelector('#set-pwd-modal .btn-p');
+  btn.textContent = 'Updating...'; btn.disabled = true;
+  try {
+    var hash = await sha256(p1);
+    var res = await fetch('https://kzojxmhveaxpvpwvwxcq.supabase.co/functions/v1/password-reset-complete', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'apikey': SUPA_KEY, 'Authorization': 'Bearer ' + SUPA_KEY },
+      body: JSON.stringify({ token: window._hpsResetToken, newPasswordHash: hash })
+    });
+    var data = await res.json();
+    if (!data || !data.success) throw new Error((data && data.error) || 'Could not update password. The link may have expired.');
+    document.getElementById('spw-form').classList.add('hidden');
+    document.getElementById('spw-success').classList.remove('hidden');
+  } catch(err) { showAl('spw-alert', err.message, 'e'); }
+  finally { btn.textContent = 'Set New Password'; btn.disabled = false; }
 }
 
 // ================================================================
@@ -7354,16 +7432,16 @@ async function emailPaymentConfirmed(parentEmail, parentName, amount, month) {
   );
 }
 
-async function emailPasswordReset(userEmail, tmpPass) {
+async function emailPasswordReset(userEmail, resetLink) {
   await sendEmail(
     userEmail,
-    'Your HPS Temporary Password',
+    'Reset Your HPS Password',
     emailTpl(
-      'Password Reset',
-      'A temporary password has been generated for your Home Prep School account.<br><br>' +
-      '<strong>Temporary Password:</strong> <span style="background:#FFF5C0;padding:3px 10px 8px;border-radius:4px;font-family:monospace;font-size:13px;">'+tmpPass+'</span><br><br>' +
-      'This password is valid immediately. Log in and go to your Profile page to set a permanent password.',
-      'Log In Now', 'https://homeprepschool.com'
+      'Password Reset Requested',
+      'We received a request to reset the password for your Home Prep School account.<br><br>' +
+      'Click the button below to set a new password. This link is valid for <strong>30 minutes</strong> and can only be used once.<br><br>' +
+      'If you did not request this, you can safely ignore this email — your password will not be changed.',
+      'Set New Password', resetLink
     )
   );
 }
