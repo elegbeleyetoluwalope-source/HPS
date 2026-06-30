@@ -821,7 +821,7 @@ var SUPA_URL = 'https://kzojxmhveaxpvpwvwxcq.supabase.co';
   var magic = params.get('magic');
   if (!magic) return;
   window.history.replaceState({}, '', window.location.pathname + window.location.hash);
-  fetch('https://324bb07f-eed6-4467-a144-57ad9cf21a69-00-1mdm06dz30dr7.janeway.replit.dev/api/magic-link/verify?token=' + encodeURIComponent(magic))
+  fetch('https://283d104c-5a28-4a1c-9e45-e179d0599459-00-1kj4sf8pkd7es.spock.replit.dev/api/magic-link/verify?token=' + encodeURIComponent(magic))
     .then(function(r) { return r.json(); })
     .then(function(data) {
       if (data && data.userId) {
@@ -3073,8 +3073,8 @@ async function assignTutor(tutorId, tutorName, feeInputId) {
         label + '</a>';
     }
 
-    var feeStr = '&#8358;' + monthlyFee.toLocaleString();
-    // Parent WhatsApp message
+    var feeStr = '₦' + monthlyFee.toLocaleString();
+    // Parent WhatsApp message — no fee mentioned, they'll see it in their portal
     var parentFirstName = (parUser && parUser[0]) ? parUser[0].full_name.split(' ')[0] : 'Parent';
     var parentPhone = '';
     if (parUser && parUser[0] && parUser[0].phone) {
@@ -3082,22 +3082,21 @@ async function assignTutor(tutorId, tutorName, feeInputId) {
       if (parentPhone.startsWith('0')) parentPhone = '234' + parentPhone.slice(1);
     }
     var parentMsg =
-      'Hello ' + parentFirstName + '! &#128075;\n\n' +
-      'Great news! We have assigned a tutor to your request on *Home Prep School*.\n\n' +
-      '&#128104;&#127979; *Tutor:* ' + tutorName + '\n' +
-      '&#128176; *Monthly Fee:* ' + feeStr + '/month\n\n' +
-      'Please log in to your parent portal to confirm your tutor and get started.\n\n' +
-      '&#127760; Portal: https://homeprepschool.com\n\n' +
-      'If you have any questions, feel free to reach out. &#128522;';
+      'Hello ' + parentFirstName + ',\n\n' +
+      'We are pleased to let you know that a tutor has been assigned to your request on Home Prep School.\n\n' +
+      'Tutor: ' + tutorName + '\n\n' +
+      'Please log in to your parent portal to view the full details and confirm your tutor.\n\n' +
+      'Portal: https://homeprepschool.com\n\n' +
+      'If you have any questions, feel free to reach out.';
 
     // Tutor WhatsApp message
     var tutorFirstName = tutorName.split(' ')[0];
     var tutorMsg =
-      'Hello ' + tutorFirstName + '! &#128075;\n\n' +
-      'You have been assigned to a new client on *Home Prep School*. &#127881;\n\n' +
-      '&#128176; *Your monthly fee:* ' + feeStr + '/month\n\n' +
+      'Hello ' + tutorFirstName + ',\n\n' +
+      'You have been assigned to a new client on Home Prep School.\n\n' +
+      'Monthly fee: ' + feeStr + '/month\n\n' +
       'Please log in to your tutor portal to view the client details and prepare for your first session.\n\n' +
-      '&#127760; Portal: https://homeprepschool.com\n\n' +
+      'Portal: https://homeprepschool.com\n\n' +
       'Welcome to your new engagement!';
 
     // Show modal with WhatsApp buttons
@@ -3379,7 +3378,7 @@ function emailTpl(heading, bodyHtml, btnText, btnUrl) {
 async function sendEmail(toEmail, subject, htmlBody) {
   if (!toEmail) return;
   try {
-    var res = await fetch('https://324bb07f-eed6-4467-a144-57ad9cf21a69-00-1mdm06dz30dr7.janeway.replit.dev/api/send-email', {
+    var res = await fetch('https://283d104c-5a28-4a1c-9e45-e179d0599459-00-1kj4sf8pkd7es.spock.replit.dev/api/send-email', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ to: toEmail, subject: subject, html: htmlBody })
@@ -3393,7 +3392,7 @@ async function sendEmail(toEmail, subject, htmlBody) {
 
 async function generateMagicLink(userId, email, role, fullName) {
   try {
-    var res = await fetch('https://324bb07f-eed6-4467-a144-57ad9cf21a69-00-1mdm06dz30dr7.janeway.replit.dev/api/magic-link/generate', {
+    var res = await fetch('https://283d104c-5a28-4a1c-9e45-e179d0599459-00-1kj4sf8pkd7es.spock.replit.dev/api/magic-link/generate', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ userId: String(userId), email: email, role: role, fullName: fullName })
