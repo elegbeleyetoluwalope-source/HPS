@@ -4424,7 +4424,10 @@ if(typeof window.__cfDecodeEmail === 'undefined'){window.__cfDecodeEmail=functio
   if (!magic) return;
   // Remove token from URL immediately
   window.history.replaceState({}, '', window.location.pathname + window.location.hash);
-  fetch('https://kzojxmhveaxpvpwvwxcq.supabase.co/functions/v1/magic-link-verify?token=' + encodeURIComponent(magic))
+  var _hpsAnonKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt6b2p4bWh2ZWF4cHZwd3Z3eGNxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzUyNDAxNjIsImV4cCI6MjA5MDgxNjE2Mn0.5F7IyIccF4MFQcFfldi3C5MwiwE6fIEXqH_H4_G5qBM';
+  fetch('https://kzojxmhveaxpvpwvwxcq.supabase.co/functions/v1/magic-link-verify?token=' + encodeURIComponent(magic), {
+    headers: { 'apikey': _hpsAnonKey, 'Authorization': 'Bearer ' + _hpsAnonKey }
+  })
     .then(function(r) { return r.json(); })
     .then(function(data) {
       if (data && data.userId) {
@@ -7274,7 +7277,11 @@ async function sendEmail(toEmail, subject, htmlBody) {
   try {
     var res = await fetch('https://kzojxmhveaxpvpwvwxcq.supabase.co/functions/v1/send-email', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        'apikey': SUPA_KEY,
+        'Authorization': 'Bearer ' + SUPA_KEY
+      },
       body: JSON.stringify({ to: toEmail, subject: subject, html: htmlBody })
     });
     var data = await res.json();
@@ -7289,7 +7296,11 @@ async function generateMagicLink(userId, email, role, fullName) {
   try {
     var res = await fetch('https://kzojxmhveaxpvpwvwxcq.supabase.co/functions/v1/magic-link-generate', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        'apikey': SUPA_KEY,
+        'Authorization': 'Bearer ' + SUPA_KEY
+      },
       body: JSON.stringify({ userId: String(userId), email: email, role: role, fullName: fullName })
     });
     var data = await res.json();
