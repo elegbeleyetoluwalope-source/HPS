@@ -821,7 +821,10 @@ var SUPA_URL = 'https://kzojxmhveaxpvpwvwxcq.supabase.co';
   var magic = params.get('magic');
   if (!magic) return;
   window.history.replaceState({}, '', window.location.pathname + window.location.hash);
-  fetch('https://283d104c-5a28-4a1c-9e45-e179d0599459-00-1kj4sf8pkd7es.spock.replit.dev/api/magic-link/verify?token=' + encodeURIComponent(magic))
+  var _hpsAnonKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt6b2p4bWh2ZWF4cHZwd3Z3eGNxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzUyNDAxNjIsImV4cCI6MjA5MDgxNjE2Mn0.5F7IyIccF4MFQcFfldi3C5MwiwE6fIEXqH_H4_G5qBM';
+  fetch('https://kzojxmhveaxpvpwvwxcq.supabase.co/functions/v1/magic-link-verify?token=' + encodeURIComponent(magic), {
+    headers: { 'apikey': _hpsAnonKey, 'Authorization': 'Bearer ' + _hpsAnonKey }
+  })
     .then(function(r) { return r.json(); })
     .then(function(data) {
       if (data && data.userId) {
@@ -3060,6 +3063,11 @@ async function assignTutor(tutorId, tutorName, feeInputId) {
     if (tutorFull && tutorFull.length>0) {
       if (tutorFull[0].user_id) {
         await db('hps_notifications','POST',{ user_id:tutorFull[0].user_id, title:'New Client Assigned', message:'You have been assigned to a new client at &#8358;'+monthlyFee.toLocaleString()+'/month. Log in to view details.' });
+        var tutorUser = await db('hps_users','GET',null,'id=eq.'+tutorFull[0].user_id+'&select=email');
+        if (tutorUser && tutorUser[0] && tutorUser[0].email) {
+          var tutorFeeStr = '&#8358;' + monthlyFee.toLocaleString();
+          emailNewClientAssigned(tutorUser[0].email, tutorName, tutorFeeStr).catch(function(){});
+        }
       }
       tutorPhone = (tutorFull[0].phone||'').replace(/[^0-9]/g,'');
       if (tutorPhone.startsWith('0')) tutorPhone = '234' + tutorPhone.slice(1);
@@ -3378,9 +3386,13 @@ function emailTpl(heading, bodyHtml, btnText, btnUrl) {
 async function sendEmail(toEmail, subject, htmlBody) {
   if (!toEmail) return;
   try {
-    var res = await fetch('https://283d104c-5a28-4a1c-9e45-e179d0599459-00-1kj4sf8pkd7es.spock.replit.dev/api/send-email', {
+    var res = await fetch('https://kzojxmhveaxpvpwvwxcq.supabase.co/functions/v1/send-email', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        'apikey': SUPA_KEY,
+        'Authorization': 'Bearer ' + SUPA_KEY
+      },
       body: JSON.stringify({ to: toEmail, subject: subject, html: htmlBody })
     });
     var data = await res.json();
@@ -3392,9 +3404,13 @@ async function sendEmail(toEmail, subject, htmlBody) {
 
 async function generateMagicLink(userId, email, role, fullName) {
   try {
-    var res = await fetch('https://283d104c-5a28-4a1c-9e45-e179d0599459-00-1kj4sf8pkd7es.spock.replit.dev/api/magic-link/generate', {
+    var res = await fetch('https://kzojxmhveaxpvpwvwxcq.supabase.co/functions/v1/magic-link-generate', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        'apikey': SUPA_KEY,
+        'Authorization': 'Bearer ' + SUPA_KEY
+      },
       body: JSON.stringify({ userId: String(userId), email: email, role: role, fullName: fullName })
     });
     var data = await res.json();
@@ -3420,6 +3436,14 @@ async function emailTutorAssigned(parentEmail, parentName, tutorName) {
       'We have assigned <strong>'+tutorName+'</strong> to your tutoring request.<br><br>' +
       'Please log in to your parent portal to view the tutor profile and confirm the engagement.',
       'View My Tutor', 'https://homeprepschool.com'));
+}
+
+async function emailNewClientAssigned(tutorEmail, tutorName, feeStr) {
+  await sendEmail(tutorEmail, 'You Have Been Assigned a New Client',
+    emailTpl('Great news, '+tutorName.split(' ')[0]+'!',
+      'You have been assigned to a new client at <strong>'+feeStr+'/month</strong>.<br><br>' +
+      'Please log in to your tutor portal to view the client details.',
+      'View My Portal', 'https://homeprepschool.com'));
 }
 
 async function emailPaymentConfirmed(parentEmail, parentName, amount, month) {
