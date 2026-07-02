@@ -1517,7 +1517,10 @@ var SUPA_URL = 'https://kzojxmhveaxpvpwvwxcq.supabase.co';
   var magic = params.get('magic');
   if (!magic) return;
   window.history.replaceState({}, '', window.location.pathname + window.location.hash);
-  fetch('https://324bb07f-eed6-4467-a144-57ad9cf21a69-00-1mdm06dz30dr7.janeway.replit.dev/api/magic-link/verify?token=' + encodeURIComponent(magic))
+  var _hpsAnonKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt6b2p4bWh2ZWF4cHZwd3Z3eGNxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzUyNDAxNjIsImV4cCI6MjA5MDgxNjE2Mn0.5F7IyIccF4MFQcFfldi3C5MwiwE6fIEXqH_H4_G5qBM';
+  fetch('https://kzojxmhveaxpvpwvwxcq.supabase.co/functions/v1/magic-link-verify?token=' + encodeURIComponent(magic), {
+    headers: { 'apikey': _hpsAnonKey, 'Authorization': 'Bearer ' + _hpsAnonKey }
+  })
     .then(function(r) { return r.json(); })
     .then(function(data) {
       if (data && data.userId) {
@@ -1879,9 +1882,13 @@ function emailTpl(heading, bodyHtml, btnText, btnUrl) {
 async function sendEmail(toEmail, subject, htmlBody) {
   if (!toEmail) return;
   try {
-    var res = await fetch('https://324bb07f-eed6-4467-a144-57ad9cf21a69-00-1mdm06dz30dr7.janeway.replit.dev/api/send-email', {
+    var res = await fetch('https://kzojxmhveaxpvpwvwxcq.supabase.co/functions/v1/send-email', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        'apikey': SUPA_KEY,
+        'Authorization': 'Bearer ' + SUPA_KEY
+      },
       body: JSON.stringify({ to: toEmail, subject: subject, html: htmlBody })
     });
     var data = await res.json();
@@ -1893,9 +1900,13 @@ async function sendEmail(toEmail, subject, htmlBody) {
 
 async function generateMagicLink(userId, email, role, fullName) {
   try {
-    var res = await fetch('https://324bb07f-eed6-4467-a144-57ad9cf21a69-00-1mdm06dz30dr7.janeway.replit.dev/api/magic-link/generate', {
+    var res = await fetch('https://kzojxmhveaxpvpwvwxcq.supabase.co/functions/v1/magic-link-generate', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        'apikey': SUPA_KEY,
+        'Authorization': 'Bearer ' + SUPA_KEY
+      },
       body: JSON.stringify({ userId: String(userId), email: email, role: role, fullName: fullName })
     });
     var data = await res.json();
