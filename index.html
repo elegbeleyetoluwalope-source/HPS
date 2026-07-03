@@ -1211,18 +1211,18 @@ nav.scrolled .nav-globe-btn:hover{
   margin-bottom:32px;line-height:1.65;font-family:var(--fb);
 }
 .rsm-cards{
-  display:grid;grid-template-columns:1fr 1fr;gap:12px;
+  display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px;
   margin-bottom:16px;
 }
-@media(max-width:380px){.rsm-cards{grid-template-columns:1fr;}}
+@media(max-width:320px){.rsm-cards{grid-template-columns:1fr;}}
 .rsm-card{
   position:relative;
-  padding:22px 18px;
-  border-radius:18px;
+  padding:18px 10px;
+  border-radius:16px;
   border:1.5px solid rgba(255,255,255,.1);
   cursor:pointer;
   text-decoration:none;
-  display:flex;flex-direction:column;align-items:center;gap:10px;
+  display:flex;flex-direction:column;align-items:center;gap:8px;
   text-align:center;
   overflow:hidden;
   transform-style:preserve-3d;
@@ -1234,7 +1234,7 @@ nav.scrolled .nav-globe-btn:hover{
   position:absolute;inset:0;
   background:linear-gradient(145deg,rgba(255,255,255,.07) 0%,transparent 60%);
   pointer-events:none;
-  border-radius:18px;
+  border-radius:16px;
 }
 .rsm-card:hover{
   transform:perspective(600px) translateZ(16px) translateY(-4px);
@@ -1255,34 +1255,47 @@ nav.scrolled .nav-globe-btn:hover{
   border-color:rgba(255,50,50,.5);
   box-shadow:0 16px 48px rgba(200,0,0,.25);
 }
-.rsm-card-flag{font-size:36px;line-height:1;filter:drop-shadow(0 4px 12px rgba(0,0,0,.4));}
+.rsm-card-flag{font-size:28px;line-height:1;filter:drop-shadow(0 4px 12px rgba(0,0,0,.4));}
 .rsm-card-name{
-  font-size:15px;font-weight:800;letter-spacing:.01em;
+  font-size:13px;font-weight:800;letter-spacing:.01em;
   color:#fff;font-family:var(--fb);
 }
-.rsm-card-sub{font-size:11px;color:rgba(255,255,255,.55);line-height:1.4;}
+.rsm-card-sub{font-size:9.5px;color:rgba(255,255,255,.55);line-height:1.35;}
 .rsm-card-arrow{
-  width:28px;height:28px;border-radius:50%;
+  width:24px;height:24px;border-radius:50%;
   background:rgba(255,255,255,.1);
   display:flex;align-items:center;justify-content:center;
   transition:background .2s, transform .2s;
-  margin-top:2px;
+  margin-top:1px;
 }
 .rsm-card:hover .rsm-card-arrow{
   background:rgba(255,255,255,.2);
   transform:translateX(3px);
 }
-.rsm-card-arrow svg{width:12px;height:12px;stroke:#fff;fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;}
+.rsm-card-arrow svg{width:11px;height:11px;stroke:#fff;fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;}
 
 /* Pulse animation on cards */
 .rsm-card-ken::before{
-  content:'';position:absolute;inset:0;border-radius:18px;
+  content:'';position:absolute;inset:0;border-radius:16px;
   background:radial-gradient(ellipse at 50% 0%,rgba(0,220,0,.12),transparent 60%);
   pointer-events:none;
 }
 .rsm-card-uga::before{
-  content:'';position:absolute;inset:0;border-radius:18px;
+  content:'';position:absolute;inset:0;border-radius:16px;
   background:radial-gradient(ellipse at 50% 0%,rgba(255,80,80,.12),transparent 60%);
+  pointer-events:none;
+}
+.rsm-card-ng{
+  background:linear-gradient(145deg,rgba(212,168,0,.22),rgba(120,90,0,.3));
+  border-color:rgba(212,168,0,.35);
+}
+.rsm-card-ng:hover{
+  border-color:rgba(255,210,60,.55);
+  box-shadow:0 16px 48px rgba(212,168,0,.25);
+}
+.rsm-card-ng::before{
+  content:'';position:absolute;inset:0;border-radius:16px;
+  background:radial-gradient(ellipse at 50% 0%,rgba(255,210,60,.14),transparent 60%);
   pointer-events:none;
 }
 
@@ -1980,6 +1993,8 @@ nav.scrolled .nav-globe-btn:hover{
 @media(max-width:520px){
   .mbox{padding:28px 16px!important;border-radius:22px!important;}
   .fl-input{font-size:16px!important;} /* prevent iOS zoom */
+  #region-select-modal{padding:12px!important;}
+  .rsm-box{padding:32px 16px 28px!important;}
 }
 
 /* ── ENHANCED REGION SELECT MODAL ── */
@@ -2010,6 +2025,7 @@ nav.scrolled .nav-globe-btn:hover{
 }
 .rsm-card-ken:hover{box-shadow:0 20px 56px rgba(0,120,0,.35)!important;}
 .rsm-card-uga:hover{box-shadow:0 20px 56px rgba(180,0,0,.35)!important;}
+.rsm-card-ng:hover{box-shadow:0 20px 56px rgba(212,168,0,.35)!important;}
 
 /* rsm particles gold tint */
 .rsm-particle{background:var(--yellow)!important;}
@@ -3367,11 +3383,15 @@ nav.scrolled .nav-globe-btn:hover{
           <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
         </div>
       </a>
+      <a href="#" class="rsm-card rsm-card-ng" id="rsm-ng" onclick="closeRegionSelect();openAuth('register');return false;">
+        <span class="rsm-card-flag"><img src="https://flagcdn.com/ng.svg" alt="NG" style="width:1.35em;height:1em;object-fit:cover;border-radius:2px;vertical-align:-0.15em;display:inline-block;box-shadow:0 0 0 1px rgba(0,0,0,.08);"></span>
+        <div class="rsm-card-name">Nigeria</div>
+        <div class="rsm-card-sub">International<br>&amp; other regions</div>
+        <div class="rsm-card-arrow">
+          <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+        </div>
+      </a>
     </div>
-    <button class="rsm-continue" onclick="closeRegionSelect();openAuth('register')">
-      <span style="font-size:15px;line-height:1;"><img src="https://flagcdn.com/ng.svg" alt="NG" style="width:1.35em;height:1em;object-fit:cover;border-radius:2px;vertical-align:-0.15em;display:inline-block;box-shadow:0 0 0 1px rgba(0,0,0,.08);"></span>
-      Continue with International / Nigeria / Other
-    </button>
     <p style="font-size:11px;color:rgba(255,255,255,.3);text-align:center;margin-top:14px;font-family:var(--fb);">
       You can always change this later in your account settings.
     </p>
