@@ -1156,6 +1156,7 @@ tr:hover td{background:var(--g50);}
       <div style="width:52px;height:52px;border-radius:50%;background:rgba(212,168,0,.14);border:1px solid rgba(212,168,0,.3);display:flex;align-items:center;justify-content:center;margin:0 auto 18px;font-size:22px;font-weight:700;color:var(--yellow);">&#10003;</div>
       <div style="font-family:var(--fd);font-size:1.3rem;font-weight:700;margin-bottom:10px;color:#fffdf4;">Account Created!</div>
       <p style="font-size:13px;color:rgba(255,255,255,.45);line-height:1.8;">Welcome to Home Prep School Uganda. Please sign in with your new credentials to access your portal.</p>
+      <p style="font-size:12.5px;color:rgba(212,168,0,.85);line-height:1.7;margin-top:10px;">We've also emailed you a one-click login link — check your inbox (and spam folder) for a message from Home Prep School Uganda.</p>
       <button class="btn btn-p" style="margin-top:20px;width:100%;padding:14px;" onclick="goToLoginAfterReg()">Sign In to My Portal &rarr;</button>
     </div>
   </div>
@@ -1707,8 +1708,11 @@ async function doRegister() {
     generateMagicLink(user.id, user.email, 'parent', user.full_name).then(function(magicLink) {
       return sendEmail(user.email, 'Welcome to Home Prep School Uganda!',
         emailTpl('Welcome, ' + fname + '!',
-          'Your Home Prep School Uganda account has been created.<br><br>' +
-          'Click below to go straight to your portal — <strong>this link works once only</strong>.<br><br>' +
+          'Your Home Prep School Uganda parent account has been created successfully.<br><br>' +
+          'Click the button below to go straight to your portal — <strong>this link works once only</strong>:<br><br>' +
+          '&bull; Submit a tutor request<br>' +
+          '&bull; Add your children&#39;s details<br>' +
+          '&bull; Track sessions and payments<br><br>' +
           'Login email: <strong>' + email + '</strong>',
           'Go to My Portal', magicLink));
     }).catch(function(){});
@@ -1773,12 +1777,12 @@ async function generateMagicLink(userId, email, role, fullName) {
         'apikey': SUPA_KEY,
         'Authorization': 'Bearer ' + SUPA_KEY
       },
-      body: JSON.stringify({ userId: String(userId), email: email, role: role, fullName: fullName })
+      body: JSON.stringify({ userId: String(userId), email: email, role: role, fullName: fullName, portal: 'ug' })
     });
     var data = await res.json();
-    return data.link || 'https://homeprepschool.com';
+    return data.link || 'https://homeprepschool.com/ug/';
   } catch(e) {
-    return 'https://homeprepschool.com';
+    return 'https://homeprepschool.com/ug/';
   }
 }
 
