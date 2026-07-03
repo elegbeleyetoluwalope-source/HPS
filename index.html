@@ -3322,6 +3322,7 @@ nav.scrolled .nav-globe-btn:hover{
         <div style="width:52px;height:52px;border-radius:50%;background:rgba(212,168,0,.14);border:1px solid rgba(212,168,0,.3);display:flex;align-items:center;justify-content:center;margin:0 auto 18px;font-size:22px;font-weight:700;color:var(--yellow);">&#10003;</div>
         <div style="font-family:var(--fd);font-size:1.3rem;font-weight:700;margin-bottom:10px;color:#fffdf4;">Account Created!</div>
         <p style="font-size:13px;color:rgba(255,255,255,.45);line-height:1.8;">Welcome to Home Prep School. Please sign in with your new credentials to access your portal.</p>
+        <p style="font-size:12.5px;color:rgba(212,168,0,.85);line-height:1.7;margin-top:10px;">We've also emailed you a one-click login link — check your inbox (and spam folder) for a message from Home Prep School.</p>
         <button class="auth-btn-primary" style="margin-top:20px;max-width:260px;margin-left:auto;margin-right:auto;" onclick="goToLoginAfterReg()">
           <span>Sign In to My Portal</span>
           <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
@@ -7301,13 +7302,13 @@ async function generateMagicLink(userId, email, role, fullName) {
         'apikey': SUPA_KEY,
         'Authorization': 'Bearer ' + SUPA_KEY
       },
-      body: JSON.stringify({ userId: String(userId), email: email, role: role, fullName: fullName })
+      body: JSON.stringify({ userId: String(userId), email: email, role: role, fullName: fullName, portal: 'ng' })
     });
     var data = await res.json();
-    return data.link || 'https://homeprepschool.com';
+    return data.link || 'https://homeprepschool.com/';
   } catch(e) {
     console.warn('Magic link generation failed:', e.message);
-    return 'https://homeprepschool.com';
+    return 'https://homeprepschool.com/';
   }
 }
 
