@@ -4571,8 +4571,26 @@ document.addEventListener('DOMContentLoaded', function() {
         currentUser = rows[0];
         currentSession = storedSession;
         localStorage.setItem('hps_user', JSON.stringify(currentUser));
-        showPortal(currentUser.role);
-        hpsHideLoader();
+        if (currentUser.role === 'parent') {
+          fetch(SUPA_URL + '/rest/v1/hps_parents?user_id=eq.' + currentUser.id + '&select=country_code&limit=1', { headers: { 'apikey': SUPA_KEY, 'Authorization': 'Bearer ' + SUPA_KEY } })
+            .then(function(r2){ return r2.ok ? r2.json() : []; })
+            .then(function(prows){
+              var homeCode = (prows && prows.length && prows[0].country_code) ? prows[0].country_code.toLowerCase() : '';
+              if (homeCode === 'ke' || homeCode === 'ug') {
+                localStorage.removeItem('hps_session'); localStorage.removeItem('hps_user');
+                generateMagicLink(currentUser.id, currentUser.email, 'parent', currentUser.full_name, homeCode).then(function(redirLink){
+                  window.location.href = redirLink;
+                });
+                return;
+              }
+              showPortal(currentUser.role);
+              hpsHideLoader();
+            })
+            .catch(function(){ showPortal(currentUser.role); hpsHideLoader(); });
+        } else {
+          showPortal(currentUser.role);
+          hpsHideLoader();
+        }
       } else {
         // Session invalid — restore landing
         localStorage.removeItem('hps_session'); localStorage.removeItem('hps_user');
@@ -4925,6 +4943,17 @@ async function handleLogin(btn) {
   try {
     var user = await loginUser(email, pass);
     if (user.role === 'admin') throw new Error('Incorrect email or password.');
+    if (user.role === 'parent') {
+      var parents = await db('hps_parents', 'GET', null, 'user_id=eq.' + user.id + '&select=id,country_code&limit=1');
+      var homeCode = (parents && parents.length && parents[0].country_code) ? parents[0].country_code.toLowerCase() : '';
+      if (homeCode === 'ke' || homeCode === 'ug') {
+        localStorage.removeItem('hps_session'); localStorage.removeItem('hps_user');
+        showAl('auth-alert', 'This account belongs to the Home Prep School ' + (homeCode === 'ke' ? 'Kenya' : 'Uganda') + ' portal. Redirecting you there now…', 's');
+        var redirLink = await generateMagicLink(user.id, user.email, 'parent', user.full_name, homeCode);
+        setTimeout(function(){ window.location.href = redirLink; }, 900);
+        return;
+      }
+    }
     showPortal(user.role);
     closeAuth();
   } catch(err) { showAl('auth-alert', err.message, 'e'); }
@@ -7293,7 +7322,7 @@ async function sendEmail(toEmail, subject, htmlBody) {
 }
 
 // ---- Magic link helper ----
-async function generateMagicLink(userId, email, role, fullName) {
+async function generateMagicLink(userId, email, role, fullName, portal) {
   try {
     var res = await fetch('https://kzojxmhveaxpvpwvwxcq.supabase.co/functions/v1/magic-link-generate', {
       method: 'POST',
@@ -7302,7 +7331,7 @@ async function generateMagicLink(userId, email, role, fullName) {
         'apikey': SUPA_KEY,
         'Authorization': 'Bearer ' + SUPA_KEY
       },
-      body: JSON.stringify({ userId: String(userId), email: email, role: role, fullName: fullName, portal: 'ng' })
+      body: JSON.stringify({ userId: String(userId), email: email, role: role, fullName: fullName, portal: portal || 'ng' })
     });
     var data = await res.json();
     return data.link || 'https://homeprepschool.com/';
