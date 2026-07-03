@@ -1645,8 +1645,15 @@ async function doLogin() {
     var parents = await db('hps_parents','GET',null,'user_id=eq.'+user.id+'&select=id,country_code&limit=1');
     if (!parents || !parents.length) {
       await db('hps_parents','POST',{ user_id: user.id, state: '', country_code: 'ug', registration_path: 'ug' });
-    } else if (parents[0].country_code !== 'ug') {
-      await db('hps_parents?user_id=eq.'+user.id,'PATCH',{ country_code: 'ug' }).catch(function(){});
+    } else if (parents[0].country_code && parents[0].country_code.toLowerCase() !== 'ug') {
+      // This account belongs to a different country portal — send them there instead of
+      // logging them in here or reassigning their account to Uganda.
+      var homeCode = parents[0].country_code.toLowerCase();
+      var homePortal = (homeCode === 'ke') ? 'ke' : 'ng';
+      showAuthAlert('This account belongs to a different Home Prep School portal. Redirecting you there now…','s');
+      var redirLink = await generateMagicLink(user.id, user.email, 'parent', user.full_name, homePortal);
+      setTimeout(function(){ window.location.href = redirLink; }, 900);
+      return;
     }
     await db('hps_users?id=eq.'+user.id,'PATCH',{ last_login: new Date().toISOString() }).catch(function(){});
     currentUser = user;
@@ -1768,7 +1775,7 @@ async function sendEmail(toEmail, subject, htmlBody) {
   }
 }
 
-async function generateMagicLink(userId, email, role, fullName) {
+async function generateMagicLink(userId, email, role, fullName, portal) {
   try {
     var res = await fetch('https://kzojxmhveaxpvpwvwxcq.supabase.co/functions/v1/magic-link-generate', {
       method: 'POST',
@@ -1777,7 +1784,7 @@ async function generateMagicLink(userId, email, role, fullName) {
         'apikey': SUPA_KEY,
         'Authorization': 'Bearer ' + SUPA_KEY
       },
-      body: JSON.stringify({ userId: String(userId), email: email, role: role, fullName: fullName, portal: 'ug' })
+      body: JSON.stringify({ userId: String(userId), email: email, role: role, fullName: fullName, portal: portal || 'ug' })
     });
     var data = await res.json();
     return data.link || 'https://homeprepschool.com/ug/';
