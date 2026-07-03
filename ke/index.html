@@ -1235,6 +1235,7 @@ footer{background:linear-gradient(180deg,#0d0b06,#090704);border-top:1px solid r
       <div style="width:52px;height:52px;border-radius:50%;background:rgba(212,168,0,.14);border:1px solid rgba(212,168,0,.3);display:flex;align-items:center;justify-content:center;margin:0 auto 18px;font-size:22px;font-weight:700;color:var(--yellow);">&#10003;</div>
       <div style="font-family:var(--fd);font-size:1.3rem;font-weight:700;margin-bottom:10px;color:#fffdf4;">Account Created!</div>
       <p style="font-size:13px;color:rgba(255,255,255,.45);line-height:1.8;">Welcome to Home Prep School Kenya. Please sign in with your new credentials to access your portal.</p>
+      <p style="font-size:12.5px;color:rgba(212,168,0,.85);line-height:1.7;margin-top:10px;">We've also emailed you a one-click login link — check your inbox (and spam folder) for a message from Home Prep School Kenya.</p>
       <button class="btn btn-p" style="margin-top:20px;width:100%;padding:14px;" onclick="goToLoginAfterReg()">Sign In to My Portal &rarr;</button>
     </div>
   </div>
@@ -1841,7 +1842,7 @@ async function doRegister() {
     }).catch(function(){});
     // Welcome email with magic link
     generateMagicLink(user.id, user.email, 'parent', user.full_name).then(function(magicLink) {
-      return sendEmail(user.email, 'Welcome to Home Prep School Kenya!', emailTpl('Welcome, '+fname+'!','Your Kenya account is ready. Click below to go to your portal — <strong>this link works once only</strong>.<br><br>Login email: <strong>'+email+'</strong>','Go to My Portal',magicLink));
+      return sendEmail(user.email, 'Welcome to Home Prep School Kenya!', emailTpl('Welcome, '+fname+'!','Your Home Prep School Kenya parent account has been created successfully.<br><br>Click the button below to go straight to your portal — <strong>this link works once only</strong>:<br><br>&bull; Submit a tutor request<br>&bull; Add your children&#39;s details<br>&bull; Track sessions and payments<br><br>Login email: <strong>'+email+'</strong>','Go to My Portal',magicLink));
     }).catch(function(){});
     // Show Registration Successful screen
     document.getElementById('form-register').classList.add('hidden');
@@ -1907,12 +1908,12 @@ async function generateMagicLink(userId, email, role, fullName) {
         'apikey': SUPA_KEY,
         'Authorization': 'Bearer ' + SUPA_KEY
       },
-      body: JSON.stringify({ userId: String(userId), email: email, role: role, fullName: fullName })
+      body: JSON.stringify({ userId: String(userId), email: email, role: role, fullName: fullName, portal: 'ke' })
     });
     var data = await res.json();
-    return data.link || 'https://homeprepschool.com';
+    return data.link || 'https://homeprepschool.com/ke/';
   } catch(e) {
-    return 'https://homeprepschool.com';
+    return 'https://homeprepschool.com/ke/';
   }
 }
 
