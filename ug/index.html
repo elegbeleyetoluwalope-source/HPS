@@ -1654,8 +1654,7 @@ async function doLogin() {
   if (!email || !pass) { showAuthAlert('Please enter your email and password.','e'); return; }
   try {
     var hash = await sha256(pass);
-    var rows = await db('hps_users','GET',null,
-      'email=eq.'+encodeURIComponent(email)+'&password_hash=eq.'+encodeURIComponent(hash)+'&is_active=eq.true&select=id,email,role,full_name,phone&limit=1');
+    var rows = await db('rpc/hps_login','POST',{ p_email: email, p_password_hash: hash });
     if (!rows || !rows.length) { showAuthAlert('Incorrect email or password.','e'); return; }
     var user = rows[0];
     if (user.role !== 'parent') { showAuthAlert('This portal is for parents only.','e'); return; }
