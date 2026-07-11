@@ -1004,10 +1004,7 @@ document.addEventListener('DOMContentLoaded', function() {
 // ---- Auth ----
 async function loginUser(email, pass) {
   var hash = await sha256(pass);
-  var rows = await db('hps_users', 'GET', null,
-    'email=eq.' + encodeURIComponent(email) +
-    '&password_hash=eq.' + encodeURIComponent(hash) +
-    '&is_active=eq.true&select=id,email,role,full_name,phone');
+  var rows = await db('rpc/hps_login', 'POST', { p_email: email, p_password_hash: hash });
   if (!rows || rows.length === 0) throw new Error('Incorrect email or password.');
   var user = rows[0];
   await db('hps_users?id=eq.' + user.id, 'PATCH', { last_login: new Date().toISOString() });
@@ -1180,8 +1177,8 @@ async function changePassword() {
   var btn = document.getElementById('chg-btn'); btn.textContent = 'Saving...'; btn.disabled = true;
   try {
     var oldHash = await sha256(oldPass);
-    var check = await db('hps_users','GET',null,'id=eq.'+currentUser.id+'&password_hash=eq.'+encodeURIComponent(oldHash)+'&select=id');
-    if (!check || check.length === 0) throw new Error('Current password is incorrect.');
+    var ok = await db('rpc/hps_verify_password','POST',{ p_user_id: currentUser.id, p_password_hash: oldHash });
+    if (!ok) throw new Error('Current password is incorrect.');
     var newHash = await sha256(newPass);
     await db('hps_users?id=eq.'+currentUser.id,'PATCH',{ password_hash: newHash });
     showAl('chg-alert','Password changed successfully!','s');
@@ -2162,7 +2159,7 @@ async function toggleTutorActive(tutorId, userId, makeActive, btn) {
     // Also update hps_tutors.status so the badge reflects the state correctly
     var newStatus = makeActive ? 'approved' : 'pending';
     await db('hps_tutors?id=eq.'+tutorId,'PATCH',{ status: newStatus });
-    if (userId) await db('hps_users?id=eq.'+userId,'PATCH',{ is_active: makeActive });
+    if (userId) await db('rpc/hps_set_user_active','POST',{ p_admin_user_id: currentUser.id, p_target_user_id: userId, p_active: makeActive });
     await loadAdminTutors();
     if (_tdmTutorId === tutorId) openTutorDetail(tutorId);
   } catch(err) {
@@ -2448,63 +2445,37 @@ async function confirmPayment(payId, totalAmt, btn) {
   if (tutorPayoutAmt < 0) { alert('Remittance cannot exceed the total payment amount.'); return; }
   btn.textContent='...'; btn.disabled=true;
   try {
-    // 1. Update the payment record with remittance breakdown
-    var pays = await db('hps_payments','GET',null,'id=eq.'+payId+'&select=parent_id,amount,month_covered,engagement_id');
-    await db('hps_payments?id=eq.'+payId,'PATCH',{
-      admin_confirmed: true,
-      confirmed_at: new Date().toISOString(),
-      confirmed_by: currentUser.id,
-      status: 'confirmed',
-      admin_remittance_amount: remAmt,
-      admin_commission_pct: remPct,
-      tutor_payout_amount: tutorPayoutAmt,
-      payout_created: true
+    // All writes (payment confirm, payout record, tutor pending_payout) happen
+    // server-side inside this SECURITY DEFINER function, which itself checks
+    // that currentUser.id belongs to an active admin before touching anything.
+    var result = await db('rpc/hps_confirm_payment','POST',{
+      p_admin_user_id: currentUser.id,
+      p_payment_id: payId,
+      p_remittance_amount: remAmt,
+      p_remittance_pct: remPct
     });
 
-    // 2. Get tutor_id from engagement
-    var tutorId = null;
-    if (pays && pays[0] && pays[0].engagement_id) {
-      var eng = await db('hps_engagements','GET',null,'id=eq.'+pays[0].engagement_id+'&select=tutor_id');
-      if (eng && eng[0]) tutorId = eng[0].tutor_id;
-    }
-
-    // 3. Create tutor payout record
-    if (tutorId) {
-      await db('hps_tutor_payouts','POST',{
-        tutor_id: tutorId,
-        payment_id: payId,
-        amount: tutorPayoutAmt,
-        month_covered: pays && pays[0] ? pays[0].month_covered : null,
-        status: 'pending'
-      });
-      // 4. Update tutor's pending_payout running total
-      var tutorRow = await db('hps_tutors','GET',null,'id=eq.'+tutorId+'&select=pending_payout');
-      if (tutorRow && tutorRow[0]) {
-        var newPending = (parseFloat(tutorRow[0].pending_payout)||0) + tutorPayoutAmt;
-        await db('hps_tutors?id=eq.'+tutorId,'PATCH',{ pending_payout: newPending });
-      }
-      // 5. Notify tutor in-app
-      var tutorUserRow = await db('hps_tutors','GET',null,'id=eq.'+tutorId+'&select=user_id,full_name');
+    // Notify tutor + parent using the details the RPC handed back
+    if (result && result.tutor_id) {
+      var tutorUserRow = await db('hps_tutors','GET',null,'id=eq.'+result.tutor_id+'&select=user_id');
       if (tutorUserRow && tutorUserRow[0] && tutorUserRow[0].user_id) {
         db('hps_notifications','POST',{
           user_id: tutorUserRow[0].user_id,
           title: 'Earnings Update',
-          message: 'A payment of '+money(tutorPayoutAmt)+' has been allocated to you for '+(pays&&pays[0]?pays[0].month_covered:'this month')+'. Awaiting processing.'
+          message: 'A payment of '+money(result.tutor_payout_amount)+' has been allocated to you for '+(result.month_covered||'this month')+'. Awaiting processing.'
         }).catch(function(){});
       }
     }
-
-    // 6. Notify parent in-app + email
-    if (pays && pays[0]) {
-      var par = await db('hps_parents','GET',null,'id=eq.'+pays[0].parent_id+'&select=user_id');
+    if (result && result.parent_id) {
+      var par = await db('hps_parents','GET',null,'id=eq.'+result.parent_id+'&select=user_id');
       if (par && par[0]) {
         db('hps_notifications','POST',{
           user_id: par[0].user_id, title: 'Payment Confirmed',
-          message: 'Your payment of '+money(pays[0].amount)+' for '+pays[0].month_covered+' has been confirmed by admin.'
+          message: 'Your payment of '+money(result.amount)+' for '+result.month_covered+' has been confirmed by admin.'
         }).catch(function(){});
         var parUser = await db('hps_users','GET',null,'id=eq.'+par[0].user_id+'&select=email,full_name');
         if (parUser && parUser[0]) {
-          emailPaymentConfirmed(parUser[0].email, parUser[0].full_name, pays[0].amount, pays[0].month_covered).catch(function(){});
+          emailPaymentConfirmed(parUser[0].email, parUser[0].full_name, result.amount, result.month_covered).catch(function(){});
         }
       }
     }
@@ -2532,25 +2503,21 @@ async function loadAdminPayouts() {
 async function processPayout(payoutId, btn) {
   btn.textContent='...'; btn.disabled=true;
   try {
-    var payout = await db('hps_tutor_payouts','GET',null,'id=eq.'+payoutId+'&select=tutor_id,amount,month_covered');
-    await db('hps_tutor_payouts?id=eq.'+payoutId,'PATCH',{ status:'processed', processed_by:currentUser.id, processed_at:new Date().toISOString() });
-    // Update tutor total_earned and pending_payout so earnings card reflects correctly
-    if (payout && payout[0]) {
-      var tid = payout[0].tutor_id;
-      var payoutAmt = parseFloat(payout[0].amount)||0;
-      var tutorRow = await db('hps_tutors','GET',null,'id=eq.'+tid+'&select=total_earned,pending_payout');
-      if (tutorRow && tutorRow[0]) {
-        var newTotal = (parseFloat(tutorRow[0].total_earned)||0) + payoutAmt;
-        var newPending = Math.max(0, (parseFloat(tutorRow[0].pending_payout)||0) - payoutAmt);
-        await db('hps_tutors?id=eq.'+tid,'PATCH',{ total_earned: newTotal, pending_payout: newPending });
-      }
-      // Notify tutor
-      var tutRow = await db('hps_tutors','GET',null,'id=eq.'+tid+'&select=user_id');
+    // Status flip + tutor total_earned/pending_payout update happen server-side
+    // inside this SECURITY DEFINER function, which checks currentUser.id is an
+    // active admin before touching anything.
+    var result = await db('rpc/hps_process_payout','POST',{
+      p_admin_user_id: currentUser.id,
+      p_payout_id: payoutId
+    });
+
+    if (result && result.tutor_id) {
+      var tutRow = await db('hps_tutors','GET',null,'id=eq.'+result.tutor_id+'&select=user_id');
       if (tutRow && tutRow[0] && tutRow[0].user_id) {
         db('hps_notifications','POST',{
           user_id: tutRow[0].user_id,
           title: 'Payout Processed',
-          message: money(payoutAmt)+' has been processed to you for '+(payout[0].month_covered||'this month')+'. Check your earnings.'
+          message: money(result.amount)+' has been processed to you for '+(result.month_covered||'this month')+'. Check your earnings.'
         }).catch(function(){});
       }
     }
@@ -2783,8 +2750,16 @@ async function openConfirmLatestPayment(parId) {
     if (!pays.length) return alert('No payments to confirm for this parent.');
     var latest = pays[0];
     if (latest.admin_confirmed) return alert('Latest payment is already confirmed.');
-    if (!confirm('Confirm the latest payment for this parent?')) return;
-    await db('hps_payments?id=eq.'+latest.id,'PATCH',{ admin_confirmed:true, parent_claimed:true, status:'confirmed' });
+    if (!confirm('Confirm the latest payment for this parent? The full amount will be allocated to the tutor as payout (0% admin remittance) — adjust the split from the Payments tab if needed.')) return;
+    // Goes through the guarded RPC so it's admin-checked server-side, and so
+    // it actually creates the tutor payout record (the old direct PATCH here
+    // skipped that step entirely).
+    await db('rpc/hps_confirm_payment','POST',{
+      p_admin_user_id: currentUser.id,
+      p_payment_id: latest.id,
+      p_remittance_amount: 0,
+      p_remittance_pct: 0
+    });
     await loadParentFinancials();
     openParentFinDetail(parId);
   } catch(err) { alert('Error: '+err.message); }
@@ -4089,11 +4064,13 @@ async function admLogin() {
   btn.textContent = 'Verifying...'; btn.disabled = true;
   try {
     var hash = await sha256(pass);
-    var res = await fetch(SUPA_URL + '/rest/v1/hps_users?email=eq.' + encodeURIComponent(email) + '&password_hash=eq.' + encodeURIComponent(hash) + '&role=eq.admin&is_active=eq.true&select=id,email,role,full_name,phone', {
-      headers: { 'apikey': SUPA_KEY, 'Authorization': 'Bearer ' + SUPA_KEY }
+    var res = await fetch(SUPA_URL + '/rest/v1/rpc/hps_login', {
+      method: 'POST',
+      headers: { 'apikey': SUPA_KEY, 'Authorization': 'Bearer ' + SUPA_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ p_email: email, p_password_hash: hash })
     });
     var rows = await res.json();
-    if (!rows || rows.length === 0) throw new Error('Incorrect email or password.');
+    if (!rows || rows.length === 0 || rows[0].role !== 'admin') throw new Error('Incorrect email or password.');
     currentUser = rows[0];
     currentSession = { token: SUPA_KEY, userId: rows[0].id, role: 'admin' };
     localStorage.setItem('hps_session', JSON.stringify(currentSession));
