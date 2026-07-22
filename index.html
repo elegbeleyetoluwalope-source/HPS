@@ -5030,10 +5030,8 @@ async function changePassword() {
   var btn = document.getElementById('chg-btn'); btn.textContent = 'Saving…'; btn.disabled = true;
   try {
     var oldHash = await sha256(oldPass);
-    var ok = await db('rpc/hps_verify_password','POST',{ p_user_id: currentUser.id, p_password_hash: oldHash });
-    if (!ok) throw new Error('Current password is incorrect.');
     var newHash = await sha256(newPass);
-    await db('hps_users?id=eq.'+currentUser.id,'PATCH',{ password_hash: newHash });
+    await db('rpc/hps_change_password','POST',{ p_user_id: currentUser.id, p_old_password_hash: oldHash, p_new_password_hash: newHash });
     showAl('chg-alert','Password changed successfully!','s');
     document.getElementById('chg-old').value=''; document.getElementById('chg-new').value=''; document.getElementById('chg-conf').value='';
   } catch(err) { showAl('chg-alert', err.message,'e'); }
@@ -5913,9 +5911,8 @@ async function changeParentPassword() {
   var btn=document.querySelector('#parent-page-profile .btn-d'); btn.textContent='Saving…'; btn.disabled=true;
   try {
     var oldHash=await sha256(oldPass);
-    var ok=await db('rpc/hps_verify_password','POST',{ p_user_id: currentUser.id, p_password_hash: oldHash });
-    if(!ok) throw new Error('Current password is incorrect.');
-    await db('hps_users?id=eq.'+currentUser.id,'PATCH',{password_hash:await sha256(newPass)});
+    var newHash=await sha256(newPass);
+    await db('rpc/hps_change_password','POST',{ p_user_id: currentUser.id, p_old_password_hash: oldHash, p_new_password_hash: newHash });
     showAl('par-chg-alert','✅ Password changed successfully!','s');
     ['par-chg-old','par-chg-new','par-chg-conf'].forEach(function(id){var el=document.getElementById(id);if(el)el.value='';});
   } catch(err) { showAl('par-chg-alert',err.message,'e'); }
@@ -7295,15 +7292,12 @@ async function doPasswordReset(btn) {
   if (!btn) btn = document.querySelector('#pwd-reset-modal .btn-p');
   btn.textContent = 'Processing...'; btn.disabled = true;
   try {
-    var rows = await db('hps_users','GET',null,'email=eq.'+encodeURIComponent(email)+'&is_active=eq.true&select=id,role');
-    if (!rows || rows.length === 0) throw new Error('No active account found with that email.');
-    if (rows[0].role === 'admin') throw new Error('Admin accounts cannot use self-service reset.');
     var chars = 'ABCDEFGHJKMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789';
     var tmpPass = 'HPS@' + Array.from({length:8}, function(){return chars[Math.floor(Math.random()*chars.length)];}).join('');
     var hash = await sha256(tmpPass);
-    await db('hps_users?id=eq.'+rows[0].id,'PATCH',{password_hash: hash});
+    var resetResult = await db('rpc/hps_reset_password_by_email','POST',{ p_email: email, p_new_password_hash: hash });
     await db('hps_notifications','POST',{
-      user_id: rows[0].id, title: 'Password Reset',
+      user_id: resetResult.id, title: 'Password Reset',
       message: 'Your temporary password is: '+tmpPass+'. Log in and change it immediately from your profile page.'
     });
     document.getElementById('pwr-tmppass').textContent = tmpPass;
@@ -7612,7 +7606,7 @@ async function editParent(userId, parentId, btn) {
 
   btn.textContent = '…'; btn.disabled = true;
   try {
-    if (userId) await db('hps_users?id=eq.'+userId,'PATCH',{ full_name: newName.trim(), email: newEmail.trim() });
+    if (userId) await db('rpc/hps_admin_update_user','POST',{ p_admin_user_id: currentUser.id, p_target_user_id: userId, p_full_name: newName.trim(), p_email: newEmail.trim() });
     if (parentId) await db('hps_parents?id=eq.'+parentId,'PATCH',{ state: newState.trim() });
     cells[1].textContent = newName.trim();
     cells[2].textContent = newEmail.trim();
@@ -7652,7 +7646,7 @@ async function deleteAdminUser(userId, btn) {
   if (!confirm('Delete this admin account? They will lose access immediately.')) return;
   btn.textContent = '…'; btn.disabled = true;
   try {
-    await db('hps_users?id=eq.'+userId,'DELETE',null);
+    await db('rpc/hps_delete_admin_user','POST',{ p_admin_user_id: currentUser.id, p_target_user_id: userId });
     btn.closest('tr').remove();
   } catch(err) { btn.textContent='Delete'; btn.disabled=false; alert('Delete failed: '+err.message); }
 }
@@ -7671,13 +7665,13 @@ async function editAdminUser(userId, btn) {
 
   btn.textContent = '…'; btn.disabled = true;
   try {
-    var patch = { full_name: newName.trim(), email: newEmail.trim() };
+    var newPassHash = null;
     if (newPassRaw && newPassRaw.trim().length >= 8) {
-      patch.password_hash = await sha256(newPassRaw.trim());
+      newPassHash = await sha256(newPassRaw.trim());
     } else if (newPassRaw && newPassRaw.trim().length > 0) {
       throw new Error('Password must be at least 8 characters.');
     }
-    await db('hps_users?id=eq.'+userId,'PATCH', patch);
+    await db('rpc/hps_admin_update_user','POST',{ p_admin_user_id: currentUser.id, p_target_user_id: userId, p_full_name: newName.trim(), p_email: newEmail.trim(), p_new_password_hash: newPassHash });
     row.cells[0].textContent = newName.trim();
     row.cells[1].textContent = newEmail.trim();
     btn.textContent = 'Edit'; btn.disabled = false;
@@ -7696,10 +7690,8 @@ function openAddAdminModal() {
 
 async function createAdminAccount(name, email, pass) {
   try {
-    var existing = await db('hps_users','GET',null,'email=eq.'+encodeURIComponent(email)+'&select=id');
-    if (existing && existing.length > 0) { alert('An account with this email already exists.'); return; }
     var hash = await sha256(pass);
-    await db('hps_users','POST',{ full_name: name, email: email, password_hash: hash, role: 'admin', is_active: true });
+    await db('rpc/hps_create_admin','POST',{ p_admin_user_id: currentUser.id, p_full_name: name, p_email: email, p_password_hash: hash });
     alert('Admin account created successfully for '+name+'.');
     loadAdminAdmins();
   } catch(err) { alert('Failed to create admin: '+err.message); }
