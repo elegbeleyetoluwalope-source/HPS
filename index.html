@@ -4566,7 +4566,26 @@ async function db(path, method, body, qs) {
   }
   var opts = { method: method || 'GET', headers: headers };
   if (body) opts.body = JSON.stringify(body);
-  var res = await fetch(url, opts);
+
+  // BUGFIX: fetch() throws a bare "TypeError: Failed to fetch" for any
+  // network-level failure (offline, DNS hiccup, CORS block, dropped
+  // connection, ad/privacy blocker, flaky mobile data, etc). That raw
+  // message was leaking straight to users via showAl(...err.message...),
+  // which is the "Failed to fetch" a lot of tutors were reporting.
+  // We retry once (brief network blips are common on mobile), then — if it
+  // still fails — throw a message that actually tells the person what to do.
+  var res;
+  try {
+    res = await fetch(url, opts);
+  } catch (networkErr) {
+    try {
+      await new Promise(function(r){ setTimeout(r, 800); });
+      res = await fetch(url, opts);
+    } catch (retryErr) {
+      throw new Error('Could not reach the server. Please check your internet connection and try again. If this keeps happening, try switching networks or disabling any VPN/ad-blocker.');
+    }
+  }
+
   var txt = await res.text();
   if (!res.ok) throw new Error(txt || ('HTTP ' + res.status));
   return txt ? JSON.parse(txt) : null;
@@ -6348,9 +6367,23 @@ async function approveApp(tutorId, btn) {
     // 2. Create hps_users login if not already linked
     if (!tutor.user_id) {
       // Check if email already exists in hps_users
-      var existing = await db('hps_users','GET',null,'email=eq.'+encodeURIComponent(loginEmail)+'&select=id');
+      var existing = await db('hps_users','GET',null,'email=eq.'+encodeURIComponent(loginEmail)+'&select=id,role');
       var userId;
       if (existing && existing.length > 0) {
+        // BUGFIX: never silently reuse an account that belongs to a different
+        // role. Doing so left the account's role as 'parent' (or whatever it
+        // already was) while pointing hps_tutors.user_id at it — so the tutor's
+        // login would authenticate fine but showPortal() would then send them
+        // to their OLD role's portal (e.g. the parent portal), because role is
+        // read straight from hps_users. Block it and surface a clear message
+        // instead of silently corrupting the account.
+        if (existing[0].role !== 'tutor') {
+          throw new Error(
+            'This email (' + loginEmail + ') is already registered as a "' + existing[0].role + '" account. ' +
+            'Approving now would incorrectly attach the tutor role to that existing account and send them to the wrong portal on login. ' +
+            'Ask the applicant to use a different email for their tutor account, or resolve the conflict manually first.'
+          );
+        }
         userId = existing[0].id;
       } else {
         var hash = await sha256(defaultPassword);
