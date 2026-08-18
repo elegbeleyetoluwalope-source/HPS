@@ -4583,7 +4583,23 @@ async function db(path, method, body, qs) {
   }
 
   var txt = await res.text();
-  if (!res.ok) throw new Error(txt || ('HTTP ' + res.status));
+  if (!res.ok) {
+    // BUGFIX: PostgREST/Postgres error responses are a JSON object like
+    // {"code":"P0001","details":null,"hint":null,"message":"..."}. We used to
+    // throw that raw JSON text as the error message, so users saw the whole
+    // blob (code/details/message and all) dumped into the alert box instead
+    // of a clean sentence. Parse it and surface just the human-readable part.
+    var cleanMsg = txt || ('HTTP ' + res.status);
+    if (txt) {
+      try {
+        var errBody = JSON.parse(txt);
+        cleanMsg = errBody.message || errBody.error_description || errBody.error || errBody.msg || cleanMsg;
+      } catch (parseErr) {
+        // Not JSON (e.g. plain-text/HTML error page) — fall back to raw text.
+      }
+    }
+    throw new Error(cleanMsg);
+  }
   return txt ? JSON.parse(txt) : null;
 }
 
