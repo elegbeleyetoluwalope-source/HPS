@@ -4517,21 +4517,25 @@ function _buildPhotoImg(url, bucket, size, styles, name) {
     else if (url.indexOf('/tutor-photos/') > -1) b = 'tutor-photos';
   }
   // Normalise URL: strip query string, preserve exact filename (case-sensitive in Supabase)
+  // NOTE: no cache-busting query string here on purpose. Every uploaded filename already
+  // includes a unique timestamp + random string, so a changed photo always gets a brand-new
+  // URL automatically. Appending "?t=" + Date.now() here used to force browsers to re-download
+  // every photo on every single render, which is what was driving up egress bandwidth.
   var cleanUrl = url.split('?')[0];
   var publicUrl;
   if (cleanUrl.indexOf('/storage/v1/object/public/') > -1) {
-    publicUrl = cleanUrl + '?t=' + Date.now();
+    publicUrl = cleanUrl;
   } else if (cleanUrl.indexOf('supabase.co') > -1) {
     var parts = cleanUrl.split('/');
     var fn = parts[parts.length - 1];
-    publicUrl = SUPA_URL + '/storage/v1/object/public/' + b + '/' + fn + '?t=' + Date.now();
+    publicUrl = SUPA_URL + '/storage/v1/object/public/' + b + '/' + fn;
   } else {
     var cleanPath = cleanUrl.replace(/^\//, '');
     if (cleanPath.indexOf(b + '/') > -1) cleanPath = cleanPath.split(b + '/').pop();
-    publicUrl = SUPA_URL + '/storage/v1/object/public/' + b + '/' + cleanPath + '?t=' + Date.now();
+    publicUrl = SUPA_URL + '/storage/v1/object/public/' + b + '/' + cleanPath;
   }
   var onerr = "this.style.display='none';this.onerror=null;if(this.nextSibling)this.nextSibling.style.display='flex';";
-  return '<img src="'+publicUrl+'" style="width:'+s+'px;height:'+s+'px;border-radius:50%;object-fit:cover;flex-shrink:0;'+extra+'" onerror="'+onerr+'" loading="eager" fetchpriority="high"/>'+fallbackDiv;
+  return '<img src="'+publicUrl+'" style="width:'+s+'px;height:'+s+'px;border-radius:50%;object-fit:cover;flex-shrink:0;'+extra+'" onerror="'+onerr+'" loading="lazy"/>'+fallbackDiv;
 }
 function photoImg(url, size, styles, name) { return _buildPhotoImg(url, 'tutor-photos', size, styles, name); }
 function parentPhotoImg(url, size, styles, name) { return _buildPhotoImg(url, 'parent-photos', size, styles, name); }
@@ -4758,7 +4762,7 @@ async function uploadTutorPhoto(file) {
   var url = SUPA_URL + '/storage/v1/object/tutor-photos/' + filename;
   var res = await fetch(url, {
     method: 'POST',
-    headers: { 'apikey': SUPA_KEY, 'Authorization': 'Bearer ' + SUPA_KEY, 'Content-Type': file.type || 'image/jpeg', 'x-upsert': 'true', 'Cache-Control': 'max-age=0' },
+    headers: { 'apikey': SUPA_KEY, 'Authorization': 'Bearer ' + SUPA_KEY, 'Content-Type': file.type || 'image/jpeg', 'x-upsert': 'true', 'Cache-Control': 'public, max-age=31536000, immutable' },
     body: file
   });
   if (!res.ok) throw new Error('Photo upload failed: ' + res.status);
@@ -5622,7 +5626,7 @@ async function uploadFileToStorage(file, bucket) {
   var url = SUPA_URL + '/storage/v1/object/' + bucket + '/' + filename;
   var res = await fetch(url, {
     method: 'POST',
-    headers: { 'apikey': SUPA_KEY, 'Authorization': 'Bearer ' + SUPA_KEY, 'Content-Type': file.type || 'application/octet-stream', 'x-upsert': 'true', 'Cache-Control': 'max-age=0' },
+    headers: { 'apikey': SUPA_KEY, 'Authorization': 'Bearer ' + SUPA_KEY, 'Content-Type': file.type || 'application/octet-stream', 'x-upsert': 'true', 'Cache-Control': 'public, max-age=31536000, immutable' },
     body: file
   });
   if (!res.ok) { var err = await res.text(); throw new Error('Upload failed (' + res.status + '): ' + err); }
@@ -6147,7 +6151,7 @@ async function saveTutorProfilePhoto() {
     var fn = 'tutor-'+Date.now()+'-'+Math.random().toString(36).slice(2)+'.'+ext;
     var res = await fetch(SUPA_URL+'/storage/v1/object/tutor-photos/'+fn, {
       method:'POST',
-      headers:{'apikey':SUPA_KEY,'Authorization':'Bearer '+SUPA_KEY,'Content-Type':_tutPhotoFile.type||'image/jpeg','x-upsert':'true','Cache-Control':'max-age=0'},
+      headers:{'apikey':SUPA_KEY,'Authorization':'Bearer '+SUPA_KEY,'Content-Type':_tutPhotoFile.type||'image/jpeg','x-upsert':'true','Cache-Control':'public, max-age=31536000, immutable'},
       body:_tutPhotoFile
     });
     if (!res.ok) throw new Error('Upload failed: '+res.status);
