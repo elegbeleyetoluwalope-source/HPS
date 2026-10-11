@@ -3870,4 +3870,1954 @@ showPP = function(portal, page, el) {
 // SUBJECT PRICING CRUD (Admin)
 // ================================================================
 // SUBJECT PRICING &mdash; fully backed by hps_subject_pricing in Supabase
-Displaying mony admin hps.txt.
+// HPS_PRICING is kept as a local cache (key = lowercase name, val = fee)
+// so the rest of the app (estimate calculations etc.) still works.
+// ================================================================
+var HPS_PRICING = {};   // populated on first call to loadAdminPricing()
+
+// Fetch all rows from DB and rebuild HPS_PRICING cache
+async function _fetchPricingFromDB() {
+  var rows = await db('hps_subject_pricing','GET',null,'order=subject_name.asc&is_active=eq.true&select=id,subject_name,monthly_fee');
+  HPS_PRICING = {};
+  (rows||[]).forEach(function(r){ HPS_PRICING[r.subject_name.toLowerCase()] = r.monthly_fee; });
+  return rows || [];
+}
+
+function _prSafeId(k) {
+  return k.replace(/[^a-z0-9]/gi, '-');
+}
+
+async function loadAdminPricing() {
+  var tbody   = document.getElementById('pricing-tbody');
+  var countEl = document.getElementById('pricing-count');
+  if (!tbody) return;
+  tbody.innerHTML = '<tr><td colspan="3" style="text-align:center;color:var(--g400);padding:24px;">Loading&hellip;</td></tr>';
+
+  try {
+    var entries = await _fetchPricingFromDB();
+    if (countEl) countEl.textContent = entries.length + ' subjects';
+
+    if (!entries.length) {
+      tbody.innerHTML = '<tr><td colspan="3" style="text-align:center;color:var(--g400);padding:24px;">No subjects yet. Add one above.</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = entries.map(function(e) {
+      var sid = _prSafeId(e.subject_name);
+      var display = e.subject_name.replace(/\b\w/g, function(c){ return c.toUpperCase(); });
+      return '<tr id="pr-row-' + sid + '" data-db-id="' + e.id + '">' +
+        '<td style="font-weight:600;">' + display + '</td>' +
+        '<td><div style="display:flex;align-items:center;gap:8px;">' +
+          '<span style="font-size:13px;color:var(--g600);">&#8358;</span>' +
+          '<input type="number" id="pr-inp-' + sid + '" value="' + e.monthly_fee + '" min="0" step="500" ' +
+            'style="width:110px;padding:8px 10px;font-size:13px;border:1.5px solid var(--g200);border-radius:8px;font-family:var(--fb);" ' +
+            'onfocus="this.style.borderColor=\'var(--ymid)\'" onblur="this.style.borderColor=\'var(--g200)\'"/>' +
+          '<button class="btn btn-p btn-sm" onclick="adminSaveSubjectPrice(\'' + sid + '\',\'' + e.id + '\',\'' + e.subject_name.replace(/'/g, "\\'") + '\')">Save</button>' +
+        '</div></td>' +
+        '<td><button class="btn btn-red btn-sm" onclick="adminDeleteSubjectPrice(\'' + sid + '\',\'' + e.id + '\',\'' + e.subject_name.replace(/'/g, "\\'") + '\')">Delete</button></td>' +
+      '</tr>';
+    }).join('');
+  } catch(err) {
+    tbody.innerHTML = '<tr><td colspan="3" style="text-align:center;color:var(--red);padding:24px;">Error loading subjects: ' + err.message + '</td></tr>';
+  }
+}
+
+async function adminSaveSubjectPrice(safeId, dbId, originalKey) {
+  var inp = document.getElementById('pr-inp-' + safeId);
+  if (!inp) return;
+  var newPrice = parseFloat(inp.value);
+  if (isNaN(newPrice) || newPrice < 0) {
+    inp.style.borderColor = 'var(--red)';
+    inp.focus();
+    return;
+  }
+  inp.style.borderColor = 'var(--g200)';
+  var btn = inp.nextElementSibling;
+  if (btn) { btn.textContent = '...'; btn.disabled = true; }
+  try {
+    await db('hps_subject_pricing?id=eq.'+dbId,'PATCH',{ monthly_fee: newPrice, updated_at: new Date().toISOString() });
+    HPS_PRICING[originalKey.toLowerCase()] = newPrice;
+    if (btn) {
+      btn.textContent = 'Saved &#10003;'; btn.style.background = 'var(--green)'; btn.style.color = '#fff'; btn.disabled = false;
+      setTimeout(function(){ btn.textContent = 'Save'; btn.style.background = ''; btn.style.color = ''; }, 1800);
+    }
+  } catch(err) {
+    if (btn) { btn.textContent = 'Save'; btn.disabled = false; }
+    alert('Save failed: ' + err.message);
+  }
+}
+
+async function adminDeleteSubjectPrice(safeId, dbId, originalKey) {
+  if (!confirm('Delete pricing for "' + originalKey + '"?\n\nThis removes it from the auto-estimate table. Existing engagements are unaffected.')) return;
+  try {
+    await db('hps_subject_pricing?id=eq.'+dbId,'DELETE',null);
+    delete HPS_PRICING[originalKey.toLowerCase()];
+    var row = document.getElementById('pr-row-' + safeId);
+    if (row) row.remove();
+    var countEl = document.getElementById('pricing-count');
+    if (countEl) countEl.textContent = Object.keys(HPS_PRICING).length + ' subjects';
+  } catch(err) {
+    alert('Delete failed: ' + err.message);
+  }
+}
+
+async function adminAddSubjectPrice() {
+  var nameEl  = document.getElementById('new-subj-name');
+  var priceEl = document.getElementById('new-subj-price');
+  var name  = nameEl  ? nameEl.value.trim()  : '';
+  var price = priceEl ? parseFloat(priceEl.value) : NaN;
+
+  if (!name)                      { showAl('pricing-add-alert', 'Please enter a subject name.', 'e'); return; }
+  if (isNaN(price) || price <= 0) { showAl('pricing-add-alert', 'Please enter a valid monthly fee greater than zero.', 'e'); return; }
+
+  var lc = name.toLowerCase();
+  if (HPS_PRICING[lc] != null) {
+    showAl('pricing-add-alert', '"' + name + '" already exists &mdash; edit its price in the table below.', 'i');
+    return;
+  }
+
+  var addBtn = document.querySelector('[onclick="adminAddSubjectPrice()"]');
+  if (addBtn) { addBtn.textContent = 'Adding\u2026'; addBtn.disabled = true; }
+  try {
+    await db('hps_subject_pricing','POST',{ subject_name: lc, monthly_fee: price, is_active: true });
+    HPS_PRICING[lc] = price;
+    if (nameEl)  nameEl.value  = '';
+    if (priceEl) priceEl.value = '';
+    showAl('pricing-add-alert', '\u2713 "' + name + '" added at \u20a6' + price.toLocaleString() + '/month. Saved to database.', 's');
+    var search = document.getElementById('pricing-search');
+    if (search) search.value = '';
+    await loadAdminPricing();
+    filterPricingTable('');
+  } catch(err) {
+    var msg = (err.message||'').toLowerCase();
+    if (msg.includes('unique') || msg.includes('duplicate')) {
+      showAl('pricing-add-alert', '"' + name + '" already exists in the database &mdash; edit its price in the table below.', 'i');
+    } else {
+      showAl('pricing-add-alert', 'Failed to add: ' + err.message, 'e');
+    }
+  } finally {
+    if (addBtn) { addBtn.textContent = '+ Add Subject'; addBtn.disabled = false; }
+  }
+}
+
+function filterPricingTable(val) {
+  var rows = document.querySelectorAll('#pricing-tbody tr');
+  var v = val.toLowerCase();
+  var shown = 0;
+  rows.forEach(function(r) {
+    var show = r.textContent.toLowerCase().indexOf(v) > -1;
+    r.style.display = show ? '' : 'none';
+    if (show) shown++;
+  });
+  var c = document.getElementById('pricing-count');
+  if (c) c.textContent = (val ? shown + ' matching of ' : '') + Object.keys(HPS_PRICING).length + ' subjects';
+}
+
+// ================================================================
+// MOBILE SIDEBAR TOGGLE (Admin)
+// ================================================================
+function openAdmSidebar() {
+  var sb = document.getElementById('adm-sidebar');
+  var ov = document.getElementById('adm-sidebar-overlay');
+  var closeBtn = document.querySelector('.adm-sidebar-close');
+  if (sb) sb.classList.add('open');
+  if (ov) ov.classList.add('open');
+  document.body.style.overflow = 'hidden';
+  if (closeBtn) closeBtn.style.display = '';
+}
+function closeAdmSidebar() {
+  var sb = document.getElementById('adm-sidebar');
+  var ov = document.getElementById('adm-sidebar-overlay');
+  if (sb) sb.classList.remove('open');
+  if (ov) ov.classList.remove('open');
+  document.body.style.overflow = '';
+}
+// Auto-close sidebar on mobile nav click
+document.addEventListener('click', function(e) {
+  var item = e.target.closest('#adm-sidebar .sitem');
+  if (item && window.innerWidth <= 900) closeAdmSidebar();
+});
+// Show/hide close button based on screen size
+function updateAdmSidebarCloseBtn() {
+  var btn = document.querySelector('.adm-sidebar-close');
+  if (btn) btn.style.display = window.innerWidth <= 900 ? '' : 'none';
+}
+window.addEventListener('resize', function() {
+  if (window.innerWidth > 900) closeAdmSidebar();
+  updateAdmSidebarCloseBtn();
+});
+
+async function admLogin() {
+  var email = document.getElementById('adm-email').value.trim();
+  var pass  = document.getElementById('adm-password').value.trim();
+  var btn   = document.getElementById('adm-btn');
+  var al    = document.getElementById('adm-alert');
+  al.innerHTML = '';
+  if (!email || !pass) { al.innerHTML = '<div class="al al-e">Please enter your credentials.</div>'; return; }
+  btn.textContent = 'Verifying...'; btn.disabled = true;
+  try {
+    var hash = await sha256(pass);
+    var res = await fetch(SUPA_URL + '/rest/v1/rpc/hps_login', {
+      method: 'POST',
+      headers: { 'apikey': SUPA_KEY, 'Authorization': 'Bearer ' + SUPA_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ p_email: email, p_password_hash: hash })
+    });
+    var rows = await res.json();
+    if (!rows || rows.length === 0 || rows[0].role !== 'admin') throw new Error('Incorrect email or password.');
+    currentUser = rows[0];
+    currentSession = { token: SUPA_KEY, userId: rows[0].id, role: 'admin' };
+    localStorage.setItem('hps_session', JSON.stringify(currentSession));
+    localStorage.setItem('hps_user', JSON.stringify(currentUser));
+    document.getElementById('adm-wrap').classList.add('gone');
+    showPortal('admin');
+  } catch(err) {
+    al.innerHTML = '<div class="al al-e">' + err.message + '</div>';
+    btn.textContent = 'Access Admin Portal'; btn.disabled = false;
+  }
+}
+
+// ================================================================
+// TUTOR DETAIL MODAL
+// ================================================================
+var _tdmTutorId = null;
+
+function escHtml(str) {
+  return (str||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+async function saveTdmCredentials(userId) {
+  var emailEl = document.getElementById('tdm-edit-email');
+  var passEl  = document.getElementById('tdm-edit-pass');
+  var pass2El = document.getElementById('tdm-edit-pass2');
+  var alertEl = document.getElementById('tdm-creds-alert');
+  var newEmail = (emailEl ? emailEl.value.trim() : '');
+  var newPass  = (passEl  ? passEl.value.trim()  : '');
+  var newPass2 = (pass2El ? pass2El.value.trim() : '');
+  if (!newEmail) { alertEl.innerHTML='<div class="al al-e">Email cannot be empty.</div>'; return; }
+  if (newPass && newPass.length < 8) { alertEl.innerHTML='<div class="al al-e">Password must be at least 8 characters.</div>'; return; }
+  if (newPass && newPass !== newPass2) { alertEl.innerHTML='<div class="al al-e">Passwords do not match.</div>'; return; }
+  var btn = event.target; btn.textContent='Saving...'; btn.disabled=true;
+  try {
+    var newPassHash = newPass ? await sha256(newPass) : null;
+    await db('rpc/hps_admin_update_user','POST',{ p_admin_user_id: currentUser.id, p_target_user_id: userId, p_full_name: null, p_email: newEmail, p_new_password_hash: newPassHash });
+    if (_tdmTutorId) await db('hps_tutors?id=eq.'+_tdmTutorId,'PATCH',{ email: newEmail }).catch(function(){});
+    alertEl.innerHTML='<div class="al al-s">Login details updated successfully.</div>';
+    if (passEl) passEl.value='';
+    if (pass2El) pass2El.value='';
+  } catch(err) { alertEl.innerHTML='<div class="al al-e">'+err.message+'</div>'; }
+  finally { btn.textContent='Save Login Changes'; btn.disabled=false; }
+}
+
+async function saveTdmAdminNotes(tutorId) {
+  var notes = document.getElementById('tdm-admin-notes');
+  if (!notes) return;
+  var btn = event.target; btn.textContent='Saving...'; btn.disabled=true;
+  try {
+    await db('hps_tutors?id=eq.'+tutorId,'PATCH',{ admin_notes: notes.value.trim() });
+    btn.textContent='&#10003; Saved'; btn.style.background='var(--green)'; btn.style.color='#fff';
+    setTimeout(function(){ btn.textContent='Save Notes'; btn.style.background=''; btn.style.color=''; btn.disabled=false; },2000);
+  } catch(err) { btn.textContent='Save Notes'; btn.disabled=false; alert('Error: '+err.message); }
+}
+
+async function deleteTutorAndClose(tutorId, userId) {
+  try {
+    await db('hps_tutor_availability?tutor_id=eq.'+tutorId,'DELETE',null);
+    await db('hps_tutor_payouts?tutor_id=eq.'+tutorId,'DELETE',null);
+    await db('hps_tutor_matches?tutor_id=eq.'+tutorId,'DELETE',null);
+    await db('hps_engagements?tutor_id=eq.'+tutorId,'DELETE',null);
+    await db('hps_tutors?id=eq.'+tutorId,'DELETE',null);
+    if (userId) await db('hps_users?id=eq.'+userId,'DELETE',null).catch(function(){});
+    closeTutorDetail();
+    loadAdminTutors();
+    loadAdminDashboard().catch(function(){});
+  } catch(err) { alert('Delete failed: '+err.message); }
+}
+
+function closeTutorDetail() {
+  document.getElementById('tutor-detail-modal').style.display = 'none';
+  _tdmTutorId = null;
+}
+
+// ---- Tutor photo upload (admin-initiated) ----
+async function uploadTutorPhoto(event, tutorId) {
+  var file = event.target.files && event.target.files[0];
+  if (!file) return;
+  if (file.size > 5 * 1024 * 1024) { alert('Image must be under 5MB'); return; }
+  var ext = file.name.split('.').pop().toLowerCase() || 'jpg';
+  var filename = 'tutor-' + Date.now() + '-' + Math.random().toString(36).slice(2,10) + '.' + ext;
+  var uploadUrl = SUPA_URL + '/storage/v1/object/tutor-photos/' + filename;
+  try {
+    // Use PUT with x-upsert so both new uploads and replacements work
+    var res = await fetch(uploadUrl, {
+      method: 'POST',
+      headers: {
+        'apikey': SUPA_KEY,
+        'Authorization': 'Bearer ' + SUPA_KEY,
+        'Content-Type': file.type || 'image/jpeg',
+        'x-upsert': 'true',
+        'Cache-Control': 'max-age=0'
+      },
+      body: file
+    });
+    if (!res.ok) {
+      var errText = await res.text().catch(function(){return res.status;});
+      throw new Error('Upload failed (' + res.status + '): ' + errText);
+    }
+    var publicUrl = SUPA_URL + '/storage/v1/object/public/tutor-photos/' + filename;
+    var patchRes = await db('hps_tutors?id=eq.' + tutorId, 'PATCH', { profile_photo_url: publicUrl });
+    if (patchRes === null || patchRes === undefined) throw new Error('DB save failed &mdash; photo uploaded but not linked');
+    // Refresh the modal
+    openTutorDetail(tutorId);
+  } catch(err) { alert('Photo upload error: ' + err.message); }
+}
+
+function switchTdmTab(tab, btn) {
+  document.querySelectorAll('.tdm-tab-content').forEach(function(el){ el.style.display = 'none'; });
+  document.querySelectorAll('.tdm-tab').forEach(function(b){
+    b.style.borderBottomColor = 'transparent'; b.style.color = 'var(--g400)';
+  });
+  document.getElementById('tdm-tab-'+tab).style.display = 'block';
+  btn.style.borderBottomColor = 'var(--black)'; btn.style.color = 'var(--black)';
+  if (tab === 'clients' && _tdmTutorId) loadTdmClients(_tdmTutorId);
+  if (tab === 'sessions' && _tdmTutorId) loadTdmSessions(_tdmTutorId);
+  if (tab === 'earnings' && _tdmTutorId) loadTdmEarnings(_tdmTutorId);
+}
+
+function tdmInfoBox(label, value) {
+  return '<div style="background:var(--g50);border-radius:8px;padding:10px 14px;">' +
+    '<div style="font-size:10px;font-weight:700;color:var(--g400);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px;">'+label+'</div>' +
+    '<div style="font-size:13px;word-break:break-all;">'+(value||'<span style="color:var(--g300);">&mdash;</span>')+'</div>' +
+  '</div>';
+}
+
+async function openTutorDetail(tutorId) {
+  _tdmTutorId = tutorId;
+  var modal = document.getElementById('tutor-detail-modal');
+  modal.style.display = 'block';
+  // Reset tabs
+  document.querySelectorAll('.tdm-tab-content').forEach(function(el){ el.style.display = 'none'; });
+  document.getElementById('tdm-tab-profile').style.display = 'block';
+  document.querySelectorAll('.tdm-tab').forEach(function(b,i){
+    b.style.borderBottomColor = i===0 ? 'var(--black)' : 'transparent';
+    b.style.color = i===0 ? 'var(--black)' : 'var(--g400)';
+  });
+  // Reset content
+  document.getElementById('tdm-profile-grid').innerHTML = '<div style="color:var(--g400);padding:24px;text-align:center;">Loading&hellip;</div>';
+  document.getElementById('tdm-account-grid').innerHTML = '<div style="color:var(--g400);padding:24px;text-align:center;">Loading&hellip;</div>';
+  document.getElementById('tdm-clients-content').innerHTML = '<div style="color:var(--g400);padding:24px;text-align:center;">Loading&hellip;</div>';
+  document.getElementById('tdm-sessions-content').innerHTML = '<div style="color:var(--g400);padding:24px;text-align:center;">Loading&hellip;</div>';
+  document.getElementById('tdm-earnings-content').innerHTML = '<div style="color:var(--g400);padding:24px;text-align:center;">Loading&hellip;</div>';
+
+  try {
+    var tutors = await db('hps_tutors','GET',null,
+      'id=eq.'+tutorId+'&select=id,user_id,full_name,email,phone,gender,state,lga,address,degree,institution,qualifications,subjects,class_levels,hourly_rate,status,application_notes,admin_notes,linkedin_url,profile_photo_url,id_document_url,id_document_type,id_document_number,created_at,approved_at');
+    if (!tutors || tutors.length === 0) throw new Error('Tutor not found.');
+    var t = tutors[0];
+
+    // --- Header: photo + name + badge + action buttons ---
+    var photoHtml = photoImg(t.profile_photo_url, 48, 'border:2px solid rgba(255,255,255,.25);flex-shrink:0;margin-right:14px;', t.full_name);
+    document.getElementById('tdm-header-photo').innerHTML = photoHtml;
+    document.getElementById('tdm-name').textContent = t.full_name;
+    document.getElementById('tdm-badge').innerHTML = badge(t.status) +
+      (t.approved_at ? ' <span style="font-size:11px;color:rgba(255,255,255,.5);margin-left:6px;">Approved '+dt(t.approved_at)+'</span>' : '');
+
+    // Action buttons in header &mdash; based on status field (is_active doesn't exist on hps_tutors)
+    var isActive = (t.status === 'approved');
+    var headerActions = document.getElementById('tdm-header-actions');
+    if (headerActions) {
+      headerActions.innerHTML =
+        (t.user_id
+          ? (isActive
+              ? '<button class="btn btn-sm" style="background:#FEF3C7;color:#92400E;border:none;" onclick="toggleTutorActive(\''+t.id+'\',\''+t.user_id+'\',false,this)">Deactivate</button>'
+              : '<button class="btn btn-sm" style="background:#D1FAE5;color:#065F46;border:none;" onclick="toggleTutorActive(\''+t.id+'\',\''+t.user_id+'\',true,this)">Activate</button>')
+          : '') +
+        '<button class="btn btn-red btn-sm" onclick="if(confirm(\'Permanently delete this tutor?\'))deleteTutorAndClose(\''+t.id+'\',\''+t.user_id+'\')">Delete</button>';
+    }
+
+    // --- Profile tab: Jaclyn-style card + info grid ---
+    var subj = (t.subjects||[]).join(', ') || '&mdash;';
+    var levels = (t.class_levels||[]).join(', ') || '&mdash;';
+    var linkedin = t.linkedin_url
+      ? '<a href="'+t.linkedin_url+'" target="_blank" style="color:var(--ydark);">'+t.linkedin_url+'</a>'
+      : null;
+
+    // Build a rich profile card at top (like the screenshot reference)
+    var photoUrl = t.profile_photo_url ? t.profile_photo_url.split('?')[0] : null;
+    var bigPhoto =
+      '<div style="grid-column:1/-1;background:var(--g50);border:1px solid var(--g200);border-radius:14px;padding:20px;display:flex;align-items:flex-start;gap:20px;flex-wrap:wrap;">' +
+        // Photo + upload controls column
+        '<div style="display:flex;flex-direction:column;align-items:center;gap:8px;">' +
+          '<div style="position:relative;display:inline-flex;">' +
+            (photoUrl
+              ? '<img src="'+photoUrl+'" style="width:90px;height:90px;border-radius:50%;object-fit:cover;border:3px solid var(--g200);flex-shrink:0;cursor:zoom-in;" onclick="(function(u){var o=document.createElement(\'div\');o.style=\'position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:9999;display:flex;align-items:center;justify-content:center;cursor:zoom-out;\';o.onclick=function(){document.body.removeChild(o);};var i=document.createElement(\'img\');i.src=u;i.style=\'max-width:90vw;max-height:90vh;border-radius:12px;box-shadow:0 8px 40px rgba(0,0,0,.6);\';o.appendChild(i);document.body.appendChild(o);})(\''+photoUrl+'\')" title="Click to enlarge" loading="eager" fetchpriority="high"/>'
+              : photoImg(t.profile_photo_url, 90, 'border:3px solid var(--g200);flex-shrink:0;', t.full_name)) +
+            '<label title="Change photo" style="position:absolute;bottom:0;right:0;background:var(--yellow);border-radius:50%;width:26px;height:26px;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.2);">'+
+              '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#080808" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>'+
+              '<input type="file" accept="image/*" style="position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;" onchange="uploadTutorPhoto(event,\''+t.id+'\')"/>'+
+            '</label>'+
+          '</div>'+
+          '<div style="font-size:10px;color:var(--g400);text-align:center;max-width:90px;line-height:1.4;">Click photo to enlarge &middot; camera to change</div>'+
+        '</div>'+
+        // Info column
+        '<div style="flex:1;min-width:160px;">' +
+          '<div style="font-size:17px;font-weight:800;color:var(--black);">'+t.full_name+'</div>'+
+          '<div style="font-size:12px;color:var(--g400);margin-top:3px;">'+(t.email||'')+'</div>'+
+          '<div style="display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap;">'+badge(t.status)+
+            (t.gender ? '<span style="font-size:11px;background:var(--ypale);color:var(--ydark);padding:2px 10px;border-radius:20px;font-weight:600;text-transform:capitalize;">'+t.gender+'</span>' : '')+
+          '</div>'+
+          '<div style="margin-top:8px;font-size:12px;color:var(--g600);">&#128205; '+(t.lga ? t.lga+', ':'')+(t.state||'Location unknown')+'</div>'+
+          (t.hourly_rate ? '<div style="margin-top:6px;font-size:12px;font-weight:700;color:var(--ydark);">&#8358;'+parseFloat(t.hourly_rate).toLocaleString()+'<span style="font-weight:400;color:var(--g400);"> / month</span></div>' : '')+
+        '</div>'+
+      '</div>';
+    document.getElementById('tdm-profile-grid').innerHTML =
+      bigPhoto +
+      tdmInfoBox('Full Name', t.full_name) +
+      tdmInfoBox('Gender', t.gender) +
+      tdmInfoBox('Phone', t.phone) +
+      tdmInfoBox('Email', t.email) +
+      tdmInfoBox('State', t.state) +
+      tdmInfoBox('LGA', t.lga) +
+      tdmInfoBox('Address', t.address) +
+      tdmInfoBox('Degree', t.degree) +
+      tdmInfoBox('Institution', t.institution) +
+      tdmInfoBox('Qualifications', t.qualifications) +
+      tdmInfoBox('Subjects', subj) +
+      tdmInfoBox('Class Levels', levels) +
+      tdmInfoBox('Hourly Rate', t.hourly_rate ? '&#8358;'+parseFloat(t.hourly_rate).toLocaleString() : null) +
+      tdmInfoBox('LinkedIn', linkedin) +
+      tdmInfoBox('Applied', dt(t.created_at)) +
+      '<div style="background:var(--g50);border-radius:8px;padding:10px 14px;grid-column:1/-1;">'+
+        '<div style="font-size:10px;font-weight:700;color:var(--g400);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px;">Application Notes</div>'+
+        '<div style="font-size:13px;line-height:1.7;">'+(t.application_notes||'&mdash;')+'</div>'+
+      '</div>'+
+      (t.id_document_url
+        ? '<div style="background:var(--white);border:1.5px solid rgba(212,168,0,.4);border-radius:10px;padding:14px 16px;grid-column:1/-1;display:flex;align-items:center;gap:14px;flex-wrap:wrap;">'+
+            '<div style="font-size:28px;">&#129450;</div>'+
+            '<div style="flex:1;min-width:120px;">'+
+              '<div style="font-size:10px;font-weight:700;color:var(--g400);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px;">Identity Document</div>'+
+              '<div style="font-size:14px;font-weight:700;">'+(t.id_document_type||'Document submitted')+'</div>'+
+              (t.id_document_number ? '<div style="font-size:12px;color:var(--g600);margin-top:3px;">Doc Ref: <strong>'+t.id_document_number+'</strong></div>' : '')+
+              '<div style="font-size:12px;color:var(--g400);margin-top:2px;">Submitted by tutor at application</div>'+
+            '</div>'+
+            '<a href="'+t.id_document_url+'" target="_blank" style="display:inline-flex;align-items:center;gap:6px;background:var(--yellow);color:var(--black);font-weight:700;font-size:13px;padding:9px 18px;border-radius:9px;text-decoration:none;white-space:nowrap;">&#128065; View Document</a>'+
+          '</div>'
+        : '<div style="background:#FEF2F2;border:1px solid #FECACA;border-radius:8px;padding:12px 16px;grid-column:1/-1;font-size:13px;color:#991B1B;display:flex;align-items:center;gap:8px;">'+
+            '<span style="font-size:18px;">&#9888;</span>'+
+            '<span><strong>No identity document submitted.</strong> This tutor did not upload an ID during application.</span>'+
+          '</div>'
+      )+
+      '<div style="background:var(--g50);border-radius:8px;padding:10px 14px;grid-column:1/-1;">'+
+        '<div style="font-size:10px;font-weight:700;color:var(--g400);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px;">Admin Notes</div>'+
+        '<textarea id="tdm-admin-notes" rows="3" style="width:100%;margin-top:6px;font-size:13px;">'+( t.admin_notes||'')+'</textarea>'+
+        '<button class="btn btn-p btn-sm" style="margin-top:8px;" onclick="saveTdmAdminNotes(\''+t.id+'\')">Save Notes</button>'+
+      '</div>';
+
+    // --- Account tab ---
+    if (t.user_id) {
+      var users = await db('hps_users','GET',null,'id=eq.'+t.user_id+'&select=id,email,role,is_active,created_at,last_login');
+      var u = (users && users.length > 0) ? users[0] : null;
+      document.getElementById('tdm-account-grid').innerHTML = u
+        ? '<div style="grid-column:1/-1;background:var(--g50);border-radius:10px;padding:16px;">'+
+            '<div style="font-size:11px;font-weight:700;color:var(--g600);text-transform:uppercase;letter-spacing:.5px;margin-bottom:14px;">Login Credentials</div>'+
+            '<div class="fr"><label>Login Email</label><input type="email" id="tdm-edit-email" value="'+escHtml(u.email||'')+'" placeholder="Email address"/></div>'+
+            '<div class="fr"><label>New Password <span style="font-weight:400;color:var(--g400);">(leave blank to keep current)</span></label><input type="password" id="tdm-edit-pass" placeholder="Min 8 characters"/></div>'+
+            '<div class="fr"><label>Confirm New Password</label><input type="password" id="tdm-edit-pass2" placeholder="Repeat new password"/></div>'+
+            '<div id="tdm-creds-alert"></div>'+
+            '<button class="btn btn-p btn-sm" onclick="saveTdmCredentials(\''+u.id+'\')">Save Login Changes</button>'+
+          '</div>'+
+          tdmInfoBox('Account Status', u.is_active ? '&#10003; Active' : '&#10007; Deactivated') +
+          tdmInfoBox('Account Created', dt(u.created_at)) +
+          tdmInfoBox('Last Login', u.last_login ? dt(u.last_login) : 'Never') +
+          '<div style="background:#FFF3CD;border:1px solid #FFC107;border-radius:8px;padding:10px 14px;grid-column:1/-1;">'+
+            '<div style="font-size:11px;font-weight:700;color:#856404;margin-bottom:4px;">Default Password for New Tutors</div>'+
+            '<div style="font-size:12px;color:#333;font-family:monospace;">HPS@Tutor2026</div>'+
+          '</div>'
+        : '<div style="grid-column:1/-1;color:var(--g400);padding:16px;">No login account linked yet.</div>';
+    } else {
+      document.getElementById('tdm-account-grid').innerHTML = '<div style="grid-column:1/-1;color:var(--g400);padding:16px;">No login account &mdash; tutor not yet approved.</div>';
+    }
+
+  } catch(err) {
+    document.getElementById('tdm-profile-grid').innerHTML = '<div style="color:red;padding:16px;">'+err.message+'</div>';
+  }
+}
+
+async function loadTdmClients(tutorId) {
+  var el = document.getElementById('tdm-clients-content');
+  el.innerHTML = '<div style="text-align:center;padding:32px;color:var(--g400);">Loading&hellip;</div>';
+  try {
+    var tutors = await db('hps_tutors','GET',null,'id=eq.'+tutorId+'&select=id');
+    if (!tutors || tutors.length === 0) { el.innerHTML = '<div style="color:var(--g400);padding:16px;">Tutor not found.</div>'; return; }
+
+    var engs = await db('hps_engagements','GET',null,
+      'tutor_id=eq.'+tutorId+'&select=id,status,monthly_fee,start_date,zoom_link,parent_confirmed,hps_parents(hps_users(full_name,email,phone)),hps_tutor_requests(id,subjects,total_learners,learner_details,special_notes)');
+    if (!engs || engs.length === 0) { el.innerHTML = '<div class="al al-i">No clients assigned yet.</div>'; return; }
+
+    el.innerHTML = engs.map(function(e) {
+      var p  = (e.hps_parents && e.hps_parents.hps_users) || {};
+      var ti = deriveEngagementTier(e.hps_tutor_requests || {});
+      return '<div class="card" style="margin-bottom:16px;">' +
+        '<div class="fxb" style="margin-bottom:10px;">' +
+          '<div style="font-weight:700;font-size:14px;">'+(p.full_name||'Unknown Parent')+' &nbsp;'+tierBadgeHTML(ti.tier,'sm')+'</div>' +
+          badge(e.status) +
+        '</div>' +
+        '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;">' +
+          tdmInfoBox('Plan', '<strong>'+ti.label+'</strong> <span style="color:var(--g400);font-size:11px;">('+ti.sla+'h SLA)</span>') +
+          tdmInfoBox('Parent Email', p.email) +
+          tdmInfoBox('Parent Phone', p.phone) +
+          tdmInfoBox('Monthly Fee', e.monthly_fee ? '&#8358;'+parseFloat(e.monthly_fee).toLocaleString() : null) +
+          tdmInfoBox('Start Date', dt(e.start_date)) +
+          tdmInfoBox('Parent Confirmed', e.parent_confirmed ? 'Yes' : 'No') +
+          tdmInfoBox('Zoom Link', e.zoom_link ? '<a href="'+e.zoom_link+'" target="_blank" style="color:var(--ydark);">Open Link</a>' : null) +
+        '</div>' +
+      '</div>';
+    }).join('');
+  } catch(err) { el.innerHTML = '<div class="al al-e">'+err.message+'</div>'; }
+}
+
+async function loadTdmSessions(tutorId) {
+  var el = document.getElementById('tdm-sessions-content');
+  el.innerHTML = '<div style="text-align:center;padding:32px;color:var(--g400);">Loading&hellip;</div>';
+  try {
+    var engs = await db('hps_engagements','GET',null,'tutor_id=eq.'+tutorId+'&select=id');
+    if (!engs || engs.length === 0) { el.innerHTML = '<div class="al al-i">No engagements &mdash; no sessions yet.</div>'; return; }
+    var ids = engs.map(function(e){ return e.id; }).join(',');
+    var sessions = await db('hps_sessions','GET',null,
+      'engagement_id=in.('+ids+')&order=session_date.desc&limit=50&select=id,session_date,session_time,status,subject,duration_minutes,tutor_notes,notes,hps_engagements(hps_parents(hps_users(full_name)))');
+    if (!sessions || sessions.length === 0) { el.innerHTML = '<div class="al al-i">No sessions logged yet.</div>'; return; }
+
+    var html = '<div class="twrap"><table><thead><tr><th>Date</th><th>Time</th><th>Subject</th><th>Duration</th><th>Parent</th><th>Status</th><th>Notes</th></tr></thead><tbody>';
+    html += sessions.map(function(s) {
+      var parent = (s.hps_engagements && s.hps_engagements.hps_parents && s.hps_engagements.hps_parents.hps_users) || {};
+      var notes = (s.tutor_notes || s.notes) ? '<span title="'+(s.tutor_notes||s.notes||'').replace(/"/g,"'")+'" style="cursor:help;color:var(--ydark);">&#128221;</span>' : '&mdash;';
+      return '<tr><td>'+dt(s.session_date)+'</td><td>'+(s.session_time||'&mdash;')+'</td><td>'+(s.subject||'&mdash;')+'</td><td>'+(s.duration_minutes ? s.duration_minutes+'m' : '&mdash;')+'</td><td>'+(parent.full_name||'&mdash;')+'</td><td>'+badge(s.status)+'</td><td>'+notes+'</td></tr>';
+    }).join('');
+    html += '</tbody></table></div>';
+    el.innerHTML = html;
+  } catch(err) { el.innerHTML = '<div class="al al-e">'+err.message+'</div>'; }
+}
+
+async function loadTdmEarnings(tutorId) {
+  var el = document.getElementById('tdm-earnings-content');
+  el.innerHTML = '<div style="text-align:center;padding:32px;color:var(--g400);">Loading&hellip;</div>';
+  try {
+    // Get tutor row for running totals
+    var tutorRow = await db('hps_tutors','GET',null,'id=eq.'+tutorId+'&select=id,full_name,total_earned,pending_payout');
+    var tutorData = tutorRow && tutorRow[0] ? tutorRow[0] : {};
+
+    // Get all payouts for this tutor joined with parent payment for remittance detail
+    var payouts = await db('hps_tutor_payouts','GET',null,
+      'tutor_id=eq.'+tutorId+'&order=created_at.desc&limit=50&select=id,amount,month_covered,status,created_at,hps_payments(amount,admin_remittance_amount,admin_commission_pct,hps_parents(hps_users(full_name)))');
+
+    var totalEarned  = parseFloat(tutorData.total_earned)||0;
+    var pendingPayout = parseFloat(tutorData.pending_payout)||0;
+    var processedThisYear = 0;
+    var thisYear = new Date().getFullYear().toString();
+    (payouts||[]).forEach(function(p){
+      if (p.status==='processed' && (p.month_covered||'').includes(thisYear)) processedThisYear += parseFloat(p.amount)||0;
+    });
+
+    var html = '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:20px;">' +
+      '<div style="background:#d4edda;border-radius:10px;padding:16px;text-align:center;">' +
+        '<div style="font-size:10px;color:#155724;font-weight:700;text-transform:uppercase;letter-spacing:.5px;">Total Earned</div>' +
+        '<div style="font-size:24px;font-weight:900;margin-top:4px;color:#155724;">&#8358;'+totalEarned.toLocaleString()+'</div>' +
+      '</div>' +
+      '<div style="background:#fff3cd;border-radius:10px;padding:16px;text-align:center;">' +
+        '<div style="font-size:10px;color:#856404;font-weight:700;text-transform:uppercase;letter-spacing:.5px;">Awaiting Payout</div>' +
+        '<div style="font-size:24px;font-weight:900;margin-top:4px;color:#856404;">&#8358;'+pendingPayout.toLocaleString()+'</div>' +
+      '</div>' +
+      '<div style="background:#dbeafe;border-radius:10px;padding:16px;text-align:center;">' +
+        '<div style="font-size:10px;color:#1e40af;font-weight:700;text-transform:uppercase;letter-spacing:.5px;">Processed '+thisYear+'</div>' +
+        '<div style="font-size:24px;font-weight:900;margin-top:4px;color:#1e40af;">&#8358;'+processedThisYear.toLocaleString()+'</div>' +
+      '</div>' +
+    '</div>';
+
+    if (!payouts || payouts.length === 0) {
+      html += '<div class="al al-i">No payout records yet.</div>';
+    } else {
+      html += '<div class="twrap"><table><thead><tr>' +
+        '<th>Month</th><th>Parent Paid</th><th>HPS Kept</th><th>Commission %</th><th>Tutor Net</th><th>Status</th>' +
+        '</tr></thead><tbody>';
+      html += payouts.map(function(p) {
+        var parentAmt  = p.hps_payments ? '&#8358;'+(parseFloat(p.hps_payments.amount)||0).toLocaleString() : '&mdash;';
+        var remAmt     = p.hps_payments && p.hps_payments.admin_remittance_amount != null
+          ? '&#8358;'+(parseFloat(p.hps_payments.admin_remittance_amount)||0).toLocaleString() : '&mdash;';
+        var commPct    = p.hps_payments && p.hps_payments.admin_commission_pct != null
+          ? (parseFloat(p.hps_payments.admin_commission_pct)||0)+'%' : '&mdash;';
+        var parentName = p.hps_payments && p.hps_payments.hps_parents && p.hps_payments.hps_parents.hps_users
+          ? p.hps_payments.hps_parents.hps_users.full_name : '&mdash;';
+        var netColor = p.status === 'processed' ? '#155724' : '#856404';
+        return '<tr>'+
+          '<td>'+(p.month_covered||'&mdash;')+'<div style="font-size:11px;color:var(--g400);">'+parentName+'</div></td>'+
+          '<td>'+parentAmt+'</td>'+
+          '<td style="color:var(--red);">'+remAmt+'</td>'+
+          '<td>'+commPct+'</td>'+
+          '<td><strong style="color:'+netColor+';">&#8358;'+(parseFloat(p.amount)||0).toLocaleString()+'</strong></td>'+
+          '<td>'+badge(p.status)+'</td>'+
+        '</tr>';
+      }).join('');
+      html += '</tbody></table></div>';
+    }
+    el.innerHTML = html;
+  } catch(err) { el.innerHTML = '<div class="al al-e">'+err.message+'</div>'; }
+}
+
+document.addEventListener('keydown', function(e) {
+  var w = document.getElementById('adm-wrap');
+  if (e.key === 'Enter' && w && !w.classList.contains('gone')) admLogin();
+  if (e.key === 'Escape') closeTutorDetail();
+});
+
+</script>
+<!-- ===== TUTOR DETAIL MODAL ===== -->
+<div id="tutor-detail-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:3000;overflow-y:auto;padding:16px 8px;" onclick="if(event.target===this)closeTutorDetail()">
+  <div style="background:#fff;border-radius:16px;max-width:820px;margin:0 auto;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.25);">
+    <!-- Header -->
+    <div style="background:var(--black);padding:16px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+      <div style="display:flex;align-items:center;min-width:0;">
+        <div id="tdm-header-photo"></div>
+        <div style="min-width:0;">
+          <div id="tdm-name" style="font-size:16px;font-weight:800;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"></div>
+          <div id="tdm-badge" style="margin-top:4px;"></div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;flex-wrap:wrap;">
+        <div id="tdm-header-actions" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
+        <button onclick="closeTutorDetail()" style="background:rgba(255,255,255,.1);border:none;color:#fff;width:32px;height:32px;border-radius:50%;cursor:pointer;font-size:18px;line-height:1;flex-shrink:0;">&times;</button>
+      </div>
+    </div>
+    <!-- Tabs -->
+    <div style="display:flex;border-bottom:1px solid var(--g100);background:#fafafa;overflow-x:auto;">
+      <button class="tdm-tab active" onclick="switchTdmTab('profile',this)" style="padding:10px 14px;border:none;background:none;cursor:pointer;font-size:12px;font-weight:600;border-bottom:2px solid var(--black);color:var(--black);white-space:nowrap;">Profile</button>
+      <button class="tdm-tab" onclick="switchTdmTab('account',this)" style="padding:10px 14px;border:none;background:none;cursor:pointer;font-size:12px;font-weight:600;border-bottom:2px solid transparent;color:var(--g400);white-space:nowrap;">Account</button>
+      <button class="tdm-tab" onclick="switchTdmTab('clients',this)" style="padding:10px 14px;border:none;background:none;cursor:pointer;font-size:12px;font-weight:600;border-bottom:2px solid transparent;color:var(--g400);white-space:nowrap;">Clients & Schedule</button>
+      <button class="tdm-tab" onclick="switchTdmTab('sessions',this)" style="padding:10px 14px;border:none;background:none;cursor:pointer;font-size:12px;font-weight:600;border-bottom:2px solid transparent;color:var(--g400);white-space:nowrap;">Sessions</button>
+      <button class="tdm-tab" onclick="switchTdmTab('earnings',this)" style="padding:10px 14px;border:none;background:none;cursor:pointer;font-size:12px;font-weight:600;border-bottom:2px solid transparent;color:var(--g400);white-space:nowrap;">Earnings</button>
+    </div>
+    <!-- Tab content -->
+    <div style="padding:16px;">
+      <!-- PROFILE TAB -->
+      <div id="tdm-tab-profile" class="tdm-tab-content">
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;" id="tdm-profile-grid"></div>
+      </div>
+      <!-- ACCOUNT TAB -->
+      <div id="tdm-tab-account" class="tdm-tab-content" style="display:none;">
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;" id="tdm-account-grid"></div>
+      </div>
+      <!-- CLIENTS & SCHEDULE TAB -->
+      <div id="tdm-tab-clients" class="tdm-tab-content" style="display:none;">
+        <div id="tdm-clients-content"><div style="text-align:center;padding:32px;color:var(--g400);">Loading&hellip;</div></div>
+      </div>
+      <!-- SESSIONS TAB -->
+      <div id="tdm-tab-sessions" class="tdm-tab-content" style="display:none;">
+        <div id="tdm-sessions-content"><div style="text-align:center;padding:32px;color:var(--g400);">Loading&hellip;</div></div>
+      </div>
+      <!-- EARNINGS TAB -->
+      <div id="tdm-tab-earnings" class="tdm-tab-content" style="display:none;">
+        <div id="tdm-earnings-content"><div style="text-align:center;padding:32px;color:var(--g400);">Loading&hellip;</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- === HPS ADMIN BOT DRAWER =============================================== -->
+<div id="hps-bot-overlay" onclick="closeAdminBot()" style="position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:4000;display:none;opacity:0;transition:opacity .3s;"></div>
+<div id="hps-bot-drawer" style="position:fixed;right:0;top:0;bottom:0;width:min(520px,100vw);background:var(--white);z-index:4001;display:flex;flex-direction:column;transform:translateX(100%);transition:transform .35s cubic-bezier(0.16,1,0.3,1);box-shadow:-8px 0 48px rgba(0,0,0,.18);">
+  <!-- Header -->
+  <div style="background:linear-gradient(115deg,#0d0b06 0%,#1a1505 100%);padding:18px 20px 16px;flex-shrink:0;position:relative;overflow:hidden;">
+    <div style="position:absolute;right:-30px;top:-30px;width:130px;height:130px;background:radial-gradient(circle,rgba(212,168,0,.2) 0%,transparent 70%);pointer-events:none;"></div>
+    <div style="display:flex;align-items:center;justify-content:space-between;">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <div style="width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,#F5C800 0%,#e0a800 100%);display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 0 0 3px rgba(245,200,0,.25),0 0 16px rgba(245,200,0,.3);position:relative;">
+          <!-- AI Robot Face -->
+          <svg width="26" height="26" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Head -->
+            <rect x="18" y="28" width="64" height="52" rx="10" fill="#080808"/>
+            <!-- Antenna -->
+            <line x1="50" y1="10" x2="50" y2="28" stroke="#080808" stroke-width="5" stroke-linecap="round"/>
+            <circle cx="50" cy="9" r="5" fill="#F5C800" stroke="#080808" stroke-width="2"/>
+            <!-- Eyes -->
+            <rect x="27" y="40" width="16" height="12" rx="4" fill="#F5C800"/>
+            <rect x="57" y="40" width="16" height="12" rx="4" fill="#F5C800"/>
+            <!-- Eye pupils -->
+            <circle cx="35" cy="46" r="3" fill="#080808"/>
+            <circle cx="65" cy="46" r="3" fill="#080808"/>
+            <!-- Mouth bar -->
+            <rect x="30" y="62" width="40" height="8" rx="4" fill="#F5C800" opacity="0.7"/>
+            <!-- Mouth segments -->
+            <rect x="38" y="62" width="2" height="8" rx="1" fill="#080808" opacity="0.4"/>
+            <rect x="46" y="62" width="2" height="8" rx="1" fill="#080808" opacity="0.4"/>
+            <rect x="54" y="62" width="2" height="8" rx="1" fill="#080808" opacity="0.4"/>
+            <!-- Ears -->
+            <rect x="8" y="44" width="10" height="18" rx="5" fill="#080808"/>
+            <rect x="82" y="44" width="10" height="18" rx="5" fill="#080808"/>
+          </svg>
+          <!-- Online pulse dot -->
+          <div style="position:absolute;bottom:1px;right:1px;width:10px;height:10px;background:#22c55e;border-radius:50%;border:2px solid #1a1505;"></div>
+        </div>
+        <div>
+          <div style="font-size:15px;font-weight:800;color:var(--white);font-family:var(--fd);">HPS Assistant</div>
+          <div style="font-size:11px;color:rgba(255,255,255,.45);margin-top:1px;">Business intelligence &amp; data queries</div>
+        </div>
+      </div>
+      <button onclick="closeAdminBot()" style="background:rgba(255,255,255,.1);border:none;color:rgba(255,255,255,.6);width:30px;height:30px;border-radius:8px;cursor:pointer;font-size:18px;line-height:1;display:flex;align-items:center;justify-content:center;">&times;</button>
+    </div>
+    <!-- Quick category chips -->
+    <div style="margin-top:12px;">
+      <div style="display:flex;align-items:center;gap:8px;cursor:pointer;user-select:none;" onclick="toggleBotChips()" id="bot-chips-toggle">
+        <div style="display:flex;gap:5px;overflow-x:auto;flex:1;scrollbar-width:none;-ms-overflow-style:none;" id="bot-category-chips"></div>
+        <div id="bot-chips-arrow" style="flex-shrink:0;color:rgba(255,255,255,.4);font-size:11px;transition:transform .2s;">▾</div>
+      </div>
+    </div>
+  </div>
+  <!-- Messages -->
+  <div id="bot-messages" style="flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px;"></div>
+  <!-- Input -->
+  <div style="padding:14px 16px;border-top:1px solid var(--g200);background:var(--g50);flex-shrink:0;">
+    <div style="display:flex;gap:8px;">
+      <input type="text" id="bot-input" placeholder="Ask anything: revenue, students, tutors, operations&hellip;" style="flex:1;background:var(--white);border-radius:30px;font-size:13px;padding:11px 18px;" onkeydown="if(event.key==='Enter')botSend()"/>
+      <button onclick="botSend()" id="bot-send-btn" style="background:var(--yellow);border:none;color:var(--black);font-weight:800;font-size:13px;padding:0 18px;border-radius:30px;cursor:pointer;font-family:var(--fb);white-space:nowrap;transition:all .2s;">Ask</button>
+    </div>
+    <div style="font-size:10px;color:var(--g400);margin-top:8px;text-align:center;">Powered by AutomateIn &middot; Live data &middot; Real-time intelligence</div>
+  </div>
+</div>
+
+<script>
+// === HPS ADMIN BOT ===========================================================
+var BOT_QB = {
+  revenue: {
+    label:'Revenue & Finance', emoji:'&#128176;',
+    color:'#92400E', bg:'#FEF3C7',
+    questions:[
+      {q:'Total revenue this month',tags:['revenue','total','month','generated'],fn:botQueryRevenue},
+      {q:'Revenue by programme category',tags:['programme','category','academic','exam','stem','language'],fn:botQueryRevCat},
+      {q:'Month-on-month revenue growth',tags:['growth','trend','month','6 months'],fn:botQueryRevGrowth},
+      {q:'Unpaid or outstanding invoices',tags:['unpaid','outstanding','invoice','cash'],fn:botQueryUnpaid},
+      {q:'Revenue lost to cancellations or refunds',tags:['lost','cancel','refund'],fn:botQueryRefunds},
+      {q:'Compare revenue target vs actual',tags:['target','actual','track'],fn:botQueryRevTarget},
+    ]
+  },
+  students: {
+    label:'Student Enrolment', emoji:'&#127891;',
+    color:'#1E40AF', bg:'#DBEAFE',
+    questions:[
+      {q:'Active students enrolled',tags:['active','enrolled','student','enrolment'],fn:botQueryActiveStudents},
+      {q:'New students enrolled this week',tags:['new','week','enrolled'],fn:botQueryNewStudents},
+      {q:'Student churn rate this quarter',tags:['churn','drop','renew','quarter'],fn:botQueryChurn},
+      {q:'Students on waitlist or pending tutor',tags:['waitlist','pending','unmatched'],fn:botQueryWaitlist},
+      {q:'Students enrolled in multiple programmes',tags:['multiple','cross','several','programme'],fn:botQueryMultiEnrol},
+      {q:'Student satisfaction score',tags:['satisfaction','score','rating','feedback'],fn:botQuerySatisfaction},
+    ]
+  },
+  tutors: {
+    label:'Tutor Management', emoji:'&#128218;',
+    color:'#065F46', bg:'#D1FAE5',
+    questions:[
+      {q:'Active tutors across all countries',tags:['tutor','active','headcount','working'],fn:botQueryActiveTutors},
+      {q:'Tutors at full capacity vs available',tags:['capacity','available','full','slot'],fn:botQueryCapacity},
+      {q:'Tutors onboarded in last 30 days',tags:['onboard','new tutor','30 days'],fn:botQueryNewTutors},
+      {q:'Average students per tutor',tags:['average','load','per tutor','assigned'],fn:botQueryTutorLoad},
+      {q:'Tutors with most cancellations',tags:['cancel','no-show','reliability','miss'],fn:botQueryCancels},
+      {q:'Top rated tutors this month',tags:['top','rating','rated','highest','star'],fn:botQueryTopTutors},
+      {q:'Average tutor payout this month',tags:['payout','pay','earnings','salary'],fn:botQueryPayouts},
+    ]
+  },
+  operations: {
+    label:'Operations & Quality', emoji:'&#9881;',
+    color:'#5b21b6', bg:'#EDE9FE',
+    questions:[
+      {q:'Sessions scheduled this week',tags:['session','schedule','week','upcoming'],fn:botQueryScheduled},
+      {q:'Session completion rate',tags:['completion','complete','took place','delivered'],fn:botQueryCompletion},
+      {q:'Unmatched students (enrolled, no tutor)',tags:['unmatched','no tutor','gap','assigned'],fn:botQueryUnmatched},
+      {q:'Open complaints or escalations',tags:['complaint','escalation','open','issue','report'],fn:botQueryOpenReports},
+      {q:'Students at risk (no session in 7 days)',tags:['risk','7 days','inactive','drop'],fn:botQueryAtRisk},
+      {q:'Payments pending confirmation',tags:['confirm','payment','pending','bank'],fn:botQueryPendingPays},
+    ]
+  },
+  marketing: {
+    label:'Leads & Marketing', emoji:'&#128227;',
+    color:'#9D174D', bg:'#FCE7F3',
+    questions:[
+      {q:'New tutor requests this week',tags:['request','new','week','leads'],fn:botQueryNewRequests},
+      {q:'Lead-to-enrolment conversion rate',tags:['conversion','convert','lead','enrol'],fn:botQueryConversion},
+      {q:'Total requests by country',tags:['country','region','nigeria','kenya'],fn:botQueryByCountry},
+    ]
+  },
+  geographic: {
+    label:'Geographic Performance', emoji:'&#127757;',
+    color:'#0369A1', bg:'#E0F2FE',
+    questions:[
+      {q:'Active enrolments by country',tags:['country','city','nigeria','kenya','ghana','market'],fn:botQueryByCountry},
+      {q:'Tutor coverage by region',tags:['coverage','zone','region','area','neighbourhood'],fn:botQueryCoverage},
+    ]
+  },
+  exams: {
+    label:'Exam Preparation', emoji:'&#128221;',
+    color:'#6B21A8', bg:'#F3E8FF',
+    questions:[
+      {q:'Students in exam prep programmes',tags:['exam','waec','jamb','kcse','igcse','prep'],fn:botQueryExamStudents},
+      {q:'Upcoming exam dates & student count',tags:['upcoming','sitting','date','next exam'],fn:botQueryExamDates},
+    ]
+  }
+};
+
+// -- Supabase helpers (reuse existing SUPA_URL / SUPA_KEY) --------------------
+async function botDB(path, qs) {
+  var url = SUPA_URL + '/rest/v1/' + path + (qs ? '?' + qs : '');
+  var r = await fetch(url, { headers: { 'apikey': SUPA_KEY, 'Authorization': 'Bearer ' + SUPA_KEY, 'Accept': 'application/json' } });
+  if (!r.ok) throw new Error('DB error ' + r.status);
+  return r.json();
+}
+
+// -- Formatter helpers ---------------------------------------------------------
+function fmt(n) { return (n||0).toLocaleString(); }
+function fmtMoney(n) { return '&#8358;' + (n||0).toLocaleString(); }
+function botMsg(role, html) {
+  var box = document.getElementById('bot-messages');
+  var wrap = document.createElement('div');
+  wrap.style.cssText = 'display:flex;gap:8px;align-items:flex-start;' + (role==='user' ? 'flex-direction:row-reverse;' : '');
+  var av = document.createElement('div');
+  av.style.cssText = 'width:28px;height:28px;border-radius:8px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:13px;';
+  av.style.background = role==='user' ? '#F5C800' : 'linear-gradient(135deg,#0d0b06,#24190a)';
+  if (role === 'user') {
+    av.textContent = 'A';
+  } else {
+    av.style.borderRadius = '50%';
+    av.style.boxShadow = '0 0 0 2px rgba(245,200,0,.3)';
+    av.innerHTML = '<svg width="18" height="18" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="18" y="28" width="64" height="52" rx="10" fill="#F5C800"/><line x1="50" y1="10" x2="50" y2="28" stroke="#F5C800" stroke-width="5" stroke-linecap="round"/><circle cx="50" cy="9" r="5" fill="#F5C800"/><rect x="27" y="40" width="16" height="12" rx="4" fill="#0d0b06"/><rect x="57" y="40" width="16" height="12" rx="4" fill="#0d0b06"/><circle cx="35" cy="46" r="3" fill="#F5C800"/><circle cx="65" cy="46" r="3" fill="#F5C800"/><rect x="30" y="62" width="40" height="8" rx="4" fill="#0d0b06" opacity="0.6"/><rect x="38" y="62" width="2" height="8" rx="1" fill="#F5C800" opacity="0.5"/><rect x="46" y="62" width="2" height="8" rx="1" fill="#F5C800" opacity="0.5"/><rect x="54" y="62" width="2" height="8" rx="1" fill="#F5C800" opacity="0.5"/><rect x="8" y="44" width="10" height="18" rx="5" fill="#F5C800"/><rect x="82" y="44" width="10" height="18" rx="5" fill="#F5C800"/></svg>';
+  }
+  var bub = document.createElement('div');
+  bub.style.cssText = 'max-width:85%;padding:12px 15px;border-radius:14px;font-size:13px;line-height:1.7;' +
+    (role==='user'
+      ? 'background:var(--yellow);color:var(--black);border-radius:14px 14px 4px 14px;font-weight:600;'
+      : 'background:var(--g50);border:1px solid var(--g200);color:var(--g800);border-radius:14px 14px 14px 4px;');
+  bub.innerHTML = html;
+  wrap.appendChild(av); wrap.appendChild(bub);
+  box.appendChild(wrap);
+  box.scrollTop = box.scrollHeight;
+  return bub;
+}
+function botThinking() {
+  return botMsg('bot', '<span style="display:inline-flex;gap:4px;align-items:center;"><span style="width:6px;height:6px;border-radius:50%;background:var(--g400);animation:dotpulse 1.2s infinite .0s;"></span><span style="width:6px;height:6px;border-radius:50%;background:var(--g400);animation:dotpulse 1.2s infinite .2s;"></span><span style="width:6px;height:6px;border-radius:50%;background:var(--g400);animation:dotpulse 1.2s infinite .4s;"></span></span>');
+}
+// dotpulse animation
+(function(){
+  if (document.getElementById('bot-keyframes')) return;
+  var s = document.createElement('style');
+  s.id = 'bot-keyframes';
+  s.textContent = '@keyframes dotpulse{0%,80%,100%{transform:scale(.6);opacity:.4;}40%{transform:scale(1);opacity:1;}}';
+  document.head.appendChild(s);
+})();
+
+// -- Query functions -----------------------------------------------------------
+async function botQueryRevenue() {
+  var now = new Date(), y = now.getFullYear(), m = String(now.getMonth()+1).padStart(2,'0');
+  var rows = await botDB('hps_payments','status=eq.confirmed&created_at=gte.'+y+'-'+m+'-01&select=amount');
+  var total = rows.reduce(function(s,r){return s+(parseFloat(r.amount)||0);},0);
+  var cnt = rows.length;
+  return '<strong>Revenue this month (confirmed payments):</strong><br><span style="font-size:1.5rem;font-weight:800;color:var(--ydark);">'+fmtMoney(total)+'</span><br><span style="color:var(--g600);font-size:12px;">From '+fmt(cnt)+' confirmed payment'+(cnt!==1?'s':'')+' in '+now.toLocaleString('default',{month:'long'})+' '+y+'</span>';
+}
+async function botQueryRevCat() {
+  var rows = await botDB('hps_payments','status=eq.confirmed&select=amount,notes');
+  var cats = {'Academic Tutoring':0,'Exam Prep':0,'STEM':0,'Language':0,'Other':0};
+  rows.forEach(function(r){
+    var n=(r.notes||'').toLowerCase();
+    if(n.includes('exam')||n.includes('waec')||n.includes('jamb')||n.includes('kcse'))cats['Exam Prep']+=parseFloat(r.amount)||0;
+    else if(n.includes('stem')||n.includes('science')||n.includes('coding'))cats['STEM']+=parseFloat(r.amount)||0;
+    else if(n.includes('ielts')||n.includes('english')||n.includes('language')||n.includes('french'))cats['Language']+=parseFloat(r.amount)||0;
+    else if(parseFloat(r.amount)>0)cats['Academic Tutoring']+=parseFloat(r.amount)||0;
+  });
+  var out='<strong>Revenue by programme category (all-time):</strong><br>';
+  var total=Object.values(cats).reduce(function(a,b){return a+b;},0)||1;
+  var sorted=Object.entries(cats).sort(function(a,b){return b[1]-a[1];});
+  sorted.forEach(function(e){
+    var pct=Math.round(e[1]/total*100);
+    out+='<div style="margin:6px 0;"><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px;"><span>'+e[0]+'</span><span style="font-weight:700;">'+fmtMoney(e[1])+' ('+pct+'%)</span></div><div style="background:var(--g200);border-radius:4px;height:6px;"><div style="background:var(--ydark);height:6px;border-radius:4px;width:'+pct+'%;"></div></div></div>';
+  });
+  return out;
+}
+async function botQueryRevGrowth() {
+  var rows = await botDB('hps_payments','status=eq.confirmed&select=amount,created_at&order=created_at.asc');
+  var months={};
+  rows.forEach(function(r){
+    var d=new Date(r.created_at),k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
+    months[k]=(months[k]||0)+(parseFloat(r.amount)||0);
+  });
+  var keys=Object.keys(months).sort().slice(-6);
+  if(keys.length<2) return 'Not enough data for trend analysis yet. Revenue data will appear here as payments are confirmed.';
+  var out='<strong>Revenue trend (last '+keys.length+' months):</strong><br>';
+  keys.forEach(function(k,i){
+    var v=months[k],prev=i>0?months[keys[i-1]]:null;
+    var chg=prev?(((v-prev)/prev)*100).toFixed(1):null;
+    var label=new Date(k+'-01').toLocaleString('default',{month:'short',year:'numeric'});
+    out+='<div style="display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid var(--g100);font-size:12px;"><span>'+label+'</span><span style="display:flex;align-items:center;gap:8px;"><strong>'+fmtMoney(v)+'</strong>'+(chg!==null?'<span style="color:'+(parseFloat(chg)>=0?'var(--green)':'var(--red)')+';">'+(parseFloat(chg)>=0?'&#9650;':'&#9660;')+Math.abs(chg)+'%</span>':'')+'</span></div>';
+  });
+  return out;
+}
+async function botQueryUnpaid() {
+  var rows = await botDB('hps_payments','status=eq.pending&select=amount,parent_id,month_covered');
+  var total=rows.reduce(function(s,r){return s+(parseFloat(r.amount)||0);},0);
+  return '<strong>Pending / unconfirmed payments:</strong><br><span style="font-size:1.4rem;font-weight:800;color:var(--red);">'+fmt(rows.length)+' records</span><br><span style="color:var(--g600);font-size:12px;">Total value: <strong>'+fmtMoney(total)+'</strong>. Review in Finance &rarr; Payments to confirm.</span>';
+}
+async function botQueryRefunds() {
+  var rows = await botDB('hps_payments','status=eq.refunded&select=amount');
+  var total=rows.reduce(function(s,r){return s+(parseFloat(r.amount)||0);},0);
+  return '<strong>Revenue lost to refunds / cancellations:</strong><br><span style="font-size:1.4rem;font-weight:800;color:var(--red);">'+fmtMoney(total)+'</span> across '+fmt(rows.length)+' refunded records.';
+}
+async function botQueryRevTarget() {
+  var rows=await botDB('hps_payments','status=eq.confirmed&select=amount,created_at');
+  var now=new Date(),y=now.getFullYear(),m=now.getMonth();
+  var monthRev=rows.filter(function(r){var d=new Date(r.created_at);return d.getFullYear()===y&&d.getMonth()===m;}).reduce(function(s,r){return s+(parseFloat(r.amount)||0);},0);
+  var lastRev=rows.filter(function(r){var d=new Date(r.created_at);return d.getFullYear()===y&&d.getMonth()===m-1;}).reduce(function(s,r){return s+(parseFloat(r.amount)||0);},0);
+  return '<strong>This month vs last month:</strong><br>Current month: <strong>'+fmtMoney(monthRev)+'</strong><br>Last month: <strong>'+fmtMoney(lastRev)+'</strong><br>'+(monthRev>=lastRev?'<span style="color:var(--green);">&#9650; Up '+fmtMoney(monthRev-lastRev)+' vs last month</span>':'<span style="color:var(--red);">&#9660; Down '+fmtMoney(lastRev-monthRev)+' vs last month</span>');
+}
+async function botQueryActiveStudents() {
+  var rows=await botDB('hps_engagements','status=eq.active&select=id,parent_id');
+  var parents=[...new Set(rows.map(function(r){return r.parent_id;}))];
+  return '<strong>Active student engagements:</strong><br><span style="font-size:1.5rem;font-weight:800;color:var(--ydark);">'+fmt(rows.length)+'</span> active engagements<br><span style="color:var(--g600);font-size:12px;">Across '+fmt(parents.length)+' unique parent accounts.</span>';
+}
+async function botQueryNewStudents() {
+  var d=new Date();d.setDate(d.getDate()-7);
+  var rows=await botDB('hps_users','role=eq.parent&is_active=eq.true&created_at=gte.'+d.toISOString().split('T')[0]+'&select=id,full_name,created_at');
+  if(!rows.length) return 'No new parent accounts registered in the last 7 days.';
+  var out='<strong>New parents registered in last 7 days:</strong> '+fmt(rows.length)+'<br><ul style="margin:8px 0 0 14px;font-size:12px;color:var(--g600);">';
+  rows.slice(0,5).forEach(function(r){out+='<li>'+r.full_name+' &mdash; '+new Date(r.created_at).toLocaleDateString()+'</li>';});
+  if(rows.length>5) out+='<li>&hellip;and '+(rows.length-5)+' more</li>';
+  out+='</ul>';
+  return out;
+}
+async function botQueryChurn() {
+  var rows=await botDB('hps_engagements','status=eq.ended&select=id');
+  return '<strong>Ended engagements (all time):</strong> '+fmt(rows.length)+'<br><span style="font-size:12px;color:var(--g600);">For detailed quarter-by-quarter churn, filter by <code>ended_at</code> date range in the Engagements table.</span>';
+}
+async function botQueryWaitlist() {
+  var rows=await botDB('hps_tutor_requests','status=eq.pending&select=id,created_at');
+  return '<strong>Pending tutor requests (unmatched):</strong><br><span style="font-size:1.5rem;font-weight:800;color:var(--ydark);">'+fmt(rows.length)+'</span> requests awaiting tutor assignment.<br><span style="font-size:12px;color:var(--g600);">Go to Requests &rarr; Tutor Requests to process them.</span>';
+}
+async function botQueryMultiEnrol() {
+  var rows=await botDB('hps_engagements','status=eq.active&select=parent_id');
+  var freq={};rows.forEach(function(r){freq[r.parent_id]=(freq[r.parent_id]||0)+1;});
+  var multi=Object.values(freq).filter(function(v){return v>1;}).length;
+  return '<strong>Parents with multiple active engagements:</strong> '+fmt(multi)+' out of '+fmt(Object.keys(freq).length)+' active parents.';
+}
+async function botQuerySatisfaction() {
+  var rows=await botDB('hps_ratings','select=score');
+  if(!rows.length) return 'No ratings recorded yet.';
+  var avg=(rows.reduce(function(s,r){return s+(parseFloat(r.score)||0);},0)/rows.length).toFixed(2);
+  return '<strong>Average student satisfaction score:</strong><br><span style="font-size:1.5rem;font-weight:800;color:var(--ydark);">'+avg+' / 5.0 &#9733;</span><br><span style="font-size:12px;color:var(--g600);">Based on '+fmt(rows.length)+' rating'+(rows.length!==1?'s':'')+' submitted.</span>';
+}
+async function botQueryActiveTutors() {
+  var rows=await botDB('hps_users','role=eq.tutor&is_active=eq.true&select=id');
+  return '<strong>Active tutors on the platform:</strong><br><span style="font-size:1.5rem;font-weight:800;color:var(--ydark);">'+fmt(rows.length)+'</span> verified, active tutors.';
+}
+async function botQueryCapacity() {
+  var all=await botDB('hps_users','role=eq.tutor&is_active=eq.true&select=id');
+  var busy=await botDB('hps_engagements','status=eq.active&select=tutor_id');
+  var busyIds=new Set(busy.map(function(r){return r.tutor_id;}));
+  var full=busyIds.size, avail=all.length-full;
+  return '<strong>Tutor capacity breakdown:</strong><br>Total active tutors: <strong>'+fmt(all.length)+'</strong><br>With at least 1 active engagement: <strong>'+fmt(full)+'</strong><br>Potentially available: <strong style="color:var(--green);">'+fmt(Math.max(0,avail))+'</strong>';
+}
+async function botQueryNewTutors() {
+  var d=new Date();d.setDate(d.getDate()-30);
+  var rows=await botDB('hps_users','role=eq.tutor&created_at=gte.'+d.toISOString().split('T')[0]+'&select=id,full_name,created_at');
+  return '<strong>Tutors joined in last 30 days:</strong> '+fmt(rows.length)+(rows.length?'<br><span style="font-size:12px;color:var(--g600);">'+rows.slice(0,3).map(function(r){return r.full_name;}).join(', ')+(rows.length>3?'&hellip;':'')+'</span>':'');
+}
+async function botQueryTutorLoad() {
+  var engs=await botDB('hps_engagements','status=eq.active&select=tutor_id');
+  var tutors=await botDB('hps_users','role=eq.tutor&is_active=eq.true&select=id');
+  var avg=tutors.length?((engs.length/tutors.length).toFixed(1)):0;
+  return '<strong>Average students per tutor:</strong> <span style="font-size:1.4rem;font-weight:800;color:var(--ydark);">'+avg+'</span><br><span style="font-size:12px;color:var(--g600);">'+fmt(engs.length)+' active engagements &divide; '+fmt(tutors.length)+' active tutors.</span>';
+}
+async function botQueryCancels() {
+  var rows=await botDB('hps_sessions','status=eq.cancelled&select=tutor_id,created_at&order=created_at.desc');
+  var freq={};rows.forEach(function(r){if(r.tutor_id)freq[r.tutor_id]=(freq[r.tutor_id]||0)+1;});
+  var sorted=Object.entries(freq).sort(function(a,b){return b[1]-a[1];}).slice(0,5);
+  if(!sorted.length) return 'No cancelled sessions recorded &mdash; great reliability!';
+  var out='<strong>Tutors with most session cancellations:</strong><br>';
+  sorted.forEach(function(e){out+='<div style="display:flex;justify-content:space-between;padding:4px 0;font-size:12px;border-bottom:1px solid var(--g100);"><span>Tutor ID: '+e[0].slice(0,8)+'&hellip;</span><span style="font-weight:700;color:var(--red);">'+e[1]+' cancelled</span></div>';});
+  return out;
+}
+async function botQueryTopTutors() {
+  var rows=await botDB('hps_ratings','select=tutor_id,score&order=score.desc');
+  var freq={};rows.forEach(function(r){if(!freq[r.tutor_id])freq[r.tutor_id]={total:0,cnt:0};freq[r.tutor_id].total+=(parseFloat(r.score)||0);freq[r.tutor_id].cnt++;});
+  var sorted=Object.entries(freq).map(function(e){return{id:e[0],avg:e[1].total/e[1].cnt,cnt:e[1].cnt};}).sort(function(a,b){return b.avg-a.avg;}).slice(0,5);
+  if(!sorted.length) return 'No rating data yet. Ratings appear here once parents submit feedback.';
+  var out='<strong>Top-rated tutors:</strong><br>';
+  sorted.forEach(function(t,i){out+='<div style="display:flex;justify-content:space-between;padding:4px 0;font-size:12px;border-bottom:1px solid var(--g100);"><span>#'+(i+1)+' &mdash; ID: '+t.id.slice(0,8)+'&hellip;</span><span style="font-weight:700;color:var(--ydark);">'+t.avg.toFixed(1)+' &#9733; ('+t.cnt+' reviews)</span></div>';});
+  return out;
+}
+async function botQueryPayouts() {
+  var now=new Date(),y=now.getFullYear(),m=String(now.getMonth()+1).padStart(2,'0');
+  var rows=await botDB('hps_tutor_payouts','created_at=gte.'+y+'-'+m+'-01&select=amount,status');
+  var total=rows.reduce(function(s,r){return s+(parseFloat(r.amount)||0);},0);
+  var paid=rows.filter(function(r){return r.status==='paid';}).reduce(function(s,r){return s+(parseFloat(r.amount)||0);},0);
+  return '<strong>Tutor payouts this month:</strong><br>Total payout records: <strong>'+fmt(rows.length)+'</strong><br>Amount paid: <strong style="color:var(--green);">'+fmtMoney(paid)+'</strong><br>Total payout value: <strong>'+fmtMoney(total)+'</strong>';
+}
+async function botQueryScheduled() {
+  var now=new Date(),d7=new Date();d7.setDate(now.getDate()+7);
+  var rows=await botDB('hps_sessions','session_date=gte.'+now.toISOString().split('T')[0]+'&session_date=lte.'+d7.toISOString().split('T')[0]+'&select=id,status');
+  return '<strong>Sessions scheduled in next 7 days:</strong><br><span style="font-size:1.5rem;font-weight:800;color:var(--ydark);">'+fmt(rows.length)+'</span> sessions on the calendar.';
+}
+async function botQueryCompletion() {
+  var rows=await botDB('hps_sessions','select=status');
+  var comp=rows.filter(function(r){return r.status==='completed';}).length;
+  var rate=rows.length?Math.round(comp/rows.length*100):0;
+  return '<strong>Session completion rate (all time):</strong><br><span style="font-size:1.5rem;font-weight:800;color:var(--green);">'+rate+'%</span><br><span style="font-size:12px;color:var(--g600);">'+fmt(comp)+' completed out of '+fmt(rows.length)+' total sessions logged.</span>';
+}
+async function botQueryUnmatched() {
+  var rows=await botDB('hps_tutor_requests','status=eq.pending&select=id,created_at&order=created_at.asc');
+  return '<strong>Unmatched tutor requests:</strong><br><span style="font-size:1.5rem;font-weight:800;color:var(--ydark);">'+fmt(rows.length)+'</span> pending requests need a tutor assigned.<br><span style="font-size:12px;color:var(--g600);">Oldest request: '+(rows.length?new Date(rows[0].created_at).toLocaleDateString():'&mdash;')+'</span>';
+}
+async function botQueryOpenReports() {
+  var rows=await botDB('hps_reports','status=eq.open&select=id,created_at');
+  return '<strong>Open parent reports / complaints:</strong><br><span style="font-size:1.5rem;font-weight:800;color:var(--red);">'+fmt(rows.length)+'</span> unresolved reports.<br><span style="font-size:12px;color:var(--g600);">Go to Reports section to review and resolve them.</span>';
+}
+async function botQueryAtRisk() {
+  var d=new Date();d.setDate(d.getDate()-7);
+  var recent=await botDB('hps_sessions','session_date=gte.'+d.toISOString().split('T')[0]+'&status=eq.completed&select=engagement_id');
+  var active=await botDB('hps_engagements','status=eq.active&select=id');
+  var recentIds=new Set(recent.map(function(r){return r.engagement_id;}));
+  var atRisk=active.filter(function(r){return !recentIds.has(r.id);});
+  return '<strong>Active engagements with no session in last 7 days:</strong><br><span style="font-size:1.5rem;font-weight:800;color:var(--red);">'+fmt(atRisk.length)+'</span> potentially at-risk engagements out of '+fmt(active.length)+' active.';
+}
+async function botQueryPendingPays() {
+  var rows=await botDB('hps_payments','status=eq.pending&select=id,amount,created_at');
+  var total=rows.reduce(function(s,r){return s+(parseFloat(r.amount)||0);},0);
+  return '<strong>Payments pending your confirmation:</strong><br><span style="font-size:1.5rem;font-weight:800;color:var(--ydark);">'+fmt(rows.length)+'</span> payment records ('+fmtMoney(total)+' total) need your review.<br><span style="font-size:12px;color:var(--g600);">Go to Finance &rarr; Payments to confirm them.</span>';
+}
+async function botQueryNewRequests() {
+  var d=new Date();d.setDate(d.getDate()-7);
+  var rows=await botDB('hps_tutor_requests','created_at=gte.'+d.toISOString().split('T')[0]+'&select=id,country,created_at');
+  return '<strong>New tutor requests this week:</strong><br><span style="font-size:1.5rem;font-weight:800;color:var(--ydark);">'+fmt(rows.length)+'</span> new requests submitted in the last 7 days.';
+}
+async function botQueryConversion() {
+  var reqs=await botDB('hps_tutor_requests','select=id,status');
+  var matched=reqs.filter(function(r){return r.status!=='pending';}).length;
+  var rate=reqs.length?Math.round(matched/reqs.length*100):0;
+  return '<strong>Request-to-match conversion rate:</strong><br><span style="font-size:1.5rem;font-weight:800;color:var(--green);">'+rate+'%</span><br><span style="font-size:12px;color:var(--g600);">'+fmt(matched)+' of '+fmt(reqs.length)+' requests have been matched.</span>';
+}
+async function botQueryByCountry() {
+  var rows=await botDB('hps_tutor_requests','select=country');
+  var freq={};rows.forEach(function(r){var c=r.country||'Unknown';freq[c]=(freq[c]||0)+1;});
+  var sorted=Object.entries(freq).sort(function(a,b){return b[1]-a[1];});
+  var out='<strong>Tutor requests by country:</strong><br>';
+  sorted.forEach(function(e){out+='<div style="display:flex;justify-content:space-between;padding:4px 0;font-size:12px;border-bottom:1px solid var(--g100);"><span>'+e[0]+'</span><span style="font-weight:700;">'+e[1]+' requests</span></div>';});
+  return out;
+}
+async function botQueryCoverage() {
+  var tutors=await botDB('hps_tutors','select=state,country_code');
+  var reqs=await botDB('hps_tutor_requests','status=eq.pending&select=country');
+  var covered=new Set(tutors.map(function(t){return (t.country_code||'')+(t.state||'');}));
+  return '<strong>Tutor coverage:</strong><br>Tutors registered across <strong>'+fmt(new Set(tutors.map(function(t){return t.country_code;})).size)+' countries</strong>, <strong>'+fmt(new Set(tutors.map(function(t){return t.state;})).size)+' regions</strong>.<br>Unmatched pending requests: <strong style="color:var(--red);">'+fmt(reqs.length)+'</strong>';
+}
+async function botQueryExamStudents() {
+  var rows=await botDB('hps_engagements','status=eq.active&select=id,hps_tutor_requests(learner_details)');
+  var examKw=['waec','jamb','kcse','igcse','ielts','toefl','sat','gce'];
+  var cnt=rows.filter(function(r){
+    var ld=JSON.stringify((r.hps_tutor_requests||{}).learner_details||'').toLowerCase();
+    return examKw.some(function(k){return ld.includes(k);});
+  }).length;
+  return '<strong>Students in exam preparation:</strong><br><span style="font-size:1.5rem;font-weight:800;color:var(--ydark);">~'+fmt(cnt)+'</span> active engagements with exam-related keywords in learner details.';
+}
+async function botQueryExamDates() {
+  return '<strong>Major upcoming exam dates (2025):</strong><br><div style="font-size:12px;color:var(--g600);line-height:2;"><div>&#128197; <strong>WAEC (May/June)</strong> &mdash; typically runs May&ndash;July</div><div>&#128197; <strong>JAMB UTME</strong> &mdash; typically February&ndash;March</div><div>&#128197; <strong>KCSE (Kenya)</strong> &mdash; typically October&ndash;November</div><div>&#128197; <strong>IGCSE</strong> &mdash; May/June & Oct/Nov sessions</div></div><div style="margin-top:8px;font-size:12px;color:var(--g400);">Check official exam body websites for exact 2025 dates.</div>';
+}
+
+// -- BOT MATCHING ENGINE -------------------------------------------------------
+var BOT_GREETINGS = {
+  patterns: [/^(hi|hello|hey|howdy|hiya|good\s*(morning|afternoon|evening|day))[!.,]?$/i,
+             /^how are you/i, /^what'?s up/i, /^sup\b/i],
+  responses: [
+    "Hello! I'm your HPS Business Assistant. Ask me anything about revenue, students, tutors, payments, or operations &mdash; or click a category chip above to browse questions.",
+    "Hi there! Ready to pull live data for you. Try asking about revenue, active students, tutor capacity, pending requests, or anything else about the platform.",
+    "Hey! I'm here to help with HPS business insights. What would you like to know?"
+  ]
+};
+var BOT_THANKS = {
+  patterns: [/^(thanks|thank you|thx|cheers|great|perfect|awesome|nice one)[!.,]?$/i],
+  responses: ["You're welcome! Anything else you'd like to check?", "Happy to help! Ask me another question any time.", "Sure thing! What else can I pull up for you?"]
+};
+
+// Date extraction helper &mdash; returns {from, to} ISO date strings or null
+function botExtractDateRange(q) {
+  var now = new Date();
+  // "today"
+  if (/\btoday\b/.test(q)) {
+    var d = now.toISOString().split('T')[0];
+    return { from: d, to: d };
+  }
+  // "yesterday"
+  if (/\byesterday\b/.test(q)) {
+    var y = new Date(now); y.setDate(y.getDate()-1);
+    var d = y.toISOString().split('T')[0];
+    return { from: d, to: d };
+  }
+  // "this week"
+  if (/this\s+week/.test(q)) {
+    var mon = new Date(now); mon.setDate(now.getDate()-now.getDay()+1);
+    return { from: mon.toISOString().split('T')[0], to: now.toISOString().split('T')[0] };
+  }
+  // "last week"
+  if (/last\s+week/.test(q)) {
+    var sun = new Date(now); sun.setDate(now.getDate()-now.getDay());
+    var mon = new Date(sun); mon.setDate(sun.getDate()-6);
+    return { from: mon.toISOString().split('T')[0], to: sun.toISOString().split('T')[0] };
+  }
+  // "this month"
+  if (/this\s+month/.test(q)) {
+    var y = now.getFullYear(), m = String(now.getMonth()+1).padStart(2,'0');
+    return { from: y+'-'+m+'-01', to: now.toISOString().split('T')[0] };
+  }
+  // "last month"
+  if (/last\s+month/.test(q)) {
+    var d = new Date(now.getFullYear(), now.getMonth(), 0);
+    var start = new Date(d.getFullYear(), d.getMonth(), 1);
+    return { from: start.toISOString().split('T')[0], to: d.toISOString().split('T')[0] };
+  }
+  // "last N days"
+  var m = q.match(/last\s+(\d+)\s+days?/);
+  if (m) {
+    var d = new Date(now); d.setDate(d.getDate()-parseInt(m[1]));
+    return { from: d.toISOString().split('T')[0], to: now.toISOString().split('T')[0] };
+  }
+  // Explicit date: YYYY-MM-DD
+  var dateM = q.match(/(\d{4}[-\/]\d{1,2}[-\/]\d{1,2})/);
+  if (dateM) {
+    var d = dateM[1].replace(/\//g,'-');
+    return { from: d, to: d };
+  }
+  // Month name: "in january", "in march 2025"
+  var months = ['january','february','march','april','may','june','july','august','september','october','november','december'];
+  for (var i=0; i<months.length; i++) {
+    var re = new RegExp('\\b'+months[i]+'\\s*(\\d{4})?\\b');
+    var mm = q.match(re);
+    if (mm) {
+      var yr = mm[1] ? parseInt(mm[1]) : now.getFullYear();
+      var mo = String(i+1).padStart(2,'0');
+      var lastDay = new Date(yr, i+1, 0).getDate();
+      return { from: yr+'-'+mo+'-01', to: yr+'-'+mo+'-'+lastDay };
+    }
+  }
+  return null;
+}
+
+async function botQueryEnquiriesByDate(dateRange) {
+  var qs = 'select=id,status,country,subjects,created_at,hps_parents(hps_users(full_name))&order=created_at.desc';
+  if (dateRange) {
+    qs += '&created_at=gte.'+dateRange.from+'T00:00:00&created_at=lte.'+dateRange.to+'T23:59:59';
+  }
+  var rows = await botDB('hps_tutor_requests', qs);
+  if (!rows.length) return '<strong>No enquiries found</strong> for the selected date range.';
+  var statFreq = {};
+  rows.forEach(function(r){ statFreq[r.status] = (statFreq[r.status]||0)+1; });
+  var pending = statFreq['pending']||0, matched = statFreq['matched']||0, active = statFreq['active']||0;
+  var out = '<strong>Enquiries / tutor requests'+(dateRange?' ('+dateRange.from+' &rarr; '+dateRange.to+')':'')+':</strong><br>';
+  out += '<span style="font-size:1.4rem;font-weight:800;color:var(--ydark);">'+fmt(rows.length)+'</span> total enquiries<br>';
+  out += '<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;">';
+  out += '<span style="background:#FEF3C7;color:#92400E;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700;">'+pending+' pending</span>';
+  out += '<span style="background:#DBEAFE;color:#1E40AF;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700;">'+matched+' matched</span>';
+  out += '<span style="background:#D1FAE5;color:#065F46;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700;">'+active+' active</span>';
+  out += '</div>';
+  if (rows.length <= 10) {
+    out += '<div style="margin-top:10px;font-size:12px;">';
+    rows.forEach(function(r){
+      var name = r.hps_parents && r.hps_parents.hps_users ? r.hps_parents.hps_users.full_name : 'Unknown';
+      var subj = (r.subjects||[]).slice(0,2).join(', ') || '&mdash;';
+      out += '<div style="padding:5px 0;border-bottom:1px solid var(--g100);display:flex;justify-content:space-between;gap:8px;"><span><strong>'+name+'</strong> &mdash; '+subj+'</span><span style="color:var(--g400);">'+new Date(r.created_at).toLocaleDateString()+'</span></div>';
+    });
+    out += '</div>';
+  }
+  return out;
+}
+
+function botMatch(input) {
+  var q = input.toLowerCase().trim();
+  // Greeting check
+  for (var i=0; i<BOT_GREETINGS.patterns.length; i++) {
+    if (BOT_GREETINGS.patterns[i].test(q)) return { _type:'greeting' };
+  }
+  // Thanks check
+  for (var i=0; i<BOT_THANKS.patterns.length; i++) {
+    if (BOT_THANKS.patterns[i].test(q)) return { _type:'thanks' };
+  }
+  // Date-based enquiry check
+  var dateRange = botExtractDateRange(q);
+  if (dateRange && /\b(enquir|request|lead|application|sign.?up|enrol|register)\w*/.test(q)) {
+    return { _type:'enquiries_by_date', dateRange: dateRange };
+  }
+  // Keyword scoring
+  var best = null, bestScore = 0;
+  Object.values(BOT_QB).forEach(function(cat) {
+    cat.questions.forEach(function(item) {
+      var score = item.tags.reduce(function(s, tag) {
+        // exact match bonus + partial word match
+        if (q.includes(tag)) return s + tag.split(' ').length * 2;
+        // word-level partial: each word in tag that appears in query
+        var tagWords = tag.split(' ');
+        var wordHits = tagWords.filter(function(w){ return w.length > 3 && q.includes(w); }).length;
+        return s + wordHits;
+      }, 0);
+      if (q.includes(cat.label.toLowerCase())) score += 3;
+      if (score > bestScore) { bestScore = score; best = item; }
+    });
+  });
+  return bestScore > 0 ? best : null;
+}
+
+// -- BOT UI --------------------------------------------------------------------
+function openAdminBot() {
+  document.getElementById('hps-bot-overlay').style.display = 'block';
+  setTimeout(function(){document.getElementById('hps-bot-overlay').style.opacity='1';},10);
+  document.getElementById('hps-bot-drawer').style.transform = 'translateX(0)';
+  if (!document.getElementById('bot-messages').children.length) {
+    botWelcome();
+  }
+  setTimeout(function(){document.getElementById('bot-input').focus();},400);
+}
+function closeAdminBot() {
+  document.getElementById('hps-bot-overlay').style.opacity='0';
+  setTimeout(function(){document.getElementById('hps-bot-overlay').style.display='none';},300);
+  document.getElementById('hps-bot-drawer').style.transform='translateX(100%)';
+}
+function botWelcome() {
+  _botGreeted = false;
+  _botHistory = [];
+  botMsg('bot',"<strong>Welcome to HPS Assistant.</strong><br>Feel free to ask me anything.");
+  // Build chips &mdash; single scrollable row, tap arrow to expand
+  var chips = document.getElementById('bot-category-chips');
+  chips.innerHTML = '';
+  chips.style.cssText = 'display:flex;gap:5px;overflow-x:auto;flex:1;scrollbar-width:none;-ms-overflow-style:none;flex-wrap:nowrap;';
+  Object.entries(BOT_QB).forEach(function(e) {
+    var cat = e[1];
+    var chip = document.createElement('button');
+    chip.style.cssText = 'background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:rgba(255,255,255,.85);border-radius:20px;padding:4px 11px;font-size:11px;font-weight:600;cursor:pointer;font-family:var(--fb);white-space:nowrap;transition:all .15s;flex-shrink:0;';
+    chip.textContent = cat.emoji + ' ' + cat.label;
+    chip.onmouseover = function(){ this.style.background='rgba(245,200,0,.25)'; this.style.borderColor='rgba(245,200,0,.5)'; this.style.color='#F5C800'; };
+    chip.onmouseout  = function(){ this.style.background='rgba(255,255,255,.1)'; this.style.borderColor='rgba(255,255,255,.2)'; this.style.color='rgba(255,255,255,.85)'; };
+    chip.onclick = function() { botCategoryMenu(e[0]); };
+    chips.appendChild(chip);
+  });
+}
+
+function toggleBotChips() {
+  var chips = document.getElementById('bot-category-chips');
+  var arrow = document.getElementById('bot-chips-arrow');
+  if (!chips) return;
+  var expanded = chips.style.flexWrap === 'wrap';
+  chips.style.flexWrap   = expanded ? 'nowrap'  : 'wrap';
+  chips.style.overflowX  = expanded ? 'auto'    : 'visible';
+  if (arrow) arrow.style.transform = expanded ? '' : 'rotate(180deg)';
+}
+function botCategoryMenu(catKey) {
+  var cat = BOT_QB[catKey];
+  botMsg('user', cat.emoji + ' ' + cat.label);
+  var out = '<strong>'+cat.emoji+' '+cat.label+'</strong> &mdash; pick a question:<br><div style="display:flex;flex-direction:column;gap:6px;margin-top:8px;">';
+  cat.questions.forEach(function(item) {
+    out += '<button onclick="botRunQuestion(\''+item.q.replace(/'/g,"\\'")+'\')\" style="background:none;border:1px solid var(--g200);border-radius:8px;padding:7px 12px;text-align:left;font-size:12px;cursor:pointer;color:var(--g800);font-family:var(--fb);transition:all .15s;" onmouseover="this.style.borderColor=\'var(--ydark)\';this.style.background=\'var(--ypale)\'" onmouseout="this.style.borderColor=\'var(--g200)\';this.style.background=\'none\'">'+item.q+'</button>';
+  });
+  out += '</div>';
+  botMsg('bot', out);
+}
+async function botRunQuestion(label) {
+  // Route preset questions through the AI engine for intelligent answers
+  var input = document.getElementById('bot-input');
+  input.value = label;
+  botSend();
+}
+// GEMINI FALLBACK CHAIN - Gemma3 27B -> Gemini 1.5 Flash -> Gemini 1.5 Flash 8B
+var _GEMINI_MODELS = ["gemma-3-27b-it","gemini-2.5-flash","gemini-2.5-flash-lite"];
+var _GEMINI_KEY = "AIzaSyDBiuLWxoMmJqgxRHth1L_G_f3Fk4cx7xY";
+
+async function geminiGenerate(prompt, maxTokens) {
+  maxTokens = maxTokens || 1000;
+  var lastErr = "All models failed";
+  for (var i = 0; i < _GEMINI_MODELS.length; i++) {
+    var model = _GEMINI_MODELS[i];
+    try {
+      var url = "https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent?key=" + _GEMINI_KEY;
+      var resp = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{ role: "user", parts: [{ text: prompt }] }],
+          generationConfig: { maxOutputTokens: maxTokens, temperature: 0.7 }
+        })
+      });
+      var data = await resp.json();
+      if (!resp.ok) {
+        var em = (data.error && data.error.message) ? data.error.message : ("HTTP " + resp.status);
+        if (resp.status === 429 || resp.status === 404 || resp.status === 503) { lastErr = model + ": " + em; continue; }
+        throw new Error(em);
+      }
+      var txt = data.candidates && data.candidates[0] && data.candidates[0].content &&
+                data.candidates[0].content.parts && data.candidates[0].content.parts[0]
+                ? data.candidates[0].content.parts[0].text : null;
+      if (!txt) { lastErr = "Empty response from " + model; continue; }
+      if (i > 0) console.info("HPS Bot: fallback used " + model);
+      return txt;
+    } catch(e) { lastErr = model + ": " + e.message; }
+  }
+  throw new Error(lastErr);
+}
+
+
+// -- AI-POWERED BOT SEND -------------------------------------------------------
+// Conversation history for multi-turn context
+var _botHistory = [];
+var _botGreeted = false;
+
+async function botFetchPlatformSnapshot() {
+  // Pull a rich live snapshot of all key metrics from Supabase in parallel
+  var now = new Date();
+  var y = now.getFullYear(), m = String(now.getMonth()+1).padStart(2,'0');
+  var thisMonthStart = y+'-'+m+'-01';
+  var last30 = new Date(now); last30.setDate(last30.getDate()-30);
+  var last30Str = last30.toISOString().split('T')[0];
+
+  var safe = function(p) { return p.catch(function(){ return null; }); };
+
+  var [
+    activeEngs, pendingReqs, approvedTutors, pendingTutors,
+    allPayments, monthPayments, pendingPays,
+    openReports, recentReqs, recentTutorApps,
+    sessions, payouts, ratings, parents, notifications
+  ] = await Promise.all([
+    safe(botDB('hps_engagements', 'status=eq.active&select=id,monthly_fee,parent_id,tutor_id,parent_confirmed,created_at')),
+    safe(botDB('hps_tutor_requests', 'status=eq.pending&select=id,subjects,lga,state,country,created_at,payment_confirmed,total_learners')),
+    safe(botDB('hps_tutors', 'status=eq.approved&select=id,full_name,subjects,state,lga,gender,created_at')),
+    safe(botDB('hps_tutors', 'status=eq.pending&select=id,full_name,created_at')),
+    safe(botDB('hps_payments', 'select=id,amount,status,admin_confirmed,parent_claimed,month_covered,created_at,currency')),
+    safe(botDB('hps_payments', 'status=eq.confirmed&created_at=gte.'+thisMonthStart+'T00:00:00&select=id,amount')),
+    safe(botDB('hps_payments', 'admin_confirmed=eq.false&parent_claimed=eq.true&select=id,amount')),
+    safe(botDB('hps_reports', 'status=eq.open&select=id,created_at')),
+    safe(botDB('hps_tutor_requests', 'order=created_at.desc&limit=10&select=id,status,subjects,lga,state,country,created_at,total_learners,hps_parents(hps_users(full_name))')),
+    safe(botDB('hps_tutors', 'order=created_at.desc&limit=5&select=id,full_name,status,created_at')),
+    safe(botDB('hps_sessions', 'select=id,status,session_date,created_at')),
+    safe(botDB('hps_tutor_payouts', 'select=id,amount,status,created_at')),
+    safe(botDB('hps_ratings', 'select=id,rating,subject,created_at')),
+    safe(botDB('hps_parents', 'select=id,created_at,state')),
+    safe(botDB('hps_notifications', 'order=created_at.desc&limit=5&select=id,title,message,created_at,is_read'))
+  ]);
+
+  var totalRevConfirmed = (allPayments||[]).filter(function(p){return p.status==='confirmed';}).reduce(function(s,p){return s+parseFloat(p.amount||0);},0);
+  var monthRev = (monthPayments||[]).reduce(function(s,p){return s+parseFloat(p.amount||0);},0);
+  var pendingRevAmt = (pendingPays||[]).reduce(function(s,p){return s+parseFloat(p.amount||0);},0);
+  var avgRating = (ratings||[]).length ? ((ratings.reduce(function(s,r){return s+(r.rating||0);},0))/(ratings.length)).toFixed(2) : 'N/A';
+  var totalPayoutPending = (payouts||[]).filter(function(p){return p.status==='pending';}).reduce(function(s,p){return s+parseFloat(p.amount||0);},0);
+  var sessCompleted = (sessions||[]).filter(function(s){return s.status==='completed';}).length;
+  var sessScheduled = (sessions||[]).filter(function(s){return s.status==='scheduled';}).length;
+
+  // New parents in last 30 days
+  var newParents = (parents||[]).filter(function(p){ return p.created_at && p.created_at >= last30Str; }).length;
+  var newTutors30 = (approvedTutors||[]).filter(function(t){ return t.created_at && t.created_at >= last30Str; }).length;
+
+  return {
+    today: now.toISOString().split('T')[0],
+    activeEngagements: (activeEngs||[]).length,
+    confirmedParents: (activeEngs||[]).filter(function(e){return e.parent_confirmed;}).length,
+    pendingRequests: (pendingReqs||[]).length,
+    approvedTutors: (approvedTutors||[]).length,
+    pendingTutorApps: (pendingTutors||[]).length,
+    totalParents: (parents||[]).length,
+    newParentsLast30Days: newParents,
+    newApprovedTutorsLast30Days: newTutors30,
+    revenue: {
+      totalAllTime: totalRevConfirmed,
+      thisMonth: monthRev,
+      pendingConfirmation: pendingRevAmt,
+      pendingPaymentCount: (pendingPays||[]).length
+    },
+    sessions: {
+      completed: sessCompleted,
+      scheduled: sessScheduled,
+      cancelled: (sessions||[]).filter(function(s){return s.status==='cancelled';}).length
+    },
+    openComplaints: (openReports||[]).length,
+    payouts: {
+      pendingAmount: totalPayoutPending,
+      processedCount: (payouts||[]).filter(function(p){return p.status==='processed';}).length
+    },
+    averageRating: avgRating,
+    totalRatings: (ratings||[]).length,
+    recentRequests: (recentReqs||[]).map(function(r){
+      var name = r.hps_parents && r.hps_parents.hps_users ? r.hps_parents.hps_users.full_name : 'Unknown';
+      return { parent: name, subjects: (r.subjects||[]).join(', '), location: (r.lga||'')+(r.state?', '+r.state:''), status: r.status, date: r.created_at ? r.created_at.split('T')[0] : '' };
+    }),
+    recentTutorApplications: (recentTutorApps||[]).map(function(t){ return { name: t.full_name, status: t.status, date: t.created_at ? t.created_at.split('T')[0] : '' }; }),
+    recentNotifications: (notifications||[]).map(function(n){ return { title: n.title, message: n.message, date: n.created_at ? n.created_at.split('T')[0] : '', read: n.is_read }; }),
+    tutorsByState: (function(){
+      var map = {};
+      (approvedTutors||[]).forEach(function(t){ if(t.state) map[t.state]=(map[t.state]||0)+1; });
+      return map;
+    })(),
+    requestsByState: (function(){
+      var map = {};
+      (pendingReqs||[]).forEach(function(r){ var k = r.state||r.country||'Unknown'; map[k]=(map[k]||0)+1; });
+      return map;
+    })()
+  };
+}
+
+async function botSend() {
+  var input = document.getElementById('bot-input');
+  var val = input.value.trim();
+  if (!val) return;
+  input.value = '';
+  botMsg('user', val);
+  var thinking = botThinking();
+
+  try {
+    // 1. Fetch live platform snapshot
+    var snapshot = await botFetchPlatformSnapshot();
+
+    // 2. Build conversation history for Claude (keep last 10 turns for context)
+    _botHistory.push({ role: 'user', content: val });
+    if (_botHistory.length > 20) _botHistory = _botHistory.slice(-20);
+
+    // 3. Build messages array with system context
+    var systemPrompt = 'You are the HPS Personal Assistant, the intelligent AI for HPS, an African home tutoring platform. ' +
+      'GREETING RULE: If this is the FIRST message and it is a greeting (hi, hello, hey, good morning, good afternoon, good evening, or any casual opener), respond ONLY with a warm professional greeting. If the user has already been greeted earlier in the conversation, do NOT greet again &mdash; go straight to answering their question. ' +
+      'Use this exact tone and structure: greet them back matching their time-of-day if given, introduce yourself as the HPS Personal Assistant, say you are ready to assist them today, then ask one open-ended question like "What would you like to know about the platform today?" or "How may I assist you today?" Keep it to 2-3 sentences, no bullet points, no data. ' +
+      'For all other questions: answer using the live platform data below. Be intelligent, concise, and insightful. ' +
+      'Speak directly and professionally. Use &#8358; for Nigerian Naira. Format numbers with commas. ' +
+      'Go beyond raw numbers &mdash; offer interpretations and actionable observations. ' +
+      'Use simple HTML: <strong> for emphasis, <br> for line breaks. No markdown (no **, no ##). ' +
+      'LIVE PLATFORM DATA (as of ' + snapshot.today + '):\n' + JSON.stringify(snapshot, null, 2) +
+      (_botGreeted ? '\n\nNOTE: The user has already been greeted. Do NOT greet again under any circumstance.' : '');
+
+    var messages = _botHistory.slice();
+
+    // 4. Call Claude API
+    var fullPrompt = systemPrompt + '\n\nUser message: ' + messages[messages.length-1].content;
+    var answer = await geminiGenerate(fullPrompt, 1000);
+
+    // Store assistant reply in history
+    _botHistory.push({ role: 'assistant', content: answer });
+    // Mark greeted so bot never greets again this session
+    var _greetWords = ['hi','hello','hey','good morning','good afternoon','good evening','howdy','sup','greetings'];
+    if (!_botGreeted && _greetWords.some(function(w){ return val.toLowerCase().trim().startsWith(w); })) {
+      _botGreeted = true;
+    }
+
+    // Render &mdash; convert newlines to <br> if not already HTML
+    var html = answer.replace(/\n\n/g, '<br><br>').replace(/\n/g, '<br>');
+    thinking.innerHTML = html;
+
+  } catch(e) {
+    thinking.innerHTML = '<span style="color:var(--red);">Error: ' + (e.message || 'Could not reach AI assistant') + '</span>';
+  }
+}
+
+// ================================================================
+// ANALYTICS ENGINE
+// ================================================================
+(function(){var s=document.createElement('style');s.textContent='@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}@media(max-width:768px){.anl-grid-2{grid-template-columns:1fr!important;}}';document.head.appendChild(s);})();
+
+function anlBarChart(el,data,opts){
+  opts=opts||{};
+  var max=Math.max.apply(null,data.map(function(d){return d.value||0;}))||1;
+  el.innerHTML='<div style="display:flex;flex-direction:column;gap:8px;">'+data.map(function(d){
+    var pct=Math.round((d.value||0)/max*100);
+    var lbl=opts.money?('\u20a6'+parseFloat(d.value||0).toLocaleString()):(d.value||0).toLocaleString();
+    return '<div style="display:flex;align-items:center;gap:10px;font-size:12px;">'+
+      '<div style="width:'+(opts.lw||110)+'px;flex-shrink:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--g800);" title="'+d.label+'">'+d.label+'</div>'+
+      '<div style="flex:1;background:var(--g100);border-radius:4px;height:14px;overflow:hidden;"><div style="width:'+pct+'%;background:'+(d.color||'var(--yellow)')+';height:100%;border-radius:4px;transition:width .6s;"></div></div>'+
+      '<div style="width:85px;text-align:right;font-weight:700;font-size:11px;">'+lbl+'</div></div>';
+  }).join('')+'</div>';
+}
+
+function anlDonut(el,segs,cLbl,cSub){
+  var total=segs.reduce(function(s,d){return s+(d.value||0);},0)||1;
+  var C=2*Math.PI*52,off=0;
+  var arcs=segs.map(function(s){var d=(s.value||0)/total*C;var a='<circle r="52" cx="60" cy="60" fill="none" stroke="'+s.color+'" stroke-width="16" stroke-dasharray="'+d+' '+(C-d)+'" stroke-dashoffset="-'+off+'" />';off+=d;return a;}).join('');
+  var legend=segs.map(function(s){var p=Math.round((s.value||0)/total*100);return '<div style="display:flex;align-items:center;gap:7px;font-size:12px;margin-bottom:5px;"><div style="width:10px;height:10px;border-radius:50%;background:'+s.color+';flex-shrink:0;"></div><span style="flex:1;color:var(--g600);">'+s.label+'</span><strong>'+s.value+' ('+p+'%)</strong></div>';}).join('');
+  el.innerHTML='<div style="display:flex;align-items:center;gap:20px;flex-wrap:wrap;"><div style="position:relative;flex-shrink:0;"><svg width="120" height="120" viewBox="0 0 120 120" style="transform:rotate(-90deg);"><circle r="52" cx="60" cy="60" fill="none" stroke="var(--g100)" stroke-width="16"/>'+arcs+'</svg><div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;"><div style="font-family:var(--fd);font-size:1.3rem;font-weight:900;">'+cLbl+'</div><div style="font-size:10px;color:var(--g400);margin-top:2px;">'+cSub+'</div></div></div><div style="flex:1;min-width:120px;">'+legend+'</div></div>';
+}
+
+function _mc(label,value,color){
+  return '<div style="background:var(--g50);border-radius:8px;padding:10px 12px;border:1px solid var(--g200);"><div style="font-family:var(--fd);font-size:1.15rem;font-weight:900;color:'+(color||'var(--black)')+';">'+value+'</div><div style="font-size:10px;color:var(--g400);margin-top:2px;">'+label+'</div></div>';
+}
+
+var _anlLoaded=false;
+
+async function loadAnalytics(){
+  var updEl=document.getElementById('anl-last-updated');
+  if(updEl)updEl.textContent='Loading live data...';
+  var ids=['anl-revenue-chart','anl-funnel','anl-growth-chart','anl-subjects-chart','anl-gender-chart','anl-parent-state','anl-tutor-state','anl-payment-status','anl-confirmation','anl-sessions','anl-health'];
+  ids.forEach(function(id){var e=document.getElementById(id);if(e)e.innerHTML='<div style="height:120px;background:linear-gradient(90deg,var(--g100) 25%,var(--g50) 50%,var(--g100) 75%);background-size:200%;border-radius:8px;animation:shimmer 1.4s infinite;"></div>';});
+  var kpiEl=document.getElementById('anl-kpi-strip');
+  if(kpiEl)kpiEl.innerHTML=Array(7).fill('<div style="height:80px;background:var(--g100);border-radius:12px;animation:shimmer 1.4s infinite;"></div>').join('');
+
+  var safe=function(p){return p.catch(function(){return[];});};
+  var now=new Date();
+  var thisMo=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-01';
+
+  try{
+    var results=await Promise.all([
+      safe(botDB('hps_parents','select=id,state,created_at')),
+      safe(botDB('hps_tutors','select=id,full_name,state,gender,status,created_at')),
+      safe(botDB('hps_engagements','select=id,status,monthly_fee,parent_confirmed,created_at')),
+      safe(botDB('hps_tutor_requests','select=id,status,subjects,state,created_at,total_learners')),
+      safe(botDB('hps_payments','select=id,amount,status,admin_confirmed,parent_claimed,created_at,admin_remittance_amount,tutor_payout_amount')),
+      safe(botDB('hps_sessions','select=id,status,session_date,created_at')),
+      safe(botDB('hps_tutor_payouts','select=id,amount,status,created_at')),
+      safe(botDB('hps_ratings','select=id,rating,subject,created_at')),
+      safe(botDB('hps_reports','select=id,status,created_at'))
+    ]);
+    var parents=results[0],tutors=results[1],engagements=results[2],requests=results[3],
+        payments=results[4],sessions=results[5],payouts=results[6],ratings=results[7],reports=results[8];
+
+    var approvedTutors=tutors.filter(function(t){return t.status==='approved';}).length;
+    var activeEngs=engagements.filter(function(e){return e.status==='active';}).length;
+    var totalRev=payments.filter(function(p){return p.status==='confirmed';}).reduce(function(s,p){return s+parseFloat(p.amount||0);},0);
+    var monthRev=payments.filter(function(p){return p.status==='confirmed'&&p.created_at&&p.created_at>=thisMo;}).reduce(function(s,p){return s+parseFloat(p.amount||0);},0);
+    var pendingReqs=requests.filter(function(r){return r.status==='pending';}).length;
+    var convRate=requests.length?Math.round(engagements.length/requests.length*100):0;
+    var openReps=reports.filter(function(r){return r.status==='open';}).length;
+
+    // KPI strip
+    if(kpiEl){
+      var kpis=[
+        {v:'&#8358;'+totalRev.toLocaleString(),l:'Total Revenue',c:'var(--ydark)'},
+        {v:'&#8358;'+monthRev.toLocaleString(),l:'Revenue This Month',c:'var(--ydark)'},
+        {v:parents.length,l:'Total Parents',c:'var(--black)'},
+        {v:approvedTutors,l:'Active Tutors',c:'var(--black)'},
+        {v:activeEngs,l:'Active Engagements',c:'var(--black)'},
+        {v:pendingReqs,l:'Pending Requests',c:pendingReqs>5?'var(--red)':'var(--black)'},
+        {v:convRate+'%',l:'Request Conversion',c:convRate>50?'var(--green)':'var(--black)'},
+      ];
+      kpiEl.innerHTML=kpis.map(function(k){return '<div class="card" style="padding:16px 18px;border-radius:14px;"><div style="font-family:var(--fd);font-size:1.75rem;font-weight:900;color:'+(k.c||'var(--black)')+';">'+k.v+'</div><div style="font-size:11px;color:var(--g600);margin-top:3px;">'+k.l+'</div></div>';}).join('');
+    }
+
+    // Revenue
+    var revEl=document.getElementById('anl-revenue-chart');
+    if(revEl){
+      var rMap={};
+      payments.filter(function(p){return p.status==='confirmed';}).forEach(function(p){var k=p.created_at?p.created_at.substring(0,7):'?';rMap[k]=(rMap[k]||0)+parseFloat(p.amount||0);});
+      var rData=Object.keys(rMap).sort().map(function(k){var d=new Date(k+'-01');return{label:d.toLocaleString('default',{month:'short',year:'2-digit'}),value:rMap[k]};});
+      if(rData.length){anlBarChart(revEl,rData,{money:true,lw:60});}
+      else{
+        var adminAmt=payments.reduce(function(s,p){return s+parseFloat(p.admin_remittance_amount||0);},0);
+        var tutorAmt=payments.reduce(function(s,p){return s+parseFloat(p.tutor_payout_amount||0);},0);
+        revEl.innerHTML='<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">'+
+          _mc('All-time Revenue','&#8358;'+totalRev.toLocaleString(),'var(--ydark)')+
+          _mc('This Month','&#8358;'+monthRev.toLocaleString(),'var(--ydark)')+
+          _mc('Total Payments',payments.length)+
+          _mc('Confirmed',payments.filter(function(p){return p.status==="confirmed";}).length,'var(--green)')+
+          _mc('Admin Commission','&#8358;'+adminAmt.toLocaleString(),'#5B21B6')+
+          _mc('Tutor Payouts','&#8358;'+tutorAmt.toLocaleString(),'#1E40AF')+
+        '</div>';
+      }
+    }
+
+    // Funnel
+    var funEl=document.getElementById('anl-funnel');
+    if(funEl){
+      var fStages=[
+        {l:'Total Requests',v:requests.length,c:'#DBEAFE',t:'#1E40AF'},
+        {l:'Pending Match',v:pendingReqs,c:'#FEF3C7',t:'#92400E'},
+        {l:'Assigned',v:requests.filter(function(r){return r.status==='assigned';}).length,c:'#D1FAE5',t:'#065F46'},
+        {l:'Engagements',v:engagements.length,c:'#EDE9FE',t:'#5B21B6'},
+        {l:'Parent Confirmed',v:engagements.filter(function(e){return e.parent_confirmed;}).length,c:'#F5C800',t:'#080808'},
+      ];
+      funEl.innerHTML='<div style="display:flex;flex-direction:column;gap:7px;">'+fStages.map(function(s){
+        var w=requests.length?Math.max(15,Math.round(s.v/requests.length*100)):0;
+        return '<div style="display:flex;align-items:center;gap:10px;font-size:12px;"><div style="width:120px;flex-shrink:0;color:var(--g700);">'+s.l+'</div><div style="flex:1;background:var(--g100);border-radius:4px;height:22px;overflow:hidden;"><div style="width:'+w+'%;background:'+s.c+';height:100%;display:flex;align-items:center;padding-left:8px;font-size:11px;font-weight:800;color:'+s.t+';transition:width .7s;">'+s.v+'</div></div></div>';
+      }).join('')+'</div>';
+    }
+
+    // Growth
+    var growthEl=document.getElementById('anl-growth-chart');
+    if(growthEl){
+      var months={};
+      var addM=function(arr,type){arr.forEach(function(item){if(!item.created_at)return;var k=item.created_at.substring(0,7);if(!months[k])months[k]={parent:0,tutor:0,request:0};months[k][type]++;});};
+      addM(parents,'parent');addM(tutors,'tutor');addM(requests,'request');
+      var mk=Object.keys(months).sort();
+      if(mk.length<2){
+        growthEl.innerHTML='<div style="padding:16px;background:var(--g50);border-radius:10px;font-size:12px;color:var(--g600);">'+
+          '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:12px;">'+
+            _mc('Total Parents',parents.length)+_mc('Active Tutors',approvedTutors)+_mc('Total Requests',requests.length)+
+          '</div>'+
+          '<strong>Early growth signal:</strong> '+parents.length+' parents, '+approvedTutors+' tutors, '+requests.length+' requests in the first 2 months. Timeline chart will expand as more months accumulate.</div>';
+      } else {
+        var maxV=0;
+        mk.forEach(function(k){maxV=Math.max(maxV,months[k].parent,months[k].tutor,months[k].request);});
+        var h=180,w=500,padL=40,padB=32,padT=12,padR=16;
+        var iW=w-padL-padR,iH=h-padT-padB;
+        var n=mk.length,xS=n>1?iW/(n-1):iW;
+        var grid=[0,.25,.5,.75,1].map(function(f){var y=padT+iH*(1-f);return '<line x1="'+padL+'" y1="'+y+'" x2="'+(padL+iW)+'" y2="'+y+'" stroke="var(--g100)" stroke-width="1"/><text x="'+(padL-4)+'" y="'+(y+4)+'" font-size="9" fill="#aaa" text-anchor="end">'+Math.round(maxV*f)+'</text>';}).join('');
+        var xlbls=mk.map(function(k,i){var x=padL+(n>1?i*xS:iW/2);var d=new Date(k+'-01');return '<text x="'+x+'" y="'+(h-4)+'" font-size="9" fill="#aaa" text-anchor="middle">'+d.toLocaleString('default',{month:'short'})+'</text>';}).join('');
+        var seriesDef=[{key:'parent',c:'#F5C800',l:'Parents'},{key:'tutor',c:'#3B82F6',l:'Tutors'},{key:'request',c:'#10B981',l:'Requests'}];
+        var paths=seriesDef.map(function(s){
+          var d=mk.map(function(k,i){var x=padL+(n>1?i*xS:iW/2);var y=padT+iH*(1-months[k][s.key]/maxV);return(i===0?'M':'L')+x.toFixed(1)+','+y.toFixed(1);}).join(' ');
+          var dots=mk.map(function(k,i){var x=padL+(n>1?i*xS:iW/2);var y=padT+iH*(1-months[k][s.key]/maxV);return '<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="3" fill="'+s.c+'"/>';}).join('');
+          return '<path d="'+d+'" fill="none" stroke="'+s.c+'" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>'+dots;
+        }).join('');
+        var legend=seriesDef.map(function(s){return '<span style="display:inline-flex;align-items:center;gap:5px;margin-right:14px;font-size:11px;color:var(--g600);"><span style="width:12px;height:3px;background:'+s.c+';border-radius:2px;display:inline-block;"></span>'+s.l+'</span>';}).join('');
+        growthEl.innerHTML='<div style="margin-bottom:8px;">'+legend+'</div><svg viewBox="0 0 '+w+' '+h+'" style="width:100%;height:'+h+'px;overflow:visible;">'+grid+xlbls+paths+'</svg>';
+      }
+    }
+
+    // Subjects
+    var subjEl=document.getElementById('anl-subjects-chart');
+    if(subjEl){
+      var sMap={};
+      requests.forEach(function(r){(r.subjects||[]).forEach(function(s){var k=(s||'').replace(/\w/g,function(c){return c.toUpperCase();});sMap[k]=(sMap[k]||0)+1;});});
+      var sData=Object.entries(sMap).sort(function(a,b){return b[1]-a[1];}).slice(0,12).map(function(e){return{label:e[0],value:e[1]};});
+      if(sData.length)anlBarChart(subjEl,sData,{lw:140});
+      else subjEl.innerHTML='<div class="al al-i" style="margin:0;">No subject data yet.</div>';
+    }
+
+    // Gender donut
+    var genEl=document.getElementById('anl-gender-chart');
+    if(genEl){
+      var male=tutors.filter(function(t){return t.gender==='male';}).length;
+      var female=tutors.filter(function(t){return t.gender==='female';}).length;
+      var unk=tutors.filter(function(t){return !t.gender;}).length;
+      var segs=[{label:'Male',value:male,color:'#3B82F6'},{label:'Female',value:female,color:'#F472B6'}];
+      if(unk)segs.push({label:'Unknown',value:unk,color:'var(--g200)'});
+      anlDonut(genEl,segs,tutors.length,'tutors');
+    }
+
+    // Parent state
+    var pSEl=document.getElementById('anl-parent-state');
+    if(pSEl){var pM={};parents.forEach(function(p){if(p.state)pM[p.state]=(pM[p.state]||0)+1;});var pd=Object.entries(pM).sort(function(a,b){return b[1]-a[1];}).slice(0,8).map(function(e){return{label:e[0],value:e[1]};});if(pd.length)anlBarChart(pSEl,pd);else pSEl.innerHTML='<div class="al al-i" style="margin:0;">No state data.</div>';}
+
+    // Tutor state
+    var tSEl=document.getElementById('anl-tutor-state');
+    if(tSEl){var tM={};tutors.filter(function(t){return t.status==='approved';}).forEach(function(t){if(t.state)tM[t.state]=(tM[t.state]||0)+1;});var td=Object.entries(tM).sort(function(a,b){return b[1]-a[1];}).slice(0,8).map(function(e){return{label:e[0],value:e[1]};});if(td.length)anlBarChart(tSEl,td);else tSEl.innerHTML='<div class="al al-i" style="margin:0;">No tutor state data.</div>';}
+
+    // Payment status
+    var payEl=document.getElementById('anl-payment-status');
+    if(payEl){
+      var pConf=payments.filter(function(p){return p.status==='confirmed';}).length;
+      var pPend=payments.filter(function(p){return p.status==='pending';}).length;
+      var totalAmt=payments.reduce(function(s,p){return s+parseFloat(p.amount||0);},0);
+      var confAmt=payments.filter(function(p){return p.status==='confirmed';}).reduce(function(s,p){return s+parseFloat(p.amount||0);},0);
+      var admAmt=payments.reduce(function(s,p){return s+parseFloat(p.admin_remittance_amount||0);},0);
+      var tutAmt=payments.reduce(function(s,p){return s+parseFloat(p.tutor_payout_amount||0);},0);
+      payEl.innerHTML='<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;">'+
+        _mc('Total Received','&#8358;'+totalAmt.toLocaleString(),'var(--ydark)')+
+        _mc('Confirmed','&#8358;'+confAmt.toLocaleString(),'var(--green)')+
+        _mc('Admin Commission','&#8358;'+admAmt.toLocaleString(),'#5B21B6')+
+        _mc('Tutor Payouts','&#8358;'+tutAmt.toLocaleString(),'#1E40AF')+
+      '</div><div style="display:flex;gap:8px;flex-wrap:wrap;">'+
+        '<span style="background:#D1FAE5;color:#065F46;padding:4px 12px;border-radius:20px;font-size:11px;font-weight:700;">'+pConf+' confirmed</span>'+
+        '<span style="background:#FEF3C7;color:#92400E;padding:4px 12px;border-radius:20px;font-size:11px;font-weight:700;">'+pPend+' pending</span>'+
+      '</div>';
+    }
+
+    // Confirmation donut
+    var confEl=document.getElementById('anl-confirmation');
+    if(confEl){
+      var conf=engagements.filter(function(e){return e.parent_confirmed;}).length;
+      var unconf=engagements.filter(function(e){return !e.parent_confirmed;}).length;
+      if(!engagements.length){confEl.innerHTML='<div class="al al-i" style="margin:0;width:100%;">No engagements yet.</div>';}
+      else{anlDonut(confEl,[{label:'Confirmed',value:conf,color:'var(--green)'},{label:'Awaiting',value:unconf,color:'var(--g200)'}],Math.round(conf/engagements.length*100)+'%','confirmed');}
+    }
+
+    // Sessions
+    var sessEl=document.getElementById('anl-sessions');
+    if(sessEl){
+      var sC=sessions.filter(function(s){return s.status==='completed';}).length;
+      var sSc=sessions.filter(function(s){return s.status==='scheduled';}).length;
+      var sCn=sessions.filter(function(s){return s.status==='cancelled';}).length;
+      var cRate=sessions.length?Math.round(sC/sessions.length*100):0;
+      sessEl.innerHTML='<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:12px;">'+
+        _mc('Total Sessions',sessions.length)+_mc('Completed',sC,'var(--green)')+
+        _mc('Scheduled',sSc,'var(--ydark)')+_mc('Cancelled',sCn,sCn>0?'var(--red)':'var(--g400)')+
+      '</div><div style="background:var(--g50);border-radius:8px;padding:11px 14px;font-size:12px;color:var(--g600);">Completion rate: <strong>'+cRate+'%</strong>'+(sessions.length===0?' &mdash; Tutors log sessions from their portal.':'')+'</div>';
+    }
+
+    // Health score
+    var healthEl=document.getElementById('anl-health');
+    if(healthEl){
+      var scoreItems=[
+        {l:'Tutor Supply',s:Math.min(100,approvedTutors*10),d:approvedTutors+' tutors',ok:approvedTutors>=5},
+        {l:'Request Pipeline',s:Math.min(100,requests.length*6),d:requests.length+' requests',ok:requests.length>=5},
+        {l:'Conversion Rate',s:convRate,d:convRate+'%',ok:convRate>=30},
+        {l:'Pending Backlog',s:Math.max(0,100-pendingReqs*8),d:pendingReqs+' unmatched',ok:pendingReqs<5},
+        {l:'Open Complaints',s:Math.max(0,100-openReps*20),d:openReps+' open',ok:openReps===0},
+        {l:'Revenue Health',s:Math.min(100,totalRev/1000),d:'&#8358;'+totalRev.toLocaleString(),ok:totalRev>10000},
+      ];
+      var total=Math.round(scoreItems.reduce(function(s,i){return s+i.s;},0)/scoreItems.length);
+      var sc=total>=70?'var(--green)':total>=40?'var(--ydark)':'var(--red)';
+      var sl=total>=70?'Healthy':total>=40?'Growing':'Needs Attention';
+      healthEl.innerHTML='<div style="display:flex;gap:16px;align-items:flex-start;">'+
+        '<div style="text-align:center;flex-shrink:0;"><div style="font-family:var(--fd);font-size:2.6rem;font-weight:900;color:'+sc+';">'+total+'</div><div style="font-size:10px;color:var(--g400);">/ 100</div><div style="font-size:11px;font-weight:700;color:'+sc+';margin-top:2px;">'+sl+'</div></div>'+
+        '<div style="flex:1;min-width:0;">'+scoreItems.map(function(s){return '<div style="margin-bottom:6px;"><div style="display:flex;justify-content:space-between;font-size:10px;margin-bottom:2px;"><span style="color:var(--g600);">'+s.l+'</span><span style="font-weight:700;color:'+(s.ok?'var(--green)':'var(--red)')+';">'+(s.ok?'\u2713':'!')+' '+s.d+'</span></div><div style="background:var(--g100);border-radius:3px;height:6px;overflow:hidden;"><div style="width:'+s.s+'%;background:'+(s.ok?'var(--green)':'var(--ydark)')+';height:100%;border-radius:3px;transition:width .8s;"></div></div></div>';}).join('')+
+        '</div></div>';
+    }
+
+    // AI Insights
+    var insEl=document.getElementById('anl-ai-insights');
+    if(insEl){
+      insEl.innerHTML='<span style="color:rgba(255,255,255,.4);">Generating AI analysis&hellip;</span>';
+      try{
+        var snap={parents:parents.length,approvedTutors:approvedTutors,activeEngagements:activeEngs,totalRequests:requests.length,pendingRequests:pendingReqs,conversionRate:convRate+'%',totalRevenue:totalRev,monthRevenue:monthRev,payments:payments.length,confirmedPayments:payments.filter(function(p){return p.status==='confirmed';}).length,sessions:sessions.length,completedSessions:sessions.filter(function(s){return s.status==='completed';}).length,openReports:openReps,topSubjects:(function(){var m={};requests.forEach(function(r){(r.subjects||[]).forEach(function(s){m[s]=(m[s]||0)+1;});});return Object.entries(m).sort(function(a,b){return b[1]-a[1];}).slice(0,5);})(),genderSplit:{male:tutors.filter(function(t){return t.gender==='male';}).length,female:tutors.filter(function(t){return t.gender==='female';}).length},parentsByState:(function(){var m={};parents.forEach(function(p){if(p.state)m[p.state]=(m[p.state]||0)+1;});return m;})()};
+        var anlSys = 'You are a sharp business analyst for HPS, a Nigerian home tutoring platform. Give 4-5 specific actionable insights from the live data. Mention real numbers. Cover: biggest opportunity, biggest risk, operational priority, growth signal. Use <strong> for key points. Use <br><br> between insights. No bullets, no headers. Under 250 words.';
+        var txt = await geminiGenerate(anlSys + '\n\nAnalyze this live HPS platform data: ' + JSON.stringify(snap), 600);
+        insEl.innerHTML=txt.replace(/\n\n/g,'<br><br>').replace(/\n/g,'<br>');
+      }catch(aiErr){insEl.innerHTML='<span style="color:rgba(255,255,255,.5);">AI insights unavailable: '+(aiErr.message||'error')+'</span>';}
+    }
+
+    if(updEl)updEl.textContent='Last updated: '+new Date().toLocaleTimeString('en-NG');
+    _anlLoaded=true;
+  }catch(err){
+    console.error('Analytics:',err);
+    if(updEl)updEl.innerHTML='<span style="color:var(--red);">Error: '+err.message+'</span>';
+  }
+}
+
+
+// ================================================================
+// DATA CLEANUP ENGINE
+// ================================================================
+var _cleanupCurrentTab = 'parents';
+
+function cleanupTab(tab) {
+  _cleanupCurrentTab = tab;
+  document.querySelectorAll('.ctab').forEach(function(b){ b.classList.remove('ctab-active'); });
+  var el = document.getElementById('ctab-'+tab);
+  if (el) el.classList.add('ctab-active');
+  loadCleanup();
+}
+
+async function loadCleanup() {
+  var box = document.getElementById('cleanup-content');
+  if (!box) return;
+  box.innerHTML = '<div style="text-align:center;color:var(--g400);padding:32px;">Loading...</div>';
+
+  var tab = _cleanupCurrentTab;
+  try {
+    var data = [];
+
+    if (tab === 'parents') {
+      data = await botDB('hps_parents', 'select=id,user_id,state,created_at,hps_users(full_name,email)&order=created_at.asc');
+    } else if (tab === 'tutors') {
+      data = await botDB('hps_tutors', 'select=id,user_id,status,state,created_at,hps_users(full_name,email)&order=created_at.asc');
+    } else if (tab === 'students') {
+      data = await botDB('hps_children', 'select=id,parent_id,full_name,age,class_level,created_at,hps_parents(hps_users(full_name))&order=created_at.asc');
+    }
+
+    if (!data.length) {
+      box.innerHTML = '<div class="al al-i" style="margin:0;">No records found.</div>';
+      return;
+    }
+
+    var html = '<div class="card" style="padding:0;overflow:hidden;">';
+
+    if (tab === 'parents') {
+      data.forEach(function(p) {
+        var name = p.hps_users ? p.hps_users.full_name : 'Unknown';
+        var email = p.hps_users ? p.hps_users.email : '';
+        var initials = name.split(' ').map(function(w){return w[0]||'';}).slice(0,2).join('').toUpperCase();
+        var date = p.created_at ? p.created_at.split('T')[0] : '';
+        var pElId = p.user_id || p.id;
+        html += '<div class="cu-row" id="curow-'+pElId+'">' +
+          '<div class="cu-av">'+initials+'</div>' +
+          '<div class="cu-info">' +
+            '<div class="cu-name">'+name+(!p.user_id?' <span class="bdg bdg-r" style="margin-left:6px;">no login</span>':'')+'</div>' +
+            '<div class="cu-email">'+email+'</div>' +
+            '<div class="cu-meta">'+( p.state || 'No state') + ' &nbsp;&middot;&nbsp; Joined ' + date+'</div>' +
+          '</div>' +
+          '<button class="cu-del" data-type="parent" data-uid="'+(p.user_id||'')+'" data-rowid="'+p.id+'" data-name="'+encodeURIComponent(name)+'" onclick="cuDelClick(this)">Delete</button>' +
+        '</div>';
+      });
+
+    } else if (tab === 'tutors') {
+      data.forEach(function(t) {
+        var name = t.hps_users ? t.hps_users.full_name : 'Unknown';
+        var email = t.hps_users ? t.hps_users.email : '';
+        var initials = name.split(' ').map(function(w){return w[0]||'';}).slice(0,2).join('').toUpperCase();
+        var date = t.created_at ? t.created_at.split('T')[0] : '';
+        var statusColor = t.status==='approved'?'var(--green)':t.status==='pending'?'var(--ydark)':'var(--g400)';
+        var tElId = t.user_id || t.id;
+        html += '<div class="cu-row" id="curow-'+tElId+'">' +
+          '<div class="cu-av" style="background:rgba(59,130,246,.1);color:#3B82F6;">'+initials+'</div>' +
+          '<div class="cu-info">' +
+            '<div class="cu-name">'+name+(!t.user_id?' <span class="bdg bdg-r" style="margin-left:6px;">no login</span>':'')+'</div>' +
+            '<div class="cu-email">'+email+'</div>' +
+            '<div class="cu-meta"><span style="color:'+statusColor+';font-weight:600;">'+( t.status||'unknown')+'</span> &nbsp;&middot;&nbsp; '+(t.state||'No state')+' &nbsp;&middot;&nbsp; Joined '+date+'</div>' +
+          '</div>' +
+          '<button class="cu-del" data-type="tutor" data-uid="'+(t.user_id||'')+'" data-rowid="'+t.id+'" data-name="'+encodeURIComponent(name)+'" onclick="cuDelClick(this)">Delete</button>' +
+        '</div>';
+      });
+
+    } else if (tab === 'students') {
+      data.forEach(function(c) {
+        var parentName = c.hps_parents && c.hps_parents.hps_users ? c.hps_parents.hps_users.full_name : 'Unknown Parent';
+        var initials = (c.full_name||'?').split(' ').map(function(w){return w[0]||'';}).slice(0,2).join('').toUpperCase();
+        var date = c.created_at ? c.created_at.split('T')[0] : '';
+        html += '<div class="cu-row" id="curow-'+c.id+'">' +
+          '<div class="cu-av" style="background:rgba(16,185,129,.1);color:#10B981;">'+initials+'</div>' +
+          '<div class="cu-info">' +
+            '<div class="cu-name">'+(c.full_name||'Unnamed child')+'</div>' +
+            '<div class="cu-email">Parent: '+parentName+'</div>' +
+            '<div class="cu-meta">Age: '+(c.age||'N/A')+' &nbsp;&middot;&nbsp; Grade: '+(c.class_level||'N/A')+' &nbsp;&middot;&nbsp; Added '+date+'</div>' +
+          '</div>' +
+          '<button class="cu-del" data-type="child" data-uid="'+c.id+'" data-name="'+encodeURIComponent(c.full_name||'child')+'" onclick="cuDelClick(this)">Delete</button>' +
+        '</div>';
+      });
+    }
+
+    html += '</div>';
+
+    // Summary bar
+    html = '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:10px;">' +
+      '<div style="font-size:13px;color:var(--g600);">Showing <strong>'+data.length+'</strong> record'+(data.length!==1?'s':'')+'</div>' +
+      '<button onclick="confirmDeleteAll()" style="background:#FEF2F2;color:#DC2626;border:1px solid #FECACA;padding:7px 16px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;font-family:var(--fb);">&#128465; Delete All '+(tab.charAt(0).toUpperCase()+tab.slice(1))+'</button>' +
+    '</div>' + html;
+
+    box.innerHTML = html;
+
+  } catch(err) {
+    box.innerHTML = '<div class="al al-e" style="margin:0;">Error loading data: '+err.message+'</div>';
+  }
+}
+
+function cuDelClick(btn) {
+  var type = btn.getAttribute('data-type');
+  var uid  = btn.getAttribute('data-uid');
+  var rowid = btn.getAttribute('data-rowid');
+  var name = decodeURIComponent(btn.getAttribute('data-name') || 'this account');
+  if (!confirm('Delete "'+name+'" and all their related data permanently?\n\nThis cannot be undone.')) return;
+  if (type === 'child') { deleteChild(uid, name); }
+  else { deleteUser(type, uid, rowid, name); }
+}
+
+function confirmDelete(type, userId, rowId, name) {
+  if (!confirm('Delete "'+name+'" and all their related data permanently?\n\nThis cannot be undone.')) return;
+  deleteUser(type, userId, rowId, name);
+}
+
+async function deleteUser(type, userId, rowId, name) {
+  var elId = userId || rowId;
+  var btn = document.getElementById('cudel-'+elId);
+  var row = document.getElementById('curow-'+elId);
+  if (btn) { btn.disabled = true; btn.textContent = 'Deleting...'; }
+
+  try {
+    if (userId) {
+      // Normal path: linked login exists, RPC cascades through hps_users too
+      var fn = type === 'parent' ? 'hps_delete_parent' : 'hps_delete_tutor';
+      var resp = await fetch(SUPA_URL + '/rest/v1/rpc/' + fn, {
+        method: 'POST',
+        headers: {
+          'apikey': SUPA_KEY,
+          'Authorization': 'Bearer ' + SUPA_KEY,
+          'Content-Type': 'application/json',
+          'Accept': 'application/json'
+        },
+        body: JSON.stringify({ p_admin_user_id: currentUser.id, p_user_id: userId })
+      });
+      var result = await resp.json();
+      if (!resp.ok) throw new Error(result.message || result.hint || ('Error ' + resp.status));
+    } else {
+      // Orphaned row (manually created, no linked hps_users login) — delete the row itself
+      if (!rowId) throw new Error('No id available for this record.');
+      var table = type === 'parent' ? 'hps_parents' : 'hps_tutors';
+      var resp2 = await fetch(SUPA_URL + '/rest/v1/rpc/hps_delete_orphan_record', {
+        method: 'POST',
+        headers: {
+          'apikey': SUPA_KEY,
+          'Authorization': 'Bearer ' + SUPA_KEY,
+          'Content-Type': 'application/json',
+          'Accept': 'application/json'
+        },
+        body: JSON.stringify({ p_admin_user_id: currentUser.id, p_table: table, p_row_id: rowId })
+      });
+      if (!resp2.ok) {
+        var errText = await resp2.text();
+        throw new Error('Delete failed: ' + resp2.status + ' ' + errText);
+      }
+    }
+
+    // Animate row out
+    if (row) {
+      row.style.transition = 'all .4s';
+      row.style.opacity = '0';
+      row.style.maxHeight = '0';
+      row.style.padding = '0';
+      setTimeout(function(){ row.remove(); }, 400);
+    }
+    showToast(name + ' deleted successfully.', 'success');
+
+  } catch(err) {
+    if (btn) { btn.disabled = false; btn.textContent = 'Delete'; }
+    showToast('Failed to delete '+name+': '+err.message, 'error');
+  }
+}
+
+function confirmDeleteChild(childId, name) {
+  if (!confirm('Delete "'+name+'" and all their related data permanently?\n\nThis cannot be undone.')) return;
+  deleteChild(childId, name);
+}
+
+async function deleteChild(childId, name) {
+  var btn = document.getElementById('cudel-'+childId);
+  var row = document.getElementById('curow-'+childId);
+  if (btn) { btn.disabled = true; btn.textContent = 'Deleting...'; }
+
+  try {
+    // Delete child ratings first, then child
+    await fetch(SUPA_URL + '/rest/v1/hps_ratings?child_id=eq.'+childId, {
+      method: 'DELETE',
+      headers: { 'apikey': SUPA_KEY, 'Authorization': 'Bearer ' + SUPA_KEY }
+    });
+    var resp = await fetch(SUPA_URL + '/rest/v1/hps_children?id=eq.'+childId, {
+      method: 'DELETE',
+      headers: { 'apikey': SUPA_KEY, 'Authorization': 'Bearer ' + SUPA_KEY }
+    });
+    if (!resp.ok) throw new Error('Delete failed: ' + resp.status);
+
+    if (row) {
+      row.style.transition = 'all .4s';
+      row.style.opacity = '0';
+      row.style.maxHeight = '0';
+      row.style.padding = '0';
+      setTimeout(function(){ row.remove(); }, 400);
+    }
+    showToast(name + ' deleted successfully.', 'success');
+
+  } catch(err) {
+    if (btn) { btn.disabled = false; btn.textContent = 'Delete'; }
+    showToast('Failed: ' + err.message, 'error');
+  }
+}
+
+async function confirmDeleteAll() {
+  var tab = _cleanupCurrentTab;
+  var label = tab.charAt(0).toUpperCase() + tab.slice(1);
+  if (!confirm('Delete ALL '+label+'? This will remove every '+tab.slice(0,-1)+' and all their related data permanently.\n\nType OK to continue.')) return;
+  var rows = document.querySelectorAll('.cu-del:not(:disabled)');
+  var total = rows.length;
+  if (!total) return;
+  var done = 0;
+  for (var i = 0; i < rows.length; i++) {
+    var btn = rows[i];
+    btn.click();
+    done++;
+    await new Promise(function(r){ setTimeout(r, 300); });
+  }
+}
+
+function showToast(msg, type) {
+  var existing = document.getElementById('hps-toast');
+  if (existing) existing.remove();
+  var t = document.createElement('div');
+  t.id = 'hps-toast';
+  t.style.cssText = 'position:fixed;bottom:24px;right:24px;background:'+(type==='success'?'#16a34a':'#DC2626')+';color:white;padding:12px 20px;border-radius:10px;font-size:13px;font-weight:600;z-index:99999;box-shadow:0 4px 20px rgba(0,0,0,.3);transition:opacity .4s;max-width:320px;';
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(function(){ t.style.opacity='0'; setTimeout(function(){ t.remove(); }, 400); }, 3500);
+}
+
+</script>
+
+<!-- Financial Detail Full-Page Overlay -->
+<div id="fin-detail-overlay" onclick="if(event.target===this)closeParentFinDetail()">
+  <div id="fin-detail-content"></div>
+</div>
+</body>
+</html>
