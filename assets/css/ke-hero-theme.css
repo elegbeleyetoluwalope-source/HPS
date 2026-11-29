@@ -1,0 +1,198 @@
+/* ── SUB-PAGE BANNER ── */
+.subpage-bar{
+  width:100%;background:#0d0a04;padding:9px 40px;
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  font-size:12px;color:rgba(255,255,255,.55);letter-spacing:.3px;
+  position:relative;z-index:200;
+}
+.subpage-bar a{color:var(--yellow);text-decoration:none;font-weight:700;}
+.subpage-bar a:hover{text-decoration:underline;}
+.subpage-bar .sp-sep{opacity:.35;margin:0 4px;}
+@media(max-width:560px){.subpage-bar{padding:8px 16px;font-size:11px;}}
+
+/* ── KENYA HERO OVERRIDE: light theme ── */
+.hero-s{
+  background:linear-gradient(160deg,#fffdf4 0%,#f5f0e4 55%,#ece7d8 100%) !important;
+}
+.hero-s::before{
+  background:radial-gradient(circle,rgba(200,0,0,.06) 0%,transparent 65%) !important;
+}
+.hero-s::after{
+  background:radial-gradient(circle,rgba(0,102,0,.05) 0%,transparent 65%) !important;
+}
+.hero-s h1{color:#0d0a04 !important;}
+.hero-s h1 em{color:var(--ke-red) !important;}
+.hdesc{color:rgba(13,10,4,.6) !important;}
+.heyebrow{
+  background:rgba(200,0,0,.08) !important;
+  border-color:rgba(200,0,0,.25) !important;
+  color:var(--ke-red) !important;
+}
+.pdot{background:var(--ke-red) !important;}
+.htrust{border-top-color:rgba(0,102,0,.18) !important;}
+.htrust-txt{color:rgba(13,10,4,.55) !important;}
+.htrust-txt strong{color:#006600 !important;}
+.htrust-av{background:linear-gradient(135deg,#006600,#003300) !important;border-color:rgba(0,102,0,.5) !important;color:#fff !important;}
+.hero-bottom-line{background:linear-gradient(90deg,transparent,#006600 30%,#BB0000 50%,#006600 70%,transparent) !important;}
+
+/* ── KENYA PHOTO COMPOSITION ── */
+.ke-photo-wrap{
+  position:relative;
+  width:100%;
+  min-height:380px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+.ke-main-card{
+  width:88%;
+  border-radius:22px;
+  overflow:hidden;
+  box-shadow:0 24px 60px rgba(0,0,0,.18),0 8px 22px rgba(0,0,0,.1);
+  border:3px solid #fff;
+  position:relative;
+  z-index:2;
+  animation:keFadeUp .7s .1s cubic-bezier(.16,1,.3,1) both;
+}
+.ke-main-card img{width:100%;height:auto;display:block;object-fit:cover;}
+.ke-main-label{
+  position:absolute;bottom:0;left:0;right:0;
+  padding:18px 20px 16px;
+  background:linear-gradient(to top,rgba(0,0,0,.65),transparent);
+  color:#fff;font-size:12px;font-weight:700;letter-spacing:.4px;
+}
+.ke-main-label em{color:#FCDC04;font-style:normal;}
+/* floating secondary card */
+
+
+.ke-float-label{
+  position:absolute;bottom:0;left:0;right:0;
+  padding:10px 12px 9px;
+  background:linear-gradient(to top,rgba(0,80,0,.7),transparent);
+  color:#fff;font-size:10.5px;font-weight:700;letter-spacing:.3px;
+}
+/* badge pill */
+.ke-badge{
+  position:absolute;
+  top:-16px;right:14%;
+  background:#fff;
+  border-radius:50px;
+  padding:8px 14px 8px 8px;
+  display:flex;align-items:center;gap:8px;
+  box-shadow:0 8px 28px rgba(0,0,0,.15),0 2px 8px rgba(0,0,0,.08);
+  border:1.5px solid rgba(0,102,0,.2);
+  z-index:4;
+  animation:keFadeUp .7s .4s cubic-bezier(.16,1,.3,1) both;
+  white-space:nowrap;
+}
+.ke-badge-img{
+  width:38px;height:38px;
+  border-radius:10px;
+  object-fit:cover;
+  flex-shrink:0;
+  border:1.5px solid rgba(0,102,0,.18);
+}
+.ke-badge-txt{font-size:11.5px;font-weight:700;color:#0d0a04;line-height:1.35;}
+.ke-badge-txt small{font-weight:500;color:#555;font-size:10.5px;}
+@keyframes keFadeUp{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:translateY(0);}}
+@media(max-width:900px){
+  .ke-photo-wrap{min-height:300px;margin-bottom:24px;}
+  
+  .ke-badge{right:8%;top:-12px;}
+}
+@media(max-width:600px){
+  
+  .ke-badge{top:-10px;right:4%;}
+  .ke-main-card{width:96%;}
+}
+/* hero stats on light bg */
+.hstat{
+  background:rgba(255,255,255,.8) !important;
+  border-color:rgba(0,102,0,.18) !important;
+  box-shadow:0 2px 12px rgba(0,0,0,.06);
+}
+.hstat-n{color:#006600 !important;}
+.hstat-l{color:rgba(13,10,4,.55) !important;}
+
+
+/* ── SHOWCASE STRIP ── */
+.showcase-strip{
+  display:flex;align-items:stretch;
+  max-height:320px;overflow:hidden;
+  position:relative;
+}
+.showcase-img-col{
+  flex:0 0 42%;
+  overflow:hidden;
+  position:relative;
+}
+.showcase-img-col img{
+  width:100%;height:100%;
+  object-fit:cover;
+  object-position:center top;
+  display:block;
+  filter:contrast(1.08) saturate(1.12);
+  transition:transform .6s ease;
+}
+.showcase-img-col:hover img{transform:scale(1.03);}
+.showcase-text-col{
+  flex:1;
+  display:flex;flex-direction:column;justify-content:center;
+  padding:48px 56px;
+  background:linear-gradient(135deg,#0d0a04,#1a1407);
+}
+.showcase-label{
+  font-size:10px;font-weight:700;letter-spacing:2.5px;
+  text-transform:uppercase;margin-bottom:16px;opacity:.6;color:#fff;
+}
+.showcase-quote{
+  font-family:var(--fd);
+  font-size:clamp(1.35rem,2.2vw,1.85rem);
+  font-weight:700;line-height:1.2;
+  color:#fff;margin-bottom:20px;
+  letter-spacing:-.02em;
+}
+.showcase-quote em{font-style:italic;}
+.showcase-stat-row{
+  display:flex;gap:32px;flex-wrap:wrap;
+}
+.showcase-stat .sv{
+  font-family:var(--fd);font-size:1.8rem;font-weight:800;
+  line-height:1;
+}
+.showcase-stat .sl{
+  font-size:11px;color:rgba(255,255,255,.5);
+  margin-top:3px;font-weight:500;
+}
+@media(max-width:900px){
+  .showcase-strip{flex-direction:column;max-height:none;}
+  .showcase-img-col{flex:0 0 260px;max-height:260px;}
+  .showcase-text-col{padding:32px 28px;}
+}
+@media(max-width:560px){
+  .showcase-img-col{flex:0 0 200px;max-height:200px;}
+  .showcase-text-col{padding:24px 20px;}
+  .showcase-stat-row{gap:20px;}
+}
+
+/* ── HERO IMAGE BLEND ── */
+.ke-main-card{
+  border:none !important;
+  box-shadow:none !important;
+  border-radius:0 !important;
+  overflow:visible !important;
+  background:transparent !important;
+}
+.ke-main-card img{
+  border-radius:4px;
+  -webkit-mask-image:
+    linear-gradient(to right, transparent 0%, #000 7%, #000 93%, transparent 100%),
+    linear-gradient(to bottom, #000 62%, transparent 100%);
+  mask-image:
+    linear-gradient(to right, transparent 0%, #000 7%, #000 93%, transparent 100%),
+    linear-gradient(to bottom, #000 62%, transparent 100%);
+  -webkit-mask-composite: destination-in;
+  mask-composite: intersect;
+  -webkit-mask-size: 100% 100%, 100% 100%;
+  mask-size: 100% 100%, 100% 100%;
+}
