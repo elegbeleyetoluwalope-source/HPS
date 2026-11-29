@@ -1,0 +1,11 @@
+
+/* ── COUNTRY NAME MARQUEE ── */
+.marquee-scene{overflow:hidden;position:relative;margin-bottom:16px;}
+.marquee-scene::before,.marquee-scene::after{content:'';position:absolute;top:0;bottom:0;width:120px;z-index:10;pointer-events:none;}
+.marquee-scene::before{left:0;background:linear-gradient(90deg,#0f0d07,transparent);}
+.marquee-scene::after{right:0;background:linear-gradient(-90deg,#0f0d07,transparent);}
+.marquee-track{display:flex;align-items:center;gap:0;animation:marqueeroll 32s linear infinite;width:max-content;}
+.marquee-track:hover{animation-play-state:paused;}
+@keyframes marqueeroll{0%{transform:translateX(0);}100%{transform:translateX(-50%);}}
+.marquee-item{display:inline-flex;align-items:center;padding:0 40px;font-size:13px;font-weight:700;color:rgba(212,168,0,.6);letter-spacing:1.5px;text-transform:uppercase;white-space:nowrap;position:relative;transition:color .2s;}.marquee-item:hover{color:var(--yellow);}
+.marquee-item::after{content:'·';position:absolute;right:-4px;color:rgba(255,255,255,.2);font-size:18px;}

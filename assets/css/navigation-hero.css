@@ -1,0 +1,10 @@
+
+    /* Promise section mobile collapsible */
+    @media(max-width:768px){
+      .promise-hdr-toggle{cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;}
+      .promise-hdr-toggle .promise-toggle-arr{display:inline-block!important;transition:transform .3s ease;}
+      .promise-coll-body{display:none;}
+      .promise-coll-body.open{display:block;}
+      .promise-hdr-toggle.open .promise-toggle-arr{transform:rotate(180deg);}
+    }
+    

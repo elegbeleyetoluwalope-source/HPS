@@ -1,0 +1,7 @@
+
+.subj-acc-btn{display:flex;align-items:center;justify-content:space-between;width:100%;max-width:640px;margin:0 auto 0;background:linear-gradient(135deg,#1a1407,#120e05);color:var(--yellow);border:1px solid rgba(212,168,0,.22);padding:16px 26px;border-radius:14px;font-family:var(--fb);font-size:15px;font-weight:700;cursor:pointer;gap:14px;transition:all .2s;box-shadow:0 4px 20px rgba(0,0,0,.2);}
+.subj-acc-btn:hover{background:linear-gradient(135deg,#241c08,#1a1407);border-color:rgba(212,168,0,.4);}
+.subj-acc-btn .sarr{width:28px;height:28px;border-radius:50%;background:rgba(212,168,0,.12);border:1px solid rgba(212,168,0,.25);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:13px;transition:transform .3s var(--ease),background .2s;color:var(--yellow);}
+.subj-acc-btn.open .sarr{transform:rotate(180deg);background:linear-gradient(135deg,#c9960a,#e8b800);color:#080808;box-shadow:0 2px 8px rgba(180,130,0,.35);}
+.subj-acc-body{display:none;margin-top:24px;animation:crdrop .3s var(--ease);}
+.subj-acc-body.open{display:block;}
