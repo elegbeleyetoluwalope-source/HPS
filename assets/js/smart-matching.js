@@ -61,7 +61,8 @@ async function runMatching() {
     });
     scored.sort(function(a,b){return b.score-a.score;});
     var top3 = scored.slice(0,3);
-    // Save to hps_tutor_matches (ignore duplicates)    for (var i=0;i<top3.length;i++) {
+    // Save to hps_tutor_matches (ignore duplicates)
+    for (var i=0;i<top3.length;i++) {
       try { await db('hps_tutor_matches','POST',{ request_id:activeMatchReqId, tutor_id:top3[i].id, match_score:top3[i].score }); } catch(e){}
     }
     var cards = document.getElementById('match-cards');
