@@ -64,7 +64,9 @@ function closeTutorDetail() {
 async function uploadTutorPhoto(event, tutorId) {
   var file = event.target.files && event.target.files[0];
   if (!file) return;
-  if (file.size > 5 * 1024 * 1024) { alert('Image must be under 5MB'); return; }
+  if (file.size > 10 * 1024 * 1024) { alert('Image must be under 10MB'); return; }
+  // Shrink before upload so photos never fill storage at full camera size
+  file = await compressImageFile(file, 500, 0.75);
   var ext = file.name.split('.').pop().toLowerCase() || 'jpg';
   var filename = 'tutor-' + Date.now() + '-' + Math.random().toString(36).slice(2,10) + '.' + ext;
   var uploadUrl = SUPA_URL + '/storage/v1/object/tutor-photos/' + filename;

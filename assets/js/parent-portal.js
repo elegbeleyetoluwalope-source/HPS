@@ -344,6 +344,14 @@ async function uploadFileToStorage(file, bucket) {
     file = await compressImageFile(file, 1200, 0.82);
   } else if (bucket === 'payment-receipts') {
     file = await compressImageFile(file, 1000, 0.8);
+  } else {
+    file = await compressImageFile(file, 1200, 0.8);
+  }
+  // Hard size cap so a single upload can never eat the storage allowance.
+  // Images are already shrunk above; this mostly catches big PDFs/scans.
+  var maxBytes = 2.5 * 1024 * 1024;
+  if (file.size > maxBytes) {
+    throw new Error('That file is too large (' + (file.size / 1048576).toFixed(1) + ' MB). Please upload a file under 2.5 MB, or take a smaller photo.');
   }
   var ext = (file.name.split('.').pop() || 'bin').toLowerCase();
   var filename = bucket + '-' + Date.now() + '-' + Math.random().toString(36).slice(2) + '.' + ext;
