@@ -1,0 +1,10 @@
+
+        .req-step-pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--g400);cursor:pointer;white-space:nowrap;padding:6px 14px;border-radius:30px;border:1.5px solid var(--g200);background:var(--white);transition:all .2s;}
+        .req-step-pill span{width:20px;height:20px;border-radius:50%;background:var(--g200);color:var(--g600);font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+        .req-step-pill.active{color:var(--ydark);border-color:var(--ydark);background:var(--ypale);}
+        .req-step-pill.active span{background:var(--ydark);color:var(--black);}
+        .req-step-pill.done{color:var(--green);border-color:rgba(22,101,52,.3);background:#D1FAE5;}
+        .req-step-pill.done span{background:var(--green);color:#fff;}
+        .req-step-pane{display:none;}
+        .req-step-pane.active{display:block;}
+        

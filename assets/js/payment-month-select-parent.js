@@ -1,0 +1,1 @@
+(function(){var s=document.getElementById('pay-month-ps'),m=['January','February','March','April','May','June','July','August','September','October','November','December'],d=new Date(),h='';for(var i=0;i<6;i++){var l=m[d.getMonth()]+' '+d.getFullYear();h+='<option'+(i===0?' selected':'')+'>'+l+'<\/option>';d.setMonth(d.getMonth()-1);}s.innerHTML=h;})();
