@@ -342,7 +342,7 @@ async function loadPayDuePanel() {
 
     // Has the parent already paid for this month?
     var pays = await db('hps_payments','GET',null,
-      'parent_id=eq.'+pid+'&month_covered=eq.'+encodeURIComponent(monthLabel)+'&select=amount,admin_confirmed,method&order=created_at.desc');
+      'parent_id=eq.'+pid+'&month_covered=eq.'+encodeURIComponent(monthLabel)+'&select=amount,admin_confirmed,payment_method&order=created_at.desc');
 
     panel.style.display = 'block';
     if (amtEl) amtEl.textContent = fee.toLocaleString();

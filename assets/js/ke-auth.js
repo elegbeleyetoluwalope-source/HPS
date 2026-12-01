@@ -47,8 +47,11 @@ async function doLogin() {
     var rows = await db('rpc/hps_login','POST',{ p_email: email, p_password_hash: hash });
     if (!rows || !rows.length) { showAuthAlert('Incorrect email or password.','e'); return; }
     var user = rows[0];
+    var _tok = user.session_token;
+    delete user.session_token;
     if (user.role !== 'parent') { showAuthAlert('This portal is for parents only. Please use the correct portal.','e'); return; }
     // Verify or set country on hps_parents
+    currentSession = { token: _tok, userId: user.id, role: user.role };
     var parents = await db('hps_parents','GET',null,'user_id=eq.'+user.id+'&select=id,country_code,state&limit=1');
     if (!parents || !parents.length) {
       // First-time KE login: create parent record tagged to Kenya
@@ -65,7 +68,7 @@ async function doLogin() {
     }
     await db('hps_users?id=eq.'+user.id,'PATCH',{ last_login: new Date().toISOString() }).catch(function(){});
     currentUser = user;
-    currentSession = { token: SUPA_KEY, userId: user.id, role: user.role };
+    currentSession = { token: _tok, userId: user.id, role: user.role };
     localStorage.setItem('hps_ke_session', JSON.stringify(currentSession));
     localStorage.setItem('hps_ke_user', JSON.stringify(currentUser));
     showDashboard();
@@ -103,7 +106,8 @@ async function doRegister() {
       user_id: user.id, state: county, country_code: 'ke', registration_path: 'ke'
     });
     currentUser = user;
-    currentSession = { token: SUPA_KEY, userId: user.id, role: 'parent' };
+    currentSession = { token: user.session_token, userId: user.id, role: 'parent' };
+    delete user.session_token;
     localStorage.setItem('hps_ke_session', JSON.stringify(currentSession));
     localStorage.setItem('hps_ke_user', JSON.stringify(currentUser));
     // Notify admin of new Kenya registration

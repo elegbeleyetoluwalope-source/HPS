@@ -200,8 +200,7 @@ async function botRunQuestion(label) {
   botSend();
 }
 // GEMINI FALLBACK CHAIN - Gemma3 27B -> Gemini 1.5 Flash -> Gemini 1.5 Flash 8B
-var _GEMINI_MODELS = ["gemma-3-27b-it","gemini-2.5-flash","gemini-2.5-flash-lite"];
-var _GEMINI_KEY = "AIzaSyDBiuLWxoMmJqgxRHth1L_G_f3Fk4cx7xY";
+var _GEMINI_MODELS = ["gemini-2.5-flash","gemini-2.5-flash-lite"];
 
 async function geminiGenerate(prompt, maxTokens) {
   maxTokens = maxTokens || 1000;
@@ -209,27 +208,24 @@ async function geminiGenerate(prompt, maxTokens) {
   for (var i = 0; i < _GEMINI_MODELS.length; i++) {
     var model = _GEMINI_MODELS[i];
     try {
-      var url = "https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent?key=" + _GEMINI_KEY;
-      var resp = await fetch(url, {
+      var resp = await fetch(SUPA_URL + "/functions/v1/gemini", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          contents: [{ role: "user", parts: [{ text: prompt }] }],
-          generationConfig: { maxOutputTokens: maxTokens, temperature: 0.7 }
-        })
+        headers: {
+          "Content-Type": "application/json", "apikey": SUPA_KEY, "Authorization": "Bearer " + SUPA_KEY,
+          "x-hps-session": (currentSession && currentSession.token) || ""
+        },
+        body: JSON.stringify({ model: model, prompt: prompt, generationConfig: { maxOutputTokens: maxTokens, temperature: 0.7 } })
       });
-      var data = await resp.json();
+      var data = await resp.json().catch(function(){ return {}; });
       if (!resp.ok) {
-        var em = (data.error && data.error.message) ? data.error.message : ("HTTP " + resp.status);
-        if (resp.status === 429 || resp.status === 404 || resp.status === 503) { lastErr = model + ": " + em; continue; }
+        var em = data.message || ("HTTP " + resp.status);
+        var up = data.status || resp.status;
+        if (up === 429 || up === 404 || up === 503) { lastErr = model + ": " + em; continue; }
         throw new Error(em);
       }
-      var txt = data.candidates && data.candidates[0] && data.candidates[0].content &&
-                data.candidates[0].content.parts && data.candidates[0].content.parts[0]
-                ? data.candidates[0].content.parts[0].text : null;
-      if (!txt) { lastErr = "Empty response from " + model; continue; }
+      if (!data.text) { lastErr = "Empty response from " + model; continue; }
       if (i > 0) console.info("HPS Bot: fallback used " + model);
-      return txt;
+      return data.text;
     } catch(e) { lastErr = model + ": " + e.message; }
   }
   throw new Error(lastErr);

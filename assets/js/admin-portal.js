@@ -291,7 +291,7 @@ async function loadAdminPayments() {
     tbody.innerHTML = rows.map(function(p) {
       var name = p.hps_parents && p.hps_parents.hps_users ? p.hps_parents.hps_users.full_name : '—';
       var receiptHtml = p.receipt_url
-        ? '<a href="'+p.receipt_url+'" target="_blank" style="color:var(--ydark);font-weight:600;font-size:12px;">📎 View</a>'
+        ? '<a href="#" onclick="hpsOpenPrivate(\''+p.receipt_url+'\');return false;" style="color:var(--ydark);font-weight:600;font-size:12px;">📎 View</a>'
         : '<span style="color:var(--g400);font-size:12px;">None</span>';
       var methodBadge = p.payment_method === 'paystack'
         ? '<span class="bdg bdg-g" style="font-size:10px;">Paystack</span>'
@@ -583,7 +583,7 @@ async function loadParentFinancials() {
         pays.forEach(function(p) {
           var payout = payoutMap[p.id];
           var receiptHtml = p.receipt_url
-            ? '<a href="'+p.receipt_url+'" target="_blank" style="color:var(--ydark);font-weight:600;font-size:12px;">📎 View</a>'
+            ? '<a href="#" onclick="hpsOpenPrivate(\''+p.receipt_url+'\');return false;" style="color:var(--ydark);font-weight:600;font-size:12px;">📎 View</a>'
             : '<span style="color:var(--g400);font-size:12px;">None</span>';
           var payStatusBadge = p.admin_confirmed
             ? '<span class="bdg bdg-g" style="font-size:11px;">Confirmed</span>'

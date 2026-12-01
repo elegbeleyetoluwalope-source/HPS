@@ -7,7 +7,7 @@ async function loadAdminPayments() {
     tbody.innerHTML = rows.map(function(p) {
       var name = p.hps_parents && p.hps_parents.hps_users ? p.hps_parents.hps_users.full_name : '&mdash;';
       var receiptHtml = p.receipt_url
-        ? '<a href="'+p.receipt_url+'" target="_blank" style="color:var(--ydark);font-weight:600;font-size:12px;">&#128206; View</a>'
+        ? '<a href="#" onclick="hpsOpenPrivate(\''+p.receipt_url+'\');return false;" style="color:var(--ydark);font-weight:600;font-size:12px;">&#128206; View</a>'
         : '<span style="color:var(--g400);font-size:12px;">None</span>';
 
       if (p.admin_confirmed) {

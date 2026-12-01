@@ -1211,19 +1211,17 @@ src="https://www.facebook.com/tr?id=1710478300201198&ev=PageView&noscript=1"
       <div style="width:48px;height:48px;border-radius:50%;background:var(--ypale);display:flex;align-items:center;justify-content:center;margin:0 auto;font-size:22px;">&#128274;</div>
     </div>
     <div class="mtit" style="text-align:center;">Reset Password</div>
-    <p class="msub" style="text-align:center;">Enter your registered email address. We'll generate a temporary password for you.</p>
+    <p class="msub" style="text-align:center;">Enter your registered email address. We'll email you a link to choose a new password.</p>
     <div id="pwr-alert"></div>
     <div id="pwr-form">
       <div class="fr"><label>Email Address</label><input type="email" id="pwr-email" placeholder="you@email.com" oninput="document.getElementById('pwr-alert').innerHTML=''"/></div>
-      <button class="btn btn-p" style="width:100%;" onclick="doPasswordReset(this)">Reset My Password</button>
+      <button class="btn btn-p" style="width:100%;" onclick="doPasswordReset(this)">Email Me a Reset Link</button>
       <p style="font-size:12px;text-align:center;margin-top:14px;color:var(--g400);">Remembered it? <span style="color:var(--ydark);cursor:pointer;font-weight:600;" onclick="document.getElementById('pwd-reset-modal').classList.add('hidden');openAuth('login');">Sign In</span></p>
     </div>
     <div id="pwr-success" class="hidden" style="text-align:center;padding:24px 16px;">
       <div style="width:52px;height:52px;border-radius:50%;background:#D1FAE5;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;font-size:22px;">&#10003;</div>
-      <div style="font-family:var(--fd);font-size:1.2rem;font-weight:700;margin-bottom:10px;">Temporary Password Sent</div>
-      <p style="font-size:13px;color:var(--g600);line-height:1.8;margin-bottom:16px;">Your temporary password is:</p>
-      <div style="background:var(--ypale);border:1px solid rgba(212,168,0,.3);border-radius:10px;padding:14px 20px;font-family:monospace;font-size:1.1rem;font-weight:700;letter-spacing:.05em;margin-bottom:16px;" id="pwr-tmppass"></div>
-      <p style="font-size:12px;color:var(--g400);margin-bottom:20px;">A copy has been sent to your email. Please log in and change your password immediately.</p>
+      <div style="font-family:var(--fd);font-size:1.2rem;font-weight:700;margin-bottom:10px;">Check Your Email</div>
+      <p style="font-size:13px;color:var(--g600);line-height:1.8;margin-bottom:20px;">If an account exists for that address, we have sent it a link to choose a new password. The link expires in 1 hour. Check your spam folder too.</p>
       <button class="btn btn-p" style="width:100%;" onclick="document.getElementById('pwd-reset-modal').classList.add('hidden');openAuth('login');">Go to Sign In</button>
     </div>
   </div>

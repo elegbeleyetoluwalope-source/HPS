@@ -129,36 +129,12 @@ async function deleteUser(type, userId, rowId, name) {
     if (userId) {
       // Normal path: linked login exists, RPC cascades through hps_users too
       var fn = type === 'parent' ? 'hps_delete_parent' : 'hps_delete_tutor';
-      var resp = await fetch(SUPA_URL + '/rest/v1/rpc/' + fn, {
-        method: 'POST',
-        headers: {
-          'apikey': SUPA_KEY,
-          'Authorization': 'Bearer ' + SUPA_KEY,
-          'Content-Type': 'application/json',
-          'Accept': 'application/json'
-        },
-        body: JSON.stringify({ p_admin_user_id: currentUser.id, p_user_id: userId })
-      });
-      var result = await resp.json();
-      if (!resp.ok) throw new Error(result.message || result.hint || ('Error ' + resp.status));
+      await db('rpc/' + fn, 'POST', { p_user_id: userId });
     } else {
       // Orphaned row (manually created, no linked hps_users login) — delete the row itself
       if (!rowId) throw new Error('No id available for this record.');
       var table = type === 'parent' ? 'hps_parents' : 'hps_tutors';
-      var resp2 = await fetch(SUPA_URL + '/rest/v1/rpc/hps_delete_orphan_record', {
-        method: 'POST',
-        headers: {
-          'apikey': SUPA_KEY,
-          'Authorization': 'Bearer ' + SUPA_KEY,
-          'Content-Type': 'application/json',
-          'Accept': 'application/json'
-        },
-        body: JSON.stringify({ p_admin_user_id: currentUser.id, p_table: table, p_row_id: rowId })
-      });
-      if (!resp2.ok) {
-        var errText = await resp2.text();
-        throw new Error('Delete failed: ' + resp2.status + ' ' + errText);
-      }
+      await db('rpc/hps_delete_orphan_record', 'POST', { p_table: table, p_row_id: rowId });
     }
 
     // Animate row out
@@ -189,15 +165,8 @@ async function deleteChild(childId, name) {
 
   try {
     // Delete child ratings first, then child
-    await fetch(SUPA_URL + '/rest/v1/hps_ratings?child_id=eq.'+childId, {
-      method: 'DELETE',
-      headers: { 'apikey': SUPA_KEY, 'Authorization': 'Bearer ' + SUPA_KEY }
-    });
-    var resp = await fetch(SUPA_URL + '/rest/v1/hps_children?id=eq.'+childId, {
-      method: 'DELETE',
-      headers: { 'apikey': SUPA_KEY, 'Authorization': 'Bearer ' + SUPA_KEY }
-    });
-    if (!resp.ok) throw new Error('Delete failed: ' + resp.status);
+    await db('hps_ratings?child_id=eq.' + childId, 'DELETE');
+    await db('hps_children?id=eq.' + childId, 'DELETE');
 
     if (row) {
       row.style.transition = 'all .4s';

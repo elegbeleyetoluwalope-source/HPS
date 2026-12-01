@@ -36,12 +36,13 @@ function emailTpl(heading, bodyHtml, btnText, btnUrl) {
 async function sendEmail(toEmail, subject, htmlBody) {
   if (!toEmail) return;
   try {
-    var res = await fetch('https://kzojxmhveaxpvpwvwxcq.supabase.co/functions/v1/send-email', {
+    var res = await fetch('https://jbajsqbzrlvsptmriusg.supabase.co/functions/v1/send-email', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
         'apikey': SUPA_KEY,
-        'Authorization': 'Bearer ' + SUPA_KEY
+        'Authorization': 'Bearer ' + SUPA_KEY,
+        'x-hps-session': (typeof currentSession !== 'undefined' && currentSession && currentSession.token) ? currentSession.token : ''
       },
       body: JSON.stringify({ to: toEmail, subject: subject, html: htmlBody })
     });
@@ -54,12 +55,13 @@ async function sendEmail(toEmail, subject, htmlBody) {
 
 async function generateMagicLink(userId, email, role, fullName) {
   try {
-    var res = await fetch('https://kzojxmhveaxpvpwvwxcq.supabase.co/functions/v1/magic-link-generate', {
+    var res = await fetch('https://jbajsqbzrlvsptmriusg.supabase.co/functions/v1/magic-link-generate', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
         'apikey': SUPA_KEY,
-        'Authorization': 'Bearer ' + SUPA_KEY
+        'Authorization': 'Bearer ' + SUPA_KEY,
+        'x-hps-session': (typeof currentSession !== 'undefined' && currentSession && currentSession.token) ? currentSession.token : ''
       },
       body: JSON.stringify({ userId: String(userId), email: email, role: role, fullName: fullName })
     });

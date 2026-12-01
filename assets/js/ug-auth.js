@@ -44,7 +44,10 @@ async function doLogin() {
     var rows = await db('rpc/hps_login','POST',{ p_email: email, p_password_hash: hash });
     if (!rows || !rows.length) { showAuthAlert('Incorrect email or password.','e'); return; }
     var user = rows[0];
+    var _tok = user.session_token;
+    delete user.session_token;
     if (user.role !== 'parent') { showAuthAlert('This portal is for parents only.','e'); return; }
+    currentSession = { token: _tok, userId: user.id, role: user.role };
     var parents = await db('hps_parents','GET',null,'user_id=eq.'+user.id+'&select=id,country_code&limit=1');
     if (!parents || !parents.length) {
       await db('hps_parents','POST',{ user_id: user.id, state: '', country_code: 'ug', registration_path: 'ug' });
@@ -60,7 +63,7 @@ async function doLogin() {
     }
     await db('hps_users?id=eq.'+user.id,'PATCH',{ last_login: new Date().toISOString() }).catch(function(){});
     currentUser = user;
-    currentSession = { token: SUPA_KEY, userId: user.id, role: user.role };
+    currentSession = { token: _tok, userId: user.id, role: user.role };
     localStorage.setItem('hps_ug_session', JSON.stringify(currentSession));
     localStorage.setItem('hps_ug_user', JSON.stringify(currentUser));
     showDashboard();
@@ -95,7 +98,8 @@ async function doRegister() {
       user_id: user.id, state: district, country_code: 'ug', registration_path: 'ug'
     });
     currentUser = user;
-    currentSession = { token: SUPA_KEY, userId: user.id, role: 'parent' };
+    currentSession = { token: user.session_token, userId: user.id, role: 'parent' };
+    delete user.session_token;
     localStorage.setItem('hps_ug_session', JSON.stringify(currentSession));
     localStorage.setItem('hps_ug_user', JSON.stringify(currentUser));
     // Notify admin of new Uganda registration

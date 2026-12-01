@@ -1,24 +1,24 @@
 // ================================================================
 // HPS &mdash; HOME PREP SCHOOL
-// Supabase Project: kzojxmhveaxpvpwvwxcq (home prep school)
-// URL: https://kzojxmhveaxpvpwvwxcq.supabase.co
+// Supabase Project: jbajsqbzrlvsptmriusg (home prep school)
+// URL: https://jbajsqbzrlvsptmriusg.supabase.co
 // ================================================================
-var SUPA_URL = 'https://kzojxmhveaxpvpwvwxcq.supabase.co';
+var SUPA_URL = 'https://jbajsqbzrlvsptmriusg.supabase.co';
 // ── Magic link auto-login handler ──
 (function() {
   var params = new URLSearchParams(window.location.search);
   var magic = params.get('magic');
   if (!magic) return;
   window.history.replaceState({}, '', window.location.pathname + window.location.hash);
-  var _hpsAnonKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt6b2p4bWh2ZWF4cHZwd3Z3eGNxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzUyNDAxNjIsImV4cCI6MjA5MDgxNjE2Mn0.5F7IyIccF4MFQcFfldi3C5MwiwE6fIEXqH_H4_G5qBM';
-  fetch('https://kzojxmhveaxpvpwvwxcq.supabase.co/functions/v1/magic-link-verify?token=' + encodeURIComponent(magic), {
+  var _hpsAnonKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpiYWpzcWJ6cmx2c3B0bXJpdXNnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwMzc2MzksImV4cCI6MjExMTYxMzYzOX0.iTNnzFd3foyI-SggyOQa6vj6nb5WCKFUfXQmqtCATaE';
+  fetch('https://jbajsqbzrlvsptmriusg.supabase.co/functions/v1/magic-link-verify?token=' + encodeURIComponent(magic), {
     headers: { 'apikey': _hpsAnonKey, 'Authorization': 'Bearer ' + _hpsAnonKey }
   })
     .then(function(r) { return r.json(); })
     .then(function(data) {
       if (data && data.userId) {
         var user = { id: data.userId, email: data.email, role: data.role, full_name: data.fullName };
-        var session = { token: SUPA_KEY, userId: data.userId, role: data.role };
+        var session = { token: data.session_token, userId: data.userId, role: data.role };
         localStorage.setItem('hps_session', JSON.stringify(session));
         localStorage.setItem('hps_user', JSON.stringify(user));
         currentUser = user;
@@ -35,7 +35,7 @@ var SUPA_URL = 'https://kzojxmhveaxpvpwvwxcq.supabase.co';
     .catch(function(e) { console.warn('Magic link verify failed:', e.message); });
 })();
 
-var SUPA_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt6b2p4bWh2ZWF4cHZwd3Z3eGNxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzUyNDAxNjIsImV4cCI6MjA5MDgxNjE2Mn0.5F7IyIccF4MFQcFfldi3C5MwiwE6fIEXqH_H4_G5qBM';
+var SUPA_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpiYWpzcWJ6cmx2c3B0bXJpdXNnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwMzc2MzksImV4cCI6MjExMTYxMzYzOX0.iTNnzFd3foyI-SggyOQa6vj6nb5WCKFUfXQmqtCATaE';
 
 // ---- Photo URL helpers ----
 // Robust helper: handles full public URLs, relative paths, filename-only values, and uppercase extensions.
@@ -125,26 +125,79 @@ async function sha256(msg) {
 
 // ---- Core REST helper ----
 async function db(path, method, body, qs) {
-  var url = SUPA_URL + '/rest/v1/' + path + (qs ? '?' + qs : '');
-  var token = (currentSession && currentSession.token) ? currentSession.token : SUPA_KEY;
-  var headers = {
-    'apikey': SUPA_KEY,
-    'Authorization': 'Bearer ' + token,
-    'Content-Type': 'application/json'
-  };
-  if (method === 'POST' || method === 'PATCH') {
-    headers['Prefer'] = 'return=representation';
+  // Every call goes through the "api" gateway, which checks the signed session.
+  method = (method || 'GET').toUpperCase();
+  var qi = path.indexOf('?');
+  if (qi > -1) { qs = path.slice(qi + 1) + (qs ? '&' + qs : ''); path = path.slice(0, qi); }
+  var headers = { 'apikey': SUPA_KEY, 'Authorization': 'Bearer ' + SUPA_KEY, 'Content-Type': 'application/json' };
+  var hadToken = !!(currentSession && currentSession.token);
+  if (hadToken) headers['x-hps-session'] = currentSession.token;
+  var opts = { method: 'POST', headers: headers, body: JSON.stringify({ path: path, method: method, qs: qs || '', body: body || null }) };
+  var res;
+  try {
+    res = await fetch(SUPA_URL + '/functions/v1/api', opts);
+  } catch (networkErr) {
+    try {
+      await new Promise(function(r){ setTimeout(r, 800); });
+      res = await fetch(SUPA_URL + '/functions/v1/api', opts);
+    } catch (retryErr) {
+      throw new Error('Could not reach the server. Please check your internet connection and try again. If this keeps happening, try switching networks or disabling any VPN/ad-blocker.');
+    }
   }
-  var opts = { method: method || 'GET', headers: headers };
-  if (body) opts.body = JSON.stringify(body);
-  var res = await fetch(url, opts);
   var txt = await res.text();
   if (!res.ok) {
-    var errObj; try { errObj = JSON.parse(txt); } catch(e) {}
-    if (errObj && errObj.message) throw new Error(errObj.message + (errObj.details ? ' &mdash; ' + errObj.details : ''));
-    throw new Error(txt || ('HTTP ' + res.status));
+    var cleanMsg = txt || ('HTTP ' + res.status);
+    try { var eb = JSON.parse(txt); cleanMsg = eb.message || eb.error || cleanMsg; } catch (pe) {}
+    if (res.status === 401 && hadToken) _hpsSessionExpired();
+    throw new Error(cleanMsg);
   }
   return txt ? JSON.parse(txt) : null;
+}
+
+// Signed-in session ran out (or was issued by the old system): sign out cleanly.
+function _hpsSessionExpired() {
+  try {
+    Object.keys(localStorage).forEach(function(k){
+      if (/^hps_(ke_|ug_)?(session|user)$/.test(k)) localStorage.removeItem(k);
+    });
+  } catch (e) {}
+  currentSession = null;
+  setTimeout(function(){ window.location.reload(); }, 1200);
+}
+
+// ---- File upload (goes through the "files" function, which checks the file and who is uploading) ----
+async function hpsUpload(file, bucket, owner) {
+  var headers = {
+    'apikey': SUPA_KEY, 'Authorization': 'Bearer ' + SUPA_KEY,
+    'Content-Type': file.type || 'application/octet-stream', 'x-hps-bucket': bucket
+  };
+  if (currentSession && currentSession.token) headers['x-hps-session'] = currentSession.token;
+  if (owner) headers['x-hps-owner'] = owner;
+  var res = await fetch(SUPA_URL + '/functions/v1/files', { method: 'POST', headers: headers, body: file });
+  var data = await res.json().catch(function(){ return {}; });
+  if (!res.ok || !data.url) throw new Error(data.message || ('Upload failed (' + res.status + ')'));
+  return data.url;
+}
+
+// ---- Open a private file (ID documents, payment receipts) with a short-lived link ----
+async function hpsOpenPrivate(url) {
+  var w = window.open('', '_blank');
+  try {
+    var res = await fetch(SUPA_URL + '/functions/v1/files?action=sign', {
+      method: 'POST',
+      headers: {
+        'apikey': SUPA_KEY, 'Authorization': 'Bearer ' + SUPA_KEY, 'Content-Type': 'application/json',
+        'x-hps-session': (currentSession && currentSession.token) || ''
+      },
+      body: JSON.stringify({ url: url })
+    });
+    var d = await res.json().catch(function(){ return {}; });
+    if (!res.ok || !d.url) throw new Error(d.message || 'Could not open this file.');
+    if (w) { w.location = d.url; } else { window.location = d.url; }
+  } catch (e) {
+    if (w) w.close();
+    alert(e.message || 'Could not open this file.');
+  }
 }
 
 // ---- Session state ----
@@ -169,9 +222,8 @@ document.addEventListener('DOMContentLoaded', function() {
   var wrap = document.getElementById('adm-wrap');
   if (wrap) wrap.classList.add('gone');
   // Validate against Supabase before entering portal
-  var url = SUPA_URL + '/rest/v1/hps_users?id=eq.' + storedUser.id + '&is_active=eq.true&role=eq.admin&select=id,email,role,full_name,phone';
-  fetch(url, { headers: { 'apikey': SUPA_KEY, 'Authorization': 'Bearer ' + SUPA_KEY } })
-    .then(function(r) { return r.ok ? r.json() : Promise.reject(); })
+  currentSession = storedSession;
+  db('hps_users', 'GET', null, 'id=eq.' + storedUser.id + '&is_active=eq.true&role=eq.admin&select=id,email,role,full_name,phone')
     .then(function(rows) {
       if (rows && rows.length > 0 && rows[0].role === 'admin') {
         currentUser = rows[0];
@@ -196,9 +248,11 @@ async function loginUser(email, pass) {
   var rows = await db('rpc/hps_login', 'POST', { p_email: email, p_password_hash: hash });
   if (!rows || rows.length === 0) throw new Error('Incorrect email or password.');
   var user = rows[0];
+  if (!user.session_token) throw new Error('This account is not active. Please contact support.');
+  currentSession = { token: user.session_token, userId: user.id, role: user.role };
+  delete user.session_token;
   await db('hps_users?id=eq.' + user.id, 'PATCH', { last_login: new Date().toISOString() });
   currentUser = user;
-  currentSession = { token: SUPA_KEY, userId: user.id, role: user.role };
   localStorage.setItem('hps_session', JSON.stringify(currentSession));
   localStorage.setItem('hps_user', JSON.stringify(currentUser));
   return user;
@@ -216,7 +270,8 @@ async function registerParent(d) {
   var user = users[0];
   await db('hps_parents', 'POST', { user_id: user.id, state: d.state });
   currentUser = user;
-  currentSession = { token: SUPA_KEY, userId: user.id, role: 'parent' };
+  currentSession = { token: user.session_token, userId: user.id, role: 'parent' };
+  delete user.session_token;
   localStorage.setItem('hps_session', JSON.stringify(currentSession));
   localStorage.setItem('hps_user', JSON.stringify(currentUser));
   // Welcome email with one-time magic link
@@ -243,5 +298,56 @@ async function submitTutorApplication(d) {
     class_levels: d.levels ? d.levels.split(',').map(s=>s.trim()).filter(Boolean) : [],
     institution: d.institution || null,
     application_notes: d.notes || null, linkedin_url: d.linkedin || null, status: 'pending'
+  });
+}
+
+// Resizes + re-compresses an image file in the browser before it's uploaded,
+// so large camera photos never hit Supabase storage at full size in the
+// first place. Falls back to the original file untouched if anything about
+// the resize fails (e.g. unsupported format) or if the file isn't an image,
+// so uploads never break because of this step.
+//   maxDim  - longest side, in pixels, the image will be shrunk to (if larger)
+//   quality - JPEG quality 0-1
+function compressImageFile(file, maxDim, quality) {
+  return new Promise(function (resolve) {
+    if (!file || !file.type || file.type.indexOf('image/') !== 0) {
+      resolve(file);
+      return;
+    }
+    var img = new Image();
+    var objectUrl = URL.createObjectURL(file);
+    img.onload = function () {
+      try {
+        var w = img.width, h = img.height;
+        if (w <= maxDim && h <= maxDim) {
+          URL.revokeObjectURL(objectUrl);
+          resolve(file); // already small enough, don't re-encode / lose quality for nothing
+          return;
+        }
+        var scale = Math.min(maxDim / w, maxDim / h);
+        var newW = Math.round(w * scale);
+        var newH = Math.round(h * scale);
+        var canvas = document.createElement('canvas');
+        canvas.width = newW;
+        canvas.height = newH;
+        var ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, newW, newH);
+        canvas.toBlob(function (blob) {
+          URL.revokeObjectURL(objectUrl);
+          if (!blob) { resolve(file); return; }
+          var newName = file.name.replace(/\.(png|jpg|jpeg|webp|gif)$/i, '') + '.jpg';
+          var compressedFile = new File([blob], newName, { type: 'image/jpeg' });
+          resolve(compressedFile);
+        }, 'image/jpeg', quality);
+      } catch (e) {
+        URL.revokeObjectURL(objectUrl);
+        resolve(file); // any failure -> fall back to original file, never block the upload
+      }
+    };
+    img.onerror = function () {
+      URL.revokeObjectURL(objectUrl);
+      resolve(file);
+    };
+    img.src = objectUrl;
   });
 }

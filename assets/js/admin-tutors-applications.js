@@ -175,7 +175,7 @@ async function loadAdminApplications() {
                     '<div style="font-size:13px;font-weight:600;">'+(a.id_document_type||'Document uploaded')+'</div>' +
                     (a.id_document_number ? '<div style="font-size:11px;color:var(--g600);margin-top:2px;letter-spacing:.3px;">Ref: <strong>'+a.id_document_number+'</strong></div>' : '') +
                   '</div>' +
-                  '<a href="'+a.id_document_url+'" target="_blank" style="display:inline-flex;align-items:center;gap:5px;background:var(--ypale);color:var(--ydark);font-weight:700;font-size:12px;padding:7px 14px;border-radius:8px;text-decoration:none;border:1px solid rgba(212,168,0,.3);white-space:nowrap;">&#128065; View ID</a>' +
+                  '<a href="#" onclick="hpsOpenPrivate(\''+a.id_document_url+'\');return false;" style="display:inline-flex;align-items:center;gap:5px;background:var(--ypale);color:var(--ydark);font-weight:700;font-size:12px;padding:7px 14px;border-radius:8px;text-decoration:none;border:1px solid rgba(212,168,0,.3);white-space:nowrap;">&#128065; View ID</a>' +
                 '</div>'
               : '<div style="background:#FEE2E2;border-radius:8px;padding:10px 14px;margin-bottom:14px;font-size:12px;color:#991B1B;">&#9888; No identity document submitted</div>') +
             '<div style="font-size:11px;font-weight:700;color:var(--g400);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;">Notes</div>' +

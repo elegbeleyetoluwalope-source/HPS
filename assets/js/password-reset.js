@@ -16,23 +16,20 @@ async function doPasswordReset(btn) {
   var email = document.getElementById('pwr-email').value.trim();
   if (!email) { showAl('pwr-alert','Please enter your email address.','e'); return; }
   if (!btn) btn = document.querySelector('#pwd-reset-modal .btn-p');
-  btn.textContent = 'Processing...'; btn.disabled = true;
+  btn.textContent = 'Sending...'; btn.disabled = true;
   try {
-    var chars = 'ABCDEFGHJKMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789';
-    var tmpPass = 'HPS@' + Array.from({length:8}, function(){return chars[Math.floor(Math.random()*chars.length)];}).join('');
-    var hash = await sha256(tmpPass);
-    var resetResult = await db('rpc/hps_reset_password_by_email','POST',{ p_email: email, p_new_password_hash: hash });
-    await db('hps_notifications','POST',{
-      user_id: resetResult.id, title: 'Password Reset',
-      message: 'Your temporary password is: '+tmpPass+'. Log in and change it immediately from your profile page.'
+    // The server emails a one-time link; no password is created or shown here.
+    var res = await fetch(SUPA_URL + '/functions/v1/password-reset', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'apikey': SUPA_KEY, 'Authorization': 'Bearer ' + SUPA_KEY },
+      body: JSON.stringify({ action: 'request', email: email })
     });
-    document.getElementById('pwr-tmppass').textContent = tmpPass;
+    var data = await res.json().catch(function(){ return {}; });
+    if (!res.ok) throw new Error(data.message || 'Could not send the reset email. Please try again.');
     document.getElementById('pwr-form').classList.add('hidden');
     document.getElementById('pwr-success').classList.remove('hidden');
-    // Send email with temp password
-    emailPasswordReset(email, tmpPass).catch(function(){});
   } catch(err) { showAl('pwr-alert', err.message, 'e'); }
-  finally { btn.textContent = 'Reset My Password'; btn.disabled = false; }
+  finally { btn.textContent = 'Email Me a Reset Link'; btn.disabled = false; }
 }
 
 // ================================================================

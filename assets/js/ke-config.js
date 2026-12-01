@@ -1,22 +1,22 @@
 // ──────────────────────────────────────────
 // CONFIG
 // ──────────────────────────────────────────
-var SUPA_URL = 'https://kzojxmhveaxpvpwvwxcq.supabase.co';
+var SUPA_URL = 'https://jbajsqbzrlvsptmriusg.supabase.co';
 // ── Magic link auto-login handler ──
 (function() {
   var params = new URLSearchParams(window.location.search);
   var magic = params.get('magic');
   if (!magic) return;
   window.history.replaceState({}, '', window.location.pathname + window.location.hash);
-  var _hpsAnonKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt6b2p4bWh2ZWF4cHZwd3Z3eGNxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzUyNDAxNjIsImV4cCI6MjA5MDgxNjE2Mn0.5F7IyIccF4MFQcFfldi3C5MwiwE6fIEXqH_H4_G5qBM';
-  fetch('https://kzojxmhveaxpvpwvwxcq.supabase.co/functions/v1/magic-link-verify?token=' + encodeURIComponent(magic), {
+  var _hpsAnonKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpiYWpzcWJ6cmx2c3B0bXJpdXNnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwMzc2MzksImV4cCI6MjExMTYxMzYzOX0.iTNnzFd3foyI-SggyOQa6vj6nb5WCKFUfXQmqtCATaE';
+  fetch('https://jbajsqbzrlvsptmriusg.supabase.co/functions/v1/magic-link-verify?token=' + encodeURIComponent(magic), {
     headers: { 'apikey': _hpsAnonKey, 'Authorization': 'Bearer ' + _hpsAnonKey }
   })
     .then(function(r) { return r.json(); })
     .then(function(data) {
       if (data && data.userId) {
         var user = { id: data.userId, email: data.email, role: data.role, full_name: data.fullName };
-        var session = { token: SUPA_KEY, userId: data.userId, role: data.role };
+        var session = { token: data.session_token, userId: data.userId, role: data.role };
         localStorage.setItem('hps_ke_session', JSON.stringify(session));
         localStorage.setItem('hps_ke_user', JSON.stringify(user));
         currentUser = user;
@@ -33,7 +33,7 @@ var SUPA_URL = 'https://kzojxmhveaxpvpwvwxcq.supabase.co';
     .catch(function(e) { console.warn('Magic link verify failed:', e.message); });
 })();
 
-var SUPA_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt6b2p4bWh2ZWF4cHZwd3Z3eGNxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzUyNDAxNjIsImV4cCI6MjA5MDgxNjE2Mn0.5F7IyIccF4MFQcFfldi3C5MwiwE6fIEXqH_H4_G5qBM';
+var SUPA_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpiYWpzcWJ6cmx2c3B0bXJpdXNnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwMzc2MzksImV4cCI6MjExMTYxMzYzOX0.iTNnzFd3foyI-SggyOQa6vj6nb5WCKFUfXQmqtCATaE';
 
 var KE = {
   code:      'ke',

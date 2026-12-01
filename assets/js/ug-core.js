@@ -9,29 +9,44 @@ var _captchaAnswer = 0;
 // DB HELPER
 // ──────────────────────────────────────────
 async function db(path, method, body, qs) {
-  var url = SUPA_URL + '/rest/v1/' + path + (qs ? '?' + qs : '');
-  var token = (currentSession && currentSession.token) ? currentSession.token : SUPA_KEY;
-  var headers = {
-    'apikey': SUPA_KEY,
-    'Authorization': 'Bearer ' + token,
-    'Content-Type': 'application/json',
-    'Accept': 'application/json',
-    'Prefer': method === 'POST' ? 'return=representation' : 'return=minimal'
-  };
-  if (method === 'GET') delete headers['Prefer'];
-  var res = await fetch(url, {
-    method: method,
-    headers: headers,
-    body: body ? JSON.stringify(body) : undefined
-  });
-  var text = await res.text();
-  if (!res.ok) {
-    var msg = text;
-    try { msg = JSON.parse(text).message || msg; } catch(e) {}
-    throw new Error(msg);
+  // Every call goes through the "api" gateway, which checks the signed session.
+  method = (method || 'GET').toUpperCase();
+  var qi = path.indexOf('?');
+  if (qi > -1) { qs = path.slice(qi + 1) + (qs ? '&' + qs : ''); path = path.slice(0, qi); }
+  var headers = { 'apikey': SUPA_KEY, 'Authorization': 'Bearer ' + SUPA_KEY, 'Content-Type': 'application/json' };
+  var hadToken = !!(currentSession && currentSession.token);
+  if (hadToken) headers['x-hps-session'] = currentSession.token;
+  var opts = { method: 'POST', headers: headers, body: JSON.stringify({ path: path, method: method, qs: qs || '', body: body || null }) };
+  var res;
+  try {
+    res = await fetch(SUPA_URL + '/functions/v1/api', opts);
+  } catch (networkErr) {
+    try {
+      await new Promise(function(r){ setTimeout(r, 800); });
+      res = await fetch(SUPA_URL + '/functions/v1/api', opts);
+    } catch (retryErr) {
+      throw new Error('Could not reach the server. Please check your internet connection and try again. If this keeps happening, try switching networks or disabling any VPN/ad-blocker.');
+    }
   }
-  if (!text) return null;
-  try { return JSON.parse(text); } catch(e) { return null; }
+  var txt = await res.text();
+  if (!res.ok) {
+    var cleanMsg = txt || ('HTTP ' + res.status);
+    try { var eb = JSON.parse(txt); cleanMsg = eb.message || eb.error || cleanMsg; } catch (pe) {}
+    if (res.status === 401 && hadToken) _hpsSessionExpired();
+    throw new Error(cleanMsg);
+  }
+  return txt ? JSON.parse(txt) : null;
+}
+
+// Signed-in session ran out (or was issued by the old system): sign out cleanly.
+function _hpsSessionExpired() {
+  try {
+    Object.keys(localStorage).forEach(function(k){
+      if (/^hps_(ke_|ug_)?(session|user)$/.test(k)) localStorage.removeItem(k);
+    });
+  } catch (e) {}
+  currentSession = null;
+  setTimeout(function(){ window.location.reload(); }, 1200);
 }
 
 async function sha256(str) {

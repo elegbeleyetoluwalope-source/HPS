@@ -65,27 +65,10 @@ async function uploadTutorPhoto(event, tutorId) {
   var file = event.target.files && event.target.files[0];
   if (!file) return;
   if (file.size > 5 * 1024 * 1024) { alert('Image must be under 5MB'); return; }
-  var ext = file.name.split('.').pop().toLowerCase() || 'jpg';
-  var filename = 'tutor-' + Date.now() + '-' + Math.random().toString(36).slice(2,10) + '.' + ext;
-  var uploadUrl = SUPA_URL + '/storage/v1/object/tutor-photos/' + filename;
   try {
-    // Use PUT with x-upsert so both new uploads and replacements work
-    var res = await fetch(uploadUrl, {
-      method: 'POST',
-      headers: {
-        'apikey': SUPA_KEY,
-        'Authorization': 'Bearer ' + SUPA_KEY,
-        'Content-Type': file.type || 'image/jpeg',
-        'x-upsert': 'true',
-        'Cache-Control': 'max-age=0'
-      },
-      body: file
-    });
-    if (!res.ok) {
-      var errText = await res.text().catch(function(){return res.status;});
-      throw new Error('Upload failed (' + res.status + '): ' + errText);
-    }
-    var publicUrl = SUPA_URL + '/storage/v1/object/public/tutor-photos/' + filename;
+    file = await compressImageFile(file, 500, 0.75);
+    // the server removes this tutor's earlier photo when the new one is saved
+    var publicUrl = await hpsUpload(file, 'tutor-photos', tutorId);
     var patchRes = await db('hps_tutors?id=eq.' + tutorId, 'PATCH', { profile_photo_url: publicUrl });
     if (patchRes === null || patchRes === undefined) throw new Error('DB save failed &mdash; photo uploaded but not linked');
     // Refresh the modal
@@ -221,7 +204,7 @@ async function openTutorDetail(tutorId) {
               (t.id_document_number ? '<div style="font-size:12px;color:var(--g600);margin-top:3px;">Doc Ref: <strong>'+t.id_document_number+'</strong></div>' : '')+
               '<div style="font-size:12px;color:var(--g400);margin-top:2px;">Submitted by tutor at application</div>'+
             '</div>'+
-            '<a href="'+t.id_document_url+'" target="_blank" style="display:inline-flex;align-items:center;gap:6px;background:var(--yellow);color:var(--black);font-weight:700;font-size:13px;padding:9px 18px;border-radius:9px;text-decoration:none;white-space:nowrap;">&#128065; View Document</a>'+
+            '<a href="#" onclick="hpsOpenPrivate(\''+t.id_document_url+'\');return false;" style="display:inline-flex;align-items:center;gap:6px;background:var(--yellow);color:var(--black);font-weight:700;font-size:13px;padding:9px 18px;border-radius:9px;text-decoration:none;white-space:nowrap;">&#128065; View Document</a>'+
           '</div>'
         : '<div style="background:#FEF2F2;border:1px solid #FECACA;border-radius:8px;padding:12px 16px;grid-column:1/-1;font-size:13px;color:#991B1B;display:flex;align-items:center;gap:8px;">'+
             '<span style="font-size:18px;">&#9888;</span>'+

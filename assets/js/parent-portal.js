@@ -272,7 +272,7 @@ async function loadPaymentHistory() {
         ? '<span class="bdg bdg-g" style="font-size:10px;">Paystack</span>'
         : '<span class="bdg bdg-b" style="font-size:10px;">Transfer</span>';
       var refHtml = p.receipt_url
-        ? '<a href="'+p.receipt_url+'" target="_blank" style="color:var(--ydark);font-size:12px;font-weight:600;">View Receipt</a>'
+        ? '<a href="#" onclick="hpsOpenPrivate(\''+p.receipt_url+'\');return false;" style="color:var(--ydark);font-size:12px;font-weight:600;">View Receipt</a>'
         : (ex.proof_url ? '<span style="font-size:12px;color:var(--g600);">Ref: '+ex.proof_url+'</span>' : '<span style="color:var(--g400);font-size:12px;">—</span>');
       var tutorAmt = (ex.tutor_payout_amount != null)
         ? '<span style="color:var(--green);font-weight:700;">'+money(ex.tutor_payout_amount)+'</span>'
@@ -345,16 +345,7 @@ async function uploadFileToStorage(file, bucket) {
   } else if (bucket === 'payment-receipts') {
     file = await compressImageFile(file, 1000, 0.8);
   }
-  var ext = (file.name.split('.').pop() || 'bin').toLowerCase();
-  var filename = bucket + '-' + Date.now() + '-' + Math.random().toString(36).slice(2) + '.' + ext;
-  var url = SUPA_URL + '/storage/v1/object/' + bucket + '/' + filename;
-  var res = await fetch(url, {
-    method: 'POST',
-    headers: { 'apikey': SUPA_KEY, 'Authorization': 'Bearer ' + SUPA_KEY, 'Content-Type': file.type || 'application/octet-stream', 'x-upsert': 'true', 'Cache-Control': 'public, max-age=31536000, immutable' },
-    body: file
-  });
-  if (!res.ok) { var err = await res.text(); throw new Error('Upload failed (' + res.status + '): ' + err); }
-  return SUPA_URL + '/storage/v1/object/public/' + bucket + '/' + filename;
+  return await hpsUpload(file, bucket);
 }
 
 async function submitPayment() {
@@ -559,16 +550,7 @@ async function uploadParentPhoto() {
   btn.textContent = 'Uploading…'; btn.disabled = true;
   try {
     var fileToUpload = await compressImageFile(_parPhotoFile, 500, 0.75);
-    var ext = fileToUpload.name.split('.').pop() || 'jpg';
-    var filename = 'parent-' + Date.now() + '-' + Math.random().toString(36).slice(2) + '.' + ext;
-    var uploadUrl = SUPA_URL + '/storage/v1/object/parent-photos/' + filename;
-    var res = await fetch(uploadUrl, {
-      method: 'POST',
-      headers: { 'apikey': SUPA_KEY, 'Authorization': 'Bearer ' + SUPA_KEY, 'Content-Type': fileToUpload.type || 'image/jpeg', 'x-upsert': 'true', 'Cache-Control': 'public, max-age=31536000, immutable' },
-      body: fileToUpload
-    });
-    if (!res.ok) throw new Error('Upload failed: ' + res.status);
-    var publicUrl = SUPA_URL + '/storage/v1/object/public/parent-photos/' + filename;
+    var publicUrl = await hpsUpload(fileToUpload, 'parent-photos');
     // Save to hps_parents
     var pid = await getParentId();
     await db('hps_parents?id=eq.'+pid, 'PATCH', { profile_photo_url: publicUrl });

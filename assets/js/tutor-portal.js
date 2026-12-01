@@ -206,15 +206,7 @@ async function saveTutorProfilePhoto() {
   btn.textContent='Uploading…'; btn.disabled=true;
   try {
     var fileToUpload = await compressImageFile(_tutPhotoFile, 500, 0.75);
-    var ext = (fileToUpload.name.split('.').pop()||'jpg').toLowerCase();
-    var fn = 'tutor-'+Date.now()+'-'+Math.random().toString(36).slice(2)+'.'+ext;
-    var res = await fetch(SUPA_URL+'/storage/v1/object/tutor-photos/'+fn, {
-      method:'POST',
-      headers:{'apikey':SUPA_KEY,'Authorization':'Bearer '+SUPA_KEY,'Content-Type':fileToUpload.type||'image/jpeg','x-upsert':'true','Cache-Control':'public, max-age=31536000, immutable'},
-      body:fileToUpload
-    });
-    if (!res.ok) throw new Error('Upload failed: '+res.status);
-    var publicUrl = SUPA_URL+'/storage/v1/object/public/tutor-photos/'+fn;
+    var publicUrl = await hpsUpload(fileToUpload, 'tutor-photos');
     var t = await getTutorRow();
     if(!t) throw new Error('Tutor profile not found.');
     await db('hps_tutors?id=eq.'+t.id,'PATCH',{profile_photo_url:publicUrl});

@@ -78,10 +78,7 @@ var BOT_QB = {
 
 // -- Supabase helpers (reuse existing SUPA_URL / SUPA_KEY) --------------------
 async function botDB(path, qs) {
-  var url = SUPA_URL + '/rest/v1/' + path + (qs ? '?' + qs : '');
-  var r = await fetch(url, { headers: { 'apikey': SUPA_KEY, 'Authorization': 'Bearer ' + SUPA_KEY, 'Accept': 'application/json' } });
-  if (!r.ok) throw new Error('DB error ' + r.status);
-  return r.json();
+  return await db(path, 'GET', null, qs);
 }
 
 // -- Formatter helpers ---------------------------------------------------------

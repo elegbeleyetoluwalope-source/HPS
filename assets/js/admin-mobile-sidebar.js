@@ -42,15 +42,12 @@ async function admLogin() {
   btn.textContent = 'Verifying...'; btn.disabled = true;
   try {
     var hash = await sha256(pass);
-    var res = await fetch(SUPA_URL + '/rest/v1/rpc/hps_login', {
-      method: 'POST',
-      headers: { 'apikey': SUPA_KEY, 'Authorization': 'Bearer ' + SUPA_KEY, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ p_email: email, p_password_hash: hash })
-    });
-    var rows = await res.json();
-    if (!rows || rows.length === 0 || rows[0].role !== 'admin') throw new Error('Incorrect email or password.');
+    currentSession = null;
+    var rows = await db('rpc/hps_login', 'POST', { p_email: email, p_password_hash: hash });
+    if (!rows || rows.length === 0 || rows[0].role !== 'admin' || !rows[0].session_token) throw new Error('Incorrect email or password.');
     currentUser = rows[0];
-    currentSession = { token: SUPA_KEY, userId: rows[0].id, role: 'admin' };
+    currentSession = { token: rows[0].session_token, userId: rows[0].id, role: 'admin' };
+    delete currentUser.session_token;
     localStorage.setItem('hps_session', JSON.stringify(currentSession));
     localStorage.setItem('hps_user', JSON.stringify(currentUser));
     document.getElementById('adm-wrap').classList.add('gone');

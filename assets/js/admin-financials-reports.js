@@ -167,7 +167,7 @@ function openParentFinDetail(parId) {
     pays.forEach(function(p) {
       var payout = payoutMap[p.id];
       var rcpt = p.receipt_url
-        ? '<a href="'+p.receipt_url+'" target="_blank" rel="noopener" style="color:var(--ydark);font-weight:700;font-size:12px;">View receipt</a>'
+        ? '<a href="#" onclick="hpsOpenPrivate(\''+p.receipt_url+'\');return false;" style="color:var(--ydark);font-weight:700;font-size:12px;">View receipt</a>'
         : '<span style="color:var(--g300);font-size:12px;">&mdash;</span>';
       var stBdg = p.admin_confirmed
         ? '<span class="bdg bdg-g">Confirmed</span>'
