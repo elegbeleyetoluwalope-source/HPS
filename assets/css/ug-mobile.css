@@ -145,3 +145,6 @@
 @media(max-width:900px){
   .mobile-hero-img-block{display:block;}
 }
+
+/* phones: the reviews strip made the page wider than the screen */
+@media (max-width: 700px) { .reviews-wrap { margin-left: 0 !important; margin-right: 0 !important; overflow-x: clip; } }

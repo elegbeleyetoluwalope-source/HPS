@@ -6,7 +6,7 @@
   --ke-red:#bb1620;--ke-green:#006600;--ke-black:#000;
   --ease:cubic-bezier(0.16,1,0.3,1);
   --sh1:0 1px 3px rgba(0,0,0,.06);--sh2:0 4px 16px rgba(0,0,0,.08);--sh3:0 12px 40px rgba(0,0,0,.12);
-  --fd:'Playfair Display',Georgia,serif;--fb:'DM Sans',system-ui,sans-serif;
+  --fd:'HPS Flags','Playfair Display',Georgia,serif;--fb:'HPS Flags','DM Sans',system-ui,sans-serif;
 }
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
 html{scroll-behavior:smooth;}
