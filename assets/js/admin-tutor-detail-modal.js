@@ -206,10 +206,17 @@ async function openTutorDetail(tutorId) {
             '</div>'+
             '<a href="#" onclick="hpsOpenPrivate(\''+t.id_document_url+'\');return false;" style="display:inline-flex;align-items:center;gap:6px;background:var(--yellow);color:var(--black);font-weight:700;font-size:13px;padding:9px 18px;border-radius:9px;text-decoration:none;white-space:nowrap;">&#128065; View Document</a>'+
           '</div>'
-        : '<div style="background:#FEF2F2;border:1px solid #FECACA;border-radius:8px;padding:12px 16px;grid-column:1/-1;font-size:13px;color:#991B1B;display:flex;align-items:center;gap:8px;">'+
-            '<span style="font-size:18px;">&#9888;</span>'+
-            '<span><strong>No identity document submitted.</strong> This tutor did not upload an ID during application.</span>'+
-          '</div>'
+        : (t.id_document_number
+          ? '<div style="background:var(--g50);border:1px solid var(--g200);border-radius:8px;padding:12px 16px;grid-column:1/-1;font-size:13px;color:var(--g600);">'+
+              '<div style="font-size:10px;font-weight:700;color:var(--g400);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px;">Identity Document</div>'+
+              '<div style="font-size:14px;font-weight:700;color:var(--black);">'+(t.id_document_type||'Document')+'</div>'+
+              '<div style="font-size:12px;margin-top:3px;">Doc Ref: <strong>'+t.id_document_number+'</strong></div>'+
+              '<div style="font-size:12px;color:var(--g400);margin-top:2px;">The image was removed from storage after review. Type and number are kept on record.</div>'+
+            '</div>'
+          : '<div style="background:#FEF2F2;border:1px solid #FECACA;border-radius:8px;padding:12px 16px;grid-column:1/-1;font-size:13px;color:#991B1B;display:flex;align-items:center;gap:8px;">'+
+              '<span style="font-size:18px;">&#9888;</span>'+
+              '<span><strong>No identity document submitted.</strong> This tutor did not upload an ID during application.</span>'+
+            '</div>')
       )+
       '<div style="background:var(--g50);border-radius:8px;padding:10px 14px;grid-column:1/-1;">'+
         '<div style="font-size:10px;font-weight:700;color:var(--g400);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px;">Admin Notes</div>'+
