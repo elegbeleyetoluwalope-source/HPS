@@ -114,3 +114,24 @@ html.hps-motion #landing .rv.rv-in {
   html.hps-motion #landing .rv { opacity: 1; transform: none; transition: none; }
   #landing .eb-card:hover { transform: none; }
 }
+
+/* ---------- Hero photo: melt into the cream background ---------- */
+
+/* multiply lets the photo's white walls take on the page's cream, so there is no visible edge;
+   the mask fades the left side (behind the text) and the bottom (into the trust strip) */
+#landing .hero-s .hero-bg-img {
+  mix-blend-mode: multiply;
+  -webkit-mask-image:
+    linear-gradient(to right, rgba(0,0,0,0) 0%, rgba(0,0,0,.18) 8%, rgba(0,0,0,.6) 18%, rgba(0,0,0,.92) 32%, #000 44%, #000 100%),
+    linear-gradient(to bottom, #000 0%, #000 72%, rgba(0,0,0,.55) 88%, rgba(0,0,0,0) 100%);
+  -webkit-mask-composite: source-in;
+          mask-image:
+    linear-gradient(to right, rgba(0,0,0,0) 0%, rgba(0,0,0,.18) 8%, rgba(0,0,0,.6) 18%, rgba(0,0,0,.92) 32%, #000 44%, #000 100%),
+    linear-gradient(to bottom, #000 0%, #000 72%, rgba(0,0,0,.55) 88%, rgba(0,0,0,0) 100%);
+          mask-composite: intersect;
+}
+
+/* phones: crop toward the girl's face so the dark shirt does not sit behind the headline */
+@media (max-width: 900px) {
+  #landing .hero-s .hero-bg-img { object-position: 72% center; }
+}
