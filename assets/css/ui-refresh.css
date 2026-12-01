@@ -176,6 +176,10 @@ html.hps-motion #landing .rv.rv-in {
 #landing .hero-slides picture + picture { opacity: 0; transform: translateX(4%); }
 #landing .hero-slides.is-second picture:first-child { opacity: 0; transform: translateX(-4%); }
 #landing .hero-slides.is-second picture + picture { opacity: 1; transform: none; }
+/* devices set to reduce motion still see both photos, with a plain fade and no sliding */
+@media (prefers-reduced-motion: reduce) {
+  #landing .hero-s .hero-slides picture { transform: none !important; transition: opacity .9s ease !important; }
+}
 #landing .hero-slides img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center; }
 #landing .hero-slides img:not([src]) { visibility: hidden; }
 @media (max-width: 900px) {

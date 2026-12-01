@@ -1,0 +1,14 @@
+/* FAQ fold button */
+.faq-fold {
+  display: flex; align-items: center; justify-content: center; gap: 12px;
+  margin: 4px auto 0; padding: 13px 26px; min-height: 48px;
+  background: #f5c800; color: #0a0a0a; border: 0; border-radius: 30px;
+  font: 700 14px var(--fb, sans-serif); cursor: pointer;
+}
+.faq-fold i {
+  width: 8px; height: 8px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor;
+  transform: translateY(-2px) rotate(45deg); transition: transform .2s;
+}
+.faq-fold[aria-expanded="true"] i { transform: translateY(2px) rotate(225deg); }
+#faq-body { margin-top: 28px; }
+#faq-body[hidden] { display: none; }

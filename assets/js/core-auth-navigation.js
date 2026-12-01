@@ -504,10 +504,6 @@ function faqBotAsk(val) {
     out.innerHTML = '<div style="font-size:13px;color:var(--g600);">No matching answer found. Try different keywords or <a href=\"mailto:info@homeprepschool.com\" style=\"color:var(--ydark);\">email us</a>.</div>';
   }
 }
-document.addEventListener('DOMContentLoaded', function() {
-  var firstBtn = document.querySelector('.faqlist .faqq');
-  if (firstBtn) { firstBtn.nextElementSibling.classList.add('open'); firstBtn.querySelector('.faqtog').classList.add('open'); }
-});
 
 // ---- Multi-step tutor request ----
 function reqGoStep(n) {
