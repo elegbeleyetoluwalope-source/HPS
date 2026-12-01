@@ -23,8 +23,8 @@
         .hsc-green .hsc-badge{background:rgba(255,255,255,.22);color:#fff;}
         .hsc-coral .hsc-badge{background:rgba(255,255,255,.2);color:#fff;}
         .hsc-charcoal .hsc-badge{background:rgba(200,168,75,.18);color:#f5c800;}
-        .hsc-stat{font-family:'DM Sans',sans-serif;font-size:2.1rem;font-weight:900;line-height:1;letter-spacing:-.02em;margin:0;}
-        .hsc-label{font-family:'DM Sans',sans-serif;font-size:11px;line-height:1.35;opacity:.78;margin-top:2px;}
+        .hsc-stat{font-family:'HPS Flags','DM Sans',sans-serif;font-size:2.1rem;font-weight:900;line-height:1;letter-spacing:-.02em;margin:0;}
+        .hsc-label{font-family:'HPS Flags','DM Sans',sans-serif;font-size:11px;line-height:1.35;opacity:.78;margin-top:2px;}
         .hsc-icon{width:36px;height:36px;border-radius:11px;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-left:auto;align-self:flex-end;box-shadow:0 2px 8px rgba(0,0,0,.2);}
         .hsc-dark .hsc-icon{background:rgba(200,168,75,.2);}
         .hsc-green .hsc-icon{background:rgba(0,0,0,.15);}
