@@ -12,20 +12,20 @@
   .mobcta.is-drawer .mobcta-handle {
     display: flex; align-items: flex-end; justify-content: center;
     position: absolute; left: 50%; bottom: 100%; transform: translateX(-50%);
-    width: 96px; height: 44px; padding: 0; background: none; border: 0;
+    width: 72px; height: 34px; padding: 0; background: none; border: 0;
     touch-action: none; cursor: grab; -webkit-tap-highlight-color: transparent; user-select: none;
   }
   .mobcta-handle span {
-    display: flex; align-items: center; justify-content: center; width: 56px; height: 26px;
+    display: flex; align-items: center; justify-content: center; width: 34px; height: 16px;
     background: rgba(14, 11, 5, .94); border: 1px solid rgba(212, 168, 0, .45); border-bottom: 0;
-    border-radius: 14px 14px 0 0;
+    border-radius: 9px 9px 0 0;
   }
   .mobcta-handle span::after {
-    content: ""; width: 9px; height: 9px; margin-top: 5px;
-    border-left: 2.5px solid #f5c800; border-top: 2.5px solid #f5c800; transform: rotate(45deg);
+    content: ""; width: 5px; height: 5px; margin-top: 3px;
+    border-left: 2px solid #f5c800; border-top: 2px solid #f5c800; transform: rotate(45deg);
     animation: mobcta-blink 1.2s ease-in-out infinite;
   }
-  .mobcta.is-open .mobcta-handle span::after { margin: -5px 0 0; transform: rotate(225deg); animation: none; }
+  .mobcta.is-open .mobcta-handle span::after { margin: -3px 0 0; transform: rotate(225deg); animation: none; }
   .mobcta-handle.is-nudge span { animation: mobcta-nudge .5s ease; }
 }
 @media (max-width: 900px) {
