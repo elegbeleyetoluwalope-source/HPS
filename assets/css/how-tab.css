@@ -1,0 +1,9 @@
+/* "How It Works" as its own view */
+.how-back { display: none; }
+#landing.has-how-tab > #howitworks { display: none; }
+#landing.has-how-tab.view-how > #howitworks { display: block; padding-top: 28px; min-height: 70vh; scroll-margin-top: 90px; }
+#landing.view-how > :not(nav):not(.mob-nav):not(#howitworks):not(footer):not(.mobcta) { display: none !important; }
+#landing.view-how .how-back {
+  display: inline-block; margin-bottom: 18px; padding: 8px 0;
+  font: 600 14px var(--fb, sans-serif); color: #8a6d00; text-decoration: none;
+}
