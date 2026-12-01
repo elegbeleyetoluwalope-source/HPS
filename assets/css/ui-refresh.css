@@ -161,7 +161,7 @@ html.hps-motion #landing .rv.rv-in {
 }
 
 /* phones: the reviews strip is 8px wider than the screen on each side, which lets the page slide sideways */
-@media (max-width: 700px) {
+@media (max-width: 900px) {
   #landing .sec:has(> .rwrap), #landing .sec .rwrap { overflow-x: clip; }
   #landing .sec .rwrap { margin-left: 0 !important; margin-right: 0 !important; }
 }
